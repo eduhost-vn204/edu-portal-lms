@@ -3283,7 +3283,7 @@
   </script>
   <script src="cache.js?v=5"></script>
   <!-- <script src="nhiem-vu.js?v=20261109p"></script> -->
-  <script src="simulations/sim-registry.js?v=1"></script>
+  <script src="simulations/sim-registry.js?v=20261130"></script>
 <style>
 /* ─── NAVBAR ĐỒNG NHẤT TOÀN HỆ THỐNG ─── */
 .top-bar, nav.navbar, header.hud-header, .top-bar-phongthi {
@@ -3898,6 +3898,7 @@ svg.logo-atom-icon,
       <nav class="nav-menu-links">
         <a href="danh-gia-nang-luc.html?v=20261124c">🎯 Test Điểm Thi Khảo Sát Quốc Gia</a>
         <a href="baihoc.html" class="active">Khóa Học</a>
+        <a href="mo-hinh.html">Mô Hình 3D</a>
         <a href="phong-thi-thu.html">Phòng Thi Thử</a>
         <a href="huongdan.html">Hướng Dẫn Học</a>
         <a href="goi-hoc.html" class="nav-item-pro">Gói Pro <span class="nav-pro-badge">50k</span></a>
@@ -3932,6 +3933,7 @@ svg.logo-atom-icon,
         <a href="index.html">🏠 Trang chủ</a>
         <a href="danh-gia-nang-luc.html?v=20261124c">🎯 Test Điểm Thi Khảo Sát Quốc Gia</a>
         <a href="baihoc.html" class="active">📚 Khóa Học</a>
+        <a href="mo-hinh.html">🧊 Mô Hình 3D</a>
         <a href="phong-thi-thu.html">📝 Phòng Thi Thử</a>
         <a href="huongdan.html">🧭 Hướng Dẫn Học</a>
         <a href="goi-hoc.html">💎 Gói Pro (50k)</a>
@@ -6435,7 +6437,7 @@ async function initLessonSimulation(lesson, key){
 window.toggleSimSlowMo = function(){
     if(typeof SimRegistry === 'undefined') return;
     const inst = SimRegistry.getCurrentInstance();
-    if(!inst) return;
+    if(!inst || typeof inst.toggleSlowMo !== 'function') return;
     const isSlow = inst.toggleSlowMo();
     const btn = document.getElementById('sim-btn-slow');
     const lbl = document.getElementById('sim-lbl-slow');
@@ -6446,7 +6448,7 @@ window.toggleSimSlowMo = function(){
 window.toggleSimTemp = function(){
     if(typeof SimRegistry === 'undefined') return;
     const inst = SimRegistry.getCurrentInstance();
-    if(!inst) return;
+    if(!inst || typeof inst.toggleTemp !== 'function') return;
     const isHot = inst.toggleTemp();
     const btn = document.getElementById('sim-btn-temp');
     const lbl = document.getElementById('sim-lbl-temp');
@@ -6462,7 +6464,7 @@ window.toggleSimTemp = function(){
 window.toggleSimHero = function(){
     if(typeof SimRegistry === 'undefined') return;
     const inst = SimRegistry.getCurrentInstance();
-    if(!inst) return;
+    if(!inst || typeof inst.toggleMode !== 'function') return;
     const heroOnly = inst.toggleMode();
     const btn = document.getElementById('sim-btn-hero');
     const lbl = document.getElementById('sim-lbl-hero');
@@ -6473,7 +6475,7 @@ window.toggleSimHero = function(){
 window.resetSimCam = function(){
     if(typeof SimRegistry === 'undefined') return;
     const inst = SimRegistry.getCurrentInstance();
-    if(inst) inst.resetCamera();
+    if(inst && typeof inst.resetCamera === 'function') inst.resetCamera();
 };
 
 window.openSimModal = function(){
@@ -6527,7 +6529,7 @@ window.closeSimModal = function(){
 window.toggleSimModalSlowMo = function(){
     if(typeof SimRegistry === 'undefined') return;
     const inst = SimRegistry.getModalInstance();
-    if(!inst) return;
+    if(!inst || typeof inst.toggleSlowMo !== 'function') return;
     const isSlow = inst.toggleSlowMo();
     const btn = document.getElementById('sim-modal-btn-slow');
     if(btn) {
@@ -6539,7 +6541,7 @@ window.toggleSimModalSlowMo = function(){
 window.toggleSimModalTemp = function(){
     if(typeof SimRegistry === 'undefined') return;
     const inst = SimRegistry.getModalInstance();
-    if(!inst) return;
+    if(!inst || typeof inst.toggleTemp !== 'function') return;
     const isHot = inst.toggleTemp();
     const btn = document.getElementById('sim-modal-btn-temp');
     const tempHud = document.getElementById('sim-modal-hud-temp');
@@ -6556,7 +6558,7 @@ window.toggleSimModalTemp = function(){
 window.toggleSimModalHero = function(){
     if(typeof SimRegistry === 'undefined') return;
     const inst = SimRegistry.getModalInstance();
-    if(!inst) return;
+    if(!inst || typeof inst.toggleMode !== 'function') return;
     const heroOnly = inst.toggleMode();
     const btn = document.getElementById('sim-modal-btn-hero');
     if(btn) {
@@ -6568,7 +6570,7 @@ window.toggleSimModalHero = function(){
 window.resetSimModalCam = function(){
     if(typeof SimRegistry === 'undefined') return;
     const inst = SimRegistry.getModalInstance();
-    if(inst) inst.resetCamera();
+    if(inst && typeof inst.resetCamera === 'function') inst.resetCamera();
 };
 
 

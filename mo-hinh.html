@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thư Viện Mô Hình 3D Vật Lý 12 | Vật Lý Xuân Trường</title>
+  <meta name="description" content="Quan sát 26 mô hình vật lý 3D tương tác 60 FPS: Định luật I Nhiệt động lực học, Các đẳng quá trình khí lí tưởng, Quy tắc bàn tay trái/phải, Định luật Lenz, Sóng điện từ và Hạt nhân.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <script src="cache.js?v=5"></script>
+  <script src="vlxt-telemetry.js?v=20261128b"></script>
+  <script src="auth.js?v=20261127"></script>
+  <script defer src="vlxt-feedback-hub.js?v=20261127"></script>
+  <script src="simulations/sim-registry.js?v=20261130"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0d1117;
+      --surface: #151c2c;
+      --surface-2: #1e293b;
+      --border: rgba(148, 163, 184, 0.20);
+      --text: #f8fafc;
+      --sub: #94a3b8;
+      --blue: #38bdf8;
+      --blue-strong: #0284c7;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --radius: 14px;
+    }
+    html[data-theme="light"] body {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --border: rgba(15, 23, 42, 0.14);
+      --text: #0f172a;
+      --sub: #475569;
+      --blue: #0284c7;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* ─── FIXED NAVBAR CHUẨN HỆ THỐNG (ZERO AI GLOW) ─── */
+    .top-bar {
+      position: fixed; top: 0; left: 0; right: 0; height: 60px;
+      background: rgba(13, 17, 23, 0.94);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.18);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 20px; z-index: 10000;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+    }
+    .nav-left-wrap { display: flex; align-items: center; gap: 16px; }
+    .nav-hamburger {
+      display: none; background: transparent; border: none; color: #38bdf8;
+      font-size: 18px; padding: 6px; cursor: pointer; border-radius: 8px;
+    }
+    .nav-brand-logo {
+      display: inline-flex; align-items: center; gap: 8px;
+      text-decoration: none; white-space: nowrap; flex-shrink: 0;
+    }
+    .brand-glow-text { color: #ffffff; font-weight: 800; font-size: 15.5px; letter-spacing: 0.2px; }
+    .nav-menu-links { display: flex; align-items: center; gap: 6px; }
+    .nav-menu-links a {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 11px; border-radius: 8px;
+      font-size: 13.5px; font-weight: 600; color: #94a3b8;
+      text-decoration: none; white-space: nowrap; transition: background 0.15s, color 0.15s;
+    }
+    .nav-menu-links a:hover, .nav-menu-links a.active {
+      color: #ffffff; background: rgba(255, 255, 255, 0.08);
+    }
+    .nav-menu-links a.active { border: 1px solid rgba(56, 189, 248, 0.35); color: #38bdf8; }
+    .nav-item-pro { color: #fbbf24 !important; font-weight: 700 !important; }
+    .nav-pro-badge {
+      font-size: 10.5px; font-weight: 800; padding: 1px 6px; border-radius: 4px;
+      background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24;
+    }
+    .nav-right-wrap { display: flex; align-items: center; gap: 10px; }
+    .theme-toggle {
+      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #cbd5e1; width: 34px; height: 34px; border-radius: 10px;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    @media (max-width: 1380px) and (min-width: 993px) {
+      .top-bar { padding: 0 14px; }
+      .nav-left-wrap { gap: 10px; }
+      .nav-menu-links { gap: 3px; }
+      .nav-menu-links a { padding: 5px 8px; font-size: 12.5px; }
+    }
+    @media (max-width: 992px) {
+      .nav-menu-links { display: none; }
+      .nav-hamburger { display: inline-flex; }
+    }
+
+    /* Mobile Drawer */
+    .nav-drawer-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); z-index: 10001;
+    }
+    .nav-drawer-overlay.open { display: block; }
+    .nav-drawer {
+      position: fixed; top: 0; left: -290px; width: 280px; height: 100vh;
+      background: #0f172a; border-right: 1px solid var(--border);
+      z-index: 10002; transition: left 0.22s ease; display: flex; flex-direction: column;
+    }
+    .nav-drawer.open { left: 0; }
+    .nav-drawer-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px; border-bottom: 1px solid var(--border);
+    }
+    .nav-drawer-close {
+      background: transparent; border: none; color: #94a3b8; font-size: 20px; cursor: pointer;
+    }
+    .nav-drawer-links { display: flex; flex-direction: column; padding: 12px; gap: 6px; }
+    .nav-drawer-links a {
+      padding: 10px 12px; border-radius: 8px; color: #cbd5e1;
+      text-decoration: none; font-weight: 600; font-size: 14px;
+    }
+    .nav-drawer-links a.active { background: rgba(56, 189, 248, 0.14); color: #38bdf8; }
+
+    /* ─── TRANG MÔ HÌNH 3D (ĐỆM NAVBAR AN TOÀN >= 84px) ─── */
+    .mh-page {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 84px 20px 36px;
+    }
+    .mh-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .mh-title-block h1 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .mh-title-block p {
+      color: var(--sub);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+    .mh-count-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 700; color: var(--blue);
+    }
+
+    /* Filter Bar */
+    .mh-filter-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+    }
+    .mh-filter-top {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    }
+    .mh-search-box {
+      position: relative; flex: 1; min-width: 240px; max-width: 440px;
+    }
+    .mh-search-box i {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      color: var(--sub); font-size: 13.5px;
+    }
+    .mh-search-box input {
+      width: 100%; padding: 9px 32px 9px 34px; border-radius: 9px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); font-size: 13.5px; font-family: inherit; outline: none;
+    }
+    .mh-search-box input:focus { border-color: var(--blue); }
+    .mh-search-clear {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      background: transparent; border: none; color: var(--sub); cursor: pointer;
+      font-size: 14px; display: none; padding: 4px;
+    }
+    .mh-chapter-tabs, .mh-topic-chips {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    }
+    .mh-pill {
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--sub); padding: 6px 12px; border-radius: 8px;
+      font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .mh-pill:hover { color: var(--text); border-color: var(--blue); }
+    .mh-pill.active {
+      background: var(--blue-strong); border-color: #38bdf8; color: #ffffff;
+    }
+    .mh-chip-label { font-size: 12px; font-weight: 700; color: var(--sub); margin-right: 4px; }
+    .mh-topic-chip {
+      background: transparent; border: 1px solid var(--border);
+      color: var(--sub); padding: 4px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit;
+    }
+    .mh-topic-chip.active {
+      background: rgba(16, 185, 129, 0.16); border-color: var(--green); color: #34d399;
+    }
+
+    /* Main 2-column Lab Layout */
+    .mh-workspace {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .mh-list-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-height: 76vh;
+      overflow-y: auto;
+      padding: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+    }
+    .mh-chapter-group { margin-bottom: 12px; }
+    .mh-chapter-heading {
+      font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px;
+      color: var(--blue); padding: 6px 8px; border-bottom: 1px solid var(--border); margin-bottom: 6px;
+    }
+    .mh-item {
+      width: 100%; text-align: left; background: transparent;
+      border: 1px solid transparent; border-radius: 10px;
+      padding: 9px 10px; margin-bottom: 4px; cursor: pointer;
+      display: flex; align-items: flex-start; gap: 10px; color: var(--text);
+      font-family: inherit; transition: background 0.15s, border-color 0.15s;
+    }
+    .mh-item:hover { background: var(--surface-2); border-color: var(--border); }
+    .mh-item.active {
+      background: rgba(2, 132, 199, 0.18);
+      border-color: #38bdf8;
+    }
+    .mh-item-num {
+      flex-shrink: 0; min-width: 36px; height: 26px; border-radius: 7px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11.5px; font-weight: 800; color: var(--blue);
+    }
+    .mh-item.active .mh-item-num { background: var(--blue-strong); color: #ffffff; border-color: #38bdf8; }
+    .mh-item-body { flex: 1; min-width: 0; }
+    .mh-item-title { font-size: 13px; font-weight: 700; line-height: 1.35; }
+    .mh-item-meta { font-size: 11.5px; color: var(--sub); margin-top: 2px; }
+
+    /* Stage Card (Tương thích 100% sim-b01..b06, b15 và 19 mô hình VLXTSimBase3D) */
+    .sim-sidebar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+    }
+    .sim-card-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .sim-card-title-wrap { flex: 1; min-width: 220px; }
+    .sim-card-title { font-size: 15.5px; font-weight: 800; color: var(--text); }
+    .sim-card-sub { font-size: 12.5px; color: var(--sub); margin-top: 2px; }
+    .sim-header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .sim-expand-btn, .mh-lesson-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; text-decoration: none; font-family: inherit;
+    }
+    .sim-expand-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    }
+    .sim-expand-btn:hover { border-color: var(--blue); color: var(--blue); }
+    .mh-lesson-link {
+      background: var(--blue-strong); border: 1px solid #38bdf8; color: #ffffff;
+    }
+    .mh-lesson-link:hover { background: #0369a1; }
+
+    .sim-stage-wrap {
+      position: relative;
+      width: 100%;
+      height: 500px;
+      background: #070d1e;
+      overflow: hidden;
+    }
+    .sim-canvas-box {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #070d1e;
+      overflow: hidden;
+    }
+    .sim-loading-placeholder {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      gap: 8px; color: #94a3b8; font-size: 14px; font-weight: 600; z-index: 5;
+    }
+    .sim-hud-hint {
+      position: absolute; bottom: 10px; left: 12px; z-index: 15;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #cbd5e1; padding: 4px 9px; border-radius: 6px; font-size: 11px; pointer-events: none;
+    }
+    .sim-pulse-dot { width: 6px; height: 6px; border-radius: 50%; background: #10b981; }
+    .sim-hud-force {
+      position: absolute; top: 44px; right: 12px; z-index: 15;
+      background: rgba(15, 23, 42, 0.80); border: 1px solid rgba(148, 163, 184, 0.22);
+      padding: 6px 10px; border-radius: 8px; text-align: right; pointer-events: none;
+    }
+    .sim-hud-f-val { font-size: 12.5px; font-weight: 800; color: #fbbf24; }
+    .sim-hud-f-sub { font-size: 11px; color: #cbd5e1; }
+    .sim-hud-stats {
+      position: absolute; bottom: 10px; right: 12px; z-index: 15;
+      background: rgba(15, 23, 42, 0.80); border: 1px solid rgba(148, 163, 184, 0.22);
+      padding: 4px 10px; border-radius: 6px; font-size: 11.5px; color: #e2e8f0; pointer-events: none;
+    }
+    .sim-dot { margin: 0 5px; color: #64748b; }
+
+    .sim-toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 14px;
+      background: var(--surface); border-top: 1px solid var(--border);
+      justify-content: center;
+    }
+    .sim-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      cursor: pointer; font-family: inherit;
+    }
+    .sim-btn.active { background: var(--blue-strong); border-color: #38bdf8; color: #ffffff; }
+
+    .sim-formula-box {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .sim-formula-tag {
+      font-size: 12px; font-weight: 800; color: var(--blue);
+      text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 6px;
+    }
+    .sim-formula-desc { font-size: 14px; color: var(--text); }
+    .sim-formula-math { margin: 6px 0; font-size: 15.5px; color: var(--text); }
+    .mh-extra-desc { font-size: 13px; color: var(--sub); margin-top: 6px; }
+
+    /* Modal Fullscreen */
+    .sim-modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 20000;
+      background: rgba(2, 6, 23, 0.88); align-items: center; justify-content: center; padding: 16px;
+    }
+    .sim-modal-overlay.active { display: flex; }
+    .sim-modal-content {
+      width: 100%; max-width: 1180px; height: 90vh;
+      background: #0f172a; border: 1px solid var(--border); border-radius: 14px;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .sim-modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; border-bottom: 1px solid var(--border);
+    }
+    .sim-modal-title { font-size: 15px; font-weight: 800; color: #f8fafc; display: flex; align-items: center; gap: 8px; }
+    .sim-modal-close {
+      background: #1e293b; border: 1px solid var(--border); color: #f8fafc;
+      padding: 6px 12px; border-radius: 8px; font-weight: 700; cursor: pointer;
+    }
+    .sim-modal-body { position: relative; flex: 1; background: #070d1e; overflow: hidden; }
+    .sim-modal-canvas { width: 100%; height: 100%; }
+    .sim-modal-hud-left, .sim-modal-hud-right {
+      position: absolute; bottom: 12px; z-index: 15; pointer-events: none;
+      background: rgba(15, 23, 42, 0.82); border: 1px solid var(--border);
+      padding: 6px 10px; border-radius: 8px; font-size: 12px;
+    }
+    .sim-modal-hud-left { left: 12px; }
+    .sim-modal-hud-right { right: 12px; text-align: right; }
+    .sim-modal-footer { padding: 10px 14px; border-top: 1px solid var(--border); background: #0f172a; }
+
+    @media (max-width: 992px) {
+      .mh-page { padding: 74px 12px 28px; }
+      .mh-workspace { grid-template-columns: 1fr; }
+      .mh-list-panel { max-height: 250px; }
+      .sim-stage-wrap { height: 390px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar" id="main-top-bar">
+    <div class="nav-left-wrap">
+      <button class="nav-hamburger" id="navHamburgerBtn" aria-label="Mở menu" onclick="toggleNavDrawer(true)">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <a href="index.html" class="nav-brand-logo" title="Trang chủ Vật Lý Xuân Trường">
+        <svg class="logo-atom-icon" width="46" height="24" viewBox="0 0 88 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 8 H14 L24 23 L34 8 H44 L30 28 L45 48 H35 L24 33 L13 48 H3 L18 28 Z" fill="#00f0ff"/>
+          <path d="M46 8 H82 V15 H68 V48 H58 V15 H46 Z" fill="#00f0ff"/>
+          <g transform="translate(46, 28)">
+            <circle cx="0" cy="0" r="3.2" fill="#00f0ff"/>
+            <ellipse cx="0" cy="0" rx="6.5" ry="14" stroke="#00f0ff" stroke-width="1.6" fill="none"/>
+            <ellipse cx="0" cy="0" rx="6.5" ry="14" stroke="#38bdf8" stroke-width="1.6" fill="none" transform="rotate(60)"/>
+            <ellipse cx="0" cy="0" rx="6.5" ry="14" stroke="#38bdf8" stroke-width="1.6" fill="none" transform="rotate(-60)"/>
+          </g>
+        </svg>
+        <span class="brand-glow-text">Vật Lý Xuân Trường</span>
+      </a>
+      <nav class="nav-menu-links">
+        <a href="danh-gia-nang-luc.html?v=20261124c">🎯 Test Điểm Thi Khảo Sát Quốc Gia</a>
+        <a href="baihoc.html">Khóa Học</a>
+        <a href="mo-hinh.html" class="active">Mô Hình 3D</a>
+        <a href="phong-thi-thu.html">Phòng Thi Thử</a>
+        <a href="huongdan.html">Hướng Dẫn Học</a>
+        <a href="goi-hoc.html" class="nav-item-pro">Gói Pro <span class="nav-pro-badge">50k</span></a>
+      </nav>
+    </div>
+    <div class="nav-right-wrap">
+      <div id="vlxt-nav-user-area"></div>
+      <button type="button" class="theme-toggle" onclick="toggleTheme()" title="Đổi giao diện Sáng/Tối" aria-label="Đổi giao diện Sáng/Tối">
+        <i class="fa-solid fa-circle-half-stroke"></i>
+      </button>
+    </div>
+  </header>
+
+  <div class="nav-drawer-overlay" id="navDrawerOverlay" onclick="toggleNavDrawer(false)"></div>
+  <aside class="nav-drawer" id="navDrawer" aria-hidden="true">
+    <div class="nav-drawer-head">
+      <span class="brand-glow-text">Vật Lý Xuân Trường</span>
+      <button class="nav-drawer-close" onclick="toggleNavDrawer(false)" aria-label="Đóng menu"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="nav-drawer-links">
+      <a href="index.html">🏠 Trang Chủ</a>
+      <a href="danh-gia-nang-luc.html?v=20261124c">🎯 Test Điểm Thi Khảo Sát Quốc Gia</a>
+      <a href="baihoc.html">📚 Khóa Học</a>
+      <a href="mo-hinh.html" class="active">🧊 Mô Hình 3D</a>
+      <a href="phong-thi-thu.html">📝 Phòng Thi Thử</a>
+      <a href="huongdan.html">🧭 Hướng Dẫn Học</a>
+      <a href="goi-hoc.html">💎 Gói Pro (50k)</a>
+    </div>
+  </aside>
+
+  <main class="mh-page">
+    <div class="mh-header">
+      <div class="mh-title-block">
+        <h1><i class="fa-solid fa-cubes" style="color:var(--blue)"></i> Phòng Thí Nghiệm Mô Hình 3D Vật Lý 12</h1>
+        <p>Quan sát trực quan 26 hiện tượng, định luật và quy tắc bàn tay 3D xoay 360° thuộc Khóa Chuyên đề Lý thuyết GĐ1.</p>
+      </div>
+      <div class="mh-count-pill" id="mh-total-badge">
+        <i class="fa-solid fa-layer-group"></i> <span id="mh-count-text">26 mô hình 3D</span>
+      </div>
+    </div>
+
+    <section class="mh-filter-panel" aria-label="Bộ lọc mô hình">
+      <div class="mh-filter-top">
+        <div class="mh-search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="mh-search-input" placeholder="Tìm nhanh: Định luật I, Bàn tay trái, Bàn tay phải, Boyle, Lenz, Phóng xạ...">
+          <button type="button" class="mh-search-clear" id="mh-search-clear" title="Xóa tìm kiếm"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="mh-chapter-tabs" id="mh-chapter-tabs">
+          <button type="button" class="mh-pill active" data-ch="0">Tất cả (26)</button>
+          <button type="button" class="mh-pill" data-ch="1">Chương 1: Vật lý nhiệt (6)</button>
+          <button type="button" class="mh-pill" data-ch="2">Chương 2: Khí lí tưởng (7)</button>
+          <button type="button" class="mh-pill" data-ch="3">Chương 3: Từ trường (8)</button>
+          <button type="button" class="mh-pill" data-ch="4">Chương 4: Hạt nhân (5)</button>
+        </div>
+      </div>
+      <div class="mh-topic-chips" id="mh-topic-chips">
+        <span class="mh-chip-label">Chủ đề nổi bật:</span>
+        <button type="button" class="mh-topic-chip" data-kw="bàn tay">Quy tắc bàn tay</button>
+        <button type="button" class="mh-topic-chip" data-kw="boyle|charles|gay-lussac|clapeyron|trạng thái">Định luật khí</button>
+        <button type="button" class="mh-topic-chip" data-kw="định luật i|động cơ|chuyển thể|nhiệt dung">Nhiệt động lực học</button>
+        <button type="button" class="mh-topic-chip" data-kw="lenz|faraday|xoay chiều|sóng điện từ|biến áp">Cảm ứng &amp; Sóng ĐT</button>
+        <button type="button" class="mh-topic-chip" data-kw="hạt nhân|phóng xạ|phân hạch|độ hụt khối">Hạt nhân &amp; Phóng xạ</button>
+      </div>
+    </section>
+
+    <div class="mh-workspace">
+      <aside class="mh-list-panel" id="mh-list-panel" aria-label="Danh sách 26 mô hình"></aside>
+
+      <section class="sim-sidebar-card" id="sim-sidebar-card" data-keep-formula="1">
+        <div class="sim-card-header">
+          <div class="sim-card-title-wrap">
+            <div class="sim-card-title" id="mh-stage-title">Đang tải mô hình 3D...</div>
+            <div class="sim-card-sub" id="mh-stage-sub">Chọn một hiện tượng ở danh sách bên trái để quan sát</div>
+          </div>
+          <div class="sim-header-actions">
+            <a href="baihoc.html" id="mh-lesson-link" class="mh-lesson-link">
+              <i class="fa-solid fa-book-open"></i> Học bài giảng tương ứng
+            </a>
+            <button type="button" class="sim-expand-btn" onclick="openLabModal()">
+              <i class="fa-solid fa-expand"></i> Toàn màn hình
+            </button>
+          </div>
+        </div>
+
+        <div class="sim-stage-wrap">
+          <div class="sim-canvas-box" id="sim-canvas-container"></div>
+          <div class="sim-loading-placeholder" id="sim-loading-placeholder">
+            <i class="fa-solid fa-spinner fa-spin"></i> Đang khởi tạo mô hình 3D...
+          </div>
+          <div class="sim-hud-hint">
+            <span class="sim-pulse-dot"></span>
+            <span>Kéo chuột xoay 360° · Cuộn để phóng to/thu nhỏ</span>
+          </div>
+          <div class="sim-hud-force" id="sim-hud-impact">
+            <div class="sim-hud-f-val" id="sim-hud-force">Sẵn sàng</div>
+            <div class="sim-hud-f-sub" id="sim-hud-sub"></div>
+          </div>
+          <div class="sim-hud-stats" id="sim-hud-stats">
+            <span id="sim-hud-temp" style="color:#38bdf8;font-weight:700">3D WebGL</span>
+            <span class="sim-dot">•</span>
+            <span id="sim-hud-count-wrap"><b id="sim-hud-count" style="color:#fbbf24">60 FPS</b></span>
+          </div>
+        </div>
+
+        <div class="sim-toolbar">
+          <button type="button" id="sim-btn-slow" class="sim-btn" onclick="labToggleSlowMo()">
+            <span>⏱️</span> <span id="sim-lbl-slow">Xem chậm</span>
+          </button>
+          <button type="button" id="sim-btn-temp" class="sim-btn" onclick="labToggleTemp()">
+            <span>🔥</span> <span id="sim-lbl-temp">Nhiệt T (600K)</span>
+          </button>
+          <button type="button" id="sim-btn-hero" class="sim-btn" onclick="labToggleMode()">
+            <span>🎯</span> <span id="sim-lbl-hero">Đổi chế độ</span>
+          </button>
+          <button type="button" class="sim-btn" onclick="labResetCam()">
+            <span>🔄</span> Đặt lại góc nhìn
+          </button>
+        </div>
+
+        <div class="sim-formula-box" id="sim-formula-box">
+          <div class="sim-formula-tag" id="sim-formula-tag">Bản chất vật lý cốt lõi:</div>
+          <div class="sim-formula-desc" id="sim-formula-desc"></div>
+          <div class="mh-extra-desc" id="mh-extra-desc"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="sim-modal-overlay" id="sim-modal-overlay">
+    <div class="sim-modal-content">
+      <div class="sim-modal-header">
+        <div class="sim-modal-title">
+          <i class="fa-solid fa-cube" style="color:#38bdf8"></i>
+          <span id="sim-modal-name">Mô hình 3D</span>
+        </div>
+        <button type="button" class="sim-modal-close" onclick="closeLabModal()"><i class="fa-solid fa-xmark"></i> Đóng</button>
+      </div>
+      <div class="sim-modal-body">
+        <div id="sim-modal-canvas" class="sim-modal-canvas"></div>
+        <div class="sim-modal-hud-left">
+          <div><strong id="sim-modal-hud-temp" style="color:#38bdf8">3D</strong></div>
+          <div><strong id="sim-modal-hud-count" style="color:#fbbf24">60 FPS</strong></div>
+        </div>
+        <div class="sim-modal-hud-right">
+          <div style="font-size:14px;font-weight:800;color:#fbbf24" id="sim-modal-hud-force"></div>
+          <div style="font-size:12px;color:#cbd5e1" id="sim-modal-hud-sub"></div>
+        </div>
+      </div>
+      <div class="sim-modal-footer">
+        <div class="sim-toolbar" style="border-top:none;padding:0;background:transparent">
+          <button type="button" id="sim-modal-btn-slow" class="sim-btn" onclick="labModalSlow()">⏱️ <span id="sim-modal-lbl-slow">Xem chậm</span></button>
+          <button type="button" id="sim-modal-btn-temp" class="sim-btn" onclick="labModalTemp()">🔥 <span id="sim-modal-lbl-temp">Nhiệt T</span></button>
+          <button type="button" id="sim-modal-btn-hero" class="sim-btn" onclick="labModalMode()">🎯 <span id="sim-modal-lbl-hero">Đổi chế độ</span></button>
+          <button type="button" class="sim-btn" onclick="labModalReset()">🔄 Đặt lại góc</button>
+        </div>
+        <div class="sim-formula-box" id="sim-modal-formula-box" style="margin-top:8px;border-top:1px solid rgba(148,163,184,0.2)">
+          <div class="sim-formula-tag" id="sim-modal-formula-tag">Bản chất vật lý cốt lõi:</div>
+          <div class="sim-formula-desc" id="sim-modal-formula-desc"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleNavDrawer(open) {
+      const d = document.getElementById('navDrawer');
+      const o = document.getElementById('navDrawerOverlay');
+      if (d) d.classList.toggle('open', !!open);
+      if (o) o.classList.toggle('open', !!open);
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const cur = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      html.setAttribute('data-theme', cur);
+      try { localStorage.setItem('vlxt_theme', cur); } catch (_) {}
+    }
+
+    (function initTheme() {
+      try {
+        const saved = localStorage.getItem('vlxt_theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (_) {}
+    })();
+
+    let ALL_MODELS = [];
+    let activeChapter = 0;
+    let activeTopicRegex = null;
+    let searchQuery = '';
+    let selectedModel = null;
+
+    function normalizeStr(str) {
+      return String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function getFilteredModels() {
+      const q = normalizeStr(searchQuery.trim());
+      return ALL_MODELS.filter(m => {
+        if (activeChapter > 0 && m.chapter !== activeChapter) return false;
+        const hay = normalizeStr([
+          'b' + m.lessonNum,
+          m.shortTitle,
+          m.title,
+          m.category,
+          m.description,
+          (m.tags || []).join(' ')
+        ].join(' '));
+        if (activeTopicRegex && !activeTopicRegex.test(hay)) return false;
+        if (q && !hay.includes(q)) return false;
+        return true;
+      });
+    }
+
+    function renderModelList() {
+      const panel = document.getElementById('mh-list-panel');
+      const items = getFilteredModels();
+      document.getElementById('mh-count-text').textContent = `${items.length} mô hình 3D`;
+
+      if (items.length === 0) {
+        panel.innerHTML = '<div style="padding:24px 12px;text-align:center;color:var(--sub);font-size:13px;">Không tìm thấy mô hình phù hợp. Hãy xóa từ khóa hoặc chọn Tất cả.</div>';
+        return;
+      }
+
+      const byChap = new Map();
+      items.forEach(m => {
+        const key = m.chapterName || ('Chương ' + m.chapter);
+        if (!byChap.has(key)) byChap.set(key, []);
+        byChap.get(key).push(m);
+      });
+
+      let html = '';
+      for (const [chapName, list] of byChap.entries()) {
+        html += `<div class="mh-chapter-group"><div class="mh-chapter-heading">${chapName}</div>`;
+        list.forEach(m => {
+          const isActive = selectedModel && selectedModel.id === m.id;
+          const bTag = 'B' + String(m.lessonNum).padStart(2, '0');
+          html += `
+            <button type="button" class="mh-item ${isActive ? 'active' : ''}" data-sim-id="${m.id}" onclick="selectModelById('${m.id}')">
+              <span class="mh-item-num">${bTag}</span>
+              <div class="mh-item-body">
+                <div class="mh-item-title">${m.shortTitle || m.title}</div>
+                <div class="mh-item-meta">${m.category || 'Mô hình 3D'} · ${(m.tags || []).slice(0, 2).join(' · ')}</div>
+              </div>
+            </button>`;
+        });
+        html += '</div>';
+      }
+      panel.innerHTML = html;
+    }
+
+    function applyKaTeX(el) {
+      if (!el || typeof renderMathInElement !== 'function') return;
+      try {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      } catch (_) {}
+    }
+
+    async function mountModel(cfg) {
+      if (!cfg || typeof SimRegistry === 'undefined') return;
+      selectedModel = cfg;
+      renderModelList();
+
+      // Update URL hash without reloading
+      if (window.location.hash !== `#sim/${cfg.id}`) {
+        history.replaceState(null, '', `#sim/${cfg.id}`);
+      }
+
+      function setText(id, val) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      }
+
+      setText('mh-stage-title', cfg.title);
+      setText('mh-stage-sub', `${cfg.chapterName || ''} · Bài ${cfg.lessonNum}`);
+      const lessonLink = document.getElementById('mh-lesson-link');
+      if (lessonLink) lessonLink.href = `baihoc.html#lesson/${cfg.lessonKey}`;
+
+      // Legacy HUD overlays only needed for B1-B6 and B15 (new VLXTSimBase3D models render their own legend + 2D plot)
+      const isLegacyHud = [1, 2, 3, 4, 5, 6, 15].includes(cfg.lessonNum);
+      const hudImpactEl = document.getElementById('sim-hud-impact');
+      const hudStatsEl = document.getElementById('sim-hud-stats');
+      if (hudImpactEl) hudImpactEl.style.display = isLegacyHud ? '' : 'none';
+      if (hudStatsEl) hudStatsEl.style.display = isLegacyHud ? '' : 'none';
+
+      // Update HUD defaults safely
+      setText('sim-hud-force', cfg.initialForce || 'Mô hình 3D');
+      setText('sim-hud-sub', cfg.deltaPText || '');
+      setText('sim-hud-temp', cfg.hudStat1 || '3D WebGL');
+      setText('sim-hud-count', cfg.hudStat2 || '60 FPS');
+
+      setText('sim-lbl-slow', cfg.btnSlowLabel || 'Xem chậm');
+      setText('sim-lbl-temp', cfg.btnTempLabel || 'Nhiệt T (600K)');
+      setText('sim-lbl-hero', cfg.btnHeroLabel || 'Đổi chế độ');
+
+      // Formula box
+      setText('sim-formula-tag', cfg.formulaTag || 'Bản chất vật lý cốt lõi:');
+      const fDesc = document.getElementById('sim-formula-desc');
+      if (fDesc) {
+        if (cfg.conceptText) fDesc.innerHTML = cfg.conceptText;
+        else if (cfg.formulaCore) fDesc.innerHTML = `<div class="sim-formula-math">$$${cfg.formulaCore}$$</div>`;
+        else fDesc.textContent = cfg.deltaPText || '';
+      }
+      setText('mh-extra-desc', cfg.description || '');
+      applyKaTeX(document.getElementById('sim-formula-box'));
+
+      const container = document.getElementById('sim-canvas-container');
+      const ph = document.getElementById('sim-loading-placeholder');
+      if (ph) {
+        ph.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang tải mô hình 3D...';
+        ph.style.display = 'flex';
+      }
+
+      try {
+        await SimRegistry.loadAndMount(container, cfg, {
+          onCollision: function (count, isHero) {
+            const cntEl = document.getElementById('sim-hud-count');
+            const fEl = document.getElementById('sim-hud-force');
+            if (cntEl && typeof count === 'number') cntEl.textContent = count;
+            if (fEl && isHero) fEl.textContent = `F ≈ ${(1.8 + Math.random() * 1.2).toFixed(1)} × 10⁻²¹ N`;
+          }
+        });
+        const phAfter = document.getElementById('sim-loading-placeholder');
+        if (phAfter) phAfter.style.display = 'none';
+      } catch (err) {
+        console.error('Lỗi mount mô hình:', err);
+        const phErr = document.getElementById('sim-loading-placeholder');
+        if (phErr) phErr.innerHTML = '<span style="color:#ef4444">Không thể tải mô hình 3D. Vui lòng thử lại.</span>';
+      }
+    }
+
+    window.selectModelById = function (id) {
+      const found = ALL_MODELS.find(m => m.id === id);
+      if (found) mountModel(found);
+    };
+
+    window.labToggleSlowMo = function () {
+      const inst = SimRegistry.getCurrentInstance();
+      if (inst && typeof inst.toggleSlowMo === 'function') inst.toggleSlowMo();
+    };
+    window.labToggleTemp = function () {
+      const inst = SimRegistry.getCurrentInstance();
+      if (inst && typeof inst.toggleTemp === 'function') inst.toggleTemp();
+    };
+    window.labToggleMode = function () {
+      const inst = SimRegistry.getCurrentInstance();
+      if (inst && typeof inst.toggleMode === 'function') inst.toggleMode();
+    };
+    window.labResetCam = function () {
+      const inst = SimRegistry.getCurrentInstance();
+      if (inst && typeof inst.resetCamera === 'function') inst.resetCamera();
+    };
+
+    window.openLabModal = function () {
+      if (!selectedModel) return;
+      document.getElementById('sim-modal-name').textContent = selectedModel.title;
+      document.getElementById('sim-modal-hud-force').textContent = selectedModel.initialForce || '';
+      document.getElementById('sim-modal-hud-sub').textContent = selectedModel.deltaPText || '';
+      document.getElementById('sim-modal-hud-temp').textContent = selectedModel.hudStat1 || '3D';
+      document.getElementById('sim-modal-hud-count').textContent = selectedModel.hudStat2 || '60 FPS';
+      document.getElementById('sim-modal-formula-tag').textContent = selectedModel.formulaTag || 'Bản chất vật lý cốt lõi:';
+      const md = document.getElementById('sim-modal-formula-desc');
+      md.innerHTML = selectedModel.conceptText || (selectedModel.formulaCore ? `$$${selectedModel.formulaCore}$$` : '');
+      applyKaTeX(document.getElementById('sim-modal-formula-box'));
+      SimRegistry.openModal(selectedModel);
+    };
+    window.closeLabModal = function () { SimRegistry.closeModal(); };
+    window.labModalSlow = function () { const i = SimRegistry.getModalInstance(); if (i && i.toggleSlowMo) i.toggleSlowMo(); };
+    window.labModalTemp = function () { const i = SimRegistry.getModalInstance(); if (i && i.toggleTemp) i.toggleTemp(); };
+    window.labModalMode = function () { const i = SimRegistry.getModalInstance(); if (i && i.toggleMode) i.toggleMode(); };
+    window.labModalReset = function () { const i = SimRegistry.getModalInstance(); if (i && i.resetCamera) i.resetCamera(); };
+
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof SimRegistry === 'undefined' || typeof SimRegistry.getCatalog !== 'function') {
+        document.getElementById('mh-stage-title').textContent = 'Không nạp được SimRegistry';
+        return;
+      }
+      ALL_MODELS = SimRegistry.getCatalog();
+
+      // Chapter buttons
+      document.querySelectorAll('#mh-chapter-tabs .mh-pill').forEach(btn => {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('#mh-chapter-tabs .mh-pill').forEach(b => b.classList.remove('active'));
+          this.classList.add('active');
+          activeChapter = parseInt(this.getAttribute('data-ch') || '0', 10);
+          renderModelList();
+        });
+      });
+
+      // Topic chips
+      document.querySelectorAll('#mh-topic-chips .mh-topic-chip').forEach(chip => {
+        chip.addEventListener('click', function () {
+          const wasActive = this.classList.contains('active');
+          document.querySelectorAll('#mh-topic-chips .mh-topic-chip').forEach(c => c.classList.remove('active'));
+          if (wasActive) {
+            activeTopicRegex = null;
+          } else {
+            this.classList.add('active');
+            activeTopicRegex = new RegExp(normalizeStr(this.getAttribute('data-kw')), 'i');
+          }
+          renderModelList();
+        });
+      });
+
+      // Search input
+      const sInp = document.getElementById('mh-search-input');
+      const sClr = document.getElementById('mh-search-clear');
+      sInp.addEventListener('input', function () {
+        searchQuery = this.value;
+        sClr.style.display = searchQuery ? 'block' : 'none';
+        renderModelList();
+      });
+      sClr.addEventListener('click', function () {
+        sInp.value = '';
+        searchQuery = '';
+        sClr.style.display = 'none';
+        renderModelList();
+      });
+
+      // Resolve initial model from URL hash #sim/<id> or default to B5 / B22 / B1
+      const hash = window.location.hash || '';
+      let initial = null;
+      if (hash.startsWith('#sim/')) {
+        const targetId = hash.slice(5).trim();
+        initial = ALL_MODELS.find(m => m.id === targetId || m.lessonKey === targetId);
+      }
+      if (!initial) initial = ALL_MODELS.find(m => m.lessonNum === 5) || ALL_MODELS[0];
+      renderModelList();
+      if (initial) mountModel(initial);
+    });
+  </script>
+</body>
+</html>

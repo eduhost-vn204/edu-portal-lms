@@ -1,3 +1,32 @@
+## Bàn giao gần nhất (30/11/2026 08:40) — Trọn Bộ 26 Mô Hình 3D Khóa Chuyên Đề 1 & Tab "Mô Hình 3D" (`mo-hinh.html`) (Nhánh `antigravity/20261130-mo-hinh-gd1-va-tab-mohinh`, Chờ Duyệt Merge `main`)
+- **Mục tiêu**:
+  1. Xây dựng hoàn chỉnh bộ mô hình 3D chuyên sâu phủ 100% các bài học lý thuyết của **Khóa Chuyên đề Lý thuyết GĐ1** (`26` bài học từ `B1–B6`, `B9–B15`, `B21–B28`, `B31–B35`), đồng thời **KHÔNG gắn mô hình** cho `8` bài Tổng ôn (`B7, B8, B16, B17, B29, B30, B36, B37`).
+  2. Xây dựng trang & tab mới **`Mô Hình 3D` (`mo-hinh.html`)** tổng hợp toàn bộ 26 mô hình 3D tương tác (Định luật I NĐLH, các đẳng quá trình Boyle/Charles/Gay-Lussac/Clapeyron, Quy tắc nắm bàn tay phải, Quy tắc bàn tay trái, Từ thông, Định luật Lenz & Quy tắc bàn tay phải cảm ứng, Faraday, Máy phát điện AC, Biến áp/Bếp từ Foucault, Sóng điện từ, Hạt nhân & Phóng xạ), hỗ trợ lọc theo 4 chương, chip chủ đề nổi bật, tìm kiếm tức thì, phóng to toàn màn hình và liên kết sang bài giảng `baihoc.html`.
+- **Nhánh & File đã tạo/sửa (trong worktree sạch `_worktree_mohinh_gd1`, nền `origin/main` `1189a06`)**:
+  - **Nền 3D dùng chung**: `simulations/sim-core-3d.js` (`VLXTSimBase3D`, dựng bàn tay 3D 3 quy tắc `left-flat`/`right-flat`/`right-grip`, xilanh piston, nam châm, vectơ 3D, nhãn Sprite, đồ thị 2D realtime).
+  - **19 File mô hình 3D chuyên sâu mới**:
+    - Chương 2 (Khí lí tưởng): `sim-b09-mhdhpt-khi.js`, `sim-b10-pt-trangthai.js`, `sim-b11-boyle.js`, `sim-b12-charles.js`, `sim-b13-gaylussac.js`, `sim-b14-clapeyron.js` (giữ nguyên `sim-b01..b06`, `sim-b15-apsuat.js`).
+    - Chương 3 (Từ trường): `sim-b21-tu-truong.js`, `sim-b22-luc-tu.js`, `sim-b23-tu-thong.js`, `sim-b24-cam-ung-lenz.js`, `sim-b25-faraday.js`, `sim-b26-may-phat-ac.js`, `sim-b27-ung-dung-cu.js`, `sim-b28-song-dt.js`.
+    - Chương 4 (Hạt nhân): `sim-b31-cau-tao-hn.js`, `sim-b32-nl-lien-ket.js`, `sim-b33-phan-ung-hn.js`, `sim-b34-phong-xa.js`, `sim-b35-do-thi-px.js`.
+  - **Điều phối & Giao diện**:
+    - `simulations/sim-registry.js`: Cập nhật `REGISTRY_MAP` đủ 26 bài (`enabled: true`), tắt 8 bài Tổng ôn (`enabled: false`), tự động nạp `sim-core-3d.js`, bổ sung `SimRegistry.getCatalog()`.
+    - `mo-hinh.html`: Trang Phòng Thí Nghiệm Mô Hình 3D phẳng, sắc nét, Zero AI Glow, đệm Navbar 84px/74px.
+    - `baihoc.html`: Cập nhật `sim-registry.js?v=20261130`, guard an toàn cho toolbar mô phỏng.
+    - Gắn `<a href="mo-hinh.html">Mô Hình 3D</a>` vào `<nav class="nav-menu-links">` trên `index.html`, `baihoc.html`, `huongdan.html`, `goi-hoc.html`, `hoso.html`, `danh-gia-nang-luc.html`, `danhsach-ly12.html` (và mobile drawer của `baihoc.html`, `danh-gia-nang-luc.html`).
+- **Kiểm tra đã chạy**:
+  - `node --check` trên `sim-core-3d.js`, `sim-registry.js` và toàn bộ 19 file `sim-b*.js` mới: PASS 100%.
+  - Kiểm tra ánh xạ `data/baihoc.json` GĐ1 (`34` bài): `26` bài lý thuyết có sim & đủ file trên đĩa, `8` bài Tổng ôn không có sim.
+  - AST `<script>` & thẻ đóng `</html>` trên `8` trang HTML + quét Zero AI Glow (`22` file mới/sửa) + `git diff --check`: PASS 100%.
+  - Student regression tests: `scripts/test-quiz-merge.mjs` (6/6 PASS), `scripts/test-quiz-publish.mjs` (12/12 PASS).
+  - Playwright E2E (`verify_mohinh.py`): Desktop (padTop 84px, 26 item, lọc Chương 3 = 8, tìm `"bàn tay"` = 3) + Mobile (padTop 74px) + mount & chuyển scene 21 mô hình + `baihoc.html` B22 có sim / B7 Tổng ôn không có sim: PASS 100%, 0 `pageerror` / 0 `console.error`.
+- **Điều phải giữ nguyên**:
+  - Giữ nguyên giao diện sáng chuẩn Bộ GD&ĐT của `phong-thi-thu.html` (không chỉnh sửa trang này).
+  - Giữ nguyên menu điện thoại chuyên biệt của `index.html`, `hoso.html`, `danhsach-ly12.html`.
+  - Giữ nguyên 8 bài Tổng ôn không gắn mô hình; Zero AI Glow và đệm Navbar.
+- **Việc còn lại**:
+  - Chờ Thầy xem nghiệm thu nhánh `antigravity/20261130-mo-hinh-gd1-va-tab-mohinh` trước khi merge/push `main`.
+  - Thực hiện tiếp 2 hạng mục tiếp theo trong ngày: làm lại Video hướng dẫn + Pop-up mở đầu tài khoản mới/vào web, và set up Live cho buổi trưa.
+
 ## Bàn giao gần nhất (28/11/2026 09:48) — Sửa Lỗi Con Trỏ Tên Lửa Trang Chủ Chìm Sau Hộp Báo Lỗi (`index.html`)
 - **Mục tiêu & Nguyên nhân gốc**:
   1. Trên trang chủ `index.html` (desktop `> 900px`), CSS ẩn con trỏ chuột hệ thống (`cursor: none !important`) và dùng con trỏ tên lửa `#quantum-cursor-ring` ở `z-index: 100000`. Khi `vlxt-feedback-hub.js` gắn `.vlxt-fb-fab` (`z-index: 2147483000`), `.vlxt-fb-panel` (`z-index: 2147483100`), `.vlxt-fb-toast` (`z-index: 2147483200`), nếu tài khoản PRO không kích hoạt `smart-marketing-popup.js`, `#quantum-cursor-ring` bị chìm phía sau nút và hộp **Báo lỗi · Góp ý · Zalo Thầy**, khiến người dùng không thấy con trỏ để rê và bấm.
