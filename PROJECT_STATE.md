@@ -1,3 +1,15 @@
+## Bàn giao gần nhất (30/11/2026 21:45) — Phát Hành `main`: Bàn Tay & Cẳng Tay Người Thật `SkinnedMesh` (25 Khớp Xương, MIT)
+- **Mục tiêu & Thay đổi**:
+  1. Thay thế hoàn toàn bàn tay ghép hình khối bằng mô hình lưới xương mềm **`SkinnedMesh` 25 khớp chuẩn giải phẫu** (`simulations/models/hand-right.glb` & `simulations/models/hand-left.glb`, gốc MIT từ `@webxr-input-profiles/assets@1.0`, xem `simulations/models/LICENSE.txt`) đã xử lý hình học kéo dài liền mạch vòng cổ tay thành **cẳng tay trần tự nhiên** (2.556 tam giác/tay, pháp tuyến mượt 360°).
+  2. `simulations/sim-registry.js`, `mo-hinh.html`, `baihoc.html` (`?v=20261130c`): tự động nạp sẵn `GLTFLoader.js` (`three@0.128.0`) và 2 file `.glb` vào `window.__VLXT_HAND_GLTF`.
+  3. `simulations/sim-core-3d.js`: `_cloneSkinnedHandScene()` nhân bản đúng `Skeleton` + nối phân cấp 25 khớp xương + `skinning: true` cho cả 3 tư thế quy tắc Lý 12: `'right-grip'` (`B21` Màn 3), `'left-flat'` (`B22` Màn 1), `'right-flat'` (`B24` Màn 2).
+- **Kiểm tra đã chạy sau lần sửa cuối**:
+  - `node --check` 5 file JS (`sim-core-3d.js`, `sim-registry.js`, `sim-b21`, `sim-b22`, `sim-b24`) + `</html>` + Zero AI Glow + `git diff --check`: PASS 100%.
+  - 5/5 bộ test Node LMS (`test-quiz-merge.mjs` 6/6, `test-quiz-publish.mjs` 12/12, `test_viral_growth_loop.mjs` 6/6, `test_early_access_and_telemetry.mjs` 5/5, `test_cro_funnel.mjs` 8/8): PASS 100%.
+  - Playwright E2E 360° (`verify_hands_3d.py` → `SKINNED_HAND_360_OK`) & Ch3 regression (`verify_phet_ch3.py` → `VLXT_3D_LAB_STUDIO_E2E_OK`), đã kiểm tra trực quan 6 góc ảnh (`realhand_b21_front.png`, `realhand_b21_back.png`, `realhand_b21_down.png`, `realhand_b22_left_palm.png`, `realhand_b22_left_back.png`, `realhand_b24_right_palm.png`): `0` lỗi console/pageerror.
+- **Điều phải giữ nguyên & Rollback Tag**:
+  - Tag rollback trước khi đẩy bản `SkinnedMesh`: `rollback-before-skinned-hands-20261130` (tại `87c6dc7`).
+
 ## Bàn giao gần nhất (30/11/2026 18:35) — Phát Hành `main`: Bàn Tay Trái/Phải 3D Giải Phẫu Thật + Bộ Mô Hình "VLXT 3D Lab Studio" & Tab "1000 Vì Sao"
 - **Mục tiêu & Thay đổi mới trước khi đẩy `main`**:
   1. **Dựng lại bàn tay người 3D giải phẫu thật (`create3DHand` trong `simulations/sim-core-3d.js`)**:

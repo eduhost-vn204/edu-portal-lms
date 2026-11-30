@@ -677,13 +677,31 @@
       if (typeof THREE !== 'undefined' && typeof THREE.OrbitControls === 'undefined') {
         subTasks.push(loadScript("https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"));
       }
+      if (typeof THREE !== 'undefined' && typeof THREE.GLTFLoader === 'undefined') {
+        subTasks.push(loadScript("https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"));
+      }
       if (typeof gsap === 'undefined') {
         subTasks.push(loadScript("https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"));
       }
       if (typeof window.VLXTSimBase3D === 'undefined') {
-        subTasks.push(loadScript("simulations/sim-core-3d.js?v=20261130b"));
+        subTasks.push(loadScript("simulations/sim-core-3d.js?v=20261130c"));
       }
       return Promise.all(subTasks);
+    }).then(() => {
+      if (typeof THREE !== 'undefined' && typeof THREE.GLTFLoader !== 'undefined' && !window.__VLXT_HAND_GLTF) {
+        const loader = new THREE.GLTFLoader();
+        const loadGlb = (url) => new Promise((resolve) => {
+          loader.load(url, (gltf) => resolve(gltf.scene), undefined, () => resolve(null));
+        });
+        return Promise.all([
+          loadGlb("simulations/models/hand-left.glb?v=20261130c"),
+          loadGlb("simulations/models/hand-right.glb?v=20261130c")
+        ]).then(([leftScene, rightScene]) => {
+          if (leftScene || rightScene) {
+            window.__VLXT_HAND_GLTF = { left: leftScene, right: rightScene };
+          }
+        });
+      }
     });
 
     return libsLoadingPromise;
@@ -716,7 +734,7 @@
       await ensureLibraries();
 
       if (config.scriptUrl) {
-        const verUrl = config.scriptUrl.includes('?') ? config.scriptUrl : `${config.scriptUrl}?v=20261130b`;
+        const verUrl = config.scriptUrl.includes('?') ? config.scriptUrl : `${config.scriptUrl}?v=20261130c`;
         await loadScript(verUrl);
       }
 
@@ -764,7 +782,7 @@
 
       await ensureLibraries();
       if (config.scriptUrl) {
-        const verUrl = config.scriptUrl.includes('?') ? config.scriptUrl : `${config.scriptUrl}?v=20261130b`;
+        const verUrl = config.scriptUrl.includes('?') ? config.scriptUrl : `${config.scriptUrl}?v=20261130c`;
         await loadScript(verUrl);
       }
 
