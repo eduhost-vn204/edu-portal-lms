@@ -1,10 +1,9 @@
 /**
- * MÔ HÌNH 3D BÀI 24: HIỆN TƯỢNG CẢM ỨNG ĐIỆN TỪ – ĐỊNH LUẬT LENZ & QUY TẮC BÀN TAY PHẢI
+ * MÔ HÌNH PHET-3D BÀI 24: CẢM ỨNG ĐIỆN TỪ – ĐỊNH LUẬT LENZ & QUY TẮC BÀN TAY PHẢI
  * Mã bài: Be44c36de0605
- * 3 Cảnh:
- *   1. Nam châm đưa vào/ra ống dây + Điện kế + Từ trường cảm ứng Bc
- *   2. Quy tắc bàn tay phải 3D (Thanh dẫn trượt vận tốc v trong từ trường B -> chiều Ic)
- *   3. 4 Kịch bản kinh điển Định luật Lenz (N lại gần/ra xa, S lại gần/ra xa)
+ * Chuẩn tương tác PhET Colorado trên không gian 3D:
+ *   1. Cuộn dây cảm ứng & Định luật Lenz (Kéo thả nam châm xuyên qua cuộn đồng, Bóng đèn / Điện kế G, Electron chạy theo dΦ/dt, Vectơ B0 & Bc)
+ *   2. Thanh dẫn trượt cắt đường sức & Quy tắc bàn tay phải 3D (Kéo thanh dẫn trực tiếp sang trái/phải)
  */
 (function (root, factory) {
   if (typeof define === 'function' && define.amd) define([], factory);
@@ -15,232 +14,308 @@
 
   class SimB24CamUngLenz extends window.VLXTSimBase3D {
     constructor(container, options = {}) {
-      super(container, Object.assign({ autoInit: false }, options));
-      this.magnetAction = 'pushN'; // 'pushN' | 'pullN' | 'pushS' | 'pullS' | 'stop'
-      this.magnetX = 2.5;
-      this.targetMagnetX = 2.5;
-      this.lenzScenario = 1; // 1..4
-      this.vDir = -1; // -1 (-X) | +1 (+X)
-      this.bDir = -1; // -1 (-Y) | +1 (+Y)
-      this.s1Magnet = null;
-      this.s1Needle = null;
-      this.s1BcArrow = null;
-      this.s1CoilMat = null;
-      this.rightHand = null;
-      this.s2Rod = null;
-      this.s2VArrow = null;
-      this.s2IcArrow = null;
-      this.s2BArrows = [];
-      this.s3Magnet = null;
-      this.s3BcArrow = null;
-      this.s3B0Arrow = null;
+      super(container, Object.assign({ autoInit: false, usePhetUI: true }, options));
+      // Màn 1
+      this.indicator = 'bulb'; // 'bulb' | 'meter'
+      this.turns = 4;          // 2..6
+      this.areaPct = 85;       // 50..100
+      this.showLenzVectors = true;
+      this.showFieldLines = true;
+      this.flipped = false;
+      this.autoOscillate = false;
+      this.prevPhi = null;
+      this.smoothEmf = 0;
+
+      // Màn 2
+      this.s2BDir = -1; // -1 (-Y) | +1 (+Y)
+      this.s2AutoSlide = true;
+      this.s2ShowHand = true;
+      this.s2PrevX = 0;
+      this.s2SmoothEmf = 0;
+
       this.init();
     }
 
     getSceneConfigs() {
       return [
-        { id: 'lenz-coil', label: '1. Thí nghiệm Định luật Lenz', cameraPos: [0, 2.4, 7.2], cameraTarget: [0, 0, 0] },
-        { id: 'right-flat', label: '2. Quy tắc bàn tay phải', cameraPos: [2.8, 2.6, 5.8], cameraTarget: [0, 0, 0] },
-        { id: '4-cases', label: '3. 4 Kịch bản chống biến thiên', cameraPos: [0, 2.2, 7.2], cameraTarget: [0, 0, 0] }
+        { id: 'pickup-lenz', label: '💡 Cuộn dây cảm ứng & Định luật Lenz', cameraPos: [0.85, 0.45, 8.2], cameraTarget: [0.85, 0.15, 0] },
+        { id: 'sliding-rod', label: '✋ Thanh dẫn trượt & Bàn tay phải', cameraPos: [1.1, 2.4, 6.8], cameraTarget: [0.6, 0.1, 0] }
       ];
     }
 
     buildScenes() {
-      // ── Scene 1: Ống dây + Nam châm + Điện kế ──
+      // ── MÀN 1: PICKUP COIL + ĐỊNH LUẬT LENZ ──
       const g1 = this.sceneGroups[0];
-      const coilGroup = new THREE.Group();
-      coilGroup.position.x = -1.2;
-      this.s1CoilMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.6, roughness: 0.3 });
-      for (let i = -4; i <= 4; i++) {
-        const c = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.045, 12, 30), this.s1CoilMat);
-        c.rotation.y = Math.PI / 2;
-        c.position.x = i * 0.22;
-        coilGroup.add(c);
-      }
-      g1.add(coilGroup);
 
-      // Điện kế bên trái ống dây
-      const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.14, 24), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
-      dial.rotation.x = Math.PI / 2;
-      dial.position.set(-2.9, 0.8, 0);
-      this.s1Needle = new THREE.Group();
-      this.s1Needle.position.set(-2.9, 0.8, 0.09);
-      const ndl = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.42, 0.03), new THREE.MeshBasicMaterial({ color: 0xdc2626 }));
-      ndl.position.y = 0.14;
-      this.s1Needle.add(ndl);
-      g1.add(dial, this.s1Needle);
+      this.s1CoilRig = new THREE.Group();
+      this.s1CoilRig.position.set(-1.35, -0.25, 0);
+      g1.add(this.s1CoilRig);
+      this.rebuildS1Coil();
 
-      this.s1Magnet = this.createBarMagnet(2.0, 0.55, 0.55);
-      this.s1Magnet.position.x = 2.4;
+      // Bóng đèn & Điện kế gắn phía trên cuộn dây
+      this.s1Bulb = this.createIncandescentBulb3D();
+      this.s1Bulb.position.set(-1.35, 1.85, 0);
+      this.s1Meter = this.createAnalogVoltmeter3D('Điện kế G');
+      this.s1Meter.position.set(-1.35, 1.85, 0);
+      this.s1Meter.visible = false;
+      g1.add(this.s1Bulb, this.s1Meter);
+
+      // Dây nối mạch từ cuộn dây lên đèn/điện kế
+      const leadMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.7, roughness: 0.3 });
+      const l1 = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.1, 10), leadMat);
+      l1.position.set(-1.75, 1.05, 0);
+      const l2 = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.1, 10), leadMat);
+      l2.position.set(-0.95, 1.05, 0);
+      g1.add(l1, l2);
+
+      // Thanh nam châm kéo thả tự do xuyên qua cuộn dây
+      this.s1Magnet = this.createPhetBarMagnet(2.2, 0.58, 0.52);
+      this.s1Magnet.position.set(1.35, -0.25, 0);
+
+      // Vòng đường sức từ gắn cùng nam châm
+      this.s1FieldLinesGroup = new THREE.Group();
+      const lineMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.52 });
+      [-1, 1].forEach(side => {
+        [0.65, 1.25].forEach(h => {
+          const pts = [];
+          for (let i = 0; i <= 32; i++) {
+            const a = (i / 32) * Math.PI;
+            pts.push(new THREE.Vector3(1.1 * Math.cos(a) * (1 + h * 0.25), side * (Math.sin(a) * h + 0.16), 0));
+          }
+          this.s1FieldLinesGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lineMat));
+        });
+      });
+      this.s1Magnet.add(this.s1FieldLinesGroup);
       g1.add(this.s1Magnet);
 
-      this.s1BcArrow = this.createArrow3D(new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1.2, 1.1, 0), 1.35, 0x10b981, 'Bc (Cảm ứng)', 0.04);
-      this.s1BcArrow.visible = false;
-      g1.add(this.s1BcArrow);
+      this.registerDraggable(this.s1Magnet, {
+        bounds: { minX: -3.8, maxX: 2.3, minY: -2.0, maxY: 1.8, minZ: 0, maxZ: 0 },
+        onDragStart: () => { this.autoOscillate = false; }
+      });
 
-      // ── Scene 2: Quy tắc bàn tay phải (Thanh dẫn chuyển động cắt đường sức) ──
+      // Mũi tên B0 (từ trường nam châm) và Bc (từ trường cảm ứng chống lại ΔΦ)
+      this.s1B0Arrow = this.createArrow3D(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(-1.35, -1.45, 0), 1.4, 0xfbbf24, 'B₀ (Nam châm)', 0.035);
+      this.s1BcArrow = this.createArrow3D(new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1.35, -2.05, 0), 1.4, 0x10b981, 'Bc (Cảm ứng)', 0.035);
+      g1.add(this.s1B0Arrow, this.s1BcArrow);
+
+      // ── MÀN 2: THANH DẪN TRƯỢT & BÀN TAY PHẢI 3D ──
       const g2 = this.sceneGroups[1];
-      // Hai thanh ray song song dọc trục X
-      const railMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.65 });
-      const rail1 = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.08, 0.08), railMat); rail1.position.z = 1.25;
-      const rail2 = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.08, 0.08), railMat); rail2.position.z = -1.25;
-      g2.add(rail1, rail2);
+      const railMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.68, roughness: 0.3 });
+      const r1 = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.09, 0.09), railMat); r1.position.set(-0.2, 0, 1.25);
+      const r2 = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.09, 0.09), railMat); r2.position.set(-0.2, 0, -1.25);
+      const rEnd = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 2.58), railMat); rEnd.position.set(-2.7, 0, 0);
+      g2.add(r1, r2, rEnd);
 
-      // Đường sức B thẳng đứng
-      [-1.1, 0, 1.1].forEach(x => {
-        const a = this.createArrow3D(new THREE.Vector3(0, -1, 0), new THREE.Vector3(x, 1.5, -0.4), 2.8, 0x38bdf8, x === 0 ? 'B' : null, 0.025);
+      this.s2Meter = this.createAnalogVoltmeter3D('Điện kế G');
+      this.s2Meter.position.set(-2.7, 0.95, 0);
+      this.s2Bulb = this.createIncandescentBulb3D();
+      this.s2Bulb.position.set(-2.7, -0.85, 0);
+      g2.add(this.s2Meter, this.s2Bulb);
+
+      this.s2BArrows = [];
+      [-1.4, -0.2, 1.0].forEach(x => {
+        const a = this.createArrow3D(new THREE.Vector3(0, -1, 0), new THREE.Vector3(x, 1.55, -0.45), 2.8, 0x38bdf8, x === -0.2 ? 'B' : null, 0.025);
         g2.add(a);
         this.s2BArrows.push(a);
       });
 
       this.s2Rod = new THREE.Group();
+      this.s2Rod.position.set(0.3, 0, 0);
       const rodMesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.08, 0.08, 2.7, 16),
-        new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.65 })
+        new THREE.CylinderGeometry(0.09, 0.09, 2.8, 16),
+        new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.72, roughness: 0.25 })
       );
       rodMesh.rotation.x = Math.PI / 2;
       this.s2Rod.add(rodMesh);
 
-      this.rightHand = this.create3DHand('right-flat');
-      this.rightHand.position.set(0, 0.05, 0);
-      this.s2Rod.add(this.rightHand);
+      this.s2Hand = this.create3DHand('right-flat');
+      this.s2Hand.position.set(0, 0.05, 0);
+      this.s2Rod.add(this.s2Hand);
 
-      this.s2VArrow = this.createArrow3D(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(-0.4, 0, -0.05), 1.4, 0x10b981, 'v (Ngón cái)', 0.04);
-      this.s2IcArrow = this.createArrow3D(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0.16, 0.4), 1.45, 0xfbbf24, 'Ic (4 ngón)', 0.04);
+      this.s2VArrow = this.createArrow3D(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(-0.45, 0, -0.05), 1.35, 0x10b981, 'v (Ngón cái)', 0.038);
+      this.s2IcArrow = this.createArrow3D(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0.16, 0.4), 1.4, 0xfbbf24, 'Ic (4 ngón)', 0.038);
       this.s2Rod.add(this.s2VArrow, this.s2IcArrow);
       g2.add(this.s2Rod);
-      this.syncRightHand();
 
-      // ── Scene 3: 4 Kịch bản Lenz ──
-      const g3 = this.sceneGroups[2];
-      for (let i = -4; i <= 4; i++) {
-        const c = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.045, 12, 30), new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.6 }));
-        c.rotation.y = Math.PI / 2;
-        c.position.x = -1.2 + i * 0.22;
-        g3.add(c);
-      }
-      this.s3Magnet = this.createBarMagnet(2.0, 0.55, 0.55);
-      this.s3Magnet.position.x = 1.6;
-      g3.add(this.s3Magnet);
-
-      this.s3B0Arrow = this.createArrow3D(new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1.2, 0.95, 0), 1.3, 0x38bdf8, 'B₀ (Ban đầu)', 0.036);
-      this.s3BcArrow = this.createArrow3D(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(-1.2, -0.95, 0), 1.3, 0x10b981, 'Bc (Cảm ứng)', 0.036);
-      g3.add(this.s3B0Arrow, this.s3BcArrow);
-      this.applyLenzScenario(1);
-    }
-
-    syncRightHand() {
-      // v x B = Ic: v = (vDir, 0, 0), B = (0, bDir, 0) => v x B = (0, 0, vDir * bDir)
-      const icDir = this.vDir * this.bDir;
-      this.s2BArrows.forEach(a => {
-        a.position.y = this.bDir < 0 ? 1.5 : -1.3;
-        a._setVector(new THREE.Vector3(0, this.bDir, 0), 2.8);
+      this.registerDraggable(this.s2Rod, {
+        bounds: { minX: -1.8, maxX: 2.0, minY: 0, maxY: 0, minZ: 0, maxZ: 0 },
+        onDragStart: () => { this.s2AutoSlide = false; }
       });
+      this.syncS2Hand(1);
+    }
 
-      this.rightHand.rotation.set(0, 0, 0);
-      if (this.bDir < 0 && this.vDir < 0) this.rightHand.rotation.set(0, 0, 0);
-      else if (this.bDir < 0 && this.vDir > 0) this.rightHand.rotation.set(0, Math.PI, 0);
-      else if (this.bDir > 0 && this.vDir > 0) this.rightHand.rotation.set(0, 0, Math.PI);
-      else this.rightHand.rotation.set(Math.PI, 0, 0);
+    rebuildS1Coil() {
+      if (!this.s1CoilRig) return;
+      while (this.s1CoilRig.children.length) this.s1CoilRig.remove(this.s1CoilRig.children[0]);
+      const rad = 0.78 * (this.areaPct / 100);
+      this.s1Coil = this.createCopperCoil3D({ radius: rad, turns: this.turns, pitch: 0.24, wireRadius: 0.052 });
+      this.s1CoilRig.add(this.s1Coil);
+    }
 
-      this.s2VArrow.position.set(this.vDir * 0.45, 0, -0.05);
-      this.s2VArrow._setVector(new THREE.Vector3(this.vDir, 0, 0), 1.4);
+    evalS1Flux() {
+      const mDir = new THREE.Vector3(this.flipped ? -1 : 1, 0, 0);
+      const cPos = this.s1CoilRig.position;
+      const rad = 0.78 * (this.areaPct / 100);
+      const bCenter = this.evalDipoleField(cPos, this.s1Magnet.position, mDir, 1.1, 0.30, 0.26, 1.0);
+      return bCenter.x * this.turns * (rad * rad);
+    }
+
+    syncS2Hand(vDir) {
+      const bDir = this.s2BDir;
+      const icDir = vDir * bDir;
+      this.s2BArrows.forEach(a => {
+        a.position.y = bDir < 0 ? 1.55 : -1.25;
+        a._setVector(new THREE.Vector3(0, bDir, 0), 2.8);
+      });
+      this.s2Hand.visible = this.s2ShowHand;
+      this.s2Hand.rotation.set(0, 0, 0);
+      if (bDir < 0 && vDir < 0) this.s2Hand.rotation.set(0, 0, 0);
+      else if (bDir < 0 && vDir > 0) this.s2Hand.rotation.set(0, Math.PI, 0);
+      else if (bDir > 0 && vDir > 0) this.s2Hand.rotation.set(0, 0, Math.PI);
+      else this.s2Hand.rotation.set(Math.PI, 0, 0);
+
+      this.s2VArrow.position.set(vDir * 0.45, 0, -0.05);
+      this.s2VArrow._setVector(new THREE.Vector3(vDir, 0, 0), 1.35);
       this.s2IcArrow.position.set(0, 0.16, icDir * 0.4);
-      this.s2IcArrow._setVector(new THREE.Vector3(0, 0, icDir), 1.45);
+      this.s2IcArrow._setVector(new THREE.Vector3(0, 0, icDir), 1.4);
     }
 
-    applyLenzScenario(n) {
-      this.lenzScenario = n;
-      // Quy ước thanh nam châm: bên phải là N, bên trái là S khi rotation.y = 0.
-      // Đưa cực N hướng về ống dây (bên trái): cần rotation.y = Math.PI
-      const isNorthFacing = (n === 1 || n === 2);
-      const isApproaching = (n === 1 || n === 3);
-      this.s3Magnet.rotation.y = isNorthFacing ? Math.PI : 0;
-      this.s3Magnet.position.x = isApproaching ? 1.4 : 2.5;
-      // Nếu cực N hướng ống dây -> B0 hướng sang trái (-1)
-      const b0Dir = isNorthFacing ? -1 : 1;
-      // Nếu lại gần (Φ tăng) -> Bc ngược chiều B0; nếu ra xa (Φ giảm) -> Bc cùng chiều B0
-      const bcDir = isApproaching ? -b0Dir : b0Dir;
-      this.s3B0Arrow._setVector(new THREE.Vector3(b0Dir, 0, 0), 1.3);
-      this.s3BcArrow._setVector(new THREE.Vector3(bcDir, 0, 0), 1.3);
-    }
-
-    renderControls(box) {
-      const r = this.makeRow(6);
+    renderControls(dock) {
       if (this.currentSceneIdx === 0) {
-        r.appendChild(this.makeButton('⬅ Đưa nam châm lại gần', () => {
-          this.magnetAction = 'pushN'; this.targetMagnetX = 0.7; this.refreshControls(); this.updateLegend();
-        }, this.magnetAction === 'pushN', '#059669'));
-        r.appendChild(this.makeButton('➡ Kéo nam châm ra xa', () => {
-          this.magnetAction = 'pullN'; this.targetMagnetX = 3.0; this.refreshControls(); this.updateLegend();
-        }, this.magnetAction === 'pullN', '#0284c7'));
-        r.appendChild(this.makeButton('⏹ Giữ đứng yên', () => {
-          this.magnetAction = 'stop'; this.targetMagnetX = this.s1Magnet.position.x; this.refreshControls(); this.updateLegend();
-        }, this.magnetAction === 'stop'));
-      } else if (this.currentSceneIdx === 1) {
-        r.appendChild(this.makeButton(`🔁 Đảo chiều v (${this.vDir < 0 ? 'Sang Trái' : 'Sang Phải'})`, () => {
-          this.vDir *= -1; this.syncRightHand(); this.refreshControls(); this.updateLegend();
-        }, true));
-        r.appendChild(this.makeButton(`🧲 Đảo chiều B (${this.bDir < 0 ? 'Hướng xuống' : 'Hướng lên'})`, () => {
-          this.bDir *= -1; this.syncRightHand(); this.refreshControls(); this.updateLegend();
-        }, false, '#059669'));
+        const c1 = this.makePhetCard('Chỉ báo & Cuộn dây');
+        c1.appendChild(this.makePhetActionBtn(
+          this.indicator === 'bulb' ? '💡 Đang dùng: Bóng đèn (Đổi Điện kế)' : '📟 Đang dùng: Điện kế (Đổi Đèn)',
+          () => {
+            this.indicator = this.indicator === 'bulb' ? 'meter' : 'bulb';
+            this.s1Bulb.visible = (this.indicator === 'bulb');
+            this.s1Meter.visible = (this.indicator === 'meter');
+            this.refreshControls();
+          }
+        ));
+        c1.appendChild(this.makePhetStepperSlider('Số vòng dây', 2, 6, 1, this.turns, ' vòng', (v) => {
+          this.turns = v; this.rebuildS1Coil(); this.prevPhi = null;
+        }));
+        c1.appendChild(this.makePhetStepperSlider('Diện tích vòng', 50, 100, 10, this.areaPct, '%', (v) => {
+          this.areaPct = v; this.rebuildS1Coil(); this.prevPhi = null;
+        }));
+        dock.appendChild(c1);
+
+        const c2 = this.makePhetCard('Nam châm & Định luật Lenz');
+        c2.appendChild(this.makePhetCheckbox('Hiện vectơ B₀ & Bc (Lenz)', this.showLenzVectors, (chk) => {
+          this.showLenzVectors = chk;
+        }));
+        c2.appendChild(this.makePhetCheckbox('Đường sức từ', this.showFieldLines, (chk) => {
+          this.showFieldLines = chk;
+          this.s1FieldLinesGroup.visible = chk;
+        }));
+        c2.appendChild(this.makePhetActionBtn('🔁 Đảo cực nam châm (N ↔ S)', () => {
+          this.flipped = !this.flipped;
+          this.s1Magnet.setFlipped(this.flipped);
+          this.prevPhi = null;
+        }));
+        c2.appendChild(this.makePhetActionBtn(
+          this.autoOscillate ? '⏸ Dừng kéo tự động' : '▶ Tự động đẩy qua/lại',
+          () => { this.autoOscillate = !this.autoOscillate; this.refreshControls(); },
+          this.autoOscillate ? '#fde68a' : '#dbeafe'
+        ));
+        dock.appendChild(c2);
       } else {
-        const labels = [
-          '1. Đưa N lại gần',
-          '2. Kéo N ra xa',
-          '3. Đưa S lại gần',
-          '4. Kéo S ra xa'
-        ];
-        labels.forEach((lbl, idx) => {
-          r.appendChild(this.makeButton(lbl, () => {
-            this.applyLenzScenario(idx + 1); this.refreshControls(); this.updateLegend();
-          }, this.lenzScenario === idx + 1));
-        });
+        const c1 = this.makePhetCard('Thanh dẫn & Từ trường B');
+        c1.appendChild(this.makePhetActionBtn(
+          this.s2BDir < 0 ? '🧲 Từ trường B hướng XUỐNG (Đổi)' : '🧲 Từ trường B hướng LÊN (Đổi)',
+          () => { this.s2BDir *= -1; this.syncS2Hand(1); this.refreshControls(); }
+        ));
+        c1.appendChild(this.makePhetCheckbox('Hiện bàn tay phải 3D', this.s2ShowHand, (chk) => {
+          this.s2ShowHand = chk; this.s2Hand.visible = chk;
+        }));
+        c1.appendChild(this.makePhetActionBtn(
+          this.s2AutoSlide ? '⏸ Dừng trượt (Kéo bằng tay)' : '▶ Tự động trượt qua lại',
+          () => { this.s2AutoSlide = !this.s2AutoSlide; this.refreshControls(); }
+        ));
+        dock.appendChild(c1);
       }
-      box.appendChild(r);
       this.hidePlot();
+    }
+
+    onResetAll() {
+      if (this.currentSceneIdx === 0) {
+        this.indicator = 'bulb'; this.turns = 4; this.areaPct = 85;
+        this.showLenzVectors = true; this.showFieldLines = true;
+        this.flipped = false; this.autoOscillate = false; this.prevPhi = null;
+        this.s1Magnet.position.set(1.35, -0.25, 0);
+        this.s1Magnet.setFlipped(false);
+        this.s1FieldLinesGroup.visible = true;
+        this.s1Bulb.visible = true; this.s1Meter.visible = false;
+        this.rebuildS1Coil();
+      } else {
+        this.s2BDir = -1; this.s2AutoSlide = true; this.s2ShowHand = true;
+        this.s2Rod.position.set(0.3, 0, 0);
+        this.syncS2Hand(1);
+      }
+      this.resetCamera();
+      this.refreshControls();
+      this.updateLegend();
     }
 
     getLegendHtml() {
       if (this.currentSceneIdx === 0) {
-        return `<strong style="color:#10b981">HIỆN TƯỢNG CẢM ỨNG ĐIỆN TỪ</strong>
-          <div>• Khi từ thông qua mạch biến thiên → sinh ra dòng điện cảm ứng</div>
-          <div>• Giữ nam châm đứng yên → ΔΦ = 0 → kim điện kế chỉ <b>0</b></div>`;
+        const active = Math.abs(this.smoothEmf) > 0.08;
+        const status = active
+          ? '<span style="color:#34d399;font-weight:700">Φ đang biến thiên → Sinh dòng cảm ứng!</span>'
+          : '<span style="color:#94a3b8">Nam châm đứng yên → ΔΦ = 0 → Không có dòng</span>';
+        return `<strong style="color:#10b981">ĐỊNH LUẬT LENZ (Kéo nam châm xuyên cuộn đồng)</strong>
+          <div>• ${status}</div>
+          <div>• Dòng cảm ứng i_c sinh ra B_c <b>chống lại sự biến thiên ΔΦ</b></div>`;
       }
-      if (this.currentSceneIdx === 1) {
-        const icTxt = (this.vDir * this.bDir) > 0 ? 'Ra ngoài (+z)' : 'Vào trong (-z)';
-        return `<strong style="color:#fbbf24">QUY TẮC BÀN TAY PHẢI</strong>
-          <div>• Đặt bàn tay phải hứng <b>B vào lòng bàn tay</b></div>
-          <div>• <b>Ngón cái:</b> chiều chuyển động v | <b>4 ngón:</b> chiều Ic (<b>${icTxt}</b>)</div>`;
-      }
-      const isApp = (this.lenzScenario === 1 || this.lenzScenario === 3);
-      return `<strong style="color:#10b981">ĐỊNH LUẬT LENZ</strong>
-        <div>• ${isApp ? 'Đưa lại gần → Φ TĂNG → <b>Bc ngược chiều B₀</b> (đẩy chống lại)' : 'Kéo ra xa → Φ GIẢM → <b>Bc cùng chiều B₀</b> (kéo giữ lại)'}</div>`;
+      return `<strong style="color:#fbbf24">QUY TẮC BÀN TAY PHẢI (Thanh dẫn trượt)</strong>
+        <div>• Kéo trực tiếp thanh đồng sang trái/phải hoặc chạy tự động</div>
+        <div>• B hứng vào lòng bàn tay · Ngón cái chỉ v · 4 ngón chỉ I_c</div>`;
     }
 
     update(dt) {
-      if (this.currentSceneIdx === 0 && this.s1Magnet) {
-        this.s1Magnet.rotation.y = Math.PI; // Cực N quay vào ống dây
-        const dx = this.targetMagnetX - this.s1Magnet.position.x;
-        this.s1Magnet.position.x += dx * 0.08;
-        const speed = Math.abs(dx);
-        const moving = speed > 0.04;
-        this.s1BcArrow.visible = moving;
-        if (moving) {
-          const pushIn = dx < 0;
-          this.s1BcArrow._setVector(new THREE.Vector3(pushIn ? 1 : -1, 0, 0), 1.35);
-          this.s1Needle.rotation.z = (pushIn ? -1 : 1) * Math.min(0.95, speed * 0.65);
-          this.s1CoilMat.color.setHex(0xfbbf24);
-        } else {
-          this.s1Needle.rotation.z *= 0.85;
-          this.s1CoilMat.color.setHex(0xf59e0b);
+      if (this.currentSceneIdx === 0) {
+        if (this.autoOscillate && !this.isPaused) {
+          this.s1Magnet.position.x = -0.15 + Math.sin(this.time * 2.2) * 2.15;
         }
-      } else if (this.currentSceneIdx === 1 && this.s2Rod && !this.isPaused) {
-        this.s2Rod.position.x = Math.sin(this.time * 1.4) * 0.45 * (-this.vDir);
-      } else if (this.currentSceneIdx === 2 && this.s3Magnet && !this.isPaused) {
-        const isApp = (this.lenzScenario === 1 || this.lenzScenario === 3);
-        const base = isApp ? 1.5 : 2.3;
-        this.s3Magnet.position.x = base + Math.sin(this.time * 2.2) * (isApp ? -0.25 : 0.25);
+        const phiNow = this.evalS1Flux();
+        let rawEmf = 0;
+        if (this.prevPhi !== null && dt > 0) {
+          rawEmf = -(phiNow - this.prevPhi) / dt;
+        }
+        this.prevPhi = phiNow;
+        this.smoothEmf += (rawEmf * 0.045 - this.smoothEmf) * 0.28;
+
+        this.s1Bulb.setBrightness(Math.abs(this.smoothEmf));
+        this.s1Meter.setVoltage(this.smoothEmf);
+        this.s1Coil.stepElectrons(dt, this.smoothEmf * 0.45);
+
+        const moving = Math.abs(this.smoothEmf) > 0.06;
+        this.s1B0Arrow.visible = this.showLenzVectors;
+        this.s1BcArrow.visible = this.showLenzVectors && moving;
+        if (this.showLenzVectors) {
+          const b0Dir = this.flipped ? -1 : 1;
+          this.s1B0Arrow._setVector(new THREE.Vector3(b0Dir, 0, 0), 1.4);
+          if (moving) {
+            // Nếu dPhi cùng dấu với b0 (từ thông tăng) => Bc chống tăng (ngược b0)
+            const phiAbsIncreasing = (rawEmf * b0Dir) < 0;
+            const bcDir = phiAbsIncreasing ? -b0Dir : b0Dir;
+            this.s1BcArrow._setVector(new THREE.Vector3(bcDir, 0, 0), 1.4);
+          }
+        }
+        this.updateLegend();
+      } else {
+        if (this.s2AutoSlide && !this.isPaused) {
+          this.s2Rod.position.x = Math.sin(this.time * 1.8) * 1.45;
+        }
+        const vx = dt > 0 ? (this.s2Rod.position.x - this.s2PrevX) / dt : 0;
+        this.s2PrevX = this.s2Rod.position.x;
+        this.s2SmoothEmf += (vx * 0.38 - this.s2SmoothEmf) * 0.25;
+
+        this.s2Meter.setVoltage(this.s2SmoothEmf * this.s2BDir);
+        this.s2Bulb.setBrightness(Math.abs(this.s2SmoothEmf));
+        if (Math.abs(vx) > 0.05) {
+          this.syncS2Hand(vx >= 0 ? 1 : -1);
+        }
       }
     }
   }

@@ -1,3 +1,18 @@
+## Bàn giao gần nhất (30/11/2026 16:58) — Cụm Mẫu Chuẩn "PhET-3D Studio" Chương 3 (`B21, B24, B25, B26`) (Nhánh `antigravity/20261130-phet-3d-ch3-benchmark`, Chờ Thầy Duyệt)
+- **Mục tiêu**:
+  1. Nâng cấp `simulations/sim-core-3d.js` lên **PhET-3D Studio Engine** (giữ nguyên tương thích 100% cho các bài cũ): bổ sung kéo-thả đạo cụ 3D trực tiếp (`THREE.Raycaster` + `THREE.Plane`), giải toán trường từ lưỡng cực & ống dây thực, đạo cụ 3D chi tiết chuẩn PhET (`createPhetBarMagnet` có `Xem bên trong` 12 miền từ, `createBFieldNeedleGrid` đổi độ sáng theo $|\vec{B}|$, `createPhetCompass3D`, `createPhetFieldMeter3D` đo `B/Bx/By/θ`, `createCopperCoil3D` kèm hạt electron chạy xoắn ốc, `createIncandescentBulb3D` tỏa 16 tia sáng, `createAnalogVoltmeter3D`) và bảng điều khiển PhET bên phải + nút Reset cam.
+  2. Xây dựng mới 4 mô hình chuẩn PhET-3D:
+     - `sim-b21-tu-truong.js`: Nam châm & La bàn (kéo thả nam châm, la bàn, trường kế, `Xem bên trong`, `Trái đất`, `Đảo cực`), Nam châm điện DC/AC, Dòng điện thẳng & Nắm tay phải 3D.
+     - `sim-b24-cam-ung-lenz.js`: Cuộn dây đồng kéo thả nam châm + Định luật Lenz ($\vec{B}_0, \vec{B}_c$) + Thanh dẫn trượt kéo thả & Bàn tay phải 3D.
+     - `sim-b25-faraday.js`: Thí nghiệm Faraday 2 cuộn dây (2 vòng & 4 vòng) + Vôn kế kim + Bóng đèn + Băng ghi đồ thị $\Phi(t), e_c(t)$.
+     - `sim-b26-may-phat-ac.js`: Máy phát điện Tua-bin Nước (vòi nước, bánh xe 8 cánh nam châm quay, lưới kim B, bóng đèn/vôn kế) + Khung dây quay vành khuyên đồ thị sin.
+  3. Mở rộng sân khấu `mo-hinh.html` (`.sim-stage-wrap` cao `560px` Desktop / `440px` Mobile).
+- **Kiểm tra đã chạy**:
+  - `node --check` trên 5 file JS + AST `<script>` & `</html>` cho `mo-hinh.html` + Zero AI Glow + `git diff --check`: PASS 100%.
+  - Playwright E2E (`verify_phet_ch3.py`): kéo-thả trực tiếp thanh nam châm B21 (`x: -0.60 -> -1.55`), test `Xem bên trong`, `Trường kế`, Nam châm điện, B24 Lenz, B25 Faraday, B26 Tua-bin nước, hồi quy B11 & B5: PASS 100%, `0` lỗi, đã kiểm tra trực quan 5 ảnh chụp PNG.
+- **Việc còn lại**:
+  - Chờ Thầy xem duyệt cụm mẫu PhET-3D Chương 3 trên nhánh `antigravity/20261130-phet-3d-ch3-benchmark` trước khi nhân rộng sang Chương 2 (Khí lí tưởng chuẩn PhET Gas Properties) và Chương 4 (Hạt nhân) rồi merge `main`.
+
 ## Bàn giao gần nhất (30/11/2026 12:44) — Tab Mới "1000 Câu Hỏi Vì Sao" (`vi-sao.html`, `data/vi-sao.json`) (Nhánh `antigravity/20261130-1000-cau-hoi-vi-sao`, Chờ Duyệt Merge `main`)
 - **Mục tiêu**:
   1. Xây dựng tab giải trí – khám phá kiến thức mới **`1000 Vì Sao` (`vi-sao.html`)** tổng hợp các hiện tượng vật lý đời sống gắn với series video TikTok `@vatlyxuantruong`, kèm phần phá ngộ nhận, giải mã bản chất, công thức KaTeX và nút liên kết thẳng sang bài giảng `baihoc.html` & mô hình `mo-hinh.html`.
