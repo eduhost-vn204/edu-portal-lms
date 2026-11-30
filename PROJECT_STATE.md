@@ -1,7 +1,10 @@
-## Bàn giao gần nhất (30/11/2026 08:40) — Trọn Bộ 26 Mô Hình 3D Khóa Chuyên Đề 1 & Tab "Mô Hình 3D" (`mo-hinh.html`) (Nhánh `antigravity/20261130-mo-hinh-gd1-va-tab-mohinh`, Chờ Duyệt Merge `main`)
+## Bàn giao gần nhất (30/11/2026 11:57) — Trọn Bộ 26 Mô Hình 3D GĐ1, Tab "Mô Hình 3D" & Làm Sạch Popup Không Hiện Tiền (`vlxt-telemetry.js`, `baihoc.html`) (Nhánh `antigravity/20261130-mo-hinh-gd1-va-tab-mohinh`, Chờ Duyệt Merge `main`)
 - **Mục tiêu**:
   1. Xây dựng hoàn chỉnh bộ mô hình 3D chuyên sâu phủ 100% các bài học lý thuyết của **Khóa Chuyên đề Lý thuyết GĐ1** (`26` bài học từ `B1–B6`, `B9–B15`, `B21–B28`, `B31–B35`), đồng thời **KHÔNG gắn mô hình** cho `8` bài Tổng ôn (`B7, B8, B16, B17, B29, B30, B36, B37`).
-  2. Xây dựng trang & tab mới **`Mô Hình 3D` (`mo-hinh.html`)** tổng hợp toàn bộ 26 mô hình 3D tương tác (Định luật I NĐLH, các đẳng quá trình Boyle/Charles/Gay-Lussac/Clapeyron, Quy tắc nắm bàn tay phải, Quy tắc bàn tay trái, Từ thông, Định luật Lenz & Quy tắc bàn tay phải cảm ứng, Faraday, Máy phát điện AC, Biến áp/Bếp từ Foucault, Sóng điện từ, Hạt nhân & Phóng xạ), hỗ trợ lọc theo 4 chương, chip chủ đề nổi bật, tìm kiếm tức thì, phóng to toàn màn hình và liên kết sang bài giảng `baihoc.html`.
+  2. Xây dựng trang & tab mới **`Mô Hình 3D` (`mo-hinh.html`)** tổng hợp toàn bộ 26 mô hình 3D tương tác và gắn lên thanh điều hướng 7 trang chính.
+  3. **Bỏ hiển thị giá tiền / nút thúc ép mua VIP trong popup & quá trình học**:
+     - `vlxt-telemetry.js`: Đổi nút Zalo thành `👥 Tham gia nhóm Zalo để nhận thêm nhiều thông báo và tài liệu miễn phí`; xóa bỏ hoàn toàn nút `👑 Mở khóa trọn bộ 50 Đề & 4 Chương (50.000đ/tháng)` khỏi popup chào mừng/nhiệm vụ.
+     - `baihoc.html`: Bỏ nút `🔓 Mua VIP Mở Full` tại 2 màn hình khóa bài/khóa chương, thay bằng thông điệp nhẹ nhàng & hỗ trợ Zalo nhóm/Thầy; giữ nguyên tab `Gói Pro 50k` trên Navbar để học sinh tự bấm đăng ký nếu muốn.
 - **Nhánh & File đã tạo/sửa (trong worktree sạch `_worktree_mohinh_gd1`, nền `origin/main` `1189a06`)**:
   - **Nền 3D dùng chung**: `simulations/sim-core-3d.js` (`VLXTSimBase3D`, dựng bàn tay 3D 3 quy tắc `left-flat`/`right-flat`/`right-grip`, xilanh piston, nam châm, vectơ 3D, nhãn Sprite, đồ thị 2D realtime).
   - **19 File mô hình 3D chuyên sâu mới**:
@@ -9,16 +12,12 @@
     - Chương 3 (Từ trường): `sim-b21-tu-truong.js`, `sim-b22-luc-tu.js`, `sim-b23-tu-thong.js`, `sim-b24-cam-ung-lenz.js`, `sim-b25-faraday.js`, `sim-b26-may-phat-ac.js`, `sim-b27-ung-dung-cu.js`, `sim-b28-song-dt.js`.
     - Chương 4 (Hạt nhân): `sim-b31-cau-tao-hn.js`, `sim-b32-nl-lien-ket.js`, `sim-b33-phan-ung-hn.js`, `sim-b34-phong-xa.js`, `sim-b35-do-thi-px.js`.
   - **Điều phối & Giao diện**:
-    - `simulations/sim-registry.js`: Cập nhật `REGISTRY_MAP` đủ 26 bài (`enabled: true`), tắt 8 bài Tổng ôn (`enabled: false`), tự động nạp `sim-core-3d.js`, bổ sung `SimRegistry.getCatalog()`.
-    - `mo-hinh.html`: Trang Phòng Thí Nghiệm Mô Hình 3D phẳng, sắc nét, Zero AI Glow, đệm Navbar 84px/74px.
-    - `baihoc.html`: Cập nhật `sim-registry.js?v=20261130`, guard an toàn cho toolbar mô phỏng.
-    - Gắn `<a href="mo-hinh.html">Mô Hình 3D</a>` vào `<nav class="nav-menu-links">` trên `index.html`, `baihoc.html`, `huongdan.html`, `goi-hoc.html`, `hoso.html`, `danh-gia-nang-luc.html`, `danhsach-ly12.html` (và mobile drawer của `baihoc.html`, `danh-gia-nang-luc.html`).
+    - `simulations/sim-registry.js`, `mo-hinh.html`, `baihoc.html`, `vlxt-telemetry.js`, cùng `<nav class="nav-menu-links">` trên `index.html`, `huongdan.html`, `goi-hoc.html`, `hoso.html`, `danh-gia-nang-luc.html`, `danhsach-ly12.html`.
 - **Kiểm tra đã chạy**:
-  - `node --check` trên `sim-core-3d.js`, `sim-registry.js` và toàn bộ 19 file `sim-b*.js` mới: PASS 100%.
-  - Kiểm tra ánh xạ `data/baihoc.json` GĐ1 (`34` bài): `26` bài lý thuyết có sim & đủ file trên đĩa, `8` bài Tổng ôn không có sim.
-  - AST `<script>` & thẻ đóng `</html>` trên `8` trang HTML + quét Zero AI Glow (`22` file mới/sửa) + `git diff --check`: PASS 100%.
-  - Student regression tests: `scripts/test-quiz-merge.mjs` (6/6 PASS), `scripts/test-quiz-publish.mjs` (12/12 PASS).
-  - Playwright E2E (`verify_mohinh.py`): Desktop (padTop 84px, 26 item, lọc Chương 3 = 8, tìm `"bàn tay"` = 3) + Mobile (padTop 74px) + mount & chuyển scene 21 mô hình + `baihoc.html` B22 có sim / B7 Tổng ôn không có sim: PASS 100%, 0 `pageerror` / 0 `console.error`.
+  - `node --check` trên `vlxt-telemetry.js`, `sim-core-3d.js`, `sim-registry.js` và 19 file `sim-b*.js`: PASS 100%.
+  - AST `<script>` & thẻ đóng `</html>` trên `8` trang HTML + quét Zero AI Glow + `git diff --check`: PASS 100%.
+  - Student regression tests: `test-quiz-merge.mjs` (6/6), `test-quiz-publish.mjs` (12/12), `test_viral_growth_loop.mjs` (6/6), `test_early_access_and_telemetry.mjs` (5/5), `test_cro_funnel.mjs` (8/8) PASS 100%.
+  - Playwright E2E (`verify_mohinh.py` + `verify_popup_clean.py`): Xác minh đủ 26 mô hình, B7 Tổng ôn không có mô hình, popup hiển thị đúng nút Zalo mới và không còn `#vlxt-ea-goihoc-btn` hay giá tiền `50.000đ`.
 - **Điều phải giữ nguyên**:
   - Giữ nguyên giao diện sáng chuẩn Bộ GD&ĐT của `phong-thi-thu.html` (không chỉnh sửa trang này).
   - Giữ nguyên menu điện thoại chuyên biệt của `index.html`, `hoso.html`, `danhsach-ly12.html`.

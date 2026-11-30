@@ -5995,13 +5995,13 @@ function renderLesson(key){
             _msg = 'Em đã dùng hết 2/2 bài học mới hôm nay theo hạn mức học thử. Lượt học mới sẽ tự động mở lại vào 00:00 ngày mai (theo giờ Việt Nam). Em vẫn có thể ôn tập các bài đã học bên dưới.';
             _icon = 'fa-hourglass-half';
         } else if(_blkCheck.reason === 'lay_goc_locked'){
-            _msg = 'Đợt trải nghiệm sớm (25/11 – 05/12) đang mở miễn phí Bài 1 (Ngày 1) của khóa 5 Ngày Lấy Gốc. Em có thể đăng ký giữ suất ưu đãi hoặc nâng cấp VIP để mở khóa trọn bộ Ngày 2 – 5 ngay!';
+            _msg = 'Đợt trải nghiệm sớm (25/11 – 05/12) đang mở miễn phí Bài 1 (Ngày 1) của khóa 5 Ngày Lấy Gốc. Em có thể hoàn thành nhiệm vụ học tập hoặc nhắn Zalo Thầy để được hỗ trợ mở bài nhé!';
             _icon = 'fa-crown';
         } else if(_blkCheck.reason === 'freemium_chapter_locked'){
-            _msg = 'Chương 3 & Chương 4 nằm trong lộ trình VIP. Đăng ký giữ suất ưu đãi hoặc mở khóa gói Pro để bứt phá mục tiêu 8.5+!';
+            _msg = 'Chương 3 & Chương 4 nằm trong lộ trình chuyên sâu tiếp theo. Em hãy hoàn thành tốt Chương 1–2 và tham gia nhóm Zalo để nhận tài liệu mới nhé!';
             _icon = 'fa-crown';
         } else if(_blkCheck.reason === 'course_vip_locked'){
-            _msg = 'Đợt trải nghiệm sớm (25/11 – 05/12) đang mở Chương 1–2 GĐ1 và Bài 1 Lấy Gốc. Nâng cấp VIP hoặc giữ suất ưu đãi để mở toàn bộ khóa học!';
+            _msg = 'Đợt trải nghiệm sớm (25/11 – 05/12) đang mở Chương 1–2 GĐ1 và Bài 1 Lấy Gốc. Em có thể nhắn Zalo Thầy nếu cần hỗ trợ mở khóa học nhé!';
             _icon = 'fa-crown';
         }
         if(_isPaywall && typeof VLXT_TELEMETRY !== 'undefined'){
@@ -6013,8 +6013,8 @@ function renderLesson(key){
             <p style="margin-top:10px;font-weight:700">${esc(lesson.name)}</p>
             <p style="color:var(--sub);max-width:520px;margin:8px auto 0">${_msg}</p>
             ${_isPaywall ? `<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">
-                <a href="goi-hoc.html" style="padding:10px 16px;border-radius:10px;background:#0ea5e9;color:#ffffff;font-weight:700;text-decoration:none">🔓 Mua VIP Mở Full Ngay</a>
-                <a href="goi-hoc.html?reserve=1" style="padding:10px 16px;border-radius:10px;background:#0f172a;border:1px solid #334155;color:#f8fafc;font-weight:700;text-decoration:none">📌 Giữ Suất Ưu Đãi</a>
+                <a href="https://zalo.me/g/str1pllhp4uxa3rtvnou" target="_blank" rel="noopener" style="padding:10px 16px;border-radius:10px;background:#0068ff;color:#ffffff;font-weight:700;text-decoration:none">👥 Tham gia nhóm Zalo nhận tài liệu</a>
+                <a href="https://zalo.me/0964885920" target="_blank" rel="noopener" style="padding:10px 16px;border-radius:10px;background:#0f172a;border:1px solid #334155;color:#f8fafc;font-weight:700;text-decoration:none">💬 Zalo Thầy (0964.885.920)</a>
             </div>` : ''}
             <p style="margin-top:14px">
                 ${_isEmpty?`<a onclick="window.location.href='dua-top.html'" style="cursor:pointer;font-weight:700;color:#fbbf24">👉 Vào Đua Top</a>&nbsp;&nbsp;•&nbsp;&nbsp;`:''}<a onclick="go('#course/${encodeURIComponent(course.name)}')">← Về danh sách bài học</a>
@@ -8648,10 +8648,9 @@ function showUpgrade(courseName){
         app().innerHTML=`<div class="empty">
             <i class="fa-solid fa-crown" style="font-size:40px;color:#d97706;margin-bottom:16px"></i>
             <p style="font-size:18px;font-weight:700">${isAdvLocked ? '🔒 Khóa học VIP (Chưa mở trong đợt Trải Nghiệm Sớm)' : (msg || '💎 Cần tài khoản VIP / Pro')}</p>
-            <p style="color:var(--muted);max-width:540px;margin:8px auto 0">Đợt Trải Nghiệm Sớm (25/11 – 05/12) đang mở miễn phí Chương 1 &amp; 2 Giai đoạn 1 và Bài 1 khóa Lấy Gốc. Em có thể nâng cấp VIP mở khóa full ngay hoặc đăng ký giữ suất ưu đãi.</p>
+            <p style="color:var(--muted);max-width:540px;margin:8px auto 0">Đợt Trải Nghiệm Sớm (25/11 – 05/12) đang mở miễn phí Chương 1 &amp; 2 Giai đoạn 1 và Bài 1 khóa Lấy Gốc. Em hãy tham gia nhóm Zalo để nhận thông báo lịch học &amp; tài liệu miễn phí hoặc nhắn Thầy khi cần hỗ trợ.</p>
             <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0">
-                <a href="goi-hoc.html" style="padding:10px 16px;border-radius:10px;background:#0ea5e9;color:#ffffff;font-weight:700;text-decoration:none">🔓 Mua VIP Mở Full</a>
-                <a href="goi-hoc.html?reserve=1" style="padding:10px 16px;border-radius:10px;background:#0f172a;border:1px solid #334155;color:#f8fafc;font-weight:700;text-decoration:none">📌 Giữ Suất Ưu Đãi</a>
+                <a href="https://zalo.me/g/str1pllhp4uxa3rtvnou" target="_blank" rel="noopener" style="padding:10px 16px;border-radius:10px;background:#0068ff;color:#ffffff;font-weight:700;text-decoration:none">👥 Tham gia nhóm Zalo nhận tài liệu</a>
                 <a href="https://zalo.me/0964885920" target="_blank" rel="noopener" style="padding:10px 16px;border-radius:10px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);color:#38bdf8;font-weight:700;text-decoration:none">💬 Zalo Thầy (0964.885.920)</a>
             </div>
             <p><a href="baihoc.html#home" onclick="go('#home');return false;" style="cursor:pointer;color:var(--blue)">← Về danh sách khoá học</a></p>

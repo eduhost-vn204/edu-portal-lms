@@ -1238,8 +1238,7 @@
         '    <div class="vlxt-ea-ref-list">' + refItemsHtml + '</div>',
         '  </div>',
         '  <div class="vlxt-ea-actions">',
-        '    <a href="' + escHtml(cfg.zaloGroupUrl) + '" target="_blank" rel="noopener" id="vlxt-ea-join-zalo-btn" class="vlxt-ea-btn zalo">👥 Tham gia Nhóm Zalo Nhận PDF &amp; Lịch Live</a>',
-        '    <a href="goi-hoc.html?reserve=1&trigger=ea_mission_modal" id="vlxt-ea-goihoc-btn" class="vlxt-ea-btn ghost">👑 Mở khóa trọn bộ 50 Đề &amp; 4 Chương (50.000đ/tháng)</a>',
+        '    <a href="' + escHtml(cfg.zaloGroupUrl) + '" target="_blank" rel="noopener" id="vlxt-ea-join-zalo-btn" class="vlxt-ea-btn zalo">👥 Tham gia nhóm Zalo để nhận thêm nhiều thông báo và tài liệu miễn phí</a>',
         '  </div>',
         '</div>'
       ].join('');
@@ -1311,9 +1310,7 @@
       }
 
       var zBtn = document.getElementById('vlxt-ea-join-zalo-btn');
-      var gBtn = document.getElementById('vlxt-ea-goihoc-btn');
       if (zBtn) zBtn.onclick = function () { track('zalo_group_click', { source: 'mission_modal', url: cfg.zaloGroupUrl }); };
-      if (gBtn) gBtn.onclick = function () { setConversionTrigger('ea_mission_modal', 'Nâng cấp VIP từ Modal Nhiệm Vụ'); };
     }
 
     bd.addEventListener('click', function (e) { if (e.target === bd) bd.remove(); });
