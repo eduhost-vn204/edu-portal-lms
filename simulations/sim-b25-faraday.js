@@ -1,8 +1,7 @@
 /**
- * MÔ HÌNH PHET-3D BÀI 25: SUẤT ĐIỆN ĐỘNG CẢM ỨNG – ĐỊNH LUẬT FARADAY
+ * MÔ HÌNH 3D VLXT LAB STUDIO — BÀI 25: SUẤT ĐIỆN ĐỘNG CẢM ỨNG – ĐỊNH LUẬT FARADAY
  * Mã bài: B470c1c579961
- * Chuẩn tương tác PhET Colorado `faradays-law` trên không gian 3D:
- *   1. Thí nghiệm Faraday 2 cuộn dây (2 vòng & 4 vòng) + Vôn kế kim + Bóng đèn phát tia sáng + Đường sức từ
+ *   1. Thí nghiệm Faraday 2 cuộn dây (2 vòng & 4 vòng) trên giá cách điện + Đèn LED phân cực I(+)/I(-) + Mili-Vôn kế (mV)
  *   2. Băng ghi đồ thị realtime Φ(t) và e_c(t) = -N·ΔΦ/Δt
  */
 (function (root, factory) {
@@ -28,31 +27,40 @@
 
     getSceneConfigs() {
       return [
-        { id: 'faraday-coils', label: '⚡ Thí nghiệm Faraday (2 Cuộn dây)', cameraPos: [0.85, 0.35, 8.4], cameraTarget: [0.85, 0.1, 0] },
-        { id: 'faraday-chart', label: '📈 Băng ghi Φ(t) & e_c(t)', cameraPos: [0.85, 0.35, 8.4], cameraTarget: [0.85, 0.1, 0] }
+        { id: 'faraday-coils', label: '⚡ Thí nghiệm Faraday (2 Cuộn dây)', cameraPos: [0.85, 1.30, 8.4], cameraTarget: [0.75, -0.05, 0] },
+        { id: 'faraday-chart', label: '📈 Băng ghi Φ(t) & e_c(t)', cameraPos: [0.85, 1.30, 8.4], cameraTarget: [0.75, -0.05, 0] }
       ];
     }
 
     buildScenes() {
       for (let s = 0; s < 2; s++) {
         const g = this.sceneGroups[s];
+        g.add(this.createLabBenchGrid3D({ y: -2.42 }));
 
-        // Cuộn 4 vòng (dưới) và Cuộn 2 vòng (trên) nối chung về Bóng đèn & Vôn kế
-        const coil4 = this.createCopperCoil3D({ radius: 0.72, turns: 4, pitch: 0.24, wireRadius: 0.05 });
-        coil4.position.set(-1.55, -1.05, 0);
+        // Giá đỡ cách điện giữ 2 cuộn dây đồng trên bàn thí nghiệm
+        const railStand = new THREE.Mesh(
+          new THREE.BoxGeometry(0.18, 2.8, 0.24),
+          new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.45, roughness: 0.4 })
+        );
+        railStand.position.set(-1.75, -0.95, 0);
+        g.add(railStand);
 
-        const coil2 = this.createCopperCoil3D({ radius: 0.72, turns: 2, pitch: 0.28, wireRadius: 0.05 });
-        coil2.position.set(-1.55, 0.55, 0);
+        // Cuộn 4 vòng (dưới) và Cuộn 2 vòng (trên) nối chung về Đèn LED & Mili-Vôn kế
+        const coil4 = this.createCopperCoil3D({ radius: 0.70, turns: 4, pitch: 0.24, wireRadius: 0.05 });
+        coil4.position.set(-0.95, -1.05, 0);
 
-        const bulb = this.createIncandescentBulb3D();
-        bulb.position.set(-2.95, 1.85, 0);
+        const coil2 = this.createCopperCoil3D({ radius: 0.70, turns: 2, pitch: 0.28, wireRadius: 0.05 });
+        coil2.position.set(-0.95, 0.55, 0);
 
-        const meter = this.createAnalogVoltmeter3D('Hiệu điện thế');
-        meter.position.set(-1.05, 1.90, 0);
+        const bulb = this.createVLXTLedLampStand3D();
+        bulb.position.set(-1.70, 1.85, 0);
 
-        // Thanh nam châm kéo thả tự do
-        const magnet = this.createPhetBarMagnet(2.2, 0.58, 0.50);
-        magnet.position.set(1.25, -1.05, 0);
+        const meter = this.createVLXTBenchMeter3D('Mili-Vôn kế (mV)');
+        meter.position.set(0.25, 1.88, 0);
+
+        // Thanh nam châm VLXT kéo thả tự do
+        const magnet = this.createVLXTBarMagnet(2.25, 0.58, 0.50);
+        magnet.position.set(1.55, -1.05, 0);
 
         const linesGrp = new THREE.Group();
         const lMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.52 });
@@ -61,7 +69,7 @@
             const pts = [];
             for (let i = 0; i <= 32; i++) {
               const a = (i / 32) * Math.PI;
-              pts.push(new THREE.Vector3(1.1 * Math.cos(a) * (1 + h * 0.25), side * (Math.sin(a) * h + 0.16), 0));
+              pts.push(new THREE.Vector3(1.12 * Math.cos(a) * (1 + h * 0.25), side * (Math.sin(a) * h + 0.16), 0));
             }
             linesGrp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lMat));
           });
@@ -85,29 +93,29 @@
 
     evalTotalFlux(rig) {
       const mDir = new THREE.Vector3(this.flipped ? -1 : 1, 0, 0);
-      const b4 = this.evalDipoleField(rig.coil4.position, rig.magnet.position, mDir, 1.1, 0.30, 0.26, 1.0);
+      const b4 = this.evalDipoleField(rig.coil4.position, rig.magnet.position, mDir, 1.12, 0.30, 0.26, 1.0);
       let phi = b4.x * 4;
       if (this.twoCoils) {
-        const b2 = this.evalDipoleField(rig.coil2.position, rig.magnet.position, mDir, 1.1, 0.30, 0.26, 1.0);
+        const b2 = this.evalDipoleField(rig.coil2.position, rig.magnet.position, mDir, 1.12, 0.30, 0.26, 1.0);
         phi += b2.x * 2;
       }
       return phi;
     }
 
     renderControls(dock) {
-      const c1 = this.makePhetCard('Thí nghiệm Faraday');
-      c1.appendChild(this.makePhetCheckbox('2 Cuộn dây (2 vòng & 4 vòng)', this.twoCoils, (chk) => {
+      const c1 = this.makeVLXTCard('Thí nghiệm Faraday');
+      c1.appendChild(this.makeVLXTCheckbox('2 Cuộn dây (2 vòng & 4 vòng)', this.twoCoils, (chk) => {
         this.twoCoils = chk;
         this.s0.coil2.visible = chk;
         this.s1.coil2.visible = chk;
         this.prevPhi = null;
       }));
-      c1.appendChild(this.makePhetCheckbox('Đường sức từ', this.showFieldLines, (chk) => {
+      c1.appendChild(this.makeVLXTCheckbox('Đường sức từ', this.showFieldLines, (chk) => {
         this.showFieldLines = chk;
         this.s0.linesGrp.visible = chk;
         this.s1.linesGrp.visible = chk;
       }));
-      c1.appendChild(this.makePhetActionBtn('🔁 Đảo cực nam châm (N ↔ S)', () => {
+      c1.appendChild(this.makeVLXTActionBtn('🔁 Đảo cực nam châm (N ↔ S)', () => {
         this.flipped = !this.flipped;
         this.s0.magnet.setFlipped(this.flipped);
         this.s1.magnet.setFlipped(this.flipped);
@@ -115,22 +123,24 @@
       }));
       dock.appendChild(c1);
 
-      const c2 = this.makePhetCard('Kiểm chứng tốc độ ΔΦ/Δt');
-      c2.appendChild(this.makePhetActionBtn(
+      const c2 = this.makeVLXTCard('Kiểm chứng tốc độ ΔΦ/Δt');
+      c2.appendChild(this.makeVLXTActionBtn(
         this.autoLaunch === 'slow' ? '⏸ Dừng đẩy chậm' : '🐢 Phóng nam châm CHẬM',
         () => {
           this.autoLaunch = this.autoLaunch === 'slow' ? null : 'slow';
           this.refreshControls();
         },
-        this.autoLaunch === 'slow' ? '#fde68a' : '#dbeafe'
+        this.autoLaunch === 'slow',
+        '#b45309'
       ));
-      c2.appendChild(this.makePhetActionBtn(
+      c2.appendChild(this.makeVLXTActionBtn(
         this.autoLaunch === 'fast' ? '⏸ Dừng đẩy nhanh' : '⚡ Phóng nam châm NHANH',
         () => {
           this.autoLaunch = this.autoLaunch === 'fast' ? null : 'fast';
           this.refreshControls();
         },
-        this.autoLaunch === 'fast' ? '#fde68a' : '#dbeafe'
+        this.autoLaunch === 'fast',
+        '#b45309'
       ));
       dock.appendChild(c2);
 
@@ -170,7 +180,7 @@
       [this.s0, this.s1].forEach(r => {
         r.coil2.visible = true;
         r.linesGrp.visible = true;
-        r.magnet.position.set(1.25, -1.05, 0);
+        r.magnet.position.set(1.55, -1.05, 0);
         r.magnet.setFlipped(false);
       });
       this.resetCamera();
@@ -181,7 +191,7 @@
     getLegendHtml() {
       return `<strong style="color:#fbbf24">ĐỊNH LUẬT FARADAY: |e_c| = N·|ΔΦ/Δt|</strong>
         <div>• Kéo nam châm xuyên cuộn <b>4 vòng</b> → điện áp gấp đôi cuộn <b>2 vòng</b></div>
-        <div>• Đẩy càng nhanh → tia sáng đèn &amp; kim vôn kế vọt càng mạnh</div>`;
+        <div>• Đèn <b>LED Đỏ I(+) / Xanh I(−)</b> &amp; Mili-Vôn kế đổi chiều theo dấu dΦ/dt</div>`;
     }
 
     update(dt) {
@@ -197,7 +207,7 @@
       this.prevPhi = phiNow;
 
       this.smoothEmf += (rawEmf * 0.025 - this.smoothEmf) * 0.28;
-      rig.bulb.setBrightness(Math.abs(this.smoothEmf));
+      rig.bulb.setCurrentSigned(this.smoothEmf);
       rig.meter.setVoltage(this.smoothEmf);
       rig.coil4.stepElectrons(dt, this.smoothEmf * 0.5);
       if (this.twoCoils) rig.coil2.stepElectrons(dt, this.smoothEmf * 0.5);

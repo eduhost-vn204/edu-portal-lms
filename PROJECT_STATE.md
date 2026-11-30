@@ -1,3 +1,22 @@
+## Bàn giao gần nhất (30/11/2026 17:12) — Tái Thiết Kế Cụm Mẫu "VLXT 3D Lab Studio" Chương 3 (`B21, B24, B25, B26`) Độc Quyền Tránh Trùng Giao Diện PhET (Nhánh `antigravity/20261130-phet-3d-ch3-benchmark`, Chờ Thầy Duyệt)
+- **Mục tiêu & Thay đổi nhận diện độc quyền VLXT (giữ 100% logic vật lý chuẩn SGK & kéo-thả 3D)**:
+  1. `simulations/sim-core-3d.js`:
+     - Loại bỏ toàn bộ bảng điều khiển xanh nhạt PhET và nút reset tròn cam; thay bằng **VLXT Lab Console** kính tối (`rgba(15,23,42,0.90)`, viền `#38bdf8` phẳng, không AI Glow) và thanh điều hướng đáy kèm nút `↺ Đặt lại` căn giữa không bị hộp Báo lỗi che.
+     - Thêm **Bàn thí nghiệm quang học 3D (`createLabBenchGrid3D`)** tại `y = -2.42`, góc camera nghiêng nhìn sâu 3D.
+     - Đổi lưới kim thoi đỏ/trắng sang **Lưới vectơ trụ-nón 3D phổ màu cường độ (`createVLXTVectorFieldGrid`)** biến đổi từ xanh lam (yếu) → lục → cam → đỏ (cực mạnh).
+     - Thiết kế mới toàn bộ đạo cụ độc quyền VLXT: **Nam châm `N — VLXT — S`** hiển thị 10 mũi tên spin vàng bên trong khi bật *Soi cấu trúc miền từ* (`createVLXTBarMagnet`), **Cảm biến Hall cầm tay góc nghiêng 35°** đo đơn vị chuẩn SGK **`mT`** (`createVLXTHallProbe3D`), **La bàn vỏ đồng thau** (`createVLXTTableCompass3D`), **Nguồn điện để bàn VLXT DC/AC** (`createVLXTPowerSupply3D`), **Đèn dây tóc + LED phân cực `I(+)` Đỏ / `I(−)` Xanh lá** (`createVLXTLedLampStand3D`), **Mili-Vôn kế / Điện kế G (`createVLXTBenchMeter3D`)**. Bảo toàn 100% các hàm legacy cho `B9–B14`, `B22–B23`, `B27–B28`, `B31–B35`.
+  2. Cập nhật 4 bài mẫu Chương 3:
+     - `simulations/sim-b21-tu-truong.js`: Nam châm `VLXT` + Cảm biến Hall `mT` + Nguồn điện DC/AC để bàn + Tấm mica ngang & Bàn tay phải 3D.
+     - `simulations/sim-b24-cam-ung-lenz.js`: Cuộn dây trên giá đỡ cách điện + Đèn LED `I(+)/I(−)` + Điện kế `mV` + Vectơ $\vec{B}_0, \vec{B}_c$ + Thanh dẫn trượt.
+     - `simulations/sim-b25-faraday.js`: 2 cuộn dây (2 & 4 vòng) + Đèn LED phân cực + Mili-Vôn kế `mV` + Đồ thị $\Phi(t), e_c(t)$.
+     - `simulations/sim-b26-may-phat-ac.js`: Dựng mới **Trạm Thủy Điện Tua-bin Pelton VLXT** (Bồn chứa cao áp, máng dẫn mica nghiêng, tia nước xanh, tua-bin gáo Pelton màu ngọc lam trên khung thép chữ A kéo rô-to `N-VLXT-S`, LED xoay chiều nhấp nháy Đỏ/Xanh luân phiên) + Khung dây quay đồ thị sin.
+- **Kiểm tra đã chạy sau lần sửa cuối**:
+  - `node --check` 5 file JS + `git diff --check` + Quét Zero AI Glow (`0` vi phạm): PASS 100%.
+  - Playwright E2E (`verify_phet_ch3.py`): Kéo thả nam châm B21 (`x: -0.60 -> -1.58`), kiểm thử nút `↺ Đặt lại`, Cảm biến Hall `mT`, Soi miền từ, Nam châm điện nguồn DC/AC, B24 Lenz, B25 Faraday, B26 Thủy điện Pelton, hồi quy B11 & B5: PASS 100%, `0` lỗi console/pageerror, đã kiểm tra trực quan 5 ảnh chụp mới (`vlxt3d_b21_magnet.png`, `vlxt3d_b21_electromagnet.png`, `vlxt3d_b24_lenz.png`, `vlxt3d_b25_faraday.png`, `vlxt3d_b26_hydro.png`) không còn chồng lấn HUD/bộ lọc.
+- **Điều phải giữ nguyên & Việc còn lại**:
+  - Giữ nguyên `phong-thi-thu.html`, menu mobile `index.html`/`hoso.html`/`danhsach-ly12.html`, `8` bài Tổng ôn không gắn mô hình.
+  - Chờ Thầy xem duyệt cụm mẫu **VLXT 3D Lab Studio** Chương 3 trên nhánh `antigravity/20261130-phet-3d-ch3-benchmark` trước khi nhân rộng sang các bài khác hoặc merge `main`.
+
 ## Bàn giao gần nhất (30/11/2026 16:58) — Cụm Mẫu Chuẩn "PhET-3D Studio" Chương 3 (`B21, B24, B25, B26`) (Nhánh `antigravity/20261130-phet-3d-ch3-benchmark`, Chờ Thầy Duyệt)
 - **Mục tiêu**:
   1. Nâng cấp `simulations/sim-core-3d.js` lên **PhET-3D Studio Engine** (giữ nguyên tương thích 100% cho các bài cũ): bổ sung kéo-thả đạo cụ 3D trực tiếp (`THREE.Raycaster` + `THREE.Plane`), giải toán trường từ lưỡng cực & ống dây thực, đạo cụ 3D chi tiết chuẩn PhET (`createPhetBarMagnet` có `Xem bên trong` 12 miền từ, `createBFieldNeedleGrid` đổi độ sáng theo $|\vec{B}|$, `createPhetCompass3D`, `createPhetFieldMeter3D` đo `B/Bx/By/θ`, `createCopperCoil3D` kèm hạt electron chạy xoắn ốc, `createIncandescentBulb3D` tỏa 16 tia sáng, `createAnalogVoltmeter3D`) và bảng điều khiển PhET bên phải + nút Reset cam.

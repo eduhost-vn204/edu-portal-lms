@@ -1,12 +1,13 @@
 /**
- * NỀN TẢNG MÔ PHỎNG 3D DÙNG CHUNG — VẬT LÝ XUÂN TRƯỜNG (VLXT)
- * Phiên bản PhET-3D Studio Engine:
- * - Tương thích ngược 100% với tất cả mô hình VLXTSimBase3D hiện có.
- * - Hỗ trợ Kéo-Thả đạo cụ 3D trực tiếp (Raycaster + Plane), Vật lý trường từ lưỡng cực & ống dây thật,
- *   Đạo cụ PhET-3D chi tiết (Nam châm trong suốt thấy 12 miền từ, Lưới kim B đổi độ sáng theo |B|,
- *   La bàn kéo thả, Trường kế coban đo B/Bx/By/θ, Cuộn dây đồng TubeGeometry + hạt electron,
- *   Bóng đèn tỏa tia sáng, Vôn kế kim) và Bảng điều khiển PhET bên phải + Nút Reset cam.
- * Chuẩn EdTech phẳng, sắc nét, tương phản cao — Zero AI Glow.
+ * NỀN TẢNG MÔ PHỎNG 3D DÙNG CHUNG — VẬT LÝ XUÂN TRƯỜNG (VLXT 3D LAB STUDIO)
+ * - Tương thích ngược 100% với toàn bộ mô hình VLXTSimBase3D hiện có (B9–B14, B22–B23, B27–B28, B31–B35).
+ * - Phong cách thiết bị phòng thí nghiệm 3D độc quyền VLXT:
+ *   + Bàn quang học 3D (VLXT Optical Bench), Lưới vectơ trụ-nón đổi màu theo phổ cường độ |B|,
+ *   + Nam châm N — VLXT — S với miền từ mũi tên vàng khi soi bên trong,
+ *   + Cảm biến Hall cầm tay góc nghiêng 35° đo từ trường đơn vị chuẩn SGK mT,
+ *   + La bàn vỏ đồng thau, Nguồn điện đa năng DC/AC để bàn,
+ *   + Đèn dây tóc + LED phân cực I(+)/I(-), Điện kế/Mili-Vôn kế nghiêng 45°,
+ *   + Bảng điều khiển VLXT Lab Console tối giản sắc nét — Zero AI Glow.
  */
 (function (root, factory) {
   if (typeof define === 'function' && define.amd) {
@@ -33,7 +34,7 @@
       this.container = container;
       this.options = options;
       this.isModal = !!options.isModal;
-      this.usePhetUI = !!options.usePhetUI;
+      this.usePhetUI = !!(options.usePhetUI || options.useLabUI);
 
       this.currentSceneIdx = 0;
       this.animId = null;
@@ -50,7 +51,7 @@
       this._plotConfig = null;
       this._disposables = [];
 
-      // Dragging state (PhET-3D Direct Manipulation)
+      // Direct 3D manipulation state
       this._draggables = [];
       this._dragState = null;
       this._raycaster = typeof THREE !== 'undefined' ? new THREE.Raycaster() : null;
@@ -78,9 +79,9 @@
       const width = this.container.clientWidth || 420;
       const height = this.container.clientHeight || 340;
 
-      // 1. Scene
+      // 1. Scene (Nền phòng thí nghiệm xanh đen VLXT sắc nét)
       this.scene = new THREE.Scene();
-      this.scene.background = new THREE.Color(this.usePhetUI ? 0x04070f : 0x070d1e);
+      this.scene.background = new THREE.Color(this.usePhetUI ? 0x060b16 : 0x070d1e);
 
       // 2. Camera
       this.camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 120);
@@ -116,14 +117,14 @@
         'position:absolute',
         this.usePhetUI ? 'top:10px' : 'top:44px',
         'left:10px',
-        'background:rgba(15,23,42,0.84)',
-        'border:1px solid rgba(148,163,184,0.24)',
+        'background:rgba(15,23,42,0.88)',
+        'border:1px solid rgba(56,189,248,0.24)',
         'padding:7px 10px', 'border-radius:8px',
         'font-size:11.5px', 'line-height:1.45', 'color:#e2e8f0',
         'pointer-events:none', 'z-index:20',
         'display:flex', 'flex-direction:column', 'gap:3px',
-        'text-align:left', 'max-width:295px',
-        'box-shadow:0 2px 8px rgba(0,0,0,0.28)'
+        'text-align:left', 'max-width:280px',
+        'box-shadow:0 2px 8px rgba(0,0,0,0.3)'
       ].join(';');
       this.container.appendChild(this.legendOverlay);
 
@@ -132,18 +133,18 @@
       this.plotWrap.className = 'sim-plot-overlay';
       this.plotWrap.style.cssText = [
         'position:absolute',
-        this.usePhetUI ? 'bottom:48px' : 'bottom:10px',
+        this.usePhetUI ? 'bottom:50px' : 'bottom:10px',
         this.usePhetUI ? 'left:10px' : 'right:10px',
-        'background:rgba(10,16,32,0.90)',
-        'border:1px solid rgba(148,163,184,0.28)',
+        'background:rgba(10,16,32,0.92)',
+        'border:1px solid rgba(56,189,248,0.28)',
         'border-radius:8px', 'padding:6px',
         'z-index:21', 'display:none', 'pointer-events:none',
         'box-shadow:0 2px 8px rgba(0,0,0,0.3)'
       ].join(';');
       this.plotCanvas = document.createElement('canvas');
-      this.plotCanvas.width = 236;
-      this.plotCanvas.height = 148;
-      this.plotCanvas.style.cssText = 'display:block;width:216px;height:136px;';
+      this.plotCanvas.width = 240;
+      this.plotCanvas.height = 150;
+      this.plotCanvas.style.cssText = 'display:block;width:220px;height:138px;';
       this.plotWrap.appendChild(this.plotCanvas);
       this.container.appendChild(this.plotWrap);
 
@@ -174,20 +175,20 @@
     }
 
     setupLights() {
-      const amb = new THREE.AmbientLight(0xffffff, 0.78);
+      const amb = new THREE.AmbientLight(0xffffff, 0.80);
       this.scene.add(amb);
 
-      const dir1 = new THREE.DirectionalLight(0xffffff, 0.9);
-      dir1.position.set(6, 10, 8);
+      const dir1 = new THREE.DirectionalLight(0xffffff, 0.92);
+      dir1.position.set(6, 11, 8);
       this.scene.add(dir1);
 
-      const dir2 = new THREE.DirectionalLight(0x93c5fd, 0.45);
-      dir2.position.set(-7, -4, -6);
+      const dir2 = new THREE.DirectionalLight(0x7dd3fc, 0.42);
+      dir2.position.set(-7, -3, -6);
       this.scene.add(dir2);
     }
 
     // ════════════════════════════════════════════════════════════
-    // HỆ THỐNG KÉO-THẢ ĐẠO CỤ 3D TRỰC TIẾP (PHET DIRECT DRAGGING)
+    // HỆ THỐNG KÉO-THẢ ĐẠO CỤ 3D TRỰC TIẾP (RAYCASTER + PLANE)
     // ════════════════════════════════════════════════════════════
     registerDraggable(object3D, opts = {}) {
       if (!object3D) return;
@@ -269,7 +270,6 @@
           const pt = new THREE.Vector3();
           if (this._raycaster.ray.intersectPlane(this._dragState.plane, pt)) {
             pt.add(this._dragState.offset);
-            // Convert world target to parent local space
             const parent = this._dragState.item.object3D.parent;
             if (parent) parent.worldToLocal(pt);
             const b = this._dragState.item.bounds;
@@ -305,11 +305,11 @@
     }
 
     // ════════════════════════════════════════════════════════════
-    // ĐỒ HOẠ & UI ĐIỀU KHIỂN (TƯƠNG THÍCH CẢ LEGACY VÀ PHET-3D UI)
+    // ĐỒ HOẠ & UI ĐIỀU KHIỂN (VLXT LAB CONSOLE + LEGACY COMPAT)
     // ════════════════════════════════════════════════════════════
     getControlsContainer() {
-      if (this.usePhetUI && this.phetDock) {
-        return this.phetDock;
+      if (this.usePhetUI && this.labDock) {
+        return this.labDock;
       }
       const modalContent = this.container.closest('.sim-modal-content');
       if (modalContent) {
@@ -368,51 +368,55 @@
     buildUI() {
       this.tabButtons = [];
       if (this.usePhetUI) {
-        // Right Dock chuẩn PhET
-        this.phetDock = document.createElement('div');
-        this.phetDock.className = 'phet-right-dock';
-        this.phetDock.style.cssText = [
-          'position:absolute', 'top:10px', 'right:10px', 'width:218px',
-          'max-height:calc(100% - 96px)', 'overflow-y:auto',
+        // VLXT Lab Console Dock (Dark Glass + Cyan Border)
+        this.labDock = document.createElement('div');
+        this.labDock.className = 'vlxt-lab-dock';
+        this.labDock.style.cssText = [
+          'position:absolute', 'top:10px', 'right:10px', 'width:228px',
+          'max-height:calc(100% - 62px)', 'overflow-y:auto',
           'display:flex', 'flex-direction:column', 'gap:8px', 'z-index:26'
         ].join(';');
-        this.container.appendChild(this.phetDock);
+        this.phetDock = this.labDock;
+        this.container.appendChild(this.labDock);
 
-        // Nút Reset tròn màu cam chuẩn PhET
-        this.phetResetBtn = document.createElement('button');
-        this.phetResetBtn.type = 'button';
-        this.phetResetBtn.title = 'Đặt lại thí nghiệm';
-        this.phetResetBtn.innerHTML = '&#x21BA;';
-        this.phetResetBtn.style.cssText = [
-          'position:absolute', 'bottom:46px', 'right:12px', 'z-index:26',
-          'width:36px', 'height:36px', 'border-radius:50%',
-          'background:#f97316', 'border:2px solid #ffedd5',
-          'color:#ffffff', 'font-size:19px', 'font-weight:800', 'line-height:1',
-          'cursor:pointer', 'display:flex', 'align-items:center', 'justify-content:center',
-          'box-shadow:0 2px 6px rgba(0,0,0,0.35)'
-        ].join(';');
-        this.phetResetBtn.onclick = () => this.onResetAll();
-        this.container.appendChild(this.phetResetBtn);
-
-        // Bottom Screen Bar chuẩn PhET
+        // Bottom VLXT Lab Studio Navigation Bar + Flat Reset Button
         this.tabBar = document.createElement('div');
-        this.tabBar.className = 'phet-bottom-tabs';
+        this.tabBar.className = 'vlxt-bottom-bar';
         this.tabBar.style.cssText = [
-          'position:absolute', 'bottom:0', 'left:0', 'right:0', 'height:38px',
-          'background:#0f172a', 'border-top:1px solid #334155',
-          'display:flex', 'align-items:center', 'justify-content:center', 'gap:6px',
-          'padding:0 10px', 'z-index:25', 'overflow-x:auto'
+          'position:absolute', 'bottom:0', 'left:0', 'right:0', 'height:40px',
+          'background:rgba(10,16,32,0.96)', 'border-top:1px solid rgba(56,189,248,0.26)',
+          'display:flex', 'align-items:center', 'justify-content:center', 'gap:10px',
+          'padding:0 12px', 'z-index:25'
         ].join(';');
+
+        const tabsWrap = document.createElement('div');
+        tabsWrap.style.cssText = 'display:flex;align-items:center;gap:6px;overflow-x:auto;flex:0 1 auto;min-width:0;';
 
         this.scenes.forEach((sc, idx) => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.textContent = sc.label;
-          btn.style.cssText = 'background:transparent;border:1px solid transparent;color:#cbd5e1;padding:4px 12px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit;';
+          btn.style.cssText = 'background:transparent;border:1px solid transparent;color:#cbd5e1;padding:4px 12px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit;transition:background 0.15s,border-color 0.15s;';
           btn.onclick = () => this.switchScene(idx);
-          this.tabBar.appendChild(btn);
+          tabsWrap.appendChild(btn);
           this.tabButtons.push(btn);
         });
+
+        this.labResetBtn = document.createElement('button');
+        this.labResetBtn.type = 'button';
+        this.labResetBtn.className = 'vlxt-reset-btn';
+        this.labResetBtn.title = 'Đặt lại bàn thí nghiệm';
+        this.labResetBtn.textContent = '↺ Đặt lại';
+        this.labResetBtn.style.cssText = [
+          'flex-shrink:0', 'padding:4px 11px', 'border-radius:6px',
+          'background:#1e293b', 'border:1px solid rgba(56,189,248,0.35)',
+          'color:#38bdf8', 'font-size:12px', 'font-weight:700',
+          'cursor:pointer', 'white-space:nowrap', 'font-family:inherit'
+        ].join(';');
+        this.labResetBtn.onclick = () => this.onResetAll();
+
+        this.tabBar.appendChild(tabsWrap);
+        this.tabBar.appendChild(this.labResetBtn);
         this.container.appendChild(this.tabBar);
       } else {
         this.tabBar = document.createElement('div');
@@ -517,31 +521,34 @@
       return this.focusMode;
     }
 
-    // ── PhET Right-Panel UI Helpers ──
-    makePhetCard(title) {
+    // ── VLXT Lab Console Dark-Glass Helpers (cùng chữ ký với makePhet* để tương thích 100%) ──
+    makeVLXTCard(title) {
       const card = document.createElement('div');
       card.style.cssText = [
-        'background:#e8f0fe', 'border:1.5px solid #93b4e8', 'border-radius:10px',
-        'padding:8px 10px', 'color:#0f172a', 'font-size:12px',
+        'background:rgba(15,23,42,0.90)',
+        'border:1px solid rgba(56,189,248,0.26)',
+        'border-radius:10px', 'padding:8px 10px',
+        'color:#f1f5f9', 'font-size:12px',
         'display:flex', 'flex-direction:column', 'gap:6px',
         'box-shadow:0 2px 8px rgba(0,0,0,0.32)'
       ].join(';');
       if (title) {
         const h = document.createElement('div');
         h.textContent = title;
-        h.style.cssText = 'font-size:12.5px;font-weight:800;color:#0f172a;border-bottom:1px solid #cbd5e1;padding-bottom:4px;';
+        h.style.cssText = 'font-size:12px;font-weight:800;color:#38bdf8;border-bottom:1px solid rgba(56,189,248,0.20);padding-bottom:4px;letter-spacing:0.2px;';
         card.appendChild(h);
       }
       return card;
     }
+    makePhetCard(title) { return this.makeVLXTCard(title); }
 
-    makePhetCheckbox(label, checked, onChange) {
+    makeVLXTCheckbox(label, checked, onChange) {
       const lbl = document.createElement('label');
-      lbl.style.cssText = 'display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:700;color:#0f172a;user-select:none;';
+      lbl.style.cssText = 'display:flex;align-items:center;gap:7px;cursor:pointer;font-size:11.8px;font-weight:600;color:#e2e8f0;user-select:none;';
       const inp = document.createElement('input');
       inp.type = 'checkbox';
       inp.checked = !!checked;
-      inp.style.cssText = 'width:15px;height:15px;accent-color:#1d4ed8;cursor:pointer;flex-shrink:0;';
+      inp.style.cssText = 'width:15px;height:15px;accent-color:#0ea5e9;cursor:pointer;flex-shrink:0;';
       inp.onchange = () => onChange(inp.checked);
       const sp = document.createElement('span');
       sp.textContent = label;
@@ -549,17 +556,18 @@
       lbl.appendChild(sp);
       return lbl;
     }
+    makePhetCheckbox(label, checked, onChange) { return this.makeVLXTCheckbox(label, checked, onChange); }
 
-    makePhetStepperSlider(label, min, max, step, value, unit, onChange) {
+    makeVLXTStepperSlider(label, min, max, step, value, unit, onChange) {
       const wrap = document.createElement('div');
       wrap.style.cssText = 'display:flex;flex-direction:column;gap:4px;';
       const top = document.createElement('div');
-      top.style.cssText = 'display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;color:#1e293b;';
+      top.style.cssText = 'display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:600;color:#cbd5e1;';
       const lEl = document.createElement('span');
       lEl.textContent = label;
       const vEl = document.createElement('span');
       vEl.textContent = `${value}${unit}`;
-      vEl.style.cssText = 'background:#ffffff;border:1px solid #94a3b8;padding:1px 6px;border-radius:4px;font-weight:800;color:#0f172a;';
+      vEl.style.cssText = 'background:#091020;border:1px solid rgba(56,189,248,0.35);padding:1px 6px;border-radius:4px;font-weight:800;color:#38bdf8;font-variant-numeric:tabular-nums;';
       top.appendChild(lEl);
       top.appendChild(vEl);
 
@@ -567,19 +575,19 @@
       bar.style.cssText = 'display:flex;align-items:center;gap:4px;';
       const btnDec = document.createElement('button');
       btnDec.type = 'button';
-      btnDec.textContent = '◄';
-      btnDec.style.cssText = 'width:22px;height:22px;border:1px solid #94a3b8;background:#ffffff;border-radius:5px;font-size:10px;cursor:pointer;color:#0f172a;';
+      btnDec.textContent = '−';
+      btnDec.style.cssText = 'width:22px;height:22px;border:1px solid rgba(56,189,248,0.30);background:#1e293b;border-radius:5px;font-size:12px;font-weight:800;cursor:pointer;color:#e2e8f0;line-height:1;';
       const inp = document.createElement('input');
       inp.type = 'range';
       inp.min = String(min);
       inp.max = String(max);
       inp.step = String(step);
       inp.value = String(value);
-      inp.style.cssText = 'flex:1;min-width:0;accent-color:#1d4ed8;cursor:pointer;';
+      inp.style.cssText = 'flex:1;min-width:0;accent-color:#0ea5e9;cursor:pointer;';
       const btnInc = document.createElement('button');
       btnInc.type = 'button';
-      btnInc.textContent = '►';
-      btnInc.style.cssText = 'width:22px;height:22px;border:1px solid #94a3b8;background:#ffffff;border-radius:5px;font-size:10px;cursor:pointer;color:#0f172a;';
+      btnInc.textContent = '+';
+      btnInc.style.cssText = 'width:22px;height:22px;border:1px solid rgba(56,189,248,0.30);background:#1e293b;border-radius:5px;font-size:12px;font-weight:800;cursor:pointer;color:#e2e8f0;line-height:1;';
 
       const setVal = (nv) => {
         const clamped = Math.max(min, Math.min(max, Math.round(nv / step) * step));
@@ -602,14 +610,36 @@
       wrap.appendChild(bar);
       return wrap;
     }
+    makePhetStepperSlider(label, min, max, step, value, unit, onChange) {
+      return this.makeVLXTStepperSlider(label, min, max, step, value, unit, onChange);
+    }
 
-    makePhetActionBtn(label, onClick, bg = '#dbeafe', color = '#0f172a') {
+    makeVLXTActionBtn(label, onClick, isActive = false, activeColor = '#0284c7') {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.textContent = label;
-      btn.style.cssText = `width:100%;padding:6px 8px;border-radius:7px;border:1px solid #64748b;background:${bg};color:${color};font-size:11.5px;font-weight:800;cursor:pointer;text-align:center;font-family:inherit;`;
+      let bg = '#1e293b';
+      let border = '1px solid rgba(56,189,248,0.32)';
+      let color = '#f1f5f9';
+      if (isActive === true) {
+        bg = activeColor;
+        border = '1px solid #38bdf8';
+        color = '#ffffff';
+      } else if (typeof isActive === 'string') {
+        if (isActive === '#fde68a') {
+          bg = '#b45309'; border = '1px solid #f59e0b'; color = '#ffffff';
+        } else if (isActive !== '#dbeafe') {
+          bg = isActive;
+        }
+      }
+      btn.style.cssText = `width:100%;padding:6px 8px;border-radius:7px;border:${border};background:${bg};color:${color};font-size:11.5px;font-weight:700;cursor:pointer;text-align:center;font-family:inherit;transition:background 0.15s;`;
       btn.onclick = onClick;
       return btn;
+    }
+    makePhetActionBtn(label, onClick, bgOrActive = false, color = null) {
+      const b = this.makeVLXTActionBtn(label, onClick, bgOrActive);
+      if (color && color !== '#0f172a') b.style.color = color;
+      return b;
     }
 
     // ── Legacy Flat EdTech Helpers (Giữ nguyên cho B9-B14, B22-B23, B27-B28, B31-B35) ──
@@ -674,7 +704,7 @@
     }
 
     drawAxes2D(ctx, w, h, xLabel, yLabel, title) {
-      const padL = 32, padB = 24, padT = 22, padR = 14;
+      const padL = 34, padB = 24, padT = 22, padR = 14;
       ctx.fillStyle = '#091020';
       ctx.fillRect(0, 0, w, h);
 
@@ -706,7 +736,7 @@
     }
 
     // ════════════════════════════════════════════════════════════
-    // TOÁN VẬT LÝ TRƯỜNG TỪ THỰC (PHET-GRADE MAGNETIC DIPOLE & COIL)
+    // TOÁN VẬT LÝ TRƯỜNG TỪ THỰC (LƯỠNG CỰC & ỐNG DÂY SOLENOID)
     // ════════════════════════════════════════════════════════════
     evalDipoleField(point, magPos, momentDir, halfL = 1.15, halfH = 0.30, halfD = 0.28, strengthScale = 1.0) {
       const dx = point.x - magPos.x;
@@ -714,14 +744,12 @@
       const dz = point.z - magPos.z;
       const m = momentDir.clone().normalize();
 
-      // Kiểm tra nếu điểm nằm trong lòng thanh nam châm (theo hệ trục thanh)
       const projAlong = dx * m.x + dy * m.y + dz * m.z;
       const perpSq = Math.max(0, dx * dx + dy * dy + dz * dz - projAlong * projAlong);
       if (Math.abs(projAlong) < halfL * 0.92 && perpSq < halfH * halfH * 0.95) {
         return m.clone().multiplyScalar(8.5 * strengthScale);
       }
 
-      // Mô hình 2 cực từ (+q_m ở đầu N, -q_m ở đầu S) cho trường cực kỳ sát thực tế quanh thanh dài
       const poleDist = halfL * 0.80;
       const pN = new THREE.Vector3(magPos.x + m.x * poleDist, magPos.y + m.y * poleDist, magPos.z + m.z * poleDist);
       const pS = new THREE.Vector3(magPos.x - m.x * poleDist, magPos.y - m.y * poleDist, magPos.z - m.z * poleDist);
@@ -737,7 +765,6 @@
     }
 
     evalSolenoidField(point, coilPos, turns, currentA, radius = 0.72) {
-      // Xấp xỉ lưỡng cực + cực từ tại 2 đầu ống dây có hướng theo trục X
       const len = Math.max(0.5, turns * 0.26);
       const strength = (currentA / 5.0) * (turns / 3.0) * 1.15;
       if (Math.abs(strength) < 0.001) return new THREE.Vector3(0, 0, 0);
@@ -746,93 +773,126 @@
     }
 
     // ════════════════════════════════════════════════════════════
-    // ĐẠO CỤ PHET-3D CHI TIẾT & SẮC NÉT
+    // BỘ ĐẠO CỤ PHÒNG THÍ NGHIỆM 3D ĐỘC QUYỀN VLXT LAB STUDIO
     // ════════════════════════════════════════════════════════════
-    createLetterCanvasTex(letter, bgHex, textHex = '#ffffff') {
+    createLabBenchGrid3D(opts = {}) {
+      const y = typeof opts.y === 'number' ? opts.y : -2.35;
+      const w = opts.width || 16;
+      const d = opts.depth || 7.5;
+      const grp = new THREE.Group();
+
+      const tableTop = new THREE.Mesh(
+        new THREE.BoxGeometry(w, 0.12, d),
+        new THREE.MeshStandardMaterial({ color: 0x0b1324, roughness: 0.72, metalness: 0.22 })
+      );
+      tableTop.position.set(0, y - 0.07, 0);
+
+      const grid = new THREE.GridHelper(w, 32, 0x1e3a5f, 0x162238);
+      grid.position.set(0, y + 0.002, 0);
+      grid.scale.z = d / w;
+
+      const frontRail = new THREE.Mesh(
+        new THREE.BoxGeometry(w, 0.035, 0.06),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.55, roughness: 0.35 })
+      );
+      frontRail.position.set(0, y - 0.015, d / 2);
+
+      grp.add(tableTop, grid, frontRail);
+      return grp;
+    }
+
+    createLetterCanvasTex(letter, bgHex, textHex = '#ffffff', subTag = '') {
       const c = document.createElement('canvas');
-      c.width = 128; c.height = 128;
+      c.width = 160; c.height = 128;
       const ctx = c.getContext('2d');
       ctx.fillStyle = bgHex;
-      ctx.fillRect(0, 0, 128, 128);
-      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
-      ctx.lineWidth = 6;
-      ctx.strokeRect(3, 3, 122, 122);
+      ctx.fillRect(0, 0, 160, 128);
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 5;
+      ctx.strokeRect(3, 3, 154, 122);
       ctx.fillStyle = textHex;
-      ctx.font = 'bold 78px system-ui, sans-serif';
+      ctx.font = `bold ${letter.length > 2 ? 40 : 72}px system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(letter, 64, 68);
+      ctx.fillText(letter, 80, subTag ? 54 : 66);
+      if (subTag) {
+        ctx.font = 'bold 20px system-ui, sans-serif';
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.fillText(subTag, 80, 102);
+      }
       const tex = new THREE.CanvasTexture(c);
       tex.needsUpdate = true;
       return tex;
     }
 
-    createSmallDipoleDiamond(len = 0.28, wid = 0.09) {
-      const g = new THREE.Group();
-      const nCone = new THREE.Mesh(
-        new THREE.ConeGeometry(wid, len * 0.5, 4),
-        new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 1.0 })
-      );
-      nCone.rotation.z = -Math.PI / 2;
-      nCone.position.x = len * 0.25;
-      const sCone = new THREE.Mesh(
-        new THREE.ConeGeometry(wid, len * 0.5, 4),
-        new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 1.0 })
-      );
-      sCone.rotation.z = Math.PI / 2;
-      sCone.position.x = -len * 0.25;
-      g.add(nCone, sCone);
-      g._nMat = nCone.material;
-      g._sMat = sCone.material;
-      return g;
-    }
-
-    createPhetBarMagnet(length = 2.3, height = 0.60, depth = 0.54) {
+    createVLXTBarMagnet(length = 2.35, height = 0.62, depth = 0.54) {
       const grp = new THREE.Group();
-      const half = length / 2;
+      const bandW = 0.34;
+      const halfPole = (length - bandW) / 2;
 
-      const texN = this.createLetterCanvasTex('N', '#dc2626');
-      const texS = this.createLetterCanvasTex('S', '#1d4ed8');
-      const redPlain = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35, metalness: 0.15, transparent: true, opacity: 1 });
-      const redFace = new THREE.MeshStandardMaterial({ map: texN, roughness: 0.35, metalness: 0.1, transparent: true, opacity: 1 });
-      const bluePlain = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.35, metalness: 0.15, transparent: true, opacity: 1 });
-      const blueFace = new THREE.MeshStandardMaterial({ map: texS, roughness: 0.35, metalness: 0.1, transparent: true, opacity: 1 });
+      const texN = this.createLetterCanvasTex('N', '#e11d48', '#ffffff');
+      const texS = this.createLetterCanvasTex('S', '#0284c7', '#ffffff');
+      const texBand = this.createLetterCanvasTex('VLXT', '#334155', '#38bdf8');
+
+      const redPlain = new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.32, metalness: 0.18, transparent: true, opacity: 1 });
+      const redFace = new THREE.MeshStandardMaterial({ map: texN, roughness: 0.32, metalness: 0.12, transparent: true, opacity: 1 });
+      const bluePlain = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.32, metalness: 0.18, transparent: true, opacity: 1 });
+      const blueFace = new THREE.MeshStandardMaterial({ map: texS, roughness: 0.32, metalness: 0.12, transparent: true, opacity: 1 });
+      const bandMat = new THREE.MeshStandardMaterial({ map: texBand, roughness: 0.25, metalness: 0.65, transparent: true, opacity: 1 });
+      const bandSideMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.25, metalness: 0.72, transparent: true, opacity: 1 });
 
       const nMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(half, height, depth),
+        new THREE.BoxGeometry(halfPole, height, depth),
         [redPlain, redPlain, redFace, redPlain, redFace, redPlain]
       );
-      nMesh.position.x = half / 2;
+      nMesh.position.x = bandW / 2 + halfPole / 2;
 
       const sMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(half, height, depth),
+        new THREE.BoxGeometry(halfPole, height, depth),
         [bluePlain, bluePlain, blueFace, bluePlain, blueFace, bluePlain]
       );
-      sMesh.position.x = -half / 2;
+      sMesh.position.x = -(bandW / 2 + halfPole / 2);
+
+      const centerBand = new THREE.Mesh(
+        new THREE.BoxGeometry(bandW, height + 0.03, depth + 0.03),
+        [bandSideMat, bandSideMat, bandMat, bandSideMat, bandMat, bandSideMat]
+      );
 
       const edgeWire = new THREE.LineSegments(
         new THREE.EdgesGeometry(new THREE.BoxGeometry(length, height, depth)),
-        new THREE.LineBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.55 })
+        new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.55 })
       );
 
-      // 12 kim miền từ nhỏ bên trong lòng nam châm (2 hàng x 6 cột)
+      // 10 mũi tên spin miền từ màu vàng kim bên trong tinh thể nam châm (thay thế kim hình thoi)
       const innerGroup = new THREE.Group();
       innerGroup.visible = false;
-      for (let r = -0.13; r <= 0.14; r += 0.26) {
-        for (let c = -0.88; c <= 0.89; c += 0.35) {
-          const mini = this.createSmallDipoleDiamond(0.28, 0.055);
-          mini.position.set(c, r, 0);
-          innerGroup.add(mini);
+      const spinMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.28, metalness: 0.25 });
+      const shaftGeo = new THREE.CylinderGeometry(0.024, 0.024, 0.20, 8);
+      const coneGeo = new THREE.ConeGeometry(0.056, 0.12, 10);
+
+      for (const rY of [-0.14, 0.14]) {
+        for (let i = 0; i < 5; i++) {
+          const cX = -0.80 + i * 0.40;
+          const sp = new THREE.Group();
+          const sh = new THREE.Mesh(shaftGeo, spinMat);
+          sh.rotation.z = -Math.PI / 2;
+          sh.position.x = -0.04;
+          const hd = new THREE.Mesh(coneGeo, spinMat);
+          hd.rotation.z = -Math.PI / 2;
+          hd.position.x = 0.11;
+          sp.add(sh, hd);
+          sp.position.set(cX, rY, 0);
+          innerGroup.add(sp);
         }
       }
 
-      grp.add(nMesh, sMesh, edgeWire, innerGroup);
+      grp.add(nMesh, sMesh, centerBand, edgeWire, innerGroup);
 
-      const allShellMats = [redPlain, redFace, bluePlain, blueFace];
+      const allShellMats = [redPlain, redFace, bluePlain, blueFace, bandMat, bandSideMat];
       grp.setSeeInside = (flag) => {
         innerGroup.visible = !!flag;
         allShellMats.forEach(m => {
-          m.opacity = flag ? 0.25 : 1.0;
+          m.opacity = flag ? 0.22 : 1.0;
           m.depthWrite = !flag;
         });
       };
@@ -841,17 +901,34 @@
       };
       return grp;
     }
+    createPhetBarMagnet(length = 2.35, height = 0.62, depth = 0.54) {
+      return this.createVLXTBarMagnet(length, height, depth);
+    }
 
-    createBFieldNeedleGrid(opts = {}) {
+    createVLXTVectorArrow3D() {
+      const g = new THREE.Group();
+      const mat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.9 });
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.21, 8), mat);
+      shaft.rotation.z = -Math.PI / 2;
+      shaft.position.x = -0.04;
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.056, 0.12, 10), mat);
+      cone.rotation.z = -Math.PI / 2;
+      cone.position.x = 0.11;
+      g.add(shaft, cone);
+      g._mat = mat;
+      return g;
+    }
+
+    createVLXTVectorFieldGrid(opts = {}) {
       const cols = opts.cols || 13;
       const rows = opts.rows || 9;
       const layers = opts.layers || 1;
-      const spanX = opts.spanX || 9.2;
-      const spanY = opts.spanY || 5.2;
+      const spanX = opts.spanX || 8.8;
+      const spanY = opts.spanY || 4.8;
       const spanZ = opts.spanZ || 2.2;
 
       const gridGroup = new THREE.Group();
-      const needles = [];
+      const vectors = [];
 
       for (let l = 0; l < layers; l++) {
         const z = layers === 1 ? 0 : -spanZ / 2 + (l / Math.max(1, layers - 1)) * spanZ;
@@ -859,83 +936,138 @@
           const y = -spanY / 2 + (r / Math.max(1, rows - 1)) * spanY;
           for (let c = 0; c < cols; c++) {
             const x = -spanX / 2 + (c / Math.max(1, cols - 1)) * spanX;
-            const d = this.createSmallDipoleDiamond(0.32, 0.068);
-            d.position.set(x, y, z);
-            gridGroup.add(d);
-            needles.push({ mesh: d, layer: l });
+            const arr = this.createVLXTVectorArrow3D();
+            arr.position.set(x, y, z);
+            gridGroup.add(arr);
+            vectors.push({ mesh: arr, layer: l });
           }
         }
       }
 
+      // Phổ màu cường độ trường VLXT: Xanh dương (yếu) -> Lục lam -> Xanh lá -> Cam -> Đỏ (mạnh)
+      const cLow = new THREE.Color(0x3b82f6);
+      const cMid = new THREE.Color(0x10b981);
+      const cWarm = new THREE.Color(0xf59e0b);
+      const cHigh = new THREE.Color(0xef4444);
+      const tmpColor = new THREE.Color();
       const xAxis = new THREE.Vector3(1, 0, 0);
+
       gridGroup.updateField = (evalBFn, strengthScale = 0.75, show3DLayers = false) => {
         const worldPos = new THREE.Vector3();
-        for (const n of needles) {
-          if (layers > 1 && !show3DLayers && Math.abs(n.mesh.position.z) > 0.05) {
-            n.mesh.visible = false;
+        for (const v of vectors) {
+          if (layers > 1 && !show3DLayers && Math.abs(v.mesh.position.z) > 0.05) {
+            v.mesh.visible = false;
             continue;
           }
-          n.mesh.visible = strengthScale > 0.01;
-          if (!n.mesh.visible) continue;
+          v.mesh.visible = strengthScale > 0.01;
+          if (!v.mesh.visible) continue;
 
-          worldPos.copy(n.mesh.position);
+          worldPos.copy(v.mesh.position);
           const B = evalBFn(worldPos);
           const mag = B.length();
           if (mag > 1e-5) {
             const dir = B.clone().divideScalar(mag);
-            n.mesh.quaternion.setFromUnitVectors(xAxis, dir);
+            v.mesh.quaternion.setFromUnitVectors(xAxis, dir);
           }
-          // Độ sáng tỉ lệ theo |B| chuẩn PhET: sát cực rực rỡ, xa mờ dần
-          const alpha = THREE.MathUtils.clamp(Math.pow(mag / 1.4, 0.42) * strengthScale, 0.07, 1.0);
-          n.mesh._nMat.opacity = alpha;
-          n.mesh._sMat.opacity = alpha * 0.92;
+
+          const norm = THREE.MathUtils.clamp(Math.pow(mag / 2.2, 0.45) * strengthScale, 0, 1);
+          if (norm < 0.35) {
+            tmpColor.copy(cLow).lerp(cMid, norm / 0.35);
+          } else if (norm < 0.70) {
+            tmpColor.copy(cMid).lerp(cWarm, (norm - 0.35) / 0.35);
+          } else {
+            tmpColor.copy(cWarm).lerp(cHigh, (norm - 0.70) / 0.30);
+          }
+          v.mesh._mat.color.copy(tmpColor);
+          v.mesh._mat.opacity = 0.24 + norm * 0.76;
+          const sc = 0.65 + norm * 0.55;
+          v.mesh.scale.set(sc, sc * 0.92, sc * 0.92);
         }
       };
 
       return gridGroup;
     }
+    createBFieldNeedleGrid(opts = {}) { return this.createVLXTVectorFieldGrid(opts); }
 
-    createPhetCompass3D(radius = 0.56) {
+    createVLXTTableCompass3D(radius = 0.56) {
       const grp = new THREE.Group();
-      const rim = new THREE.Mesh(
-        new THREE.TorusGeometry(radius, 0.06, 14, 36),
-        new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.65, roughness: 0.25 })
+      // Vỏ đồng thau + vành bezel
+      const housing = new THREE.Mesh(
+        new THREE.CylinderGeometry(radius + 0.05, radius + 0.07, 0.14, 36),
+        new THREE.MeshStandardMaterial({ color: 0xb45309, metalness: 0.72, roughness: 0.28 })
       );
-      const face = new THREE.Mesh(
-        new THREE.CylinderGeometry(radius - 0.03, radius - 0.03, 0.06, 32),
-        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 })
-      );
-      face.rotation.x = Math.PI / 2;
-      face.position.z = -0.02;
-      grp.add(rim, face);
+      housing.rotation.x = Math.PI / 2;
+      housing.position.z = -0.05;
 
-      // 8 chấm chia độ quanh vành la bàn
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * Math.PI * 2;
-        const dot = new THREE.Mesh(
-          new THREE.SphereGeometry(i % 2 === 0 ? 0.042 : 0.026, 8, 8),
-          new THREE.MeshBasicMaterial({ color: i === 0 ? 0xef4444 : 0xe2e8f0 })
-        );
-        dot.position.set(Math.cos(a) * (radius - 0.11), Math.sin(a) * (radius - 0.11), 0.025);
-        grp.add(dot);
+      const bezel = new THREE.Mesh(
+        new THREE.TorusGeometry(radius + 0.02, 0.045, 14, 36),
+        new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.78, roughness: 0.22 })
+      );
+
+      // Mặt la bàn in chữ B-Đ-N-T sắc nét
+      const cvs = document.createElement('canvas');
+      cvs.width = 256; cvs.height = 256;
+      const ctx = cvs.getContext('2d');
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(128, 128, 114, 0, Math.PI * 2); ctx.stroke();
+
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2;
+        ctx.strokeStyle = i % 4 === 0 ? '#f59e0b' : '#475569';
+        ctx.lineWidth = i % 4 === 0 ? 3 : 1.5;
+        ctx.beginPath();
+        ctx.moveTo(128 + Math.cos(a) * 96, 128 + Math.sin(a) * 96);
+        ctx.lineTo(128 + Math.cos(a) * 112, 128 + Math.sin(a) * 112);
+        ctx.stroke();
       }
+      ctx.font = 'bold 24px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ef4444'; ctx.fillText('N', 128, 28);
+      ctx.fillStyle = '#94a3b8'; ctx.fillText('S', 128, 228);
+      ctx.fillStyle = '#38bdf8'; ctx.fillText('E', 228, 128);
+      ctx.fillStyle = '#38bdf8'; ctx.fillText('W', 28, 128);
 
+      const faceTex = new THREE.CanvasTexture(cvs);
+      const face = new THREE.Mesh(
+        new THREE.CircleGeometry(radius - 0.01, 32),
+        new THREE.MeshBasicMaterial({ map: faceTex })
+      );
+      face.position.z = 0.025;
+      grp.add(housing, bezel, face);
+
+      // Kim la bàn thuôn nhọn Đỏ - Bạc
       const needlePivot = new THREE.Group();
-      needlePivot.position.z = 0.04;
-      const needle = this.createSmallDipoleDiamond(radius * 1.42, 0.11);
+      needlePivot.position.z = 0.055;
+      const nTip = new THREE.Mesh(
+        new THREE.ConeGeometry(0.075, radius * 0.78, 8),
+        new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.3 })
+      );
+      nTip.rotation.z = -Math.PI / 2;
+      nTip.position.x = radius * 0.38;
+
+      const sTip = new THREE.Mesh(
+        new THREE.ConeGeometry(0.075, radius * 0.78, 8),
+        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.3 })
+      );
+      sTip.rotation.z = Math.PI / 2;
+      sTip.position.x = -radius * 0.38;
+
       const cap = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.06, 0.06, 0.05, 14),
-        new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.7 })
+        new THREE.CylinderGeometry(0.065, 0.065, 0.04, 14),
+        new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.75 })
       );
       cap.rotation.x = Math.PI / 2;
-      needlePivot.add(needle, cap);
+      needlePivot.add(nTip, sTip, cap);
       grp.add(needlePivot);
 
       let curAngle = 0;
       grp.updateNeedle = (Bvec) => {
         if (!Bvec || Bvec.lengthSq() < 1e-8) return;
         const targetAngle = Math.atan2(Bvec.y, Bvec.x);
-        // Smooth shortest angular interpolation
         let diff = targetAngle - curAngle;
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
@@ -944,92 +1076,165 @@
       };
       return grp;
     }
+    createPhetCompass3D(radius = 0.56) { return this.createVLXTTableCompass3D(radius); }
 
-    createPhetFieldMeter3D() {
+    createVLXTHallProbe3D() {
       const grp = new THREE.Group();
 
-      // Thân máy xanh dương coban chuẩn PhET
+      // Thân cảm biến cầm tay màu than chì VLXT + viền cyan
       const body = new THREE.Mesh(
-        new THREE.BoxGeometry(1.75, 1.38, 0.24),
-        new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.35, metalness: 0.2 })
+        new THREE.BoxGeometry(1.88, 1.38, 0.22),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.38, metalness: 0.35 })
       );
       const border = new THREE.LineSegments(
-        new THREE.EdgesGeometry(new THREE.BoxGeometry(1.76, 1.39, 0.25)),
-        new THREE.LineBasicMaterial({ color: 0x93c5fd })
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(1.90, 1.40, 0.24)),
+        new THREE.LineBasicMaterial({ color: 0x38bdf8 })
       );
       grp.add(body, border);
 
-      // Đầu dò chữ thập (+) gắn phía trên thân máy tại (0, +0.92, 0)
+      // Đầu dò Hall nghiêng 35° gắn ở góc trên bên trái kết thúc tại điểm cảm biến xanh lá
+      const wandGroup = new THREE.Group();
+      wandGroup.position.set(-0.45, 0.68, 0);
+      wandGroup.rotation.z = (35 * Math.PI) / 180;
       const stem = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.045, 0.045, 0.36, 10),
-        new THREE.MeshStandardMaterial({ color: 0x93c5fd, metalness: 0.6 })
+        new THREE.CylinderGeometry(0.04, 0.025, 0.58, 12),
+        new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.78, roughness: 0.22 })
       );
-      stem.position.y = 0.74;
-      const probeRing = new THREE.Mesh(
-        new THREE.TorusGeometry(0.22, 0.032, 10, 28),
-        new THREE.MeshBasicMaterial({ color: 0xe2e8f0 })
+      stem.position.y = 0.28;
+      const tipCollar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.055, 0.055, 0.09, 12),
+        new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3 })
       );
-      probeRing.position.y = 0.98;
-      const crossH = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.028, 0.02), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
-      crossH.position.y = 0.98;
-      const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.22, 0.02), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
-      crossV.position.y = 0.98;
-      grp.add(stem, probeRing, crossH, crossV);
+      tipCollar.position.y = 0.10;
+      const sensorDot = new THREE.Mesh(
+        new THREE.SphereGeometry(0.075, 14, 14),
+        new THREE.MeshBasicMaterial({ color: 0x10b981 })
+      );
+      sensorDot.position.y = 0.59;
+      wandGroup.add(stem, tipCollar, sensorDot);
+      grp.add(wandGroup);
 
-      // Màn hình đọc thông số Canvas Texture sắc nét
+      // Màn hình OLED hiển thị đơn vị SGK Việt Nam: mT (milliTesla)
       const cvs = document.createElement('canvas');
-      cvs.width = 320; cvs.height = 240;
+      cvs.width = 340; cvs.height = 248;
       const ctx = cvs.getContext('2d');
       const tex = new THREE.CanvasTexture(cvs);
       const screen = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.58, 1.22),
+        new THREE.PlaneGeometry(1.70, 1.22),
         new THREE.MeshBasicMaterial({ map: tex })
       );
-      screen.position.z = 0.125;
+      screen.position.z = 0.12;
       grp.add(screen);
 
       grp.getProbeWorldPos = () => {
-        const p = new THREE.Vector3(0, 0.98, 0);
-        grp.localToWorld(p);
+        const p = new THREE.Vector3();
+        sensorDot.getWorldPosition(p);
         return p;
       };
 
       grp.updateReading = (Bvec) => {
-        const bx = Bvec ? Bvec.x : 0;
-        const by = Bvec ? Bvec.y : 0;
+        const scaleMT = 1.25; // Chuyển sang đơn vị mT trực quan cho chương trình Lý 12
+        const bx = (Bvec ? Bvec.x : 0) * scaleMT;
+        const by = (Bvec ? Bvec.y : 0) * scaleMT;
         const b = Math.hypot(bx, by);
         const deg = b > 1e-4 ? (Math.atan2(by, bx) * 180) / Math.PI : 0;
 
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(0, 0, 320, 240);
-        ctx.fillStyle = '#1e40af';
-        ctx.fillRect(0, 0, 320, 44);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 22px system-ui, sans-serif';
+        ctx.fillStyle = '#091020';
+        ctx.fillRect(0, 0, 340, 248);
+        ctx.fillStyle = '#0369a1';
+        ctx.fillRect(0, 0, 340, 44);
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 20px system-ui, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('Từ trường (B)', 160, 30);
+        ctx.fillText('CẢM BIẾN HALL (mT)', 170, 29);
 
         const rows = [
-          ['B', `${b.toFixed(2)} G`, '#fbbf24'],
-          ['Bx', `${bx.toFixed(2)} G`, '#38bdf8'],
-          ['By', `${by.toFixed(2)} G`, '#34d399'],
-          ['θ', `${deg.toFixed(1)}°`, '#f8fafc']
+          ['|B|', `${b.toFixed(2)} mT`, '#fbbf24'],
+          ['Bx', `${bx.toFixed(2)} mT`, '#38bdf8'],
+          ['By', `${by.toFixed(2)} mT`, '#10b981'],
+          ['Góc α', `${deg.toFixed(1)}°`, '#f1f5f9']
         ];
         rows.forEach(([k, val, col], idx) => {
-          const y = 78 + idx * 42;
+          const y = 80 + idx * 42;
           ctx.textAlign = 'left';
-          ctx.fillStyle = '#cbd5e1';
-          ctx.font = 'bold 22px system-ui, sans-serif';
-          ctx.fillText(k, 22, y);
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = 'bold 21px system-ui, sans-serif';
+          ctx.fillText(k, 20, y);
           ctx.textAlign = 'right';
           ctx.fillStyle = col;
-          ctx.font = 'bold 23px monospace';
-          ctx.fillText(val, 298, y);
+          ctx.font = 'bold 22px monospace';
+          ctx.fillText(val, 320, y);
         });
         tex.needsUpdate = true;
       };
 
       grp.updateReading(new THREE.Vector3(0, 0, 0));
+      return grp;
+    }
+    createPhetFieldMeter3D() { return this.createVLXTHallProbe3D(); }
+
+    createVLXTPowerSupply3D() {
+      const grp = new THREE.Group();
+      const chassis = new THREE.Mesh(
+        new THREE.BoxGeometry(1.52, 0.72, 0.56),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.42, metalness: 0.35 })
+      );
+      const trim = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(1.53, 0.73, 0.57)),
+        new THREE.LineBasicMaterial({ color: 0x38bdf8 })
+      );
+
+      // Cọc đấu dây Đỏ (+) & Đen (-)
+      const postRed = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.06, 0.06, 0.16, 12),
+        new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.3 })
+      );
+      postRed.rotation.x = Math.PI / 2;
+      postRed.position.set(0.54, -0.18, 0.32);
+
+      const postBlack = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.06, 0.06, 0.16, 12),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 })
+      );
+      postBlack.rotation.x = Math.PI / 2;
+      postBlack.position.set(-0.54, -0.18, 0.32);
+
+      // Dây đồng dẫn xuống ống dây
+      const leadMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.7, roughness: 0.25 });
+      const l1 = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.65, 10), leadMat);
+      l1.position.set(-0.54, -0.52, 0);
+      const l2 = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.65, 10), leadMat);
+      l2.position.set(0.54, -0.52, 0);
+
+      // Màn hình LED nguồn
+      const cvs = document.createElement('canvas');
+      cvs.width = 256; cvs.height = 104;
+      const ctx = cvs.getContext('2d');
+      const tex = new THREE.CanvasTexture(cvs);
+      const screen = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.32, 0.48),
+        new THREE.MeshBasicMaterial({ map: tex })
+      );
+      screen.position.set(0, 0.08, 0.285);
+
+      grp.add(chassis, trim, postRed, postBlack, l1, l2, screen);
+
+      grp.setDisplay = (text, isAC = false) => {
+        ctx.fillStyle = '#091020';
+        ctx.fillRect(0, 0, 256, 104);
+        ctx.fillStyle = isAC ? '#0284c7' : '#0f172a';
+        ctx.fillRect(0, 0, 256, 26);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = 'bold 15px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(isAC ? 'NGUỒN XOAY CHIỀU (AC)' : 'NGUỒN MỘT CHIỀU VLXT', 128, 18);
+
+        ctx.fillStyle = isAC ? '#38bdf8' : '#10b981';
+        ctx.font = 'bold 34px monospace';
+        ctx.fillText(text, 128, 72);
+        tex.needsUpdate = true;
+      };
+      grp.setDisplay('+10.0 V DC', false);
       return grp;
     }
 
@@ -1052,11 +1257,10 @@
       }
       const curve = new THREE.CatmullRomCurve3(pts);
       const tubeGeo = new THREE.TubeGeometry(curve, steps * 2, wireRadius, 10, false);
-      const copperMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.72, roughness: 0.25 });
+      const copperMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.74, roughness: 0.24 });
       const tube = new THREE.Mesh(tubeGeo, copperMat);
       grp.add(tube);
 
-      // Các hạt electron xanh da trời chạy dọc đường xoắn ốc của ống đồng
       const electrons = [];
       const eGeo = new THREE.SphereGeometry(wireRadius * 1.15, 10, 10);
       const eMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
@@ -1078,100 +1282,162 @@
       return grp;
     }
 
-    createIncandescentBulb3D() {
+    createVLXTLedLampStand3D() {
       const grp = new THREE.Group();
-      const base = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.24, 0.20, 0.34, 18),
-        new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7, roughness: 0.3 })
-      );
-      base.position.y = -0.34;
-      const glass = new THREE.Mesh(
-        new THREE.SphereGeometry(0.46, 24, 24),
-        new THREE.MeshPhysicalMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.28, roughness: 0.1 })
-      );
-      glass.position.y = 0.14;
 
-      const filMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, emissive: 0xfacc15, emissiveIntensity: 0 });
-      const filament = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.025, 8, 18, Math.PI), filMat);
-      filament.position.y = 0.08;
-      grp.add(base, glass, filament);
+      // Đế hộp VLXT chứa 2 đèn LED phân cực I(+) và I(-) + bóng dây tóc trung tâm
+      const stand = new THREE.Mesh(
+        new THREE.BoxGeometry(1.26, 0.32, 0.46),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.45, roughness: 0.38 })
+      );
+      stand.position.y = -0.30;
+      const bezel = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(1.27, 0.33, 0.47)),
+        new THREE.LineBasicMaterial({ color: 0x475569 })
+      );
+      bezel.position.y = -0.30;
 
-      // 16 tia sáng vàng cam tỏa ra quanh bóng đèn chuẩn PhET (Zero AI glow)
-      const raysGroup = new THREE.Group();
-      raysGroup.position.y = 0.16;
-      const rayMeshes = [];
-      for (let i = 0; i < 16; i++) {
-        const ang = (i / 16) * Math.PI * 2;
-        const rayMat = new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xfacc15 : 0xfb923c, transparent: true, opacity: 0 });
-        const ray = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.55, 0.036), rayMat);
-        ray.rotation.z = ang - Math.PI / 2;
-        ray.userData.ang = ang;
-        raysGroup.add(ray);
-        rayMeshes.push(ray);
-      }
-      grp.add(raysGroup);
+      // Vòm thủy tinh bóng đèn dây tóc ở giữa
+      const socket = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18, 0.21, 0.16, 18),
+        new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.7, roughness: 0.3 })
+      );
+      socket.position.y = -0.08;
+      const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.25, roughness: 0.12 });
+      const glass = new THREE.Mesh(new THREE.SphereGeometry(0.38, 22, 22), glassMat);
+      glass.position.y = 0.25;
+
+      const coreMat = new THREE.MeshStandardMaterial({ color: 0x64748b, emissive: 0xfacc15, emissiveIntensity: 0 });
+      const coreGlow = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 16), coreMat);
+      coreGlow.position.y = 0.24;
+
+      // Vòng sáng đồng tâm dịu mắt bên trong chao đèn (không vẽ 16 que tia PhET)
+      const haloMat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0, side: THREE.DoubleSide });
+      const halo = new THREE.Mesh(new THREE.RingGeometry(0.24, 0.56, 28), haloMat);
+      halo.position.set(0, 0.25, -0.02);
+
+      // LED Đỏ bên trái: I(+) | LED Xanh lá bên phải: I(-)
+      const ledPosMat = new THREE.MeshStandardMaterial({ color: 0x450a0a, emissive: 0xef4444, emissiveIntensity: 0 });
+      const ledPos = new THREE.Mesh(new THREE.SphereGeometry(0.10, 14, 14), ledPosMat);
+      ledPos.position.set(-0.42, -0.10, 0.14);
+
+      const ledNegMat = new THREE.MeshStandardMaterial({ color: 0x052e16, emissive: 0x10b981, emissiveIntensity: 0 });
+      const ledNeg = new THREE.Mesh(new THREE.SphereGeometry(0.10, 14, 14), ledNegMat);
+      ledNeg.position.set(0.42, -0.10, 0.14);
+
+      // Nhãn mặt trước đế đèn
+      const cvs = document.createElement('canvas');
+      cvs.width = 256; cvs.height = 64;
+      const ctx = cvs.getContext('2d');
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, 256, 64);
+      ctx.font = 'bold 22px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#f87171'; ctx.fillText('I (+)', 48, 32);
+      ctx.fillStyle = '#cbd5e1'; ctx.fillText('VLXT', 128, 32);
+      ctx.fillStyle = '#34d399'; ctx.fillText('I (−)', 208, 32);
+      const plateTex = new THREE.CanvasTexture(cvs);
+      const plate = new THREE.Mesh(new THREE.PlaneGeometry(1.14, 0.25), new THREE.MeshBasicMaterial({ map: plateTex }));
+      plate.position.set(0, -0.30, 0.236);
+
+      grp.add(stand, bezel, socket, glass, coreGlow, halo, ledPos, ledNeg, plate);
+
+      grp.setCurrentSigned = (normSigned) => {
+        const mag = THREE.MathUtils.clamp(Math.abs(normSigned), 0, 1.2);
+        coreMat.emissiveIntensity = mag * 1.9;
+        coreMat.color.setHex(mag > 0.08 ? 0xfef08a : 0x64748b);
+        halo.visible = mag > 0.05;
+        haloMat.opacity = Math.min(0.45, mag * 0.42);
+        halo.scale.setScalar(0.85 + mag * 0.45);
+
+        if (normSigned > 0.04) {
+          ledPosMat.emissiveIntensity = Math.min(2.2, mag * 2.2);
+          ledPosMat.color.setHex(0xef4444);
+          ledNegMat.emissiveIntensity = 0;
+          ledNegMat.color.setHex(0x052e16);
+        } else if (normSigned < -0.04) {
+          ledNegMat.emissiveIntensity = Math.min(2.2, mag * 2.2);
+          ledNegMat.color.setHex(0x10b981);
+          ledPosMat.emissiveIntensity = 0;
+          ledPosMat.color.setHex(0x450a0a);
+        } else {
+          ledPosMat.emissiveIntensity = 0;
+          ledNegMat.emissiveIntensity = 0;
+          ledPosMat.color.setHex(0x450a0a);
+          ledNegMat.color.setHex(0x052e16);
+        }
+      };
 
       grp.setBrightness = (level) => {
-        const b = THREE.MathUtils.clamp(level, 0, 1.2);
-        filMat.emissiveIntensity = b * 1.8;
-        rayMeshes.forEach(r => {
-          r.visible = b > 0.03;
-          if (!r.visible) return;
-          const lenScale = 0.25 + b * 1.25;
-          r.scale.y = lenScale;
-          const dist = 0.56 + lenScale * 0.26;
-          r.position.set(Math.cos(r.userData.ang) * dist, Math.sin(r.userData.ang) * dist, 0);
-          r.material.opacity = Math.min(1, b * 1.15);
-        });
+        grp.setCurrentSigned(Math.abs(level));
       };
+
       return grp;
     }
+    createIncandescentBulb3D() { return this.createVLXTLedLampStand3D(); }
 
-    createAnalogVoltmeter3D(title = 'Hiệu điện thế') {
+    createVLXTBenchMeter3D(title = 'Mili-Vôn kế (mV)') {
       const grp = new THREE.Group();
       const box = new THREE.Mesh(
-        new THREE.BoxGeometry(1.7, 1.15, 0.22),
-        new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.4 })
+        new THREE.BoxGeometry(1.78, 1.18, 0.28),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.36, metalness: 0.38 })
       );
-      grp.add(box);
+      const border = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(1.80, 1.20, 0.30)),
+        new THREE.LineBasicMaterial({ color: 0x38bdf8 })
+      );
+      grp.add(box, border);
 
       const cvs = document.createElement('canvas');
-      cvs.width = 256; cvs.height = 170;
+      cvs.width = 280; cvs.height = 180;
       const ctx = cvs.getContext('2d');
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(0, 0, 256, 170);
-      ctx.fillStyle = '#1e3a8a';
-      ctx.fillRect(0, 0, 256, 34);
+      ctx.fillStyle = '#091020';
+      ctx.fillRect(0, 0, 280, 180);
+      ctx.fillStyle = '#0369a1';
+      ctx.fillRect(0, 0, 280, 34);
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 17px system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(title, 128, 23);
+      ctx.fillText(title, 140, 23);
 
-      // Vạch chia cung tròn
-      ctx.strokeStyle = '#334155';
+      // Cung chia độ rõ nét
+      ctx.strokeStyle = '#38bdf8';
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(128, 145, 86, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.arc(140, 152, 92, Math.PI * 1.16, Math.PI * 1.84);
       ctx.stroke();
 
-      ctx.fillStyle = '#dc2626';
+      for (let i = -4; i <= 4; i++) {
+        const a = -Math.PI / 2 + i * 0.22;
+        ctx.strokeStyle = i === 0 ? '#facc15' : '#94a3b8';
+        ctx.lineWidth = i === 0 ? 3 : 1.5;
+        ctx.beginPath();
+        ctx.moveTo(140 + Math.cos(a) * 80, 152 + Math.sin(a) * 80);
+        ctx.lineTo(140 + Math.cos(a) * 94, 152 + Math.sin(a) * 94);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#ef4444';
       ctx.font = 'bold 20px system-ui, sans-serif';
-      ctx.fillText('−', 36, 108);
-      ctx.fillStyle = '#0f172a';
-      ctx.fillText('0', 128, 56);
-      ctx.fillStyle = '#16a34a';
-      ctx.fillText('+', 220, 108);
+      ctx.fillText('−', 38, 114);
+      ctx.fillStyle = '#facc15';
+      ctx.fillText('0', 140, 54);
+      ctx.fillStyle = '#10b981';
+      ctx.fillText('+', 242, 114);
 
       const tex = new THREE.CanvasTexture(cvs);
-      const face = new THREE.Mesh(new THREE.PlaneGeometry(1.52, 0.98), new THREE.MeshBasicMaterial({ map: tex }));
-      face.position.z = 0.115;
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(1.62, 1.04), new THREE.MeshBasicMaterial({ map: tex }));
+      face.position.z = 0.145;
       grp.add(face);
 
       const needlePivot = new THREE.Group();
-      needlePivot.position.set(0, -0.34, 0.13);
-      const needle = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.56, 0.02), new THREE.MeshBasicMaterial({ color: 0xdc2626 }));
-      needle.position.y = 0.25;
-      needlePivot.add(needle);
+      needlePivot.position.set(0, -0.36, 0.16);
+      const needle = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.58, 0.02), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+      needle.position.y = 0.26;
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.03, 12), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+      cap.rotation.x = Math.PI / 2;
+      needlePivot.add(needle, cap);
       grp.add(needlePivot);
 
       let curVal = 0;
@@ -1182,6 +1448,7 @@
       };
       return grp;
     }
+    createAnalogVoltmeter3D(title = 'Mili-Vôn kế (mV)') { return this.createVLXTBenchMeter3D(title); }
 
     // ── Legacy Geometry Helpers (Giữ nguyên 100%) ──
     createLabelSprite(text, color = '#f8fafc', bgColor = 'rgba(15,23,42,0.88)') {
@@ -1263,7 +1530,7 @@
     }
 
     createBarMagnet(length = 2.6, height = 0.68, depth = 0.68) {
-      return this.createPhetBarMagnet(length, height, depth);
+      return this.createVLXTBarMagnet(length, height, depth);
     }
 
     create3DHand(mode = 'left-flat') {
@@ -1487,7 +1754,7 @@
       }
       this.clearDraggables();
       this.restoreDefaultToolbars();
-      [this.tabBar, this.legendOverlay, this.plotWrap, this.controlBar, this.phetDock, this.phetResetBtn].forEach(el => {
+      [this.tabBar, this.legendOverlay, this.plotWrap, this.controlBar, this.labDock, this.labResetBtn].forEach(el => {
         if (el && el.parentNode) el.parentNode.removeChild(el);
       });
       if (this.controls && typeof this.controls.dispose === 'function') {
