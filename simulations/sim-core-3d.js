@@ -1535,78 +1535,242 @@
 
     create3DHand(mode = 'left-flat') {
       const hand = new THREE.Group();
-      const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.55, metalness: 0.05 });
-      const palmAccentMat = new THREE.MeshStandardMaterial({ color: 0xe0ac69, roughness: 0.6 });
-      const cuffMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.45 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xf2be96, roughness: 0.56, metalness: 0.03 });
+      const palmShadeMat = new THREE.MeshStandardMaterial({ color: 0xe6a57e, roughness: 0.62, metalness: 0.02 });
+      const nailMat = new THREE.MeshStandardMaterial({ color: 0xfce7d6, roughness: 0.32, metalness: 0.05 });
+      const sleeveMat = new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.48, metalness: 0.05 });
+      const cuffTrimMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.50, metalness: 0.04 });
 
-      const makeSeg = (rTop, rBot, len, mat = skinMat) => new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, len, 14), mat);
+      const yAxis = new THREE.Vector3(0, 1, 0);
+
+      // Hàm dựng ngón tay nhiều đốt khớp cầu-trụ mượt kèm móng tay ở đốt cuối
+      const buildArticulatedFinger = (pts, radii, nailNormal) => {
+        const fg = new THREE.Group();
+        for (let i = 0; i < pts.length; i++) {
+          const joint = new THREE.Mesh(
+            new THREE.SphereGeometry(radii[i], 16, 14),
+            i === 0 ? palmShadeMat : skinMat
+          );
+          joint.position.copy(pts[i]);
+          fg.add(joint);
+
+          if (i < pts.length - 1) {
+            const p0 = pts[i];
+            const p1 = pts[i + 1];
+            const diff = p1.clone().sub(p0);
+            const len = diff.length();
+            if (len > 1e-4) {
+              const seg = new THREE.Mesh(
+                new THREE.CylinderGeometry(radii[i + 1], radii[i], len, 16),
+                skinMat
+              );
+              seg.position.copy(p0).add(p1).multiplyScalar(0.5);
+              seg.quaternion.setFromUnitVectors(yAxis, diff.clone().normalize());
+              fg.add(seg);
+            }
+          }
+        }
+
+        // Móng tay bầu dục dẹt đặt trên mặt lưng đốt xa
+        if (nailNormal && pts.length >= 2) {
+          const pPrev = pts[pts.length - 2];
+          const pTip = pts[pts.length - 1];
+          const rTip = radii[radii.length - 1];
+          const dirTip = pTip.clone().sub(pPrev).normalize();
+          const nUp = nailNormal.clone().normalize();
+          // Trực giao hóa nUp theo dirTip
+          const orthoUp = nUp.clone().sub(dirTip.clone().multiplyScalar(nUp.dot(dirTip))).normalize();
+          const right = new THREE.Vector3().crossVectors(orthoUp, dirTip).normalize();
+
+          const nail = new THREE.Mesh(new THREE.SphereGeometry(rTip * 0.72, 12, 10), nailMat);
+          nail.position.copy(pPrev).lerp(pTip, 0.65).addScaledVector(orthoUp, rTip * 0.85);
+          const rotM = new THREE.Matrix4().makeBasis(right, orthoUp, dirTip);
+          nail.quaternion.setFromRotationMatrix(rotM);
+          nail.scale.set(0.84, 0.26, 1.18);
+          fg.add(nail);
+        }
+        return fg;
+      };
+
+      // Hàm dựng đoạn cẳng tay + cổ tay áo thuôn elip
+      const buildForearm = (wristPt, elbowPt) => {
+        const ag = new THREE.Group();
+        const dir = elbowPt.clone().sub(wristPt);
+        const totalLen = dir.length();
+        const dirN = dir.clone().normalize();
+        const quat = new THREE.Quaternion().setFromUnitVectors(yAxis, dirN);
+
+        // Cổ tay da nối vào tay áo
+        const skinLen = totalLen * 0.36;
+        const wristArm = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.20, skinLen, 18), skinMat);
+        wristArm.position.copy(wristPt).addScaledVector(dirN, skinLen * 0.5);
+        wristArm.quaternion.copy(quat);
+        wristArm.scale.set(1.18, 1.0, 0.64);
+        ag.add(wristArm);
+
+        // Viền cổ tay áo blouse trắng
+        const trimLen = totalLen * 0.14;
+        const trim = new THREE.Mesh(new THREE.CylinderGeometry(0.275, 0.255, trimLen, 18), cuffTrimMat);
+        trim.position.copy(wristPt).addScaledVector(dirN, skinLen + trimLen * 0.45);
+        trim.quaternion.copy(quat);
+        trim.scale.set(1.22, 1.0, 0.70);
+        ag.add(trim);
+
+        // Ống tay áo xanh
+        const sleeveLen = totalLen * 0.54;
+        const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.28, sleeveLen, 18), sleeveMat);
+        sleeve.position.copy(wristPt).addScaledVector(dirN, skinLen + trimLen * 0.85 + sleeveLen * 0.5);
+        sleeve.quaternion.copy(quat);
+        sleeve.scale.set(1.22, 1.0, 0.72);
+        ag.add(sleeve);
+        return ag;
+      };
 
       if (mode === 'right-grip') {
-        const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, 0.45, 16), cuffMat);
-        wrist.position.set(0.55, -0.55, 0);
-        wrist.rotation.z = Math.PI / 2;
-        hand.add(wrist);
+        // Bàn tay phải nắm dây dẫn thẳng (dòng I hướng +Y, B quay ngược chiều kim đồng hồ nhìn từ trên)
+        // Cẳng tay đến từ bên phải (+X), lòng bàn tay úp từ phía sau (-Z), ngón cái chỉ lên (+Y),
+        // 4 ngón khum vòng qua trái (-X) sang trước (+Z) và chỉ mũi về bên phải (+X).
+        hand.add(buildForearm(new THREE.Vector3(0.42, -0.08, -0.04), new THREE.Vector3(1.06, -0.34, 0.04)));
 
-        const palm = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.72, 0.55), skinMat);
-        palm.position.set(0.28, -0.05, 0);
-        hand.add(palm);
+        // Cổ tay bo tròn
+        const wristBridge = new THREE.Mesh(new THREE.SphereGeometry(0.20, 18, 14), skinMat);
+        wristBridge.position.set(0.36, -0.06, -0.05);
+        wristBridge.scale.set(1.05, 1.15, 0.72);
+        hand.add(wristBridge);
 
-        const thumbBase = makeSeg(0.10, 0.12, 0.68);
-        thumbBase.position.set(0.28, 0.55, 0.22);
-        const thumbTip = new THREE.Mesh(new THREE.SphereGeometry(0.10, 12, 12), skinMat);
-        thumbTip.position.set(0.28, 0.89, 0.22);
-        hand.add(thumbBase, thumbTip);
+        // Gót bàn tay & cạnh ngoài phải ôm phía phải-sau dây dẫn (cách tâm dây r >= 0.16)
+        const heelPalm = new THREE.Mesh(new THREE.SphereGeometry(0.27, 20, 16), skinMat);
+        heelPalm.position.set(0.24, -0.04, -0.14);
+        heelPalm.scale.set(0.68, 1.16, 0.72);
+        heelPalm.rotation.y = 0.45;
+        hand.add(heelPalm);
 
-        [-0.25, -0.08, 0.09, 0.26].forEach((yOff, idx) => {
-          const ring = new THREE.Mesh(
-            new THREE.TorusGeometry(0.36, 0.075, 12, 24, Math.PI * 1.45),
-            idx % 2 === 0 ? skinMat : palmAccentMat
-          );
-          ring.rotation.x = Math.PI / 2;
-          ring.rotation.z = -0.3;
-          ring.position.set(0, yOff, 0);
-          hand.add(ring);
+        // Vòm mu/lòng bàn tay uốn phía sau dây dẫn (-Z)
+        const backArch = new THREE.Mesh(new THREE.SphereGeometry(0.25, 20, 16), skinMat);
+        backArch.position.set(0.01, 0.01, -0.22);
+        backArch.scale.set(1.04, 1.14, 0.44);
+        hand.add(backArch);
+
+        // Đệm lòng bàn tay áp phía sau dây
+        const innerPad = new THREE.Mesh(new THREE.SphereGeometry(0.21, 16, 12), palmShadeMat);
+        innerPad.position.set(0.04, 0.01, -0.17);
+        innerPad.scale.set(0.95, 1.02, 0.36);
+        hand.add(innerPad);
+
+        // Cơ mô cái (Thenar) bên phải-trước dẫn lên gốc ngón cái
+        const thenar = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 14), palmShadeMat);
+        thenar.position.set(0.24, 0.05, 0.07);
+        thenar.scale.set(0.84, 1.18, 0.82);
+        hand.add(thenar);
+
+        // Ngón cái duỗi thẳng lên +Y song song dây dẫn (móng quay ra trước-phải)
+        hand.add(buildArticulatedFinger(
+          [
+            new THREE.Vector3(0.24, 0.08, 0.10),
+            new THREE.Vector3(0.23, 0.34, 0.12),
+            new THREE.Vector3(0.21, 0.60, 0.11),
+            new THREE.Vector3(0.20, 0.85, 0.09)
+          ],
+          [0.105, 0.084, 0.070, 0.058],
+          new THREE.Vector3(0.35, 0.0, 0.94)
+        ));
+
+        // 4 ngón tay khum 3 đốt ôm quanh dây (dây có bán kính 0.085, ngón đi ở bán kính ~0.22)
+        const gripSpecs = [
+          { y: 0.23, r: 0.215, radii: [0.074, 0.066, 0.058, 0.050], tEnd: 0.96 }, // Ngón trỏ
+          { y: 0.07, r: 0.225, radii: [0.078, 0.070, 0.061, 0.053], tEnd: 0.85 }, // Ngón giữa
+          { y: -0.09, r: 0.215, radii: [0.072, 0.064, 0.056, 0.048], tEnd: 0.98 }, // Ngón áp út
+          { y: -0.24, r: 0.200, radii: [0.062, 0.055, 0.048, 0.041], tEnd: 1.24 }  // Ngón út
+        ];
+        gripSpecs.forEach((fg) => {
+          const thetas = [3.95, 2.95, 1.90, fg.tEnd];
+          const pts = thetas.map((th, idx) => new THREE.Vector3(
+            Math.cos(th) * fg.r,
+            fg.y + (idx === 3 ? -0.01 : 0),
+            Math.sin(th) * fg.r
+          ));
+          const nNorm = new THREE.Vector3(Math.cos(fg.tEnd), 0, Math.sin(fg.tEnd));
+          hand.add(buildArticulatedFinger(pts, fg.radii, nNorm));
         });
+
         return hand;
       }
 
+      // Chế độ duỗi phẳng: 'left-flat' (B22, thumbSign = +1) hoặc 'right-flat' (B24, thumbSign = -1)
+      // Lòng bàn tay ngửa lên +Y, 4 ngón duỗi dọc +Z, ngón cái choãi ngang theo thumbSign * (+X).
       const isLeft = (mode === 'left-flat');
       const thumbSign = isLeft ? 1 : -1;
 
-      const wrist = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.24, 0.42), cuffMat);
-      wrist.position.set(0, 0, -0.78);
-      hand.add(wrist);
+      // Cẳng tay & cổ tay áo mượt
+      hand.add(buildForearm(new THREE.Vector3(0, 0, -0.44), new THREE.Vector3(0, -0.03, -1.16)));
 
-      const palm = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.22, 0.92), skinMat);
-      palm.position.set(0, 0, -0.15);
-      hand.add(palm);
+      // Khớp cổ tay elip nối liền vào bàn tay
+      const wristOval = new THREE.Mesh(new THREE.SphereGeometry(0.30, 18, 14), skinMat);
+      wristOval.position.set(0, -0.01, -0.42);
+      wristOval.scale.set(1.02, 0.36, 0.72);
+      hand.add(wristOval);
 
-      const palmPad = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.05, 0.72), palmAccentMat);
-      palmPad.position.set(0, 0.12, -0.15);
-      hand.add(palmPad);
+      // Lòng bàn tay (Metacarpal dome mượt, tuyệt đối không dùng hình hộp)
+      const palmBody = new THREE.Mesh(new THREE.SphereGeometry(0.47, 24, 18), skinMat);
+      palmBody.position.set(0, 0, -0.06);
+      palmBody.scale.set(0.92, 0.23, 0.96);
+      hand.add(palmBody);
 
+      // Đệm gồ khớp bàn-ngón (Knuckle arch) giúp gốc 4 ngón nối mượt vào bàn tay
+      const knuckleArch = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 14), skinMat);
+      knuckleArch.position.set(-thumbSign * 0.01, 0, 0.20);
+      knuckleArch.scale.set(0.95, 0.22, 0.38);
+      hand.add(knuckleArch);
+
+      // Sắc độ hồng ấm lòng bàn tay mặt +Y
+      const palmHollow = new THREE.Mesh(new THREE.SphereGeometry(0.32, 18, 14), palmShadeMat);
+      palmHollow.position.set(-thumbSign * 0.02, 0.08, -0.02);
+      palmHollow.scale.set(0.84, 0.12, 0.86);
+      hand.add(palmHollow);
+
+      // Cơ mô cái (Thenar eminence) nối cổ tay sang gốc ngón cái
+      const thenarPad = new THREE.Mesh(new THREE.SphereGeometry(0.22, 18, 14), palmShadeMat);
+      thenarPad.position.set(thumbSign * 0.24, 0.02, -0.18);
+      thenarPad.scale.set(1.06, 0.44, 1.18);
+      thenarPad.rotation.y = thumbSign * 0.35;
+      hand.add(thenarPad);
+
+      // Cơ mô út (Hypothenar eminence) dọc cạnh ngoài phía ngón út
+      const hypoPad = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), palmShadeMat);
+      hypoPad.position.set(-thumbSign * 0.29, 0.015, -0.12);
+      hypoPad.scale.set(0.72, 0.42, 1.48);
+      hand.add(hypoPad);
+
+      // 4 ngón tay 3 đốt khớp giải phẫu (từ phía ngón cái: Trỏ -> Giữa -> Áp út -> Út)
       const fingerSpecs = [
-        { x: -0.30, len: 0.76 },
-        { x: -0.10, len: 0.88 },
-        { x: 0.10, len: 0.84 },
-        { x: 0.30, len: 0.68 }
+        { u: 0.275, z0: 0.26, len: 0.78, splay: 0.020, radii: [0.082, 0.072, 0.064, 0.055] }, // Ngón trỏ
+        { u: 0.095, z0: 0.28, len: 0.88, splay: 0.002, radii: [0.085, 0.075, 0.066, 0.057] }, // Ngón giữa
+        { u: -0.095, z0: 0.26, len: 0.80, splay: -0.016, radii: [0.079, 0.070, 0.062, 0.053] }, // Ngón áp út
+        { u: -0.270, z0: 0.21, len: 0.62, splay: -0.032, radii: [0.067, 0.059, 0.052, 0.044] }  // Ngón út
       ];
-      fingerSpecs.forEach((f, idx) => {
-        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, f.len, 12), idx % 2 === 0 ? skinMat : palmAccentMat);
-        cyl.rotation.x = Math.PI / 2;
-        cyl.position.set(f.x, 0, 0.31 + f.len / 2);
-        const tip = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), skinMat);
-        tip.position.set(f.x, 0, 0.31 + f.len);
-        hand.add(cyl, tip);
+      const dorsalNailNormal = new THREE.Vector3(0, -1, 0);
+      fingerSpecs.forEach((f) => {
+        const x0 = f.u * thumbSign;
+        const pts = [
+          new THREE.Vector3(x0, 0.0, f.z0),
+          new THREE.Vector3(x0 + f.splay * 0.45 * thumbSign, 0.012, f.z0 + f.len * 0.42),
+          new THREE.Vector3(x0 + f.splay * 0.80 * thumbSign, 0.022, f.z0 + f.len * 0.74),
+          new THREE.Vector3(x0 + f.splay * thumbSign, 0.018, f.z0 + f.len)
+        ];
+        hand.add(buildArticulatedFinger(pts, f.radii, dorsalNailNormal));
       });
 
-      const thumbLen = 0.72;
-      const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.105, thumbLen, 12), skinMat);
-      thumb.rotation.z = Math.PI / 2;
-      thumb.position.set(thumbSign * (0.43 + thumbLen / 2), 0, -0.05);
-      const tTip = new THREE.Mesh(new THREE.SphereGeometry(0.088, 10, 10), skinMat);
-      tTip.position.set(thumbSign * (0.43 + thumbLen), 0, -0.05);
-      hand.add(thumb, tTip);
+      // Ngón cái choãi 90° theo hướng thumbSign * (+X)
+      hand.add(buildArticulatedFinger(
+        [
+          new THREE.Vector3(thumbSign * 0.25, -0.005, -0.18),
+          new THREE.Vector3(thumbSign * 0.47, 0.006, -0.07),
+          new THREE.Vector3(thumbSign * 0.75, 0.015, -0.04),
+          new THREE.Vector3(thumbSign * 1.00, 0.020, -0.03)
+        ],
+        [0.112, 0.092, 0.078, 0.066],
+        new THREE.Vector3(0, -0.86, -0.50)
+      ));
 
       return hand;
     }

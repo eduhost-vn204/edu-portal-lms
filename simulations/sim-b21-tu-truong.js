@@ -165,11 +165,11 @@
         this.s3ChargeDots.push(dot);
       }
 
-      this.s3IArrow = this.createArrow3D(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0.85, 0), 1.35, 0xfbbf24, 'I');
+      this.s3IArrow = this.createArrow3D(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 1.05, 0), 1.15, 0xfbbf24, 'I');
       g3.add(this.s3IArrow);
 
       this.s3Hand = this.create3DHand('right-grip');
-      this.s3Hand.position.set(0, -0.3, 0);
+      this.s3Hand.position.set(0, 0.32, 0);
       g3.add(this.s3Hand);
 
       // Các vòng mũi tên vectơ 3D đồng tâm quanh dây dẫn
@@ -266,11 +266,11 @@
 
     syncWireGrip() {
       const d = this.s3CurrentDir;
-      this.s3IArrow.position.set(0, d > 0 ? 0.85 : -0.95, 0);
-      this.s3IArrow._setVector(new THREE.Vector3(0, d, 0), 1.35);
+      this.s3IArrow.position.set(0, d > 0 ? 1.05 : -1.05, 0);
+      this.s3IArrow._setVector(new THREE.Vector3(0, d, 0), 1.15);
       this.s3Hand.visible = this.s3ShowHand;
       this.s3Hand.rotation.z = d > 0 ? 0 : Math.PI;
-      this.s3Hand.position.y = d > 0 ? -0.3 : 0.2;
+      this.s3Hand.position.y = 0.32;
 
       const xAxis = new THREE.Vector3(1, 0, 0);
       for (const item of this.s3RingVectors) {

@@ -681,7 +681,7 @@
         subTasks.push(loadScript("https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"));
       }
       if (typeof window.VLXTSimBase3D === 'undefined') {
-        subTasks.push(loadScript("simulations/sim-core-3d.js?v=20261130"));
+        subTasks.push(loadScript("simulations/sim-core-3d.js?v=20261130b"));
       }
       return Promise.all(subTasks);
     });
@@ -716,7 +716,7 @@
       await ensureLibraries();
 
       if (config.scriptUrl) {
-        const verUrl = config.scriptUrl.includes('?') ? config.scriptUrl : `${config.scriptUrl}?v=20261130`;
+        const verUrl = config.scriptUrl.includes('?') ? config.scriptUrl : `${config.scriptUrl}?v=20261130b`;
         await loadScript(verUrl);
       }
 
@@ -764,7 +764,7 @@
 
       await ensureLibraries();
       if (config.scriptUrl) {
-        const verUrl = config.scriptUrl.includes('?') ? config.scriptUrl : `${config.scriptUrl}?v=20261130`;
+        const verUrl = config.scriptUrl.includes('?') ? config.scriptUrl : `${config.scriptUrl}?v=20261130b`;
         await loadScript(verUrl);
       }
 

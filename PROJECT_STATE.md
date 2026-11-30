@@ -1,3 +1,19 @@
+## Bàn giao gần nhất (30/11/2026 18:35) — Phát Hành `main`: Bàn Tay Trái/Phải 3D Giải Phẫu Thật + Bộ Mô Hình "VLXT 3D Lab Studio" & Tab "1000 Vì Sao"
+- **Mục tiêu & Thay đổi mới trước khi đẩy `main`**:
+  1. **Dựng lại bàn tay người 3D giải phẫu thật (`create3DHand` trong `simulations/sim-core-3d.js`)**:
+     - Thay toàn bộ khối hộp/vòng khuyên cũ bằng cấu trúc khớp cầu–trụ thuôn mượt 3 đốt cho từng ngón tay (`Index → Middle → Ring → Pinky` đúng tỷ lệ dài/ngắn + độ mở tự nhiên + móng tay sừng), lòng bàn tay bo tròn elip, cơ mô cái (`Thenar`), mô út (`Hypothenar`), cổ tay nối liền viền áo blouse trắng & tay áo xanh.
+     - Chuẩn hóa đủ 3 tư thế vật lý Lớp 12: `'right-grip'` (`sim-b21-tu-truong.js` Màn 3 — nâng vị trí nắm phía trên tấm mica để không bị cắt mặt phẳng), `'left-flat'` (`sim-b22-luc-tu.js` Màn 1 — Quy tắc bàn tay trái), và `'right-flat'` (`sim-b24-cam-ung-lenz.js` Màn 2 — Quy tắc bàn tay phải thanh dẫn trượt).
+  2. **Cache-busting & Phát hành toàn bộ lên `main` (`origin` & `upstream`)**:
+     - Cập nhật `?v=20261130b` trong `mo-hinh.html`, `baihoc.html`, `simulations/sim-registry.js`.
+     - Đưa trọn bộ thay đổi lên `main`: Bộ 26 mô hình 3D chuyên sâu GĐ1 + Tab `Mô Hình 3D` + Cụm mẫu độc quyền **VLXT 3D Lab Studio** Chương 3 + Tab `1000 Vì Sao` (`vi-sao.html`, `data/vi-sao.json`) + Ẩn giá tiền/upsell trong popup & bài học.
+- **Kiểm tra đã chạy sau lần sửa cuối**:
+  - `node --check` 5 file JS + kiểm tra `</html>` (`mo-hinh.html`, `baihoc.html`, `vi-sao.html`) + Zero AI Glow + `git diff --check`: PASS 100%.
+  - 5/5 bộ test Node LMS (`test-quiz-merge.mjs` 6/6, `test-quiz-publish.mjs` 12/12, `test_viral_growth_loop.mjs` 6/6, `test_early_access_and_telemetry.mjs` 5/5, `test_cro_funnel.mjs` 8/8): PASS 100%.
+  - Playwright E2E bàn tay (`verify_hands_3d.py`) & cụm VLXT 3D Chương 3 (`verify_phet_ch3.py`): `0` console/pageerror; đã kiểm tra trực quan 4 ảnh chụp bàn tay (`hand_b21_right_grip_up.png`, `hand_b21_right_grip_down.png`, `hand_b22_left_flat.png`, `hand_b24_right_flat.png`).
+- **Điều phải giữ nguyên & Rollback Tag**:
+  - Tag rollback trước khi merge: `rollback-before-vlxt3d-hands-20261130` (tại `2aa54a8`).
+  - Giữ nguyên `phong-thi-thu.html` (giao diện sáng CBT chuẩn Bộ), menu mobile của `index.html`/`hoso.html`/`danhsach-ly12.html`, `8` bài Tổng ôn không gắn mô hình.
+
 ## Bàn giao gần nhất (30/11/2026 17:12) — Tái Thiết Kế Cụm Mẫu "VLXT 3D Lab Studio" Chương 3 (`B21, B24, B25, B26`) Độc Quyền Tránh Trùng Giao Diện PhET (Nhánh `antigravity/20261130-phet-3d-ch3-benchmark`, Chờ Thầy Duyệt)
 - **Mục tiêu & Thay đổi nhận diện độc quyền VLXT (giữ 100% logic vật lý chuẩn SGK & kéo-thả 3D)**:
   1. `simulations/sim-core-3d.js`:
