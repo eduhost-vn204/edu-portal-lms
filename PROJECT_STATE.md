@@ -1,3 +1,16 @@
+## Bàn giao gần nhất (30/11/2026 12:44) — Tab Mới "1000 Câu Hỏi Vì Sao" (`vi-sao.html`, `data/vi-sao.json`) (Nhánh `antigravity/20261130-1000-cau-hoi-vi-sao`, Chờ Duyệt Merge `main`)
+- **Mục tiêu**:
+  1. Xây dựng tab giải trí – khám phá kiến thức mới **`1000 Vì Sao` (`vi-sao.html`)** tổng hợp các hiện tượng vật lý đời sống gắn với series video TikTok `@vatlyxuantruong`, kèm phần phá ngộ nhận, giải mã bản chất, công thức KaTeX và nút liên kết thẳng sang bài giảng `baihoc.html` & mô hình `mo-hinh.html`.
+  2. Tích hợp sẵn **7 hiện tượng mở đầu** trong `data/vi-sao.json`, nổi bật là **Tập 05 (Chạm nền gạch thấy lạnh hơn tấm thảm dù cùng 25°C — tốc độ truyền nhiệt)** và **Tập 06 (Con chim đậu trên dây điện cao thế 22.000 V không bị giật — hiệu điện thế = 0)** cùng Tập 01, 03, 04, 07, 09. Hỗ trợ tự động nhúng `iframe` TikTok 9:16 ngay khi dán `tiktokVideoId` hoặc `tiktokUrl`.
+  3. Gắn tab `1000 Vì Sao` lên thanh điều hướng 8 trang chính (`index.html`, `baihoc.html`, `mo-hinh.html`, `huongdan.html`, `goi-hoc.html`, `hoso.html`, `danh-gia-nang-luc.html`, `danhsach-ly12.html`), giữ nguyên `phong-thi-thu.html` và menu mobile chuyên biệt.
+- **Kiểm tra đã chạy**:
+  - Parse `data/vi-sao.json` (`7` items, bắt đầu từ `ep05-gach-vs-tham` và `ep06-chim-day-dien`): PASS.
+  - AST `<script>` & thẻ đóng `</html>` trên `9` file HTML + duy nhất `1` link `vi-sao.html` trong `<nav class="nav-menu-links">` mỗi trang + Zero AI Glow + `git diff --check`: PASS 100%.
+  - Playwright E2E (`verify_visao.py`): Desktop `1440×900` (`padTop: 84`, `7` card, tìm `"chim"` lọc đúng Tập 06, render KaTeX), Laptop `1280×720` (`navScrollW: 1280` không tràn/đè), Mobile `390×844` (`padTop: 74`): PASS 100%, `0` pageerror / `0` console error.
+- **Việc còn lại**:
+  - Chờ Thầy xem nghiệm thu nhánh `antigravity/20261130-1000-cau-hoi-vi-sao` trước khi đẩy lên `main` (và dán link/ID video TikTok sau khi đăng Tập 05, Tập 06).
+  - Sau đó tiếp tục: làm lại Video hướng dẫn + Pop-up mở đầu, set up Live buổi trưa, và thiết kế lại mô hình thực tế hơn theo chuẩn của Thầy.
+
 ## Bàn giao gần nhất (30/11/2026 11:57) — Trọn Bộ 26 Mô Hình 3D GĐ1, Tab "Mô Hình 3D" & Làm Sạch Popup Không Hiện Tiền (`vlxt-telemetry.js`, `baihoc.html`) (Nhánh `antigravity/20261130-mo-hinh-gd1-va-tab-mohinh`, Chờ Duyệt Merge `main`)
 - **Mục tiêu**:
   1. Xây dựng hoàn chỉnh bộ mô hình 3D chuyên sâu phủ 100% các bài học lý thuyết của **Khóa Chuyên đề Lý thuyết GĐ1** (`26` bài học từ `B1–B6`, `B9–B15`, `B21–B28`, `B31–B35`), đồng thời **KHÔNG gắn mô hình** cho `8` bài Tổng ôn (`B7, B8, B16, B17, B29, B30, B36, B37`).

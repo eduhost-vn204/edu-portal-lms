@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1000 Câu Hỏi Vì Sao — Vật Lý Đời Sống | Vật Lý Xuân Trường</title>
+  <meta name="description" content="Giải mã các hiện tượng vật lý đời sống thú vị qua series TikTok Vật Lý Xuân Trường: tại sao chim đậu dây điện không bị giật, chạm gạch thấy lạnh hơn thảm, u tai máy bay...">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <script src="cache.js?v=5"></script>
+  <script src="vlxt-telemetry.js?v=20261130"></script>
+  <script src="auth.js?v=20261127"></script>
+  <script defer src="vlxt-feedback-hub.js?v=20261127"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0d1117;
+      --surface: #151c2c;
+      --surface-2: #1e293b;
+      --border: rgba(148, 163, 184, 0.20);
+      --text: #f8fafc;
+      --sub: #94a3b8;
+      --blue: #38bdf8;
+      --blue-strong: #0284c7;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --radius: 14px;
+    }
+    html[data-theme="light"] body {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --border: rgba(15, 23, 42, 0.14);
+      --text: #0f172a;
+      --sub: #475569;
+      --blue: #0284c7;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+
+    /* ─── FIXED NAVBAR CHUẨN HỆ THỐNG (ZERO AI GLOW) ─── */
+    .top-bar {
+      position: fixed; top: 0; left: 0; right: 0; height: 60px;
+      background: rgba(13, 17, 23, 0.94);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.18);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 20px; z-index: 10000;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+    }
+    .nav-left-wrap { display: flex; align-items: center; gap: 14px; }
+    .nav-hamburger {
+      display: none; background: transparent; border: none; color: #38bdf8;
+      font-size: 18px; padding: 6px; cursor: pointer; border-radius: 8px;
+    }
+    .nav-brand-logo {
+      display: inline-flex; align-items: center; gap: 8px;
+      text-decoration: none; white-space: nowrap; flex-shrink: 0;
+    }
+    .brand-glow-text { color: #ffffff; font-weight: 800; font-size: 15px; letter-spacing: 0.2px; }
+    .nav-menu-links { display: flex; align-items: center; gap: 4px; }
+    .nav-menu-links a {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 9px; border-radius: 8px;
+      font-size: 13px; font-weight: 600; color: #94a3b8;
+      text-decoration: none; white-space: nowrap; transition: background 0.15s, color 0.15s;
+    }
+    .nav-menu-links a:hover, .nav-menu-links a.active {
+      color: #ffffff; background: rgba(255, 255, 255, 0.08);
+    }
+    .nav-menu-links a.active { border: 1px solid rgba(56, 189, 248, 0.35); color: #38bdf8; }
+    .nav-item-pro { color: #fbbf24 !important; font-weight: 700 !important; }
+    .nav-pro-badge {
+      font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 4px;
+      background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24;
+    }
+    .nav-right-wrap { display: flex; align-items: center; gap: 10px; }
+    .theme-toggle {
+      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #cbd5e1; width: 34px; height: 34px; border-radius: 10px;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    @media (max-width: 1420px) and (min-width: 993px) {
+      .top-bar { padding: 0 10px; }
+      .nav-left-wrap { gap: 6px; min-width: 0; }
+      .brand-glow-text { font-size: 13.5px; }
+      .nav-menu-links { gap: 2px; }
+      .nav-menu-links a { padding: 5px 6px; font-size: 11.5px; }
+      .nav-right-wrap { gap: 6px; flex-shrink: 0; }
+    }
+    @media (max-width: 992px) {
+      .nav-menu-links { display: none; }
+      .nav-hamburger { display: inline-flex; }
+    }
+
+    /* Mobile Drawer */
+    .nav-drawer-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); z-index: 10001;
+    }
+    .nav-drawer-overlay.open { display: block; }
+    .nav-drawer {
+      position: fixed; top: 0; left: -290px; width: 280px; height: 100vh;
+      background: #0f172a; border-right: 1px solid var(--border);
+      z-index: 10002; transition: left 0.22s ease; display: flex; flex-direction: column;
+    }
+    .nav-drawer.open { left: 0; }
+    .nav-drawer-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px; border-bottom: 1px solid var(--border);
+    }
+    .nav-drawer-close { background: transparent; border: none; color: #94a3b8; font-size: 20px; cursor: pointer; }
+    .nav-drawer-links { display: flex; flex-direction: column; padding: 12px; gap: 6px; }
+    .nav-drawer-links a {
+      padding: 10px 12px; border-radius: 8px; color: #cbd5e1;
+      text-decoration: none; font-weight: 600; font-size: 14px;
+    }
+    .nav-drawer-links a.active { background: rgba(56, 189, 248, 0.14); color: #38bdf8; }
+
+    /* ─── TRANG 1000 CÂU HỎI VÌ SAO (ĐỆM NAVBAR AN TOÀN >= 84px) ─── */
+    .vs-page {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 84px 20px 48px;
+    }
+    .vs-hero {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+      gap: 14px; margin-bottom: 18px;
+    }
+    .vs-hero h1 {
+      font-size: 27px; font-weight: 800; letter-spacing: -0.3px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .vs-hero p { color: var(--sub); font-size: 14.5px; margin-top: 4px; max-width: 720px; }
+    .vs-channel-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 14px; border-radius: 10px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); text-decoration: none; font-size: 13px; font-weight: 700;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+    .vs-channel-btn:hover { border-color: var(--blue); color: var(--blue); }
+
+    /* Filter Bar */
+    .vs-filter-bar {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px 14px; margin-bottom: 20px;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    }
+    .vs-search-wrap { position: relative; flex: 1; min-width: 240px; max-width: 420px; }
+    .vs-search-wrap i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--sub); font-size: 13.5px; }
+    .vs-search-wrap input {
+      width: 100%; padding: 9px 32px 9px 34px; border-radius: 9px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); font-size: 13.5px; font-family: inherit; outline: none;
+    }
+    .vs-search-wrap input:focus { border-color: var(--blue); }
+    .vs-search-clear {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      background: transparent; border: none; color: var(--sub); cursor: pointer; display: none; padding: 4px;
+    }
+    .vs-cat-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .vs-cat-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--sub);
+      padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; font-family: inherit;
+    }
+    .vs-cat-btn.active { background: var(--blue-strong); border-color: #38bdf8; color: #ffffff; }
+
+    /* Spotlight 2-column Stage */
+    .vs-spotlight {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+      align-items: start;
+    }
+
+    /* 9:16 TikTok Video / Storyboard Frame */
+    .vs-video-frame {
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      background: #060911;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .vs-video-frame iframe {
+      width: 100%; height: 100%; border: none; background: #000000;
+    }
+    .vs-storyboard {
+      flex: 1; padding: 18px 16px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      background: linear-gradient(180deg, #0b1120 0%, #070b14 100%);
+      color: #f8fafc;
+    }
+    .vs-sb-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .vs-ep-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #38bdf8; font-size: 11.5px; font-weight: 800;
+    }
+    .vs-sb-tag { font-size: 11px; font-weight: 700; color: #94a3b8; }
+    .vs-sb-hook {
+      margin: 16px 0;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(30, 41, 59, 0.7);
+      border-left: 3px solid #fbbf24;
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.5;
+      color: #fef3c7;
+    }
+    .vs-sb-takeaway {
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      font-size: 13px;
+      color: #d1fae5;
+      margin-bottom: 12px;
+    }
+    .vs-sb-footer { display: flex; flex-direction: column; gap: 8px; }
+    .vs-sb-note { font-size: 11.5px; color: #94a3b8; text-align: center; }
+    .vs-tiktok-cta {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 12px; border-radius: 10px;
+      background: #0284c7; color: #ffffff; text-decoration: none;
+      font-size: 13px; font-weight: 700;
+    }
+    .vs-tiktok-cta:hover { background: #0369a1; }
+
+    /* Right Explanation Column */
+    .vs-detail-col { display: flex; flex-direction: column; gap: 14px; }
+    .vs-detail-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .vs-cat-pill {
+      padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700;
+      background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.32); color: #34d399;
+    }
+    .vs-detail-question { font-size: 22px; font-weight: 800; line-height: 1.35; color: var(--text); }
+
+    .vs-info-box {
+      padding: 13px 15px; border-radius: 12px;
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .vs-info-box.myth { border-left: 3px solid var(--amber); }
+    .vs-info-box.science { border-left: 3px solid var(--blue); }
+    .vs-info-box.knowledge { border-left: 3px solid var(--green); }
+    .vs-box-label {
+      font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px;
+      margin-bottom: 5px; display: flex; align-items: center; gap: 6px;
+    }
+    .vs-info-box.myth .vs-box-label { color: #fbbf24; }
+    .vs-info-box.science .vs-box-label { color: var(--blue); }
+    .vs-info-box.knowledge .vs-box-label { color: #34d399; }
+    .vs-box-text { font-size: 14.5px; color: var(--text); line-height: 1.6; }
+    .vs-formula-math {
+      margin-top: 8px; padding: 10px 12px; border-radius: 9px;
+      background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(148, 163, 184, 0.18);
+      font-size: 15.5px; overflow-x: auto;
+    }
+    html[data-theme="light"] .vs-formula-math { background: #f8fafc; }
+
+    .vs-action-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+    .vs-btn-primary, .vs-btn-secondary {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 9px 14px; border-radius: 9px; font-size: 13px; font-weight: 700;
+      text-decoration: none; cursor: pointer; font-family: inherit;
+    }
+    .vs-btn-primary { background: var(--blue-strong); border: 1px solid #38bdf8; color: #ffffff; }
+    .vs-btn-primary:hover { background: #0369a1; }
+    .vs-btn-secondary { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+    .vs-btn-secondary:hover { border-color: var(--blue); color: var(--blue); }
+
+    /* Episode Grid */
+    .vs-grid-heading {
+      font-size: 16px; font-weight: 800; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .vs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .vs-card {
+      text-align: left; width: 100%; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 13px; padding: 14px;
+      cursor: pointer; color: var(--text); font-family: inherit;
+      display: flex; flex-direction: column; gap: 8px;
+      transition: border-color 0.15s, transform 0.15s;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    }
+    .vs-card:hover { border-color: var(--blue); transform: translateY(-1px); }
+    .vs-card.active { border-color: #38bdf8; background: rgba(2, 132, 199, 0.14); }
+    .vs-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .vs-card-ep { font-size: 11.5px; font-weight: 800; color: var(--blue); }
+    .vs-card-cat { font-size: 11px; font-weight: 700; color: #34d399; }
+    .vs-card-q { font-size: 14.5px; font-weight: 700; line-height: 1.4; }
+    .vs-card-rel { font-size: 12px; color: var(--sub); }
+
+    @media (max-width: 992px) {
+      .vs-page { padding: 74px 12px 36px; }
+      .vs-spotlight { grid-template-columns: 1fr; padding: 14px; }
+      .vs-video-frame { max-width: 340px; margin: 0 auto; }
+      .vs-detail-question { font-size: 19px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar" id="main-top-bar">
+    <div class="nav-left-wrap">
+      <button class="nav-hamburger" id="navHamburgerBtn" aria-label="Mở menu" onclick="toggleNavDrawer(true)">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <a href="index.html" class="nav-brand-logo" title="Trang chủ Vật Lý Xuân Trường">
+        <svg class="logo-atom-icon" width="46" height="24" viewBox="0 0 88 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 8 H14 L24 23 L34 8 H44 L30 28 L45 48 H35 L24 33 L13 48 H3 L18 28 Z" fill="#00f0ff"/>
+          <path d="M46 8 H82 V15 H68 V48 H58 V15 H46 Z" fill="#00f0ff"/>
+          <g transform="translate(46, 28)">
+            <circle cx="0" cy="0" r="3.2" fill="#00f0ff"/>
+            <ellipse cx="0" cy="0" rx="6.5" ry="14" stroke="#00f0ff" stroke-width="1.6" fill="none"/>
+            <ellipse cx="0" cy="0" rx="6.5" ry="14" stroke="#38bdf8" stroke-width="1.6" fill="none" transform="rotate(60)"/>
+            <ellipse cx="0" cy="0" rx="6.5" ry="14" stroke="#38bdf8" stroke-width="1.6" fill="none" transform="rotate(-60)"/>
+          </g>
+        </svg>
+        <span class="brand-glow-text">Vật Lý Xuân Trường</span>
+      </a>
+      <nav class="nav-menu-links">
+        <a href="danh-gia-nang-luc.html?v=20261124c">🎯 Test Điểm Thi Khảo Sát Quốc Gia</a>
+        <a href="baihoc.html">Khóa Học</a>
+        <a href="mo-hinh.html">Mô Hình 3D</a>
+        <a href="vi-sao.html" class="active">1000 Vì Sao</a>
+        <a href="phong-thi-thu.html">Phòng Thi Thử</a>
+        <a href="huongdan.html">Hướng Dẫn Học</a>
+        <a href="goi-hoc.html" class="nav-item-pro">Gói Pro <span class="nav-pro-badge">50k</span></a>
+      </nav>
+    </div>
+    <div class="nav-right-wrap">
+      <div id="vlxt-nav-user-area"></div>
+      <button type="button" class="theme-toggle" onclick="toggleTheme()" title="Đổi giao diện Sáng/Tối" aria-label="Đổi giao diện Sáng/Tối">
+        <i class="fa-solid fa-circle-half-stroke"></i>
+      </button>
+    </div>
+  </header>
+
+  <div class="nav-drawer-overlay" id="navDrawerOverlay" onclick="toggleNavDrawer(false)"></div>
+  <aside class="nav-drawer" id="navDrawer" aria-hidden="true">
+    <div class="nav-drawer-head">
+      <span class="brand-glow-text">Vật Lý Xuân Trường</span>
+      <button class="nav-drawer-close" onclick="toggleNavDrawer(false)" aria-label="Đóng menu"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="nav-drawer-links">
+      <a href="index.html">🏠 Trang Chủ</a>
+      <a href="danh-gia-nang-luc.html?v=20261124c">🎯 Test Điểm Thi Khảo Sát Quốc Gia</a>
+      <a href="baihoc.html">📚 Khóa Học</a>
+      <a href="mo-hinh.html">🧊 Mô Hình 3D</a>
+      <a href="vi-sao.html" class="active">💡 1000 Câu Hỏi Vì Sao</a>
+      <a href="phong-thi-thu.html">📝 Phòng Thi Thử</a>
+      <a href="huongdan.html">🧭 Hướng Dẫn Học</a>
+      <a href="goi-hoc.html">💎 Gói Pro (50k)</a>
+    </div>
+  </aside>
+
+  <main class="vs-page">
+    <div class="vs-hero">
+      <div>
+        <h1><i class="fa-solid fa-lightbulb" style="color:#fbbf24"></i> 1000 Câu Hỏi Vì Sao — Vật Lý Đời Sống</h1>
+        <p>Giải mã những hiện tượng quen thuộc quanh em qua series video TikTok Thầy Xuân Trường kèm chú thích kiến thức, công thức và liên kết bài học chuẩn THPT.</p>
+      </div>
+      <a href="https://tiktok.com/@vatlyxuantruong" id="vs-channel-link" target="_blank" rel="noopener" class="vs-channel-btn">
+        <i class="fa-brands fa-tiktok"></i> Kênh TikTok @vatlyxuantruong
+      </a>
+    </div>
+
+    <section class="vs-filter-bar" aria-label="Tìm kiếm và lọc chủ đề">
+      <div class="vs-search-wrap">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="vs-search-input" placeholder="Tìm hiện tượng: chim đậu dây điện, nền gạch, máy bay, bầu trời...">
+        <button type="button" class="vs-search-clear" id="vs-search-clear" title="Xóa"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="vs-cat-tabs" id="vs-cat-tabs">
+        <button type="button" class="vs-cat-btn active" data-cat="ALL">Tất cả</button>
+        <button type="button" class="vs-cat-btn" data-cat="Vật lý nhiệt">Vật lý nhiệt</button>
+        <button type="button" class="vs-cat-btn" data-cat="Điện – Từ">Điện – Từ</button>
+        <button type="button" class="vs-cat-btn" data-cat="Khí lí tưởng">Khí lí tưởng</button>
+        <button type="button" class="vs-cat-btn" data-cat="Sóng & Ánh sáng">Sóng &amp; Ánh sáng</button>
+      </div>
+    </section>
+
+    <section class="vs-spotlight" id="vs-spotlight" aria-label="Chi tiết hiện tượng"></section>
+
+    <div class="vs-grid-heading">
+      <span><i class="fa-solid fa-layer-group" style="color:var(--blue);margin-right:6px"></i> Danh sách hiện tượng đã giải mã</span>
+      <span id="vs-count-label" style="font-size:13px;color:var(--sub)"></span>
+    </div>
+    <section class="vs-grid" id="vs-grid" aria-label="Danh sách các tập 1000 câu hỏi vì sao"></section>
+  </main>
+
+  <script>
+    function toggleNavDrawer(open) {
+      const d = document.getElementById('navDrawer');
+      const o = document.getElementById('navDrawerOverlay');
+      if (d) d.classList.toggle('open', !!open);
+      if (o) o.classList.toggle('open', !!open);
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      html.setAttribute('data-theme', next);
+      try { localStorage.setItem('vlxt_theme', next); } catch (_) {}
+    }
+
+    (function () {
+      try {
+        const saved = localStorage.getItem('vlxt_theme');
+        if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
+      } catch (_) {}
+    })();
+
+    let ALL_ITEMS = [];
+    let CHANNEL_URL = 'https://tiktok.com/@vatlyxuantruong';
+    let activeCat = 'ALL';
+    let searchQuery = '';
+    let selectedItem = null;
+
+    function norm(s) {
+      return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function extractTikTokId(item) {
+      if (item.tiktokVideoId && /^\d+$/.test(String(item.tiktokVideoId).trim())) {
+        return String(item.tiktokVideoId).trim();
+      }
+      if (item.tiktokUrl) {
+        const m = String(item.tiktokUrl).match(/\/video\/(\d+)/);
+        if (m) return m[1];
+      }
+      return '';
+    }
+
+    function getFiltered() {
+      const q = norm(searchQuery.trim());
+      return ALL_ITEMS.filter(it => {
+        if (activeCat !== 'ALL' && it.category !== activeCat) return false;
+        if (!q) return true;
+        const hay = norm([it.episode, it.category, it.question, it.hook, it.explanation, it.relatedKnowledge, (it.keywords || []).join(' ')].join(' '));
+        return hay.includes(q);
+      });
+    }
+
+    function renderSpotlight(item) {
+      if (!item) return;
+      selectedItem = item;
+      if (window.location.hash !== `#q/${item.id}`) {
+        history.replaceState(null, '', `#q/${item.id}`);
+      }
+
+      const ttId = extractTikTokId(item);
+      const videoHtml = ttId
+        ? `<iframe src="https://www.tiktok.com/embed/v2/${ttId}?lang=vi-VN" allowfullscreen allow="encrypted-media;" title="${esc(item.question)}"></iframe>`
+        : `<div class="vs-storyboard">
+            <div>
+              <div class="vs-sb-top">
+                <span class="vs-ep-badge"><i class="fa-brands fa-tiktok"></i> ${esc(item.episode)}</span>
+                <span class="vs-sb-tag">${esc(item.category)}</span>
+              </div>
+              <div class="vs-sb-hook">“${esc(item.hook)}”</div>
+              <div class="vs-sb-takeaway">
+                <div style="font-weight:800;font-size:11.5px;text-transform:uppercase;color:#34d399;margin-bottom:4px">Chốt nhanh bản chất:</div>
+                ${esc(item.takeaway)}
+              </div>
+            </div>
+            <div class="vs-sb-footer">
+              <div class="vs-sb-note">Video TikTok 4K đang cập nhật link nhúng trực tiếp</div>
+              <a href="${esc(item.tiktokUrl || CHANNEL_URL)}" target="_blank" rel="noopener" class="vs-tiktok-cta">
+                <i class="fa-brands fa-tiktok"></i> Xem trên TikTok @vatlyxuantruong
+              </a>
+            </div>
+          </div>`;
+
+      const spot = document.getElementById('vs-spotlight');
+      spot.innerHTML = `
+        <div class="vs-video-frame">${videoHtml}</div>
+        <div class="vs-detail-col">
+          <div class="vs-detail-meta">
+            <span class="vs-ep-badge">${esc(item.episode)}</span>
+            <span class="vs-cat-pill">${esc(item.category)}</span>
+          </div>
+          <h2 class="vs-detail-question">${esc(item.question)}</h2>
+
+          <div class="vs-info-box myth">
+            <div class="vs-box-label"><i class="fa-solid fa-triangle-exclamation"></i> Ngộ nhận thường gặp</div>
+            <div class="vs-box-text">${esc(item.misconception)}</div>
+          </div>
+
+          <div class="vs-info-box science">
+            <div class="vs-box-label"><i class="fa-solid fa-atom"></i> Giải mã bản chất Vật Lý</div>
+            <div class="vs-box-text">${esc(item.explanation)}</div>
+          </div>
+
+          <div class="vs-info-box knowledge">
+            <div class="vs-box-label"><i class="fa-solid fa-graduation-cap"></i> Liên hệ kiến thức &amp; Công thức THPT</div>
+            <div class="vs-box-text">${esc(item.relatedKnowledge)}</div>
+            ${item.formulaLatex ? `<div class="vs-formula-math">$$${item.formulaLatex}$$</div>` : ''}
+          </div>
+
+          <div class="vs-action-row">
+            ${item.lessonUrl ? `<a href="${esc(item.lessonUrl)}" class="vs-btn-primary"><i class="fa-solid fa-book-open"></i> Học ${esc(item.lessonLabel || 'bài giảng liên quan')}</a>` : ''}
+            ${item.modelUrl ? `<a href="${esc(item.modelUrl)}" class="vs-btn-secondary"><i class="fa-solid fa-cube"></i> ${esc(item.modelLabel || 'Mở Mô hình 3D')}</a>` : ''}
+            <button type="button" class="vs-btn-secondary" id="vs-copy-link-btn" onclick="copyQuestionLink()"><i class="fa-solid fa-share-nodes"></i> Chép link câu hỏi</button>
+          </div>
+        </div>`;
+
+      if (typeof renderMathInElement === 'function') {
+        try {
+          renderMathInElement(spot, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+          });
+        } catch (_) {}
+      }
+      renderGrid();
+    }
+
+    function renderGrid() {
+      const list = getFiltered();
+      document.getElementById('vs-count-label').textContent = `${list.length} hiện tượng`;
+      const grid = document.getElementById('vs-grid');
+      if (!list.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1;padding:24px;text-align:center;color:var(--sub);background:var(--surface);border:1px solid var(--border);border-radius:12px;">Không tìm thấy câu hỏi phù hợp. Hãy xóa bộ lọc để xem toàn bộ.</div>';
+        return;
+      }
+      grid.innerHTML = list.map(it => {
+        const active = selectedItem && selectedItem.id === it.id;
+        return `
+          <button type="button" class="vs-card ${active ? 'active' : ''}" data-qid="${esc(it.id)}" onclick="selectQuestion('${esc(it.id)}')">
+            <div class="vs-card-top">
+              <span class="vs-card-ep">${esc(it.episode)}</span>
+              <span class="vs-card-cat">${esc(it.category)}</span>
+            </div>
+            <div class="vs-card-q">${esc(it.question)}</div>
+            <div class="vs-card-rel">${esc(it.relatedKnowledge)}</div>
+          </button>`;
+      }).join('');
+    }
+
+    window.selectQuestion = function (id) {
+      const found = ALL_ITEMS.find(x => x.id === id);
+      if (!found) return;
+      renderSpotlight(found);
+      document.getElementById('vs-spotlight').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+
+    window.copyQuestionLink = function () {
+      const btn = document.getElementById('vs-copy-link-btn');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(window.location.href).then(() => {
+          if (btn) {
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> Đã chép link!';
+            setTimeout(() => { btn.innerHTML = '<i class="fa-solid fa-share-nodes"></i> Chép link câu hỏi'; }, 2000);
+          }
+        }).catch(() => {});
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', async function () {
+      try {
+        const res = await fetch('data/vi-sao.json?v=20261130');
+        const data = await res.json();
+        CHANNEL_URL = data.tiktokChannelUrl || CHANNEL_URL;
+        ALL_ITEMS = Array.isArray(data.items) ? data.items : [];
+        const chLink = document.getElementById('vs-channel-link');
+        if (chLink) chLink.href = CHANNEL_URL;
+      } catch (e) {
+        console.error('Lỗi tải data/vi-sao.json:', e);
+      }
+
+      document.querySelectorAll('#vs-cat-tabs .vs-cat-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('#vs-cat-tabs .vs-cat-btn').forEach(b => b.classList.remove('active'));
+          this.classList.add('active');
+          activeCat = this.getAttribute('data-cat') || 'ALL';
+          renderGrid();
+        });
+      });
+
+      const inp = document.getElementById('vs-search-input');
+      const clr = document.getElementById('vs-search-clear');
+      inp.addEventListener('input', function () {
+        searchQuery = this.value;
+        clr.style.display = searchQuery ? 'block' : 'none';
+        renderGrid();
+      });
+      clr.addEventListener('click', function () {
+        inp.value = '';
+        searchQuery = '';
+        clr.style.display = 'none';
+        renderGrid();
+      });
+
+      const hash = window.location.hash || '';
+      let initItem = null;
+      if (hash.startsWith('#q/')) {
+        const targetId = hash.slice(3).trim();
+        initItem = ALL_ITEMS.find(x => x.id === targetId);
+      }
+      if (!initItem) initItem = ALL_ITEMS[0];
+      if (initItem) renderSpotlight(initItem);
+      else renderGrid();
+    });
+  </script>
+</body>
+</html>
