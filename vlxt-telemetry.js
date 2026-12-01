@@ -246,7 +246,7 @@
     profile.totalBonusDays = totalBonus;
     profile.isClassLeader = qRefs >= 3;
     profile.unlockedMaxDgnlExam = Math.min(10, 5 + (profile.feedbackMissionDone ? 1 : 0) + qRefs + (qRefs >= 3 ? 1 : 0));
-    profile.unlockedLayGocDay = qRefs >= 3 ? 3 : ((profile.feedbackMissionDone || qRefs >= 1) ? 2 : 1);
+    profile.unlockedLayGocDay = qRefs >= 3 ? 4 : ((profile.feedbackMissionDone || qRefs >= 1) ? 3 : 2);
     return profile;
   }
 
@@ -280,7 +280,7 @@
       referralsList: [],
       totalBonusDays: 0,
       unlockedMaxDgnlExam: 5,
-      unlockedLayGocDay: 1,
+      unlockedLayGocDay: 2,
       isClassLeader: false,
       anonId: getOrCreateAnonId(),
       deviceId: getClientDeviceId(),
@@ -1033,12 +1033,12 @@
       var m = lname.match(/^\s*(?:ngày|bài|buổi)\s*(\d+)(?:\b|[:.\-\s])/i);
       if (m) idx = Number(m[1]) - 1;
     }
-    if (idx === 0) return true;
-    if (idx === null || idx < 0 || idx > 2) return false; // Ngày 4-5 khóa tuyệt đối cho Paid Pro
+    if (idx === 0 || idx === 1) return true; // Ngày 1 & Ngày 2 mở miễn phí cho mọi bạn trải nghiệm sớm
+    if (idx === null || idx < 0 || idx > 3) return false; // Ngày 5 khóa tuyệt đối cho Paid Pro
     var st = getUserEarlyAccessState(u);
     if (!st.active) return false;
     var gp = getGrowthProfile(u);
-    var maxDay = Number((gp && gp.unlockedLayGocDay) || 1);
+    var maxDay = Number((gp && gp.unlockedLayGocDay) || 2);
     return (idx + 1) <= maxDay;
   }
 
@@ -1186,7 +1186,7 @@
         : '<div style="font-size:12px;color:var(--ea-muted);margin-top:6px">Chưa có bạn cùng lớp nào. Gửi link để nhận +' + bonusRef + ' ngày VIP cho cả 2 ngay khi bạn làm xong đề đầu tiên!</div>';
 
       var mission1Html = gp.feedbackMissionDone
-        ? ('<div class="vlxt-ea-mission-head"><span class="vlxt-ea-mission-title">✅ Nhiệm vụ 1: Làm 1 đề &amp; Đánh giá Web</span><span class="vlxt-ea-tag ok">Đã nhận +' + bonusFb + ' ngày &amp; Mở Đề 06</span></div><div style="font-size:12.5px;color:var(--ea-sub)">Cảm ơn em đã góp ý (<b>' + escHtml(gp.favoriteFeature || '—') + '</b> · Mục tiêu <b>' + escHtml(gp.targetScore || '8.5+') + '</b>). Đề 06 ĐGNL &amp; Ngày 2 Lấy Gốc đã được mở!</div>')
+        ? ('<div class="vlxt-ea-mission-head"><span class="vlxt-ea-mission-title">✅ Nhiệm vụ 1: Làm 1 đề &amp; Đánh giá Web</span><span class="vlxt-ea-tag ok">Đã nhận +' + bonusFb + ' ngày &amp; Mở Đề 06</span></div><div style="font-size:12.5px;color:var(--ea-sub)">Cảm ơn em đã góp ý (<b>' + escHtml(gp.favoriteFeature || '—') + '</b> · Mục tiêu <b>' + escHtml(gp.targetScore || '8.5+') + '</b>). Đề 06 ĐGNL &amp; Ngày 3 Lấy Gốc đã được mở!</div>')
         : ('<div class="vlxt-ea-mission-head"><span class="vlxt-ea-mission-title">🎯 Nhiệm vụ 1: Làm 1 đề &amp; Gửi Đánh Giá</span><span class="vlxt-ea-tag wait">+' + bonusFb + ' ngày VIP + Mở Đề 06</span></div>'
           + '<div style="font-size:12.5px;color:var(--ea-sub);margin-bottom:8px">'
           + (gp.qualifiedExamsCount >= 1
@@ -1229,7 +1229,7 @@
         '  <div class="vlxt-ea-mission-card" id="ea-mission-2-box">',
         '    <div class="vlxt-ea-mission-head"><span class="vlxt-ea-mission-title">⚔️ Nhiệm vụ 2: Rủ Bạn Cùng Lớp Thi Đấu</span><span class="vlxt-ea-tag ok">+' + bonusRef + 'd cho CẢ HAI / bạn</span></div>',
         '    <div style="font-size:12.5px;color:var(--ea-sub)">Mỗi bạn cùng lớp bấm link của em và làm xong 1 đề, <b>cả 2 đều được cộng +' + bonusRef + ' ngày VIP</b> &amp; mở thêm đề mới tới <b>Đề 10</b> (tối đa +' + maxBonus + 'd).</div>',
-        '    <div style="margin-top:8px;font-size:12px;color:var(--ea-muted)">Tiến độ Thủ Lĩnh Lớp (<b>' + gp.qualifiedReferralsCount + '/3</b> bạn đã thi · +Ngày 3 Lấy Gốc &amp; Đề 10):</div>',
+        '    <div style="margin-top:8px;font-size:12px;color:var(--ea-muted)">Tiến độ Thủ Lĩnh Lớp (<b>' + gp.qualifiedReferralsCount + '/3</b> bạn đã thi · +Ngày 4 Lấy Gốc &amp; Đề 10):</div>',
         '    <div class="vlxt-ea-progress"><i style="width:' + leaderPct + '%"></i></div>',
         '    <div class="vlxt-ea-share-row">',
         '      <input type="text" class="vlxt-ea-input" readonly value="' + escHtml(share.url) + '" id="ea-share-url-inp" style="flex:1;min-width:180px;font-size:12px">',
@@ -1284,7 +1284,7 @@
             message: msg
           }).then(function (res) {
             if (res && res.ok) {
-              notifyGrowthToast('🎉 Tuyệt vời! Cộng +' + res.bonusAdded + ' ngày VIP & Đã mở Đề 06 ĐGNL + Ngày 2 Lấy Gốc!');
+              notifyGrowthToast('🎉 Tuyệt vời! Cộng +' + res.bonusAdded + ' ngày VIP & Đã mở Đề 06 ĐGNL + Ngày 3 Lấy Gốc!');
               mountAndBind();
             } else {
               fbBtn.disabled = false;

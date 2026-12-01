@@ -90,11 +90,12 @@ function loadIntoSandbox(filePath, extraGlobals = {}) {
   assert.strictEqual(C.canAccessCourseChapter(gd2Name, 'Chương 1: Dao động', legacyTrialUser), true, 'GĐ2 unlocked for Legacy user');
   assert.strictEqual(C.canAccessCourseChapter(gd2Name, 'Chương 1: Dao động', paidProUser), true, 'GĐ2 unlocked for Paid Pro user');
 
-  // Lấy Gốc Bài 1 only (idx === 0)
+  // Lấy Gốc Ngày 1 & Ngày 2 mở miễn phí; Ngày 3-5 khóa mặc định
   assert.strictEqual(C.canAccessLayGocLesson(layGocName, 0, { TenBai: 'Ngày 1: Lý thuyết cơ bản', ThuTuBai: 1 }, eaFreeUser), true, 'Lấy Gốc Bài 1 unlocked');
-  assert.strictEqual(C.canAccessLayGocLesson(layGocName, 1, { TenBai: 'Ngày 2: Bài tập vận dụng', ThuTuBai: 2 }, eaFreeUser), false, 'Lấy Gốc Bài 2 locked');
+  assert.strictEqual(C.canAccessLayGocLesson(layGocName, 1, { TenBai: 'Ngày 2: Bài tập vận dụng', ThuTuBai: 2 }, eaFreeUser), true, 'Lấy Gốc Bài 2 unlocked by default');
+  assert.strictEqual(C.canAccessLayGocLesson(layGocName, 2, { TenBai: 'Ngày 3: Tổng hợp', ThuTuBai: 3 }, eaFreeUser), false, 'Lấy Gốc Bài 3 locked initially');
   assert.strictEqual(C.canAccessLayGocLesson(layGocName, 4, { TenBai: 'Ngày 5', ThuTuBai: null }, eaFreeUser), false, 'Lấy Gốc Bài 5 locked');
-  assert.strictEqual(C.canAccessLayGocLesson(layGocName, 1, { TenBai: 'Ngày 2', ThuTuBai: 2 }, paidProUser), true, 'Paid Pro unlocks Bài 2 Lấy Gốc');
+  assert.strictEqual(C.canAccessLayGocLesson(layGocName, 2, { TenBai: 'Ngày 3', ThuTuBai: 3 }, paidProUser), true, 'Paid Pro unlocks Bài 3 Lấy Gốc');
 
   // DGNL 5/50
   assert.strictEqual(C.canAccessDgnlExam(1, eaFreeUser), true, 'ĐGNL Đề 1 unlocked');

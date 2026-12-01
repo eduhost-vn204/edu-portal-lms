@@ -353,15 +353,6 @@
             ${teacherAdvice}
           </p>
         </div>
-
-        <!-- Nút CTA sang Bước 5 -->
-        <div class="cro-diag-cta-wrap">
-          <button type="button" class="cro-btn-cta-step4" onclick="FreemiumFlow.openUpgradeValueModal('Lộ trình lấp lỗ hổng &amp; Bứt phá 8.5+ môn Vật lý 12')">
-            <i class="fa-solid fa-arrow-trend-up" style="font-size:17px;color:#a5f3fc"></i>
-            <span>Xem Lộ Trình Vá Lỗ Hổng &amp; Bứt Phá 8.5+ Cùng Thầy</span>
-            <i class="fa-solid fa-arrow-right" style="font-size:14px"></i>
-          </button>
-        </div>
       `;
 
       // Render KaTeX nếu có

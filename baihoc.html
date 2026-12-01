@@ -5143,7 +5143,7 @@ function handleOpenLesson(courseName, lessonKey){
                 VLXT_TELEMETRY.track('paywall_hit', { target: lessonKey, label: lesson.name, reason: 'lay_goc_locked', courseName: course.name });
             }
             if(typeof FreemiumFlow !== 'undefined' && typeof FreemiumFlow.openUpgradeValueModal === 'function'){
-                FreemiumFlow.openUpgradeValueModal('Khóa 5 Ngày Lấy Gốc: Mở Khóa Ngày 2 – 5 & Full VIP');
+                FreemiumFlow.openUpgradeValueModal('Khóa 5 Ngày Lấy Gốc: Mở Khóa Ngày 3 – 5 & Full VIP');
             } else {
                 showUpgrade(course.name);
             }
@@ -5997,7 +5997,7 @@ function renderLesson(key){
             _msg = 'Em đã dùng hết 2/2 bài học mới hôm nay theo hạn mức học thử. Lượt học mới sẽ tự động mở lại vào 00:00 ngày mai (theo giờ Việt Nam). Em vẫn có thể ôn tập các bài đã học bên dưới.';
             _icon = 'fa-hourglass-half';
         } else if(_blkCheck.reason === 'lay_goc_locked'){
-            _msg = 'Đợt trải nghiệm sớm (25/11 – 05/12) đang mở miễn phí Bài 1 (Ngày 1) của khóa 5 Ngày Lấy Gốc. Em có thể hoàn thành nhiệm vụ học tập hoặc nhắn Zalo Thầy để được hỗ trợ mở bài nhé!';
+            _msg = 'Đợt trải nghiệm sớm đang mở miễn phí Ngày 1 &amp; Ngày 2 của khóa 5 Ngày Lấy Gốc. Em có thể hoàn thành 1 đề + đánh giá để mở tiếp Ngày 3 hoặc nhắn Zalo Thầy hỗ trợ nhé!';
             _icon = 'fa-crown';
         } else if(_blkCheck.reason === 'freemium_chapter_locked'){
             _msg = 'Chương 3 & Chương 4 nằm trong lộ trình chuyên sâu tiếp theo. Em hãy hoàn thành tốt Chương 1–2 và tham gia nhóm Zalo để nhận tài liệu mới nhé!';

@@ -759,10 +759,18 @@ function showSetupModal(user, suggestedName) {
 }
 
 async function confirmSetup() {
+  if (window._vlxtConfirmSetupBusy) return;
   const hoten = document.getElementById('setup-name').value.trim();
   const lop   = document.getElementById('setup-lop').value.trim();
-  if (!hoten) { document.getElementById('setup-msg').textContent = 'Vui lòng nhập tên!'; return; }
-  if (!lop)   { document.getElementById('setup-msg').textContent = 'Vui lòng nhập lớp!'; return; }
+  const msgEl = document.getElementById('setup-msg');
+  const btn   = document.getElementById('setup-submit-btn') || document.querySelector('#setup-modal .setup-btn');
+  if (!hoten) { if (msgEl) msgEl.textContent = 'Vui lòng nhập tên!'; return; }
+  if (!lop)   { if (msgEl) msgEl.textContent = 'Vui lòng nhập lớp!'; return; }
+  window._vlxtConfirmSetupBusy = true;
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Đang lưu thông tin...';
+  }
   const user = { ...window._pendingUser, hoten, lop };
   localStorage.setItem('vlxt_user_v2', JSON.stringify(user));
   try{
@@ -775,7 +783,10 @@ async function confirmSetup() {
       window.VLXT_TELEMETRY.track('auth_register_success',{target:'google_first',label:hoten+' ('+lop+')',meta:{lop:lop}});
       await window.VLXT_TELEMETRY.flush(true);
     }
-  }catch(e){}
+  }catch(e){
+    window._vlxtConfirmSetupBusy = false;
+    if (btn) { btn.disabled = false; btn.textContent = 'Xác nhận & Vào học →'; }
+  }
   // Cập nhật lên Sheets
   try {
     await fetch(GAS, { method:'POST', mode:'cors',
@@ -880,7 +891,7 @@ if (typeof google !== 'undefined' && google.accounts) {
     <input id="setup-name" type="text" placeholder="Nguyễn Văn A">
     <label>Lớp / Trường</label>
     <input id="setup-lop" type="text" placeholder="12A1 - THPT XYZ">
-    <button class="setup-btn" onclick="confirmSetup()">Xác nhận &amp; Vào học →</button>
+    <button id="setup-submit-btn" class="setup-btn" onclick="confirmSetup()">Xác nhận &amp; Vào học →</button>
     <div id="setup-msg"></div>
   </div>
 </div>
