@@ -1,3 +1,14 @@
+## Bàn giao gần nhất (01/12/2026 18:53) — Phát Hành `main`: Mô Hình Tán Xạ Hạt α Rutherford Nằm Ngang + Tấm Chắn Phát Quang ZnS & Bỏ Thanh Kéo Số Khối (`Bài 31`)
+- **Mục tiêu & Thay đổi (`?v=20261201h`)**:
+  1. **`simulations/sim-b31-cau-tao-hn.js`**:
+     - **Màn 3 (`3. Bán kính R = r₀·A^(1/3)`)**: Bỏ thanh kéo `Số khối A` tự do, chỉ giữ 6 nút hạt nhân chuẩn thực tế (`¹₁H`, `⁴₂He`, `¹²₆C`, `⁵⁶₂₆Fe`, `¹⁹⁷₇₉Au`, `²³⁸₉₂U`).
+     - **Màn 2 (`2. Tán xạ hạt α`)**: Chuyển sang mặt phẳng thí nghiệm **nằm ngang (`XZ`)** đúng mô hình 1909:
+       - Chế độ **Vĩ mô (mặc định)**: Bàn chia độ tròn nằm ngang, hộp chì nguồn $\alpha$ (`Po`), lá vàng mỏng $10^{-6}\text{ m}$ ở tâm, **Tấm chắn phát quang ZnS** hở khe hướng về nguồn, kính hiển vi quay $0^\circ..165^\circ$ và các đốm loé sáng trên thành màn chắn.
+       - Chế độ **Vi mô**: 14 nguyên tử vàng (`¹⁹⁷₇₉Au`) xếp 3 lớp so le nằm ngang kèm vòng `Tấm phát quang` bao quanh và 18 tia $\alpha$ tán xạ/bật ngược tạo chớp sáng khi chạm màn.
+- **Kiểm tra đã chạy sau lần sửa cuối**:
+  - `node --check` `sim-b31-cau-tao-hn.js` & `sim-registry.js` + Playwright E2E (`verify_b31_v2.py` → `B31_HORIZ_V2_E2E_OK`, `0` console/pageerror, `sliders == 0` ở Cảnh 3), đã kiểm tra trực quan 3 ảnh `b31_v2_macro.png`, `b31_v2_micro.png`, `b31_v2_radius.png`.
+- **Rollback Tag**: `rollback-before-b31-horiz-20261201` (tại `9934edc`).
+
 ## Bàn giao gần nhất (01/12/2026 18:40) — Phát Hành `main`: Chuẩn Hóa Toàn Bộ 5 Thí Nghiệm Chương 4 (`B31`–`B35`) Theo Sách Giáo Khoa Vật Lý 12
 - **Mục tiêu & Thay đổi (`?v=20261201g`)**:
   1. **Sửa triệt để lỗi chỉ số hạt nhân trên toàn Chương 4 (`B31`–`B35`)**: Thay toàn bộ ký hiệu lệch dòng bằng helper `nucHtml(A, Z, sym)` + `makeNucBtn()` xếp số khối `A` thẳng hàng ngay trên số hiệu `Z` sát bên trái kí hiệu nguyên tố trên cả HUD lẫn nút bấm.
