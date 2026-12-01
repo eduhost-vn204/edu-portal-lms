@@ -154,7 +154,7 @@ assert(mockContainer.child.innerHTML.includes('1. Lý Thuyết Nền Tảng'), '
 assert(mockContainer.child.innerHTML.includes('2. Phản Xạ Bẫy Đơn Vị'), 'Must include Tag 2 bar');
 assert(mockContainer.child.innerHTML.includes('3. Tư Duy Đồ Thị Đa Trục'), 'Must include Tag 3 bar');
 assert(mockContainer.child.innerHTML.includes('Chỉ Dẫn Chiến Lược Từ Thầy Xuân Trường'), 'Must include teacher advice');
-assert(mockContainer.child.innerHTML.toLowerCase().includes('xem lộ trình') && mockContainer.child.innerHTML.toLowerCase().includes('bứt phá 8.5+'), 'Must include CTA leading to Step 5');
+assert(!mockContainer.child.innerHTML.includes('openUpgradeValueModal'), 'DiagnosticReportCard must not interrupt solutions with paywall CTA');
 console.log('✓ Test 4: <DiagnosticReportCard /> (Bước 4) HTML structure and copywriting passed.');
 
 // Test 5: UpgradeValueModal (Step 5)

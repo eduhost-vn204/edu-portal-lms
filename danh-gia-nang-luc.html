@@ -4272,8 +4272,16 @@
             <!-- MÀN HÌNH 2: BÁO CÁO KẾT QUẢ & CHỮA BÀI (DIAGNOSTIC REPORT) -->
             <div id="screen-report">
                 <div id="cro-diagnostic-card-slot"></div>
-                <!-- Thẻ Điểm Số Tổng Quan -->
-                <div class="report-hero-card">
+
+                <!-- BẢNG CHỮA BÀI CHI TIẾT (HIỂN THỊ NGAY DƯỚI THẺ CHẨN ĐOÁN) -->
+                <div class="review-section-title" style="margin-top:20px;">
+                    <i class="fa-solid fa-list-check" style="color:#38bdf8;"></i>
+                    <span id="review-section-heading">Đáp Án &amp; Lời Giải Chi Tiết Của Thầy (28 Câu · Kèm Mô Phỏng)</span>
+                </div>
+                <div id="question-review-list-container"></div>
+
+                <!-- THẺ ĐIỂM SỐ TỔNG QUAN & PHÂN TÍCH 3 PHẦN (ĐẶT Ở CUỐI SAU LỜI GIẢI) -->
+                <div class="report-hero-card" style="margin-top:26px;">
                     <div class="report-hero-grid">
                         <div class="report-score-box">
                             <div class="report-score-val" id="rep-score-num">--</div>
@@ -4305,21 +4313,12 @@
                     </div>
                 </div>
 
-                <!-- NHIỆM VỤ VIRAL +2 NGÀY VIP & THÁCH ĐẤU BẠN CÙNG LỚP -->
+                <!-- NHIỆM VỤ VIRAL +2 NGÀY VIP & THÁCH ĐẤU BẠN CÙNG LỚP (ĐẶT Ở CUỐI) -->
                 <div id="viral-growth-report-slot"></div>
 
-                <!-- HỘP LỘ TRÌNH KHẮC PHỤC CẤP TỐC TỪ THẦY (BƯỚC 5) -->
-                <div id="remedial-spotlight-slot"></div>
-
-                <!-- BẢNG CHỮA BÀI CHI TIẾT -->
-                <div class="review-section-title">
-                    <i class="fa-solid fa-list-check" style="color:#38bdf8;"></i>
-                    <span id="review-section-heading">Đáp Án &amp; Lời Giải Chi Tiết Của Thầy (28 Câu · Kèm Mô Phỏng)</span>
-                </div>
-                <div id="question-review-list-container"></div>
-
-                <!-- HỘP LỘ TRÌNH KHẮC PHỤC CẤP TỐC TỪ THẦY (DƯỚI CÙNG) -->
-                <div id="remedial-bottom-spotlight-slot" style="margin-top:24px;"></div>
+                <!-- HỘP LỘ TRÌNH KHẮC PHỤC CẤP TỐC TỪ THẦY (ĐẶT Ở CUỐI) -->
+                <div id="remedial-spotlight-slot" style="margin-top:16px;"></div>
+                <div id="remedial-bottom-spotlight-slot" style="display:none;"></div>
 
                 <!-- KHỐI HÀNH ĐỘNG SAU KHI NỘP BÀI (DƯỚI CÙNG BÁO CÁO) -->
                 <div class="dgnl-report-bottom-cta" id="report-bottom-actions">
@@ -7662,10 +7661,11 @@
             var exactCorrectCount = 0;
 
             questions.forEach(function(q, idx) {
-                var topName = q.topic || 'Vật lí nhiệt';
+                var chIdx = getQuestionChapterIdx(q);
+                var canonicalTopic = (CHAPTER_INFO_DGNL[chIdx] && CHAPTER_INFO_DGNL[chIdx].short) || 'Vật lí nhiệt';
+                var topName = (/VLXT-G12-C[1-4]-/.test(String(q.id || ''))) ? canonicalTopic : (q.topic || canonicalTopic);
                 if (!topicStats[topName]) topicStats[topName] = { total: 0, correct: 0 };
                 topicStats[topName].total++;
-                var chIdx = getQuestionChapterIdx(q);
                 chapterStats[chIdx].total++;
 
                 var tag = (typeof FreemiumFlow !== 'undefined' && FreemiumFlow.classifyQuestion)

@@ -1,3 +1,15 @@
+## Bàn giao gần nhất (01/12/2026 18:46) — Nhánh Tính Năng `antigravity/20261201-dgnl-chapter-scope-golden-zone` (Gỡ Paywall & Đẩy Thẳng Lời Giải Lên Sau Thẻ Chẩn Đoán)
+- **Trạng thái**: `READY_FOR_REVIEW_AND_MERGE` — Hoàn thiện & kiểm định 100% trên worktree sạch `_wt_lms_chapter_scope` (nhánh `antigravity/20261201-dgnl-chapter-scope-golden-zone`, xuất phát từ `origin/main` `d97083d`), **CHƯA merge/push vào `main`**.
+- **Thay đổi mới bổ sung theo chỉ thị của Thầy**:
+  1. **`freemium-flow.js` & `test_cro_funnel.mjs`**: Xóa bỏ hoàn toàn nút paywall `.cro-btn-cta-step4` (`Xem Lộ Trình Vá Lỗ Hổng & Bứt Phá 8.5+ Cùng Thầy` / `openUpgradeValueModal`) khỏi `renderDiagnosticReportCard` để Thẻ Chẩn Đoán dừng gọn ngay sau hộp `Chỉ Dẫn Chiến Lược Từ Thầy Xuân Trường`.
+  2. **`danh-gia-nang-luc.html`**:
+     - Sắp xếp lại `#screen-report`: Ngay sau `#cro-diagnostic-card-slot` (Ảnh 3) là **đi thẳng vào `Đáp Án & Lời Giải Chi Tiết Của Thầy` (`#question-review-list-container`, Ảnh 4)** — không bị banner điểm, hộp VIP/Zalo hay hộp lộ trình chen ngang ở trên. Đưa toàn bộ `.report-hero-card`, `#viral-growth-report-slot`, `#remedial-spotlight-slot` và `#report-bottom-actions` xuống cuối sau phần lời giải.
+     - Chuẩn hóa `topName` trong `gradeCurrentExam()` theo `getQuestionChapterIdx(q)` đối với các câu `VLXT-G12-C[1-4]-*` (khắc phục lỗi 17 câu `C1-MH-*` hiển thị nhầm tên chuyên đề `Vật lí hạt nhân` trong `Chỉ Dẫn Chiến Lược` khi học sinh chỉ thi Chương 1).
+- **Kiểm tra sau lần sửa cuối**:
+  - AST `vm.Script` + `</html>` (4 HTML) + `node --check` (7 JS/MJS gồm `freemium-flow.js`, `test_cro_funnel.mjs`) + `0` AI Glow + `0` secret + `git diff --check`: PASS.
+  - 8/8 suite Node LMS PASS (`test_viral_growth_loop`, `test_early_access_and_telemetry`, `test_dgnl_progress_sync`, `test_cro_funnel`, `test_diagnostic_mastery_loop`, `test_remedial_and_prediction`, `scripts/test-quiz-merge`, `scripts/test-quiz-publish`).
+  - Playwright E2E (`00-BRAIN-VLXT/scratch/pw_verify_dgnl_chapter_scope.mjs`) PASS: `0` `pageerror`, `hasPaywallBtnInDiag: false`, `diagBeforeReview: true`, `reviewBeforeHero: true`, `reviewBeforeViral: true`, `reviewBeforeRemedial: true`, Đề 01 `C1+C2` `14` câu điểm `7.5`, đã duyệt trực quan `qa_dgnl_report_scope.png` & `qa_dgnl_report_transition.png`.
+
 ## Bàn giao gần nhất (01/12/2026 10:08) — Nhánh Tính Năng `antigravity/20261201-dgnl-chapter-scope-golden-zone` (Chờ Thầy Duyệt Merge `main`)
 - **Trạng thái**: `READY_FOR_REVIEW_AND_MERGE` — Hoàn thiện & kiểm định 100% trên worktree sạch `_wt_lms_chapter_scope` (nhánh `antigravity/20261201-dgnl-chapter-scope-golden-zone`, xuất phát từ `origin/main` `d97083d`), **CHƯA merge/push vào `main`**.
 - **Mục tiêu & Thay đổi (từ phân tích 1.056 sự kiện telemetry RTDB thực tế)**:
