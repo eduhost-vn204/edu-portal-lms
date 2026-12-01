@@ -1,3 +1,21 @@
+## Bàn giao gần nhất (01/12/2026 10:08) — Nhánh Tính Năng `antigravity/20261201-dgnl-chapter-scope-golden-zone` (Chờ Thầy Duyệt Merge `main`)
+- **Trạng thái**: `READY_FOR_REVIEW_AND_MERGE` — Hoàn thiện & kiểm định 100% trên worktree sạch `_wt_lms_chapter_scope` (nhánh `antigravity/20261201-dgnl-chapter-scope-golden-zone`, xuất phát từ `origin/main` `d97083d`), **CHƯA merge/push vào `main`**.
+- **Mục tiêu & Thay đổi (từ phân tích 1.056 sự kiện telemetry RTDB thực tế)**:
+  1. **Cân bằng ma trận 5 đề đầu (`de-01.json..de-05.json`) hướng về Vùng Điểm Vàng (`6.50 – 7.75`)**:
+     - Hoán đổi 1-đổi-1 từ Đề 32–50 cùng chương & phần (0 trùng ID, giữ nguyên cấu trúc cặp ghép đôi P3) đưa cả 5 đề `De 01..05` lên chuẩn **`NB+TH = 20/28 (71%)`**, **`VD = 8/28 (29%)`**, **`0 VDC`**; cập nhật đồng bộ `assets/thptqg-50-exams-pack.js`, `data/thptqg-50-manifest.js` (`VLXT_THPTQG_PRELOADED_EXAMS`), `PRECOMPUTED_50_STATS` trong `danh-gia-nang-luc.html`. Xử lý nhất quán 17 câu `VLXT-G12-C1-MH-*` theo ID chuẩn Chương 1 bằng `getQuestionChapterIdx(q)`.
+  2. **Bộ chọn Phạm Vi Chương & Quy đổi thang điểm 10 (`danh-gia-nang-luc.html`)**:
+     - Thêm thanh chọn `.dgnl-scope-picker` (`Chỉ C1`, `C1 + C2 ★` mặc định, `C1 + 2 + 3`, `4 Chương`) ở Sảnh & Smart Modal (giữ nút Bắt đầu `720px <= 730px` trên `1536×730`).
+     - Lọc câu hỏi đúng phạm vi đã học (`C1+C2` Đề 01 = `14 câu · 25 phút`), lưu & khôi phục `chapterScope` theo phiên làm dở, chấm quy đổi thang điểm 10 chuẩn xác trong `gradeCurrentExam()`, cập nhật động `wow-part-tab-1/2/3`, banner khích lệ theo Vùng Điểm Vàng ở `#rep-summary-text` và nút `👥 Vào Nhóm Zalo 2K9 Nhận Đề & Lịch Chữa Tối Nay` cho mọi tài khoản.
+  3. **Mở miễn phí Ngày 2 Lấy Gốc (`vlxt-telemetry.js`, `baihoc.html`)**:
+     - Nâng mặc định `unlockedLayGocDay: 2` (học sinh mới xem được ngay Ngày 1 & Ngày 2 miễn phí; Nhiệm vụ 1 mở Ngày 3; Thủ Lĩnh Lớp mở Ngày 4; giữ Ngày 5 cho Paid Pro). Cập nhật `test_early_access_and_telemetry.mjs` & `test_viral_growth_loop.mjs`.
+  4. **Sửa 2 lỗi ghi nhận trong log (`login.html`, `mo-hinh.html`)**:
+     - `login.html`: Guard `_vlxtConfirmSetupBusy` & khóa `#setup-submit-btn` chống bấm đúp trùng lặp `auth_register_success`.
+     - `mo-hinh.html`: Dùng `setTextById` an toàn null thay các ghi `.textContent` trần.
+- **Kiểm tra sau lần sửa cuối**:
+  - AST `vm.Script` + `</html>` (4 HTML) + `node --check` (5 JS/MJS) + `0` AI Glow + `0` secret + `git diff --check`: PASS.
+  - 8/8 Node suites PASS (`test_viral_growth_loop`, `test_early_access_and_telemetry`, `test_dgnl_progress_sync`, `test_cro_funnel`, `test_diagnostic_mastery_loop`, `test_remedial_and_prediction`, `scripts/test-quiz-merge`, `scripts/test-quiz-publish`).
+  - Playwright E2E (`00-BRAIN-VLXT/scratch/pw_verify_dgnl_chapter_scope.mjs`) PASS: `0` `pageerror`, Sảnh `startBtnBottom = 720 <= 730`, Màn thi One-Frame `scrollHeight = 730`, Đề 01 `C1+C2` ra `14` câu `25` phút chấm `7.5/10` (`is-golden`) + nút Zalo, Mobile `390px` `scrollWidth = 390`, `mo-hinh.html` `0` lỗi, `login.html` bấm đúp 5x chỉ gửi `1` event; đã duyệt ảnh `qa_dgnl_lobby_scope.png` & `qa_dgnl_report_scope.png`.
+
 ## Bàn giao gần nhất (01/12/2026 09:50) — Phát Hành `main`: Nâng Cấp Bài 26 (Cặp Cực & Mật Độ Hạt Điện), Dựng Lại Toàn Diện Bài 27 (Biến Áp, Bếp Từ, Ghi-ta Điện) & Bài 28 Màn 3 (Phát & Thu Sóng Vô Tuyến)
 - **Mục tiêu & Thay đổi**:
   1. **`simulations/sim-b26-may-phat-ac.js` (`?v=20261201c`) — Màn 2**:

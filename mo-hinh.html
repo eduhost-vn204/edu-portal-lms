@@ -638,10 +638,15 @@
       });
     }
 
+    function setTextById(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    }
+
     function renderModelList() {
       const panel = document.getElementById('mh-list-panel');
       const items = getFilteredModels();
-      document.getElementById('mh-count-text').textContent = `${items.length} mô hình 3D`;
+      setTextById('mh-count-text', `${items.length} mô hình 3D`);
 
       if (items.length === 0) {
         panel.innerHTML = '<div style="padding:24px 12px;text-align:center;color:var(--sub);font-size:13px;">Không tìm thấy mô hình phù hợp. Hãy xóa từ khóa hoặc chọn Tất cả.</div>';
@@ -785,14 +790,14 @@
 
     window.openLabModal = function () {
       if (!selectedModel) return;
-      document.getElementById('sim-modal-name').textContent = selectedModel.title;
-      document.getElementById('sim-modal-hud-force').textContent = selectedModel.initialForce || '';
-      document.getElementById('sim-modal-hud-sub').textContent = selectedModel.deltaPText || '';
-      document.getElementById('sim-modal-hud-temp').textContent = selectedModel.hudStat1 || '3D';
-      document.getElementById('sim-modal-hud-count').textContent = selectedModel.hudStat2 || '60 FPS';
-      document.getElementById('sim-modal-formula-tag').textContent = selectedModel.formulaTag || 'Bản chất vật lý cốt lõi:';
+      setTextById('sim-modal-name', selectedModel.title || '');
+      setTextById('sim-modal-hud-force', selectedModel.initialForce || '');
+      setTextById('sim-modal-hud-sub', selectedModel.deltaPText || '');
+      setTextById('sim-modal-hud-temp', selectedModel.hudStat1 || '3D');
+      setTextById('sim-modal-hud-count', selectedModel.hudStat2 || '60 FPS');
+      setTextById('sim-modal-formula-tag', selectedModel.formulaTag || 'Bản chất vật lý cốt lõi:');
       const md = document.getElementById('sim-modal-formula-desc');
-      md.innerHTML = selectedModel.conceptText || (selectedModel.formulaCore ? `$$${selectedModel.formulaCore}$$` : '');
+      if (md) md.innerHTML = selectedModel.conceptText || (selectedModel.formulaCore ? `$$${selectedModel.formulaCore}$$` : '');
       applyKaTeX(document.getElementById('sim-modal-formula-box'));
       SimRegistry.openModal(selectedModel);
     };
@@ -804,7 +809,7 @@
 
     document.addEventListener('DOMContentLoaded', function () {
       if (typeof SimRegistry === 'undefined' || typeof SimRegistry.getCatalog !== 'function') {
-        document.getElementById('mh-stage-title').textContent = 'Không nạp được SimRegistry';
+        setTextById('mh-stage-title', 'Không nạp được SimRegistry');
         return;
       }
       ALL_MODELS = SimRegistry.getCatalog();

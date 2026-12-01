@@ -124,7 +124,8 @@ async function runTests() {
   assert.strictEqual(winA.VLXT_CAMPAIGN.canAccessDgnlExam(5, userA), true, 'De 05 unlocked by default');
   assert.strictEqual(winA.VLXT_CAMPAIGN.canAccessDgnlExam(6, userA), false, 'De 06 locked initially');
   assert.strictEqual(winA.VLXT_CAMPAIGN.canAccessLayGocLesson('5 NGÀY LẤY GỐC VẬT LÍ', 0, {}, userA), true, 'Lay Goc Day 1 unlocked');
-  assert.strictEqual(winA.VLXT_CAMPAIGN.canAccessLayGocLesson('5 NGÀY LẤY GỐC VẬT LÍ', 1, {}, userA), false, 'Lay Goc Day 2 locked initially');
+  assert.strictEqual(winA.VLXT_CAMPAIGN.canAccessLayGocLesson('5 NGÀY LẤY GỐC VẬT LÍ', 1, {}, userA), true, 'Lay Goc Day 2 unlocked initially');
+  assert.strictEqual(winA.VLXT_CAMPAIGN.canAccessLayGocLesson('5 NGÀY LẤY GỐC VẬT LÍ', 2, {}, userA), false, 'Lay Goc Day 3 locked initially');
 
   // ─── 2. Mission 1 gates (must finish 1 qualified exam + >=15 char non-spam message) ───
   const fbBeforeExam = await winA.VLXT_GROWTH.completeFeedbackMission({ rating: 5, message: 'Web rất hay và hữu ích ạ!' });
@@ -156,7 +157,7 @@ async function runTests() {
   assert.strictEqual(fbValid.bonusAdded, 2);
   assert.strictEqual(winA.VLXT_CAMPAIGN.getUserEarlyAccessState(userA).totalDays, 5, '3 + 2 = 5 days after Mission 1');
   assert.strictEqual(winA.VLXT_CAMPAIGN.canAccessDgnlExam(6, userA), true, 'De 06 unlocked after Mission 1');
-  assert.strictEqual(winA.VLXT_CAMPAIGN.canAccessLayGocLesson('5 NGÀY LẤY GỐC VẬT LÍ', 1, {}, userA), true, 'Lay Goc Day 2 unlocked after Mission 1');
+  assert.strictEqual(winA.VLXT_CAMPAIGN.canAccessLayGocLesson('5 NGÀY LẤY GỐC VẬT LÍ', 2, {}, userA), true, 'Lay Goc Day 3 unlocked after Mission 1');
 
   const fbDup = await winA.VLXT_GROWTH.completeFeedbackMission({ rating: 5, message: 'Gửi lần hai để thử nhận thưởng trùng' });
   assert.strictEqual(fbDup.ok, false);
@@ -245,8 +246,8 @@ async function runTests() {
   assert.strictEqual(stMax.totalDays, 17, 'Total days capped at 3 + 14 = 17 days');
   assert.strictEqual(winA.VLXT_CAMPAIGN.canAccessDgnlExam(10, userA), true, 'De 10 unlocked for Class Leader');
   assert.strictEqual(winA.VLXT_CAMPAIGN.canAccessDgnlExam(11, userA), false, 'De 11 strictly reserved for Paid Pro');
-  assert.strictEqual(winA.VLXT_CAMPAIGN.canAccessLayGocLesson('5 NGÀY LẤY GỐC VẬT LÍ', 2, {}, userA), true, 'Lay Goc Day 3 unlocked');
-  assert.strictEqual(winA.VLXT_CAMPAIGN.canAccessLayGocLesson('5 NGÀY LẤY GỐC VẬT LÍ', 3, {}, userA), false, 'Lay Goc Day 4 strictly reserved for Paid Pro');
+  assert.strictEqual(winA.VLXT_CAMPAIGN.canAccessLayGocLesson('5 NGÀY LẤY GỐC VẬT LÍ', 3, {}, userA), true, 'Lay Goc Day 4 unlocked for Class Leader');
+  assert.strictEqual(winA.VLXT_CAMPAIGN.canAccessLayGocLesson('5 NGÀY LẤY GỐC VẬT LÍ', 4, {}, userA), false, 'Lay Goc Day 5 strictly reserved for Paid Pro');
 
   console.log('✓ ALL 6 VIRAL GROWTH LOOP & ANTI-CHEAT TEST SUITES PASSED!');
 }
