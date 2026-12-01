@@ -1,3 +1,12 @@
+## Bàn giao gần nhất (01/12/2026 18:54) — Nhánh Tính Năng `antigravity/20261201-dgnl-chapter-scope-golden-zone` (Thu Gọn Khu Vực Cuối Trang Báo Cáo)
+- **Trạng thái**: `READY_FOR_REVIEW_AND_MERGE` — Hoàn thiện & kiểm định 100% trên worktree sạch `_wt_lms_chapter_scope` (nhánh `antigravity/20261201-dgnl-chapter-scope-golden-zone`, **CHƯA merge/push vào `main`**).
+- **Tinh gọn khu vực cuối `#screen-report` (`danh-gia-nang-luc.html`)**:
+  - Ẩn thẻ lặp `.report-hero-card` (`style="display:none;"`, giữ nguyên toàn bộ `#rep-*` DOM cho lịch sử/đồng bộ/test).
+  - Rút `renderViralGrowthReportCard` thành 1 dải phẳng đồng nhất tông tối (`#0f172a`), bỏ hộp cảnh báo `<60s` vàng và bỏ 3 màu nút cầu vồng (3 nút `Đánh giá (+2d)`, `Thách đấu (+2d)`, `Nhóm Zalo 2K9` dùng chung nền `#162033` viền mảnh).
+  - Rút `renderRemedialSpotlight` từ hộp lớn xanh neon thành 1 dải ngang gọn `#0f172a` với nút pill tối `#1e293b` (giữ hợp đồng `test_remedial_and_prediction.mjs`).
+  - Rút thanh `#report-bottom-actions` thành 1 hàng gọn gồm `Sổ tay câu sai`, `Làm lại đề này`, `Về Sảnh 50 Đề` và 1 nút chính `Làm đề tiếp theo`.
+- **Kiểm tra sau sửa cuối**: `verify_dgnl_scope_ast.mjs`, `git diff --check`, `8/8` suite Node LMS PASS, Playwright E2E `pw_verify_dgnl_chapter_scope.mjs` PASS (`heroHidden: true`, `0` `pageerror`, đã duyệt ảnh `qa_dgnl_report_footer_clean.png`).
+
 ## Bàn giao gần nhất (01/12/2026 18:46) — Nhánh Tính Năng `antigravity/20261201-dgnl-chapter-scope-golden-zone` (Gỡ Paywall & Đẩy Thẳng Lời Giải Lên Sau Thẻ Chẩn Đoán)
 - **Trạng thái**: `READY_FOR_REVIEW_AND_MERGE` — Hoàn thiện & kiểm định 100% trên worktree sạch `_wt_lms_chapter_scope` (nhánh `antigravity/20261201-dgnl-chapter-scope-golden-zone`, xuất phát từ `origin/main` `d97083d`), **CHƯA merge/push vào `main`**.
 - **Thay đổi mới bổ sung theo chỉ thị của Thầy**:
