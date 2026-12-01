@@ -1,8 +1,8 @@
 /**
  * MÔ HÌNH 3D VLXT LAB STUDIO — BÀI 33: PHẢN ỨNG HẠT NHÂN (PHÂN HẠCH & NHIỆT HẠCH)
  * Mã bài: B762a4f776cf9
- *   1. Phân hạch ²³⁵U (Chế độ 1 hạt nhân ²³⁶U* tách mảnh & Lò phản ứng dây chuyền với thanh điều khiển Bo/Cd)
- *   2. Phản ứng nhiệt hạch D + T → ⁴He + n + 17,6 MeV (Rào thế Coulomb theo nhiệt độ Plasma)
+ *   1. Phân hạch U-235 (1 hạt nhân U-236* tách mảnh & Lò phản ứng dây chuyền với chất làm chậm + thanh điều khiển Bo/Cd)
+ *   2. Phản ứng nhiệt hạch D + T → He + n + 17,6 MeV (Rào thế Coulomb theo nhiệt độ Plasma)
  *   3. Kiểm chứng 4 định luật bảo toàn (Z, A, Động lượng, Năng lượng toàn phần)
  */
 (function (root, factory) {
@@ -12,12 +12,15 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
+  const nucHtml = (A, Z, sym) =>
+    `<span style="display:inline-flex;align-items:center;vertical-align:middle;line-height:1"><span style="display:inline-flex;flex-direction:column;font-size:0.74em;line-height:0.95;text-align:right;margin-right:2px"><span>${A}</span><span>${Z}</span></span><span>${sym}</span></span>`;
+
   class SimB33PhanUngHN extends window.VLXTSimBase3D {
     constructor(container, options = {}) {
       super(container, Object.assign({ autoInit: false, usePhetUI: true }, options));
       // Cảnh 1: Phân hạch
       this.s1Mode = 'reactor'; // 'reactor' | 'single'
-      this.rodDepth = 35; // 0..100 % độ cắm thanh điều khiển
+      this.rodDepth = 35; // 0..100 %
       this.singlePhase = 0;
       this.reactorNuclei = [];
       this.reactorNeutrons = [];
@@ -36,7 +39,7 @@
 
     getSceneConfigs() {
       return [
-        { id: 'fission', label: '1. Phân hạch & Lò ²³⁵U', cameraPos: [0.35, 1.9, 7.6], cameraTarget: [0.25, 0, 0] },
+        { id: 'fission', label: '1. Phân hạch & Lò U-235', cameraPos: [0.35, 1.9, 7.6], cameraTarget: [0.25, 0, 0] },
         { id: 'fusion', label: '2. Nhiệt hạch D + T', cameraPos: [0.35, 1.85, 6.4], cameraTarget: [0.25, 0, 0] },
         { id: 'conservation', label: '3. 4 Định luật bảo toàn', cameraPos: [0.35, 1.9, 6.8], cameraTarget: [0.25, 0, 0] }
       ];
@@ -47,7 +50,6 @@
       const g1 = this.sceneGroups[0];
       g1.add(this.createLabBenchGrid3D({ y: -2.25 }));
 
-      // Nhóm chế độ 1 hạt nhân
       this.s1SingleGrp = new THREE.Group();
       this.s1Neutron = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 14), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
       this.s1U = new THREE.Mesh(new THREE.SphereGeometry(0.62, 24, 24), new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35 }));
@@ -62,14 +64,23 @@
       }
       g1.add(this.s1SingleGrp);
 
-      // Nhóm lò phản ứng dây chuyền 16 hạt nhân U-235 + 3 thanh điều khiển Bo/Cađimi
+      // Lò phản ứng dây chuyền 16 hạt nhân U-235 + chất làm chậm (nước/graphit) + 3 thanh điều khiển Bo/Cd
       this.s1ReactorGrp = new THREE.Group();
       const vessel = new THREE.LineSegments(
         new THREE.EdgesGeometry(new THREE.BoxGeometry(4.8, 3.5, 1.2)),
         new THREE.LineBasicMaterial({ color: 0x475569 })
       );
       vessel.position.set(-0.2, 0.05, 0);
-      this.s1ReactorGrp.add(vessel);
+
+      const moderator = new THREE.Mesh(
+        new THREE.BoxGeometry(4.72, 3.42, 1.12),
+        new THREE.MeshPhysicalMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.09, roughness: 0.25, depthWrite: false })
+      );
+      moderator.position.set(-0.2, 0.05, 0);
+
+      const lblMod = this.createLabelSprite('Chất làm chậm', '#bae6fd', 'rgba(12,74,110,0.9)');
+      lblMod.position.set(1.45, -1.92, 0.25); lblMod.scale.set(1.22, 0.28, 1);
+      this.s1ReactorGrp.add(vessel, moderator, lblMod);
 
       [-1.15, -0.20, 0.75].forEach((rx) => {
         const rod = new THREE.Mesh(
@@ -89,7 +100,7 @@
           const mat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.32 });
           const u = new THREE.Mesh(uGeo, mat);
           u.position.set(cx, ry, 0);
-          u.userData = { intact: true, basePos: new THREE.Vector3(cx, ry, 0), splitT: 0 };
+          u.userData = { intact: true, basePos: new THREE.Vector3(cx, ry, 0) };
           this.s1ReactorGrp.add(u);
           this.reactorNuclei.push(u);
         });
@@ -122,8 +133,8 @@
       );
       g2.add(this.s2D, this.s2T, this.s2He, this.s2n, this.s2Flash);
 
-      const lblD = this.createLabelSprite('²₁D', '#bae6fd', 'rgba(12,74,110,0.9)'); lblD.position.set(-1.6, 0.9, 0); lblD.scale.set(0.7, 0.28, 1);
-      const lblT = this.createLabelSprite('³₁T', '#a7f3d0', 'rgba(6,78,59,0.9)'); lblT.position.set(1.6, 0.9, 0); lblT.scale.set(0.7, 0.28, 1);
+      const lblD = this.createLabelSprite('Đơteri D', '#bae6fd', 'rgba(12,74,110,0.9)'); lblD.position.set(-1.6, 0.9, 0); lblD.scale.set(0.95, 0.28, 1);
+      const lblT = this.createLabelSprite('Triti T', '#a7f3d0', 'rgba(6,78,59,0.9)'); lblT.position.set(1.6, 0.9, 0); lblT.scale.set(0.95, 0.28, 1);
       g2.add(lblD, lblT);
 
       // ── CẢNH 3: 4 ĐỊNH LUẬT BẢO TOÀN ──
@@ -169,7 +180,6 @@
       this.reactorNuclei.forEach((u) => {
         u.visible = true;
         u.userData.intact = true;
-        u.userData.splitT = 0;
         u.material.color.setHex(0xf59e0b);
         u.scale.setScalar(1);
       });
@@ -179,7 +189,7 @@
 
     renderControls(dock) {
       if (this.currentSceneIdx === 0) {
-        const c1 = this.makeVLXTCard('Phân hạch hạt nhân ²³⁵U');
+        const c1 = this.makeVLXTCard('Phân hạch hạt nhân');
         c1.appendChild(this.makeVLXTActionBtn(
           this.s1Mode === 'reactor' ? '🏭 Lò phản ứng (Đổi 1 hạt nhân)' : '⚛️ 1 hạt nhân (Đổi Lò dây chuyền)',
           () => {
@@ -254,23 +264,23 @@
     }
 
     getLegendHtml() {
+      const u235 = nucHtml(235, 92, 'U');
       if (this.currentSceneIdx === 0) {
         if (this.s1Mode === 'reactor') {
-          return `<strong style="color:#f59e0b">LÒ PHẢN ỨNG ²³⁵U + THANH ĐIỀU KHIỂN</strong>
-            <div>• Độ cắm thanh Bo/Cd: <b>${this.rodDepth}%</b> | Số hạt nhân phân hạch: <b style="color:#34d399">${this.fissionCount}/16</b></div>
-            <div>• Cắm sâu thanh điều khiển để hấp thụ bớt nơtron, giữ k ≈ 1 an toàn</div>`;
+          const regime = this.rodDepth >= 60 ? 'k &lt; 1 (Tắt dần)' : (this.rodDepth <= 20 ? 'k &gt; 1 (Vượt hạn)' : 'k ≈ 1 (Ổn định)');
+          return `<strong style="color:#f59e0b">LÒ PHẢN ỨNG ${u235} + CHẤT LÀM CHẬM + THANH Bo/Cd</strong>
+            <div>• Độ cắm thanh Bo/Cd: <b>${this.rodDepth}%</b> (<b>${regime}</b>) | Phân hạch: <b style="color:#34d399">${this.fissionCount}/16</b></div>`;
         }
-        return `<strong style="color:#f59e0b">PHÂN HẠCH: n + ²³⁵U → ¹⁴¹Ba + ⁹²Kr + 3n</strong>
-          <div>• Hấp thụ nơtron chậm tạo ²³⁶U* không bền rồi tách làm 2 mảnh + tỏa ~200 MeV</div>`;
+        return `<strong style="color:#f59e0b">PHÂN HẠCH: ${nucHtml(1, 0, 'n')} + ${u235} → ${nucHtml(141, 56, 'Ba')} + ${nucHtml(92, 36, 'Kr')} + 3${nucHtml(1, 0, 'n')}</strong>
+          <div>• Hấp thụ nơtron chậm tạo ${nucHtml(236, 92, 'U')}* không bền rồi tách 2 mảnh + tỏa ~200 MeV</div>`;
       }
       if (this.currentSceneIdx === 1) {
         const fused = this.plasmaTempMK >= 80;
-        return `<strong style="color:#34d399">NHIỆT HẠCH: ²D + ³T → ⁴He + n + 17,6 MeV</strong>
-          <div>• Nhiệt độ T = <b>${this.plasmaTempMK} triệu K</b> → <b style="color:${fused ? '#34d399' : '#f87171'}">${fused ? 'ĐỦ vượt rào Coulomb → Tổng hợp thành ⁴He!' : 'Chưa đủ nhiệt độ (< 80 triệu K) → Đẩy nhau!'}</b></div>`;
+        return `<strong style="color:#34d399">NHIỆT HẠCH: ${nucHtml(2, 1, 'D')} + ${nucHtml(3, 1, 'T')} → ${nucHtml(4, 2, 'He')} + ${nucHtml(1, 0, 'n')} + 17,6 MeV</strong>
+          <div>• Nhiệt độ T = <b>${this.plasmaTempMK} triệu K</b> → <b style="color:${fused ? '#34d399' : '#f87171'}">${fused ? 'ĐỦ vượt rào Coulomb → Tổng hợp thành ' + nucHtml(4, 2, 'He') + '!' : 'Chưa đủ nhiệt độ (&lt; 80 triệu K) → Đẩy nhau!'}</b></div>`;
       }
       return `<strong style="color:#38bdf8">4 ĐỊNH LUẬT BẢO TOÀN TRONG PHẢN ỨNG HẠT NHÂN</strong>
-        <div>• Bảo toàn: Điện tích <b>Z</b>, Số nuclôn <b>A</b>, Động lượng <b>p⃗</b>, Năng lượng toàn phần</div>
-        <div>• Không bảo toàn khối lượng nghỉ và số proton/neutron riêng rẽ</div>`;
+        <div>• Bảo toàn: Điện tích <b>Z</b>, Số nuclôn <b>A</b>, Động lượng <b>p⃗</b>, Năng lượng toàn phần</div>`;
     }
 
     update(dt) {
@@ -302,7 +312,6 @@
             });
           }
         } else {
-          // Bước mô phỏng lò phản ứng dây chuyền
           for (let i = this.reactorNeutrons.length - 1; i >= 0; i--) {
             const n = this.reactorNeutrons[i];
             n.life -= dt;
@@ -365,7 +374,6 @@
           this.s2Flash.scale.setScalar(1 + u * 3.0);
           this.s2Flash.material.opacity = Math.max(0, (1 - u) * 0.85);
         } else {
-          // Chưa đủ nhiệt độ -> va chạm nảy ra ngoài do lực đẩy Coulomb
           const u = (p - 0.42) / 0.58;
           this.s2D.visible = this.s2T.visible = true;
           this.s2He.visible = this.s2n.visible = false;

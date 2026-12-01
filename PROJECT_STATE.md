@@ -1,3 +1,17 @@
+## Bàn giao gần nhất (01/12/2026 18:40) — Phát Hành `main`: Chuẩn Hóa Toàn Bộ 5 Thí Nghiệm Chương 4 (`B31`–`B35`) Theo Sách Giáo Khoa Vật Lý 12
+- **Mục tiêu & Thay đổi (`?v=20261201g`)**:
+  1. **Sửa triệt để lỗi chỉ số hạt nhân trên toàn Chương 4 (`B31`–`B35`)**: Thay toàn bộ ký hiệu lệch dòng bằng helper `nucHtml(A, Z, sym)` + `makeNucBtn()` xếp số khối `A` thẳng hàng ngay trên số hiệu `Z` sát bên trái kí hiệu nguyên tố trên cả HUD lẫn nút bấm.
+  2. **`simulations/sim-b31-cau-tao-hn.js` (Bài 31 — Cấu tạo hạt nhân & Thí nghiệm Rutherford 1909)**:
+     - **Màn 1**: Bỏ thanh kéo p/n tự do, giữ chuẩn 7 mẫu đồng vị thực (`1/1 H`..`16/8 O`) đúng `Z` proton + `N` neutron + `Z` electron lớp K/L.
+     - **Màn 2**: Hai góc quan sát chuyển đổi mượt — **Vi mô (Hình 21.3 SGK)**: 14 nguyên tử vàng (`197/79 Au`) xếp 3 lớp so le với hạt nhân vàng nhỏ ở tâm và 18 tia $\alpha$ (đi thẳng, lệch góc, bật ngược $>90^\circ$), đối chiếu được với mô hình Thomson; **Vĩ mô (Thí nghiệm 1909)**: Buồng chân không + nguồn chì `Po` + lá vàng mỏng $10^{-6}\text{ m}$ + màn huỳnh quang `ZnS` + kính hiển vi quay $0^\circ..165^\circ$.
+  3. **`simulations/sim-b32-nl-lien-ket.js`**: Chuẩn hóa `nucHtml` trên mọi nút & legend, bổ sung `16/8 O` và hiệu chỉnh đường cong $W_{\text{lkr}}(A)$ qua đỉnh `4/2 He` và `56/26 Fe`.
+  4. **`simulations/sim-b33-phan-ung-hn.js`**: Bổ sung khối **Chất làm chậm** trong lò phản ứng $^{235}\text{U}$, hiển thị chế độ hệ số nhân nơtron ($k < 1$, $k \approx 1$, $k > 1$) và `nucHtml`.
+  5. **`simulations/sim-b34-phong-xa.js`**: Màn 1 thêm nút chuyển đổi **Điện trường $\vec{E}$** và **Từ trường $\vec{B}$ (`⊗ / ⊙`)** với lực Lorenxơ tách 3 tia $\alpha, \gamma, \beta^-$.
+  6. **`simulations/sim-b35-do-thi-px.js`**: Màn 1 vẽ đồng thời cả 2 đường **$N(t)$** và **$\Delta N(t)$** cắt nhau tại $t = T$ (`50%`); Màn 2 đổi màu 4 mẫu cổ vật thực tế + tia $\beta^-$ vào đầu dò $^{14}\text{C}$ và tỉ lệ $H/H_0$.
+- **Kiểm tra đã chạy sau lần sửa cuối**:
+  - `node --check` 6 file JS (`sim-b31`..`sim-b35`, `sim-registry`) + Playwright E2E (`verify_ch4_sgk.py` → `CH4_SGK_ALL_6_E2E_OK`, `0` console/pageerror), kiểm tra trực quan 6 ảnh chụp (`ch4_sgk_b31_isotopes.png`, `ch4_sgk_b31_rutherford_micro.png`, `ch4_sgk_b31_rutherford_macro.png`, `ch4_sgk_b33_reactor.png`, `ch4_sgk_b34_bfield.png`, `ch4_sgk_b35_curves.png`).
+- **Rollback Tag**: `rollback-before-ch4-sgk-20261201` (tại `d935d8c`).
+
 ## Bàn giao gần nhất (01/12/2026 15:20) — Phát Hành `main`: Nâng Cấp Toàn Diện 5 Mô Hình 3D Chương 4 Vật Lí Hạt Nhân (`B31`–`B35`) Theo Chuẩn `VLXT 3D Lab Studio`
 - **Mục tiêu & Thay đổi (`?v=20261201f`)**:
   1. **`simulations/sim-b31-cau-tao-hn.js` (Bài 31 — Cấu tạo hạt nhân & Tán xạ Rutherford)**:

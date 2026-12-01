@@ -1,8 +1,8 @@
 /**
  * MÔ HÌNH 3D VLXT LAB STUDIO — BÀI 35: ĐỒ THỊ PHÓNG XẠ & ĐỊNH TUỔI CỔ VẬT ¹⁴C
  * Mã bài: Bf0c2006a6c22
- *   1. Quy luật phân rã phóng xạ N = N₀·2^(-t/T) (64 hạt nhân 3D phân rã + đồ thị thời gian thực)
- *   2. Định tuổi cổ vật bằng ¹⁴C (T = 5730 năm, chọn mẫu cổ vật + máy đo Geiger)
+ *   1. Quy luật phân rã N(t) = N₀·2^(-t/T) & ΔN(t) = N₀(1 - 2^(-t/T)) giao nhau tại t = T
+ *   2. Định tuổi cổ vật bằng C-14 (T = 5730 năm, chọn mẫu cổ vật + máy đo độ phóng xạ H/H₀)
  *   3. Ứng dụng y học hạt nhân (Hệ thống xạ trị quay chiếu tụ chùm γ vào khối u)
  */
 (function (root, factory) {
@@ -12,11 +12,14 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
+  const nucHtml = (A, Z, sym) =>
+    `<span style="display:inline-flex;align-items:center;vertical-align:middle;line-height:1"><span style="display:inline-flex;flex-direction:column;font-size:0.74em;line-height:0.95;text-align:right;margin-right:2px"><span>${A}</span><span>${Z}</span></span><span>${sym}</span></span>`;
+
   const ARTIFACTS = [
-    { label: 'Cành cây tươi (100%)', pct: 100 },
-    { label: 'Cột gỗ cổ (50%)', pct: 50 },
-    { label: 'Xương hóa thạch (25%)', pct: 25 },
-    { label: 'Than cổ đại (12.5%)', pct: 12.5 }
+    { label: 'Cành cây tươi (100%)', pct: 100, color: 0x65a30d, rTop: 0.28, rBot: 0.36 },
+    { label: 'Cột gỗ cổ (50%)', pct: 50, color: 0x92400e, rTop: 0.55, rBot: 0.65 },
+    { label: 'Xương hóa thạch (25%)', pct: 25, color: 0xe2e8f0, rTop: 0.32, rBot: 0.38 },
+    { label: 'Than cổ đại (12.5%)', pct: 12.5, color: 0x334155, rTop: 0.50, rBot: 0.58 }
   ];
 
   class SimB35DoThiPX extends window.VLXTSimBase3D {
@@ -26,11 +29,13 @@
       this.halfLives = 0; // t / T in [0..4]
       this.autoRun = true;
       this.atoms = [];
+      this._lastLegendKey = -1;
 
       // Cảnh 2: Định tuổi C-14
       this.c14Pct = 25;
       this.artifactIdx = 2;
-      this.s2Wood = null;
+      this.s2Artifact = null;
+      this.s2BetaDots = [];
 
       // Cảnh 3: Xạ trị Y học
       this.gantrySpeed = 1.4;
@@ -43,8 +48,8 @@
 
     getSceneConfigs() {
       return [
-        { id: 'half-life', label: '1. Phân rã N = N₀·2^(-t/T)', cameraPos: [0.4, 2.0, 6.8], cameraTarget: [0.3, 0, 0] },
-        { id: 'c14-dating', label: '2. Định tuổi cổ vật ¹⁴C', cameraPos: [0.4, 1.9, 6.4], cameraTarget: [0.25, 0, 0] },
+        { id: 'half-life', label: '1. Phân rã N(t) & ΔN(t)', cameraPos: [0.4, 2.0, 6.8], cameraTarget: [0.3, 0, 0] },
+        { id: 'c14-dating', label: '2. Định tuổi cổ vật C-14', cameraPos: [0.4, 1.9, 6.4], cameraTarget: [0.25, 0, 0] },
         { id: 'nuclear-med', label: '3. Y học hạt nhân (Xạ trị)', cameraPos: [0.4, 2.0, 6.4], cameraTarget: [0.2, 0, 0] }
       ];
     }
@@ -73,25 +78,24 @@
         }
       }
 
-      const lblParent = this.createLabelSprite('Mẹ ¹⁴C (Xanh)', '#bae6fd', 'rgba(12,74,110,0.9)');
-      lblParent.position.set(-1.35, 1.65, 0); lblParent.scale.set(1.22, 0.28, 1);
-      const lblDau = this.createLabelSprite('Con ¹⁴N (Cam)', '#fde68a', 'rgba(120,53,15,0.9)');
-      lblDau.position.set(1.35, 1.65, 0); lblDau.scale.set(1.22, 0.28, 1);
+      const lblParent = this.createLabelSprite('Còn lại N(t)', '#bae6fd', 'rgba(12,74,110,0.9)');
+      lblParent.position.set(-1.35, 1.65, 0); lblParent.scale.set(1.20, 0.28, 1);
+      const lblDau = this.createLabelSprite('Phân rã ΔN', '#fde68a', 'rgba(120,53,15,0.9)');
+      lblDau.position.set(1.35, 1.65, 0); lblDau.scale.set(1.20, 0.28, 1);
       g1.add(lblParent, lblDau);
 
-      // ── CẢNH 2: ĐỊNH TUỔI CỔ VẬT ¹⁴C + ĐẦU DÒ GEIGER ──
+      // ── CẢNH 2: ĐỊNH TUỔI CỔ VẬT C-14 + ĐẦU DÒ GEIGER ──
       const g2 = this.sceneGroups[1];
       g2.add(this.createLabBenchGrid3D({ y: -2.05 }));
 
-      this.s2Wood = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.55, 0.65, 2.3, 20),
-        new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.85 })
+      this.s2Artifact = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.45, 0.55, 2.2, 20),
+        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.78 })
       );
-      this.s2Wood.rotation.z = Math.PI / 2;
-      this.s2Wood.position.set(0, -0.45, 0);
-      g2.add(this.s2Wood);
+      this.s2Artifact.rotation.z = Math.PI / 2;
+      this.s2Artifact.position.set(0, -0.55, 0);
+      g2.add(this.s2Artifact);
 
-      // Đầu dò Geiger & dây nối xuống mẫu gỗ cổ
       const probe = new THREE.Mesh(
         new THREE.CylinderGeometry(0.18, 0.24, 0.72, 16),
         new THREE.MeshStandardMaterial({ color: 0x10b981, metalness: 0.55 })
@@ -110,9 +114,22 @@
       cable.position.set(0.82, 0.72, 0);
       g2.add(probe, geigerBody, cable);
 
-      const lblProbe = this.createLabelSprite('Đầu dò ¹⁴C', '#a7f3d0', 'rgba(6,78,59,0.9)');
+      const lblProbe = this.createLabelSprite('Đầu dò C-14', '#a7f3d0', 'rgba(6,78,59,0.9)');
       lblProbe.position.set(0, 1.42, 0); lblProbe.scale.set(1.15, 0.28, 1);
-      g2.add(lblProbe);
+      const lblCounter = this.createLabelSprite('Máy đo Geiger', '#bae6fd', 'rgba(12,74,110,0.9)');
+      lblCounter.position.set(1.65, 1.32, 0); lblCounter.scale.set(1.20, 0.28, 1);
+      g2.add(lblProbe, lblCounter);
+
+      // Các hạt tia β⁻ bay từ mẫu vật vào đầu dò Geiger (mật độ tỉ lệ với % C-14)
+      const bGeo = new THREE.SphereGeometry(0.052, 8, 8);
+      const bMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+      for (let i = 0; i < 12; i++) {
+        const d = new THREE.Mesh(bGeo, bMat);
+        d.userData = { phase: i / 12, xOff: ((i % 5) - 2) * 0.14 };
+        g2.add(d);
+        this.s2BetaDots.push(d);
+      }
+      this.syncArtifactVisual();
 
       // ── CẢNH 3: Y HỌC HẠT NHÂN (MÁY XẠ TRỊ QUAY) ──
       const g3 = this.sceneGroups[2];
@@ -154,6 +171,12 @@
       g3.add(lblTumor);
     }
 
+    syncArtifactVisual() {
+      if (!this.s2Artifact) return;
+      const art = ARTIFACTS[this.artifactIdx] || ARTIFACTS[1];
+      this.s2Artifact.material.color.setHex(art.color);
+    }
+
     renderControls(dock) {
       if (this.currentSceneIdx === 0) {
         const c1 = this.makeVLXTCard('Quy luật phân rã');
@@ -176,8 +199,8 @@
         dock.appendChild(c1);
         this.drawDecayPlot();
       } else if (this.currentSceneIdx === 1) {
-        const c1 = this.makeVLXTCard('Định tuổi cổ vật ¹⁴C');
-        c1.appendChild(this.makeVLXTStepperSlider('Tỉ lệ ¹⁴C còn lại', 5, 100, 5, Math.round(this.c14Pct), ' %', (v) => {
+        const c1 = this.makeVLXTCard('Định tuổi cổ vật C-14');
+        c1.appendChild(this.makeVLXTStepperSlider('Tỉ lệ C-14 còn lại', 5, 100, 5, Math.round(this.c14Pct), ' %', (v) => {
           this.c14Pct = v;
           this.updateLegend();
           this.drawC14Plot();
@@ -186,6 +209,7 @@
           c1.appendChild(this.makeVLXTActionBtn(art.label, () => {
             this.artifactIdx = idx;
             this.c14Pct = art.pct;
+            this.syncArtifactVisual();
             this.refreshControls();
             this.updateLegend();
             this.drawC14Plot();
@@ -213,7 +237,17 @@
       if (this.currentSceneIdx !== 0) return;
       this.showPlot((ctx, w, h) => {
         const remainPct = 100 * Math.pow(0.5, this.halfLives);
-        const { padL, padT, plotW, plotH } = this.drawAxes2D(ctx, w, h, 't/T', 'N(%)', `Còn ${remainPct.toFixed(0)}%`);
+        const { padL, padT, plotW, plotH } = this.drawAxes2D(ctx, w, h, 't/T', 'N, ΔN', `N=${remainPct.toFixed(0)}%`);
+
+        // Vạch đứt mốc t = T (nơi N(t) và ΔN(t) cắt nhau tại 50%)
+        const xHalf = padL + (1.0 / 4.0) * plotW;
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = 'rgba(148,163,184,0.45)';
+        ctx.beginPath(); ctx.moveTo(xHalf, padT); ctx.lineTo(xHalf, padT + plotH); ctx.stroke();
+        ctx.restore();
+
+        // Đường N(t) = N0 * 2^(-t/T) (xanh dương)
         ctx.strokeStyle = '#38bdf8';
         ctx.lineWidth = 2.2;
         ctx.beginPath();
@@ -225,10 +259,23 @@
         }
         ctx.stroke();
 
+        // Đường ΔN(t) = N0 * (1 - 2^(-t/T)) (vàng hổ phách)
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i <= 40; i++) {
+          const tT = (i / 40) * 4.0;
+          const x = padL + (tT / 4.0) * plotW;
+          const y = padT + plotH - (1 - Math.pow(0.5, tT)) * plotH * 0.9;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
         const mx = padL + (this.halfLives / 4.0) * plotW;
-        const my = padT + plotH - Math.pow(0.5, this.halfLives) * plotH * 0.9;
+        ctx.fillStyle = '#7dd3fc';
+        ctx.beginPath(); ctx.arc(mx, padT + plotH - Math.pow(0.5, this.halfLives) * plotH * 0.9, 4.5, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#fbbf24';
-        ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(mx, padT + plotH - (1 - Math.pow(0.5, this.halfLives)) * plotH * 0.9, 4.5, 0, Math.PI * 2); ctx.fill();
       });
     }
 
@@ -237,7 +284,7 @@
       this.showPlot((ctx, w, h) => {
         const tT = Math.log2(100 / this.c14Pct);
         const ageYears = Math.round(5730 * tT);
-        const { padL, padT, plotW, plotH } = this.drawAxes2D(ctx, w, h, 't/T', '¹⁴C(%)', `${ageYears} năm`);
+        const { padL, padT, plotW, plotH } = this.drawAxes2D(ctx, w, h, 't/T', 'H/H₀', `${ageYears} năm`);
         ctx.strokeStyle = '#34d399';
         ctx.lineWidth = 2.2;
         ctx.beginPath();
@@ -260,21 +307,25 @@
       this.halfLives = 0; this.autoRun = true;
       this.c14Pct = 25; this.artifactIdx = 2;
       this.gantrySpeed = 1.4; this.beamPower = 80; this.isPaused = false;
+      this.syncArtifactVisual();
       this.resetCamera();
       this.refreshControls();
       this.updateLegend();
     }
 
     getLegendHtml() {
+      const c14 = nucHtml(14, 6, 'C');
+      const n14 = nucHtml(14, 7, 'N');
       if (this.currentSceneIdx === 0) {
         const remain = Math.round(64 * Math.pow(0.5, this.halfLives));
-        return `<strong style="color:#38bdf8">ĐỊNH LUẬT PHÓNG XẠ: N = N₀·2^(−t/T)</strong>
-          <div>• t = <b>${this.halfLives.toFixed(2)} T</b> | Còn: <b style="color:#38bdf8">${remain}/64</b> | Đã phân rã: <b style="color:#f59e0b">${64 - remain}/64</b></div>`;
+        return `<strong style="color:#38bdf8">ĐỊNH LUẬT PHÓNG XẠ: ${c14} → ${n14} + e⁻ (N = N₀·2<sup>−t/T</sup>)</strong>
+          <div>• t = <b>${this.halfLives.toFixed(2)} T</b> | Còn lại N(t): <b style="color:#38bdf8">${remain}/64</b> | Đã phân rã ΔN: <b style="color:#f59e0b">${64 - remain}/64</b></div>`;
       }
       if (this.currentSceneIdx === 1) {
         const ageYears = Math.round(5730 * Math.log2(100 / this.c14Pct));
-        return `<strong style="color:#f59e0b">ĐỊNH TUỔI CỔ VẬT ¹⁴C (T = 5.730 năm)</strong>
-          <div>• Tỉ lệ ¹⁴C còn: <b>${this.c14Pct}%</b> → Tuổi mẫu vật: <b style="color:#34d399">${ageYears.toLocaleString('vi-VN')} năm</b></div>`;
+        const ratio = (this.c14Pct / 100).toFixed(3);
+        return `<strong style="color:#f59e0b">ĐỊNH TUỔI CỔ VẬT ${c14} (T = 5.730 năm)</strong>
+          <div>• Tỉ lệ H/H₀ = N/N₀ = <b>${ratio}</b> (${this.c14Pct}%) → Tuổi mẫu vật: <b style="color:#34d399">${ageYears.toLocaleString('vi-VN')} năm</b></div>`;
       }
       return `<strong style="color:#ef4444">Y HỌC HẠT NHÂN — XẠ TRỊ QUAY HỘI TỤ</strong>
         <div>• Chùm tia γ (<b>${this.beamPower}%</b>) quay quanh bệnh nhân hội tụ liều cao tại khối u, bảo vệ mô lành</div>`;
@@ -299,6 +350,14 @@
           this._lastLegendKey = key;
           this.updateLegend();
         }
+      } else if (this.currentSceneIdx === 1) {
+        const activeCount = Math.max(1, Math.round((this.c14Pct / 100) * this.s2BetaDots.length));
+        this.s2BetaDots.forEach((d, i) => {
+          d.visible = i < activeCount;
+          if (!d.visible) return;
+          d.userData.phase = (d.userData.phase + dt * 0.75) % 1;
+          d.position.set(d.userData.xOff, -0.15 + d.userData.phase * 0.72, 0.15);
+        });
       } else if (this.currentSceneIdx === 2 && this.gantryPivot) {
         this.gantryPivot.rotation.z += dt * this.gantrySpeed;
         this.beamMesh.material.opacity = 0.15 + (this.beamPower / 100) * 0.70;

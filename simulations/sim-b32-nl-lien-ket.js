@@ -2,7 +2,7 @@
  * MÔ HÌNH 3D VLXT LAB STUDIO — BÀI 32: ĐỘ HỤT KHỐI & NĂNG LƯỢNG LIÊN KẾT HẠT NHÂN
  * Mã bài: B600c414815cd
  *   1. Cân độ hụt khối Δm (2p + 2n tách rời nặng hơn hạt nhân ⁴He kết hợp)
- *   2. Tỏa năng lượng liên kết W_lk = Δm·c² theo các hạt nhân (²D, ⁴He, ¹²C, ¹⁶O)
+ *   2. Tỏa năng lượng liên kết W_lk = Δm·c² theo các hạt nhân (²H, ⁴He, ¹²C, ¹⁶O)
  *   3. Đường cong độ bền vững W_lkr(A) đạt cực đại tại ⁵⁶Fe (Nhiệt hạch A<56 vs Phân hạch A>56)
  */
 (function (root, factory) {
@@ -12,21 +12,31 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
+  const nucHtml = (A, Z, sym) =>
+    `<span style="display:inline-flex;align-items:center;vertical-align:middle;line-height:1"><span style="display:inline-flex;flex-direction:column;font-size:0.74em;line-height:0.95;text-align:right;margin-right:2px"><span>${A}</span><span>${Z}</span></span><span>${sym}</span></span>`;
+
+  const makeNucBtn = (sim, html, onClick, isActive = false) => {
+    const b = sim.makeVLXTActionBtn('', onClick, isActive);
+    b.innerHTML = html;
+    return b;
+  };
+
   const SAMPLES = [
-    { name: '²₁H (Đơteri)', short: '²₁H', Z: 1, N: 1, A: 2, wlkr: 1.11, dm: 0.0024, wlk: 2.22 },
-    { name: '⁴₂He (Heli)', short: '⁴₂He', Z: 2, N: 2, A: 4, wlkr: 7.07, dm: 0.0304, wlk: 28.3 },
-    { name: '¹²₆C (Cacbon)', short: '¹²₆C', Z: 6, N: 6, A: 12, wlkr: 7.68, dm: 0.0989, wlk: 92.2 },
-    { name: '⁵⁶₂₆Fe (Sắt - Bền nhất)', short: '⁵⁶₂₆Fe', Z: 26, N: 30, A: 56, wlkr: 8.79, dm: 0.5284, wlk: 492.3 },
-    { name: '²³⁵₉₂U (Urani)', short: '²³⁵₉₂U', Z: 92, N: 143, A: 235, wlkr: 7.59, dm: 1.915, wlk: 1783.9 }
+    { sym: 'H', name: 'Đơteri', Z: 1, N: 1, A: 2, wlkr: 1.11, dm: 0.0024, wlk: 2.22 },
+    { sym: 'He', name: 'Heli', Z: 2, N: 2, A: 4, wlkr: 7.07, dm: 0.0304, wlk: 28.3 },
+    { sym: 'C', name: 'Cacbon', Z: 6, N: 6, A: 12, wlkr: 7.68, dm: 0.0989, wlk: 92.2 },
+    { sym: 'O', name: 'Oxi', Z: 8, N: 8, A: 16, wlkr: 7.98, dm: 0.1370, wlk: 127.6 },
+    { sym: 'Fe', name: 'Sắt - Bền nhất', Z: 26, N: 30, A: 56, wlkr: 8.79, dm: 0.5284, wlk: 492.3 },
+    { sym: 'U', name: 'Urani', Z: 92, N: 143, A: 235, wlkr: 7.59, dm: 1.915, wlk: 1783.9 }
   ];
 
   function wlkrCurveMeV(A) {
     if (A <= 1) return 0;
-    if (A === 4) return 7.07;
-    if (A < 16) return 1.1 + 6.8 * (1 - Math.exp(-0.24 * (A - 1)));
-    const peak = 8.79;
-    if (A <= 56) return 7.6 + (peak - 7.6) * ((A - 12) / 44) ** 0.55;
-    return peak - 1.2 * ((A - 56) / 182) ** 0.85;
+    if (A <= 4) return 1.11 + ((A - 2) / 2) * (7.07 - 1.11);
+    if (A <= 8) return 7.07 - Math.sin(((A - 4) / 4) * Math.PI) * 1.4;
+    if (A <= 16) return 7.07 + ((A - 8) / 8) * (7.98 - 7.07);
+    if (A <= 56) return 7.98 + (8.79 - 7.98) * ((A - 16) / 40) ** 0.55;
+    return 8.79 - 1.2 * ((A - 56) / 182) ** 0.85;
   }
 
   class SimB32NlLienKet extends window.VLXTSimBase3D {
@@ -45,7 +55,7 @@
       this.s2Photons = [];
 
       // Cảnh 3: Đường cong W_lkr(A)
-      this.sampleIdx = 3; // Fe-56
+      this.sampleIdx = 4; // Fe-56
       this.s3Marker = null;
 
       this.init();
@@ -93,7 +103,6 @@
       const hangR = hangL.clone(); hangR.position.set(1.95, -0.29, 0);
       this.s1Beam.add(panL, panR, hangL, hangR);
 
-      // Đĩa trái: 2p + 2n tách rời (4,0320 u)
       const nucGeo = new THREE.SphereGeometry(0.18, 14, 14);
       [[-2.25, -0.35, -0.2], [-1.65, -0.35, -0.2], [-2.25, -0.35, 0.25], [-1.65, -0.35, 0.25]].forEach(([x, y, z], i) => {
         const m = new THREE.Mesh(nucGeo, i < 2 ? pMat : nMat);
@@ -101,7 +110,6 @@
         this.s1Beam.add(m);
       });
 
-      // Đĩa phải: 2p + 2n ở trạng thái tách hoặc ghép thành He-4 (4,0015 u)
       const sepCoords = [[1.65, -0.35, -0.2], [2.25, -0.35, -0.2], [1.65, -0.35, 0.25], [2.25, -0.35, 0.25]];
       const boundCoords = [[1.82, -0.28, -0.11], [2.08, -0.28, 0.11], [1.82, -0.28, 0.11], [2.08, -0.28, -0.11]];
       for (let i = 0; i < 4; i++) {
@@ -121,7 +129,7 @@
 
       const lblL = this.createLabelSprite('2p + 2n rời', '#bae6fd', 'rgba(12,74,110,0.9)');
       lblL.position.set(-1.95, -1.10, 0.2); lblL.scale.set(1.18, 0.28, 1);
-      const lblR = this.createLabelSprite('⁴He (4,0015u)', '#a7f3d0', 'rgba(6,78,59,0.9)');
+      const lblR = this.createLabelSprite('He-4 (4,0015u)', '#a7f3d0', 'rgba(6,78,59,0.9)');
       lblR.position.set(1.95, -1.10, 0.2); lblR.scale.set(1.22, 0.28, 1);
       this.s1Beam.add(lblL, lblR);
       g1.add(this.s1Beam);
@@ -147,18 +155,17 @@
       const g3 = this.sceneGroups[2];
       g3.add(this.createLabBenchGrid3D({ y: -2.0 }));
 
-      // Trục tọa độ 3D + vùng nhiệt hạch (A<56) & phân hạch (A>56)
       g3.add(this.createArrow3D(new THREE.Vector3(1, 0, 0), new THREE.Vector3(-2.6, -1.2, 0), 5.4, 0x94a3b8, 'Số khối A', 0.022));
       g3.add(this.createArrow3D(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-2.6, -1.2, 0), 3.1, 0x94a3b8, 'W_lkr', 0.022));
 
       const curvePts = [];
-      for (let a = 2; a <= 238; a += 4) {
+      for (let a = 2; a <= 238; a += 2) {
         const x = -2.5 + (a / 245) * 5.0;
         const y = -1.2 + (wlkrCurveMeV(a) / 9.2) * 2.55;
         curvePts.push(new THREE.Vector3(x, y, 0));
       }
       g3.add(new THREE.Mesh(
-        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curvePts), 90, 0.045, 8, false),
+        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curvePts), 110, 0.045, 8, false),
         new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3 })
       ));
 
@@ -168,7 +175,7 @@
       );
       g3.add(this.s3Marker);
 
-      const lblFe = this.createLabelSprite('Đỉnh bền ⁵⁶Fe', '#fde68a', 'rgba(120,53,15,0.9)');
+      const lblFe = this.createLabelSprite('Đỉnh bền Fe-56', '#fde68a', 'rgba(120,53,15,0.9)');
       lblFe.position.set(-2.5 + (56 / 245) * 5.0, 1.68, 0); lblFe.scale.set(1.22, 0.28, 1);
       g3.add(lblFe);
       this.updateCurveMarker();
@@ -199,7 +206,7 @@
         this.s2Nucleons.push(m);
       }
 
-      const lbl = this.createLabelSprite(`${sp.short}: Δm=${sp.dm}u`, '#fde68a', 'rgba(120,53,15,0.9)');
+      const lbl = this.createLabelSprite(`${sp.sym}-${sp.A}: Δm=${sp.dm}u`, '#fde68a', 'rgba(120,53,15,0.9)');
       lbl.position.set(0, -1.62, 0.2); lbl.scale.set(1.32, 0.30, 1);
       this.s2Group.add(lbl);
     }
@@ -216,11 +223,11 @@
       if (this.currentSceneIdx !== 2) { this.hidePlot(); return; }
       this.showPlot((ctx, w, h) => {
         const sp = SAMPLES[this.sampleIdx];
-        const { padL, padT, plotW, plotH } = this.drawAxes2D(ctx, w, h, 'A', 'MeV/n', `${sp.short}: ${sp.wlkr}`);
+        const { padL, padT, plotW, plotH } = this.drawAxes2D(ctx, w, h, 'A', 'MeV/n', `${sp.sym}-${sp.A}: ${sp.wlkr}`);
         ctx.strokeStyle = '#38bdf8';
         ctx.lineWidth = 2.2;
         ctx.beginPath();
-        for (let a = 2; a <= 238; a += 4) {
+        for (let a = 2; a <= 238; a += 2) {
           const x = padL + (a / 245) * plotW;
           const y = padT + plotH - (wlkrCurveMeV(a) / 9.2) * plotH * 0.9;
           if (a === 2) ctx.moveTo(x, y); else ctx.lineTo(x, y);
@@ -237,23 +244,22 @@
     renderControls(dock) {
       if (this.currentSceneIdx === 0) {
         const c1 = this.makeVLXTCard('Thí nghiệm cân độ hụt khối');
-        c1.appendChild(this.makeVLXTActionBtn(
-          this.combined ? '🔨 Tách ⁴He → 2p + 2n rời' : '⚡ Ghép 2p + 2n → ⁴He',
-          () => {
-            this.combined = !this.combined;
-            this.s1PulseT = this.combined ? 1.0 : 0.0;
-            this.refreshControls();
-            this.updateLegend();
-          },
-          this.combined
-        ));
+        const btnHtml = this.combined
+          ? `🔨 Tách ${nucHtml(4, 2, 'He')} → 2p + 2n rời`
+          : `⚡ Ghép 2p + 2n → ${nucHtml(4, 2, 'He')}`;
+        c1.appendChild(makeNucBtn(this, btnHtml, () => {
+          this.combined = !this.combined;
+          this.s1PulseT = this.combined ? 1.0 : 0.0;
+          this.refreshControls();
+          this.updateLegend();
+        }, this.combined));
         dock.appendChild(c1);
         this.hidePlot();
       } else if (this.currentSceneIdx === 1) {
         const c1 = this.makeVLXTCard('Chọn hạt nhân tổng hợp');
-        [0, 1, 2].forEach((idx) => {
+        [0, 1, 2, 3].forEach((idx) => {
           const sp = SAMPLES[idx];
-          c1.appendChild(this.makeVLXTActionBtn(sp.name, () => {
+          c1.appendChild(makeNucBtn(this, `${nucHtml(sp.A, sp.Z, sp.sym)} &nbsp;(${sp.name})`, () => {
             this.s2Idx = idx;
             this.rebuildBindingScene();
             this.refreshControls();
@@ -265,7 +271,7 @@
       } else {
         const c1 = this.makeVLXTCard('Chọn hạt nhân trên đồ thị');
         SAMPLES.forEach((sp, i) => {
-          c1.appendChild(this.makeVLXTActionBtn(`${sp.short} (${sp.wlkr} MeV)`, () => {
+          c1.appendChild(makeNucBtn(this, `${nucHtml(sp.A, sp.Z, sp.sym)} &nbsp;(${sp.wlkr} MeV/n)`, () => {
             this.sampleIdx = i;
             this.updateCurveMarker();
             this.refreshControls();
@@ -280,7 +286,7 @@
     onResetAll() {
       this.combined = false;
       this.s2Idx = 1;
-      this.sampleIdx = 3;
+      this.sampleIdx = 4;
       this.s1PulseT = 0;
       this.rebuildBindingScene();
       this.updateCurveMarker();
@@ -290,19 +296,20 @@
     }
 
     getLegendHtml() {
+      const heHtml = nucHtml(4, 2, 'He');
       if (this.currentSceneIdx === 0) {
-        return `<strong style="color:#38bdf8">ĐỘ HỤT KHỐI: Δm = (Z·m_p + N·m_n) − m_X</strong>
-          <div>• ${this.combined ? 'Khi ghép thành <b>⁴He (4,0015 u)</b>, khối lượng nhẹ đi Δm = 0,0304 u và tỏa <b>28,3 MeV</b>!' : '4 nucleon tách rời (<b>4,0320 u</b>) nặng hơn hạt nhân <b>⁴He</b> liên kết → đòn cân nghiêng trái'}</div>`;
+        return `<strong style="color:#38bdf8">ĐỘ HỤT KHỐI: Δm = (Z·m<sub>p</sub> + N·m<sub>n</sub>) − m<sub>X</sub></strong>
+          <div>• ${this.combined ? `Khi ghép thành <b>${heHtml} (4,0015 u)</b>, khối lượng nhẹ đi Δm = 0,0304 u và tỏa <b>28,3 MeV</b>!` : `4 nuclon tách rời (<b>4,0320 u</b>) nặng hơn hạt nhân <b>${heHtml}</b> liên kết → đòn cân nghiêng trái`}</div>`;
       }
       if (this.currentSceneIdx === 1) {
         const sp = SAMPLES[this.s2Idx];
-        return `<strong style="color:#fbbf24">NĂNG LƯỢNG LIÊN KẾT: W_lk = Δm·c²</strong>
-          <div>• Hạt nhân <b>${sp.name}</b>: Δm = ${sp.dm} u → Tỏa W_lk = <b style="color:#34d399">${sp.wlk} MeV</b></div>`;
+        return `<strong style="color:#fbbf24">NĂNG LƯỢNG LIÊN KẾT: W<sub>lk</sub> = Δm·c²</strong>
+          <div>• Hạt nhân <b>${nucHtml(sp.A, sp.Z, sp.sym)} (${sp.name})</b>: Δm = ${sp.dm} u → Tỏa W<sub>lk</sub> = <b style="color:#34d399">${sp.wlk} MeV</b></div>`;
       }
       const sp = SAMPLES[this.sampleIdx];
-      return `<strong style="color:#38bdf8">NĂNG LƯỢNG LIÊN KẾT RIÊNG: W_lkr = W_lk / A</strong>
-        <div>• <b>${sp.name}</b>: W_lkr = <b style="color:#fbbf24">${sp.wlkr} MeV/nuclon</b></div>
-        <div>• Hạt nhẹ (A &lt; 56) dễ <b>nhiệt hạch</b>, hạt nặng (A &gt; 56) dễ <b>phân hạch</b> về đỉnh ⁵⁶Fe</div>`;
+      return `<strong style="color:#38bdf8">NĂNG LƯỢNG LIÊN KẾT RIÊNG: W<sub>lkr</sub> = W<sub>lk</sub> / A</strong>
+        <div>• <b>${nucHtml(sp.A, sp.Z, sp.sym)} (${sp.name})</b>: W<sub>lkr</sub> = <b style="color:#fbbf24">${sp.wlkr} MeV/nuclon</b></div>
+        <div>• Hạt nhẹ (A &lt; 56) dễ <b>nhiệt hạch</b>, hạt nặng (A &gt; 56) dễ <b>phân hạch</b> về đỉnh ${nucHtml(56, 26, 'Fe')}</div>`;
     }
 
     update(dt) {
