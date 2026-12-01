@@ -1,3 +1,14 @@
+## Bàn giao gần nhất (01/12/2026 19:38) — Phát Hành `main`: Tinh Chỉnh Bài 31 (Cân Bằng 12 Hạt α, Bỏ Slider Góc) & Bài 32 (Kim Cân Độ Hụt Khối, Sửa Chỉ Số, Đường Cong 24 Nguyên Tố)
+
+- **Commit**: `(vừa tạo trong đợt bàn giao này)` (cùng rollback tag `rollback-before-b31-b32-polish-20261201`) trên `origin/main` & `upstream/main`.
+- **Files đã sửa**:
+  - `simulations/sim-b31-cau-tao-hn.js`: Scene 2 Macro bỏ hẳn thanh kéo `Góc kính hiển vi θ` (cố định kính hiển vi `18°`) và thay luồng hạt chồng chéo bằng `12` hạt α lệch pha đều (`rayAngles`), mỗi hạt đi `50%` quãng đường tới lá vàng và `50%` đi ra nên tổng hạt bắn vào luôn bằng tổng hạt đi ra (`N_in === N_out`).
+  - `simulations/sim-b32-nl-lien-ket.js`: Scene 1 mặc định trạng thái `4 hạt rời (4,0320u)` nặng hơn `He-4 (4,0015u)` rõ rệt (`beam.rotation.z = +0.18`), bổ sung mặt đồng hồ chia vạch `NẶNG | 0 | NHẸ` kèm kim cân đỏ (`s1NeedlePivot`) nghiêng về bên nặng; sửa toàn bộ chữ `W_lk`, `W_lkr` thành HTML `<sub>` + ký hiệu hạt nhân `nucHtml`; Scene 3 nâng cấp đường cong độ bền theo đúng `24` điểm thực nghiệm (`CURVE_DATA` từ `²₁H` đến `⁵⁶₂₆Fe` đỉnh `8,79 MeV/nuclon` tới `²³⁸₉₂U`) kèm 24 chấm đỏ 3D, đồ thị 2D độ nét cao và 10 nút chọn hạt nhân.
+  - `simulations/sim-registry.js`, `mo-hinh.html`, `baihoc.html`: nâng cache-bust `?v=20261201h` -> `?v=20261201i`.
+- **Kiểm tra**: `node --check` sạch 3 file JS; Playwright `verify_b31_b32_polish.py` (`sliders_b31 == 0`) đạt `B31_B32_POLISH_E2E_OK` và duyệt trực quan `b31_v3_macro_balanced.png`, `b32_v3_scale_needle.png`, `b32_v3_curve_24.png`.
+- **Điều phải giữ nguyên**: Không dùng AI glow, giữ `phong-thi-thu.html` CBT sáng chuẩn Bộ GD&ĐT, giữ menu điện thoại chuyên biệt các trang `index.html`, `hoso.html`, `danhsach-ly12.html`, giữ nguyên thanh trượt `0` trên `B31` Scene 2 Macro và cân xứng `N_in === N_out`.
+- **Việc còn lại**: Đã hoàn tất và xác minh live GitHub Pages HTTP 200.
+
 ## Bàn giao gần nhất (01/12/2026 18:53) — Phát Hành `main`: Mô Hình Tán Xạ Hạt α Rutherford Nằm Ngang + Tấm Chắn Phát Quang ZnS & Bỏ Thanh Kéo Số Khối (`Bài 31`)
 - **Mục tiêu & Thay đổi (`?v=20261201h`)**:
   1. **`simulations/sim-b31-cau-tao-hn.js`**:

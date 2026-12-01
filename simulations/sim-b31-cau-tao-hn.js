@@ -161,21 +161,18 @@
       this.s2ScopePivot.add(scopeTube, scopeEye);
       this.s2MacroGroup.add(this.s2ScopePivot);
 
-      // Chùm tia α nằm ngang trong mặt phẳng XZ đập vào lá vàng và loé sáng trên tấm chắn phát quang
-      const macroSpecs = [
-        { ang: 0, count: 6, col: 0xfacc15 },
-        { ang: 0.38, count: 2, col: 0xf59e0b },
-        { ang: -0.44, count: 2, col: 0xf59e0b },
-        { ang: 1.15, count: 1, col: 0xf97316 },
-        { ang: 2.35, count: 1, col: 0xef4444 }
-      ];
-      macroSpecs.forEach((sp, si) => {
-        const pIn = new THREE.Vector3(-2.05, Y_PLANE, 0);
-        const pMid = new THREE.Vector3(0.15, Y_PLANE, 0);
-        const pHit = new THREE.Vector3(0.15 + Math.cos(sp.ang) * 2.04, Y_PLANE, Math.sin(sp.ang) * 2.04);
+      // Chùm 12 hạt α đồng pha tách rời: tổng số hạt bắn vào = tổng số hạt đi ra (12 = 12)
+      const rayAngles = [0, 0, 0.36, 0, -0.40, 0, 1.05, 0, 0, -1.10, 0, 2.35];
+      const uniqueAngs = [...new Set(rayAngles)];
+      const pIn = new THREE.Vector3(-2.05, Y_PLANE, 0);
+      const pMid = new THREE.Vector3(0.15, Y_PLANE, 0);
+
+      uniqueAngs.forEach((ang, si) => {
+        const pHit = new THREE.Vector3(0.15 + Math.cos(ang) * 2.04, Y_PLANE, Math.sin(ang) * 2.04);
+        const col = ang === 0 ? 0xfacc15 : (Math.abs(ang) < 0.8 ? 0xf59e0b : (Math.abs(ang) < 1.8 ? 0xf97316 : 0xef4444));
         const beamLine = new THREE.Line(
           new THREE.BufferGeometry().setFromPoints([pIn, pMid, pHit]),
-          new THREE.LineBasicMaterial({ color: sp.col, transparent: true, opacity: si === 0 ? 0.88 : 0.52 })
+          new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: ang === 0 ? 0.88 : 0.56 })
         );
         this.s2MacroGroup.add(beamLine);
 
@@ -187,13 +184,15 @@
         flash.userData = { phase: si * 0.21 };
         this.s2MacroGroup.add(flash);
         this.s2Flashes.push(flash);
+      });
 
-        for (let k = 0; k < sp.count; k++) {
-          const d = new THREE.Mesh(new THREE.SphereGeometry(0.058, 8, 8), new THREE.MeshBasicMaterial({ color: sp.col }));
-          d.userData = { p0: pIn, p1: pMid, p2: pHit, phase: k / sp.count };
-          this.s2MacroGroup.add(d);
-          this.s2MacroRays.push(d);
-        }
+      rayAngles.forEach((ang, i) => {
+        const pHit = new THREE.Vector3(0.15 + Math.cos(ang) * 2.04, Y_PLANE, Math.sin(ang) * 2.04);
+        const col = ang === 0 ? 0xfacc15 : (Math.abs(ang) < 0.8 ? 0xf59e0b : (Math.abs(ang) < 1.8 ? 0xf97316 : 0xef4444));
+        const d = new THREE.Mesh(new THREE.SphereGeometry(0.062, 8, 8), new THREE.MeshBasicMaterial({ color: col }));
+        d.userData = { p0: pIn, p1: pMid, p2: pHit, phase: i / rayAngles.length };
+        this.s2MacroGroup.add(d);
+        this.s2MacroRays.push(d);
       });
 
       const lblSrcM = this.createLabelSprite('Nguồn α (Po)', '#fde68a', 'rgba(120,53,15,0.9)');
@@ -439,13 +438,7 @@
             this.updateLegend();
           }
         ));
-        if (this.s2View === 'macro') {
-          c1.appendChild(this.makeVLXTStepperSlider('Góc kính hiển vi θ', 0, 165, 15, this.scopeAngleDeg, '°', (v) => {
-            this.scopeAngleDeg = v;
-            this.syncS2View();
-            this.updateLegend();
-          }));
-        } else {
+        if (this.s2View === 'micro') {
           c1.appendChild(this.makeVLXTActionBtn(
             this.scatterModel === 'rutherford' ? '⚛️ Mô hình Rutherford (Đổi Thomson)' : '🍮 Mô hình Thomson (Đổi Rutherford)',
             () => {
@@ -528,10 +521,9 @@
       }
       if (this.currentSceneIdx === 1) {
         if (this.s2View === 'macro') {
-          const relRate = this.scopeAngleDeg < 20 ? 'RẤT CAO (Chùm đi thẳng)' : (this.scopeAngleDeg < 85 ? 'ÍT (Lệch góc nhỏ)' : 'CỰC HIẾM (~1/10⁴ bật ngược >90°)');
           return `<strong style="color:#fbbf24">THÍ NGHIỆM 1909 — TẤM CHẮN PHÁT QUANG NẰM NGANG</strong>
-            <div>• Kính hiển vi tại góc θ = <b>${this.scopeAngleDeg}°</b> → Tần suất loé sáng ZnS: <b style="color:#34d399">${relRate}</b></div>
-            <div>• Kết luận: Nguyên tử rỗng, điện tích dương dồn vào hạt nhân rất nhỏ (~10⁻¹⁴ m)</div>`;
+            <div>• Số hạt α đi ra bằng đúng số hạt bắn vào: đa số đi thẳng qua lá vàng, số ít lệch góc nhỏ, cực hiếm (~1/10⁴) bật ngược &gt;90°</div>
+            <div>• Kết luận: Nguyên tử rỗng, điện tích dương tập trung ở hạt nhân rất nhỏ (~10⁻¹⁴ m)</div>`;
         }
         const isRuth = this.scatterModel === 'rutherford';
         return `<strong style="color:#fbbf24">TÁN XẠ HẠT α TRÊN LÁ VÀNG (${isRuth ? 'RUTHERFORD' : 'THOMSON'})</strong>
@@ -557,12 +549,12 @@
       } else if (this.currentSceneIdx === 1) {
         if (this.s2View === 'macro') {
           for (const d of this.s2MacroRays) {
-            d.userData.phase = (d.userData.phase + dt * 0.65) % 1;
+            d.userData.phase = (d.userData.phase + dt * 0.55) % 1;
             const u = d.userData.phase;
-            if (u < 0.45) {
-              d.position.lerpVectors(d.userData.p0, d.userData.p1, u / 0.45);
+            if (u < 0.50) {
+              d.position.lerpVectors(d.userData.p0, d.userData.p1, u / 0.50);
             } else {
-              d.position.lerpVectors(d.userData.p1, d.userData.p2, (u - 0.45) / 0.55);
+              d.position.lerpVectors(d.userData.p1, d.userData.p2, (u - 0.50) / 0.50);
             }
           }
           this.s2Flashes.forEach((f, idx) => {
