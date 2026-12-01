@@ -21,10 +21,10 @@
   class SimB27UngDungCU extends window.VLXTSimBase3D {
     constructor(container, options = {}) {
       super(container, Object.assign({ autoInit: false, usePhetUI: true }, options));
-      // Cảnh 1: Máy biến áp
-      this.n1 = 200;
-      this.n2 = 400;
-      this.u1 = 220;
+      // Cảnh 1: Máy biến áp (đúng số vòng thực 1:1 với số vòng hiển thị)
+      this.n1 = 4;
+      this.n2 = 8;
+      this.u1 = 12;
       this.s1ShowFlux = true;
 
       // Cảnh 2: Bếp từ & Dòng Foucault
@@ -149,7 +149,7 @@
       srcPanel.position.set(-3.25, -0.18, 0.37);
       g1.add(srcBox, srcPanel);
 
-      const lblSrc = this.createLabelSprite('Nguồn AC 220V', '#bae6fd', 'rgba(12,74,110,0.9)');
+      const lblSrc = this.createLabelSprite('Nguồn AC 12V', '#bae6fd', 'rgba(12,74,110,0.9)');
       lblSrc.position.set(-3.25, 0.46, 0); lblSrc.scale.set(1.35, 0.30, 1);
       g1.add(lblSrc);
 
@@ -200,8 +200,8 @@
       const mat1 = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.65, roughness: 0.26 });
       const mat2 = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.68, roughness: 0.24 });
 
-      const turns1 = Math.max(3, Math.round(this.n1 / 55));
-      const turns2 = Math.max(3, Math.round(this.n2 / 65));
+      const turns1 = this.n1;
+      const turns2 = this.n2;
       const span = 1.65;
 
       const buildHelix = (cx, turns, mat) => {
@@ -245,10 +245,10 @@
         ...this._createDotsAlongPath(this.s1CoilRig, this._buildPolyline(wirePts2Bot), 0.28, 0xfde047, 0.048)
       );
 
-      const lN1 = this.createLabelSprite(`N₁ = ${this.n1}v`, '#bae6fd', 'rgba(12,74,110,0.9)');
-      lN1.position.set(-1.46, -1.78, 0.25); lN1.scale.set(1.15, 0.30, 1);
-      const lN2 = this.createLabelSprite(`N₂ = ${this.n2}v`, '#fde68a', 'rgba(120,53,15,0.9)');
-      lN2.position.set(1.46, -1.78, 0.25); lN2.scale.set(1.15, 0.30, 1);
+      const lN1 = this.createLabelSprite(`N₁ = ${this.n1} vòng`, '#bae6fd', 'rgba(12,74,110,0.9)');
+      lN1.position.set(-1.46, -1.78, 0.25); lN1.scale.set(1.22, 0.30, 1);
+      const lN2 = this.createLabelSprite(`N₂ = ${this.n2} vòng`, '#fde68a', 'rgba(120,53,15,0.9)');
+      lN2.position.set(1.46, -1.78, 0.25); lN2.scale.set(1.22, 0.30, 1);
       this.s1CoilRig.add(lN1, lN2);
     }
 
@@ -511,12 +511,12 @@
     renderControls(dock) {
       if (this.currentSceneIdx === 0) {
         const c1 = this.makeVLXTCard('Cuộn dây & Tỉ số biến áp');
-        c1.appendChild(this.makeVLXTStepperSlider('Cuộn sơ cấp N₁', 100, 600, 100, this.n1, ' vòng', (v) => {
+        c1.appendChild(this.makeVLXTStepperSlider('Cuộn sơ cấp N₁', 2, 12, 1, this.n1, ' vòng', (v) => {
           this.n1 = v;
           this.rebuildTransformerCoils();
           this.updateLegend();
         }));
-        c1.appendChild(this.makeVLXTStepperSlider('Cuộn thứ cấp N₂', 100, 1000, 100, this.n2, ' vòng', (v) => {
+        c1.appendChild(this.makeVLXTStepperSlider('Cuộn thứ cấp N₂', 2, 12, 1, this.n2, ' vòng', (v) => {
           this.n2 = v;
           this.rebuildTransformerCoils();
           this.updateLegend();
@@ -576,12 +576,13 @@
       if (this.currentSceneIdx !== 0) return;
       this.showPlot((ctx, w, h) => {
         const u2 = (this.u1 * this.n2) / this.n1;
-        const { padL, padT, plotW, plotH } = this.drawAxes2D(ctx, w, h, 't', 'u(V)', `U₂=${u2.toFixed(0)}V`);
+        const u2Str = Number.isInteger(u2) ? u2.toFixed(0) : u2.toFixed(1);
+        const { padL, padT, plotW, plotH } = this.drawAxes2D(ctx, w, h, 't', 'u(V)', `U₂=${u2Str}V`);
         const midY = padT + plotH / 2;
         ctx.strokeStyle = 'rgba(148,163,184,0.35)';
         ctx.beginPath(); ctx.moveTo(padL, midY); ctx.lineTo(padL + plotW, midY); ctx.stroke();
 
-        const maxV = Math.max(440, u2, this.u1);
+        const maxV = Math.max(36, u2, this.u1);
         const s1 = (this.u1 / maxV) * plotH * 0.42;
         const s2 = (u2 / maxV) * plotH * 0.42;
 
@@ -646,7 +647,7 @@
     }
 
     onResetAll() {
-      this.n1 = 200; this.n2 = 400; this.s1ShowFlux = true;
+      this.n1 = 4; this.n2 = 8; this.s1ShowFlux = true;
       this.stovePower = 1800; this.potType = 'ferro'; this.potTemp = 68; this.potTempHistory = [];
       this.noteIdx = 1; this.stringType = 'steel'; this.guitarPluck = 0.95;
       this.isPaused = false;
@@ -659,9 +660,10 @@
     getLegendHtml() {
       if (this.currentSceneIdx === 0) {
         const u2 = (this.u1 * this.n2) / this.n1;
+        const u2Str = Number.isInteger(u2) ? u2.toFixed(0) : u2.toFixed(1);
         const type = this.n2 > this.n1 ? 'MÁY TĂNG ÁP' : (this.n2 < this.n1 ? 'MÁY HẠ ÁP' : 'BIẾN ÁP 1:1');
         return `<strong style="color:#38bdf8">MÁY BIẾN ÁP: U₂/U₁ = N₂/N₁</strong>
-          <div>• Sơ cấp U₁ = ${this.u1}V (${this.n1}v) → Thứ cấp U₂ = <b style="color:#fbbf24">${u2.toFixed(0)}V</b> (${this.n2}v)</div>
+          <div>• Sơ cấp U₁ = ${this.u1}V (${this.n1} vòng) → Thứ cấp U₂ = <b style="color:#fbbf24">${u2Str}V</b> (${this.n2} vòng)</div>
           <div>• Chế độ: <b>${type}</b> — Đảo chiều Φ(t) trong lõi ghép lá</div>`;
       }
       if (this.currentSceneIdx === 1) {

@@ -13,10 +13,11 @@
     constructor(container, options = {}) {
       super(container, Object.assign({ autoInit: false }, options));
       this.alphaDeg = 30; // góc hợp bởi (n, B)
-      this.turnsN = 10;
+      this.turnsN = 3;
       this.fieldB = 0.5;
       this.autoSpin = false;
       this.frameGroups = [];
+      this.coilWireGroups = [];
       this.init();
     }
 
@@ -44,11 +45,8 @@
         }
 
         const frame = new THREE.Group();
-        const coilMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.65, roughness: 0.25 });
-        const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 2.0), coilMat); topBar.position.y = 1.0;
-        const botBar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 2.0), coilMat); botBar.position.y = -1.0;
-        const fBar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.0, 0.08), coilMat); fBar.position.z = 1.0;
-        const bBar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.0, 0.08), coilMat); bBar.position.z = -1.0;
+        const coilGroup = new THREE.Group();
+        this.coilWireGroups.push(coilGroup);
         const surface = new THREE.Mesh(
           new THREE.PlaneGeometry(2.0, 2.0),
           new THREE.MeshPhysicalMaterial({ color: 0x10b981, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false })
@@ -57,10 +55,27 @@
 
         // Pháp tuyến n hướng +X khi alpha = 0
         const normalArrow = this.createArrow3D(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 0), 1.65, 0x10b981, 'n', 0.04);
-        frame.add(topBar, botBar, fBar, bBar, surface, normalArrow);
+        frame.add(coilGroup, surface, normalArrow);
         g.add(frame);
         this.frameGroups.push(frame);
       }
+      this.rebuildCoilLoops();
+    }
+
+    rebuildCoilLoops() {
+      if (!this.coilWireGroups) return;
+      const coilMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.65, roughness: 0.25 });
+      this.coilWireGroups.forEach((grp) => {
+        while (grp.children.length) grp.remove(grp.children[0]);
+        for (let i = 0; i < this.turnsN; i++) {
+          const ox = (i - (this.turnsN - 1) / 2) * 0.09;
+          const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.052, 2.0), coilMat); topBar.position.set(ox, 1.0, 0);
+          const botBar = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.052, 2.0), coilMat); botBar.position.set(ox, -1.0, 0);
+          const fBar = new THREE.Mesh(new THREE.BoxGeometry(0.052, 2.0, 0.052), coilMat); fBar.position.set(ox, 0, 1.0);
+          const bBar = new THREE.Mesh(new THREE.BoxGeometry(0.052, 2.0, 0.052), coilMat); bBar.position.set(ox, 0, -1.0);
+          grp.add(topBar, botBar, fBar, bBar);
+        }
+      });
     }
 
     renderControls(box) {
@@ -76,7 +91,11 @@
           this.refreshControls();
         }, this.autoSpin));
       } else {
-        r.appendChild(this.makeSlider('Số vòng N', 1, 50, 1, this.turnsN, 'vòng', (v) => { this.turnsN = v; this.updateLegend(); }));
+        r.appendChild(this.makeSlider('Số vòng N', 1, 8, 1, this.turnsN, 'vòng', (v) => {
+          this.turnsN = v;
+          this.rebuildCoilLoops();
+          this.updateLegend();
+        }));
         r.appendChild(this.makeSlider('Từ trường B', 0.1, 1.0, 0.1, this.fieldB, 'T', (v) => { this.fieldB = v; this.updateLegend(); }));
         r.appendChild(this.makeSlider('Góc α', 0, 180, 5, this.alphaDeg, '°', (v) => { this.alphaDeg = v; this.updateLegend(); }));
       }

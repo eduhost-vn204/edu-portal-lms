@@ -1,3 +1,15 @@
+## Bàn giao gần nhất (01/12/2026 10:04) — Phát Hành `main`: Khớp Đúng Số Vòng Dây 3D Tỉ Lệ Thực `1:1` Với Số Hiển Thị (`Bài 27` Máy Biến Áp & `Bài 23` Từ Thông)
+- **Mục tiêu & Thay đổi**:
+  1. **`simulations/sim-b27-ung-dung-cu.js` Màn 1 (`?v=20261201d`)**:
+     - Đổi dải `Cuộn sơ cấp N₁` và `Cuộn thứ cấp N₂` sang `2..12 vòng` (`step = 1`, mặc định `N₁ = 4 vòng`, `N₂ = 8 vòng`, nguồn thí nghiệm `Nguồn AC 12V`).
+     - Hàm `rebuildTransformerCoils()` dựng đúng **`this.n1` vòng xoắn** bên sơ cấp và **`this.n2` vòng xoắn** bên thứ cấp (khớp đếm `1:1` giữa số hiển thị và số vòng dây 3D trên lõi thép).
+  2. **`simulations/sim-b23-tu-thong.js` (`?v=20261201d`)**:
+     - Đổi thanh trượt `Số vòng N` sang `1..8 vòng` (mặc định `3 vòng`), bổ sung `rebuildCoilLoops()` dựng **đúng `N` vòng khung dây đồng xếp lớp** thay đổi trực tiếp khi kéo slider `N`.
+- **Kiểm tra đã chạy sau lần sửa cuối**:
+  - `node --check` 3 file JS (`sim-b27-ung-dung-cu.js`, `sim-b23-tu-thong.js`, `sim-registry.js`): PASS 100%.
+  - Playwright E2E (`verify_exact_turns.py` → `EXACT_TURNS_E2E_OK`, `0` console/pageerror), kiểm tra trực quan đếm khớp 1:1 trên ảnh `b27_exact_turns.png` (`N₁ = 4 vòng`, `N₂ = 8 vòng`, `U₁ = 12V → U₂ = 24V`) và `b23_exact_turns.png` (`N = 5 vòng`, `Φ = 86.6 mWb`).
+- **Rollback Tag**: `rollback-before-exact-turns-20261201` (tại `d97083d`).
+
 ## Bàn giao gần nhất (01/12/2026 09:50) — Phát Hành `main`: Nâng Cấp Bài 26 (Cặp Cực & Mật Độ Hạt Điện), Dựng Lại Toàn Diện Bài 27 (Biến Áp, Bếp Từ, Ghi-ta Điện) & Bài 28 Màn 3 (Phát & Thu Sóng Vô Tuyến)
 - **Mục tiêu & Thay đổi**:
   1. **`simulations/sim-b26-may-phat-ac.js` (`?v=20261201c`) — Màn 2**:
