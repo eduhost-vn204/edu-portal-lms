@@ -106,37 +106,127 @@
       this.s1BcArrow = this.createArrow3D(new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1.35, -2.10, 0), 1.4, 0x10b981, 'Bc (Cảm ứng)', 0.035);
       g1.add(this.s1B0Arrow, this.s1BcArrow);
 
-      // ── MÀN 2: THANH DẪN TRƯỢT & BÀN TAY PHẢI 3D ──
+      // ── MÀN 2: THANH DẪN TRƯỢT & BÀN TAY PHẢI 3D (MẠCH KÍN NỐI TIẾP ĐÈN + ĐIỆN KẾ) ──
       const g2 = this.sceneGroups[1];
       g2.add(this.createLabBenchGrid3D({ y: -2.35 }));
 
-      const railMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7, roughness: 0.28 });
+      const railMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.72, roughness: 0.26 });
       const r1 = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.09, 0.09), railMat); r1.position.set(-0.2, 0, 1.25);
       const r2 = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.09, 0.09), railMat); r2.position.set(-0.2, 0, -1.25);
-      const rEnd = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 2.58), railMat); rEnd.position.set(-2.7, 0, 0);
-      g2.add(r1, r2, rEnd);
+      g2.add(r1, r2);
+
+      // 4 trụ đỡ cách điện nối 4 góc khung ray xuống mặt bàn thí nghiệm (y = -2.35)
+      const pillarMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55, metalness: 0.25 });
+      const footMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.45, metalness: 0.4 });
+      [[-2.7, 1.25], [-2.7, -1.25], [2.3, 1.25], [2.3, -1.25]].forEach(([px, pz]) => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 2.30, 14), pillarMat);
+        leg.position.set(px, -1.19, pz);
+        const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.20, 0.08, 16), footMat);
+        foot.position.set(px, -2.31, pz);
+        g2.add(leg, foot);
+      });
+
+      // Bảng mạch cách điện bên trái đỡ Đèn LED & bệ đỡ Điện kế gắn trực tiếp lên ray sau r2
+      const deck = new THREE.Mesh(
+        new THREE.BoxGeometry(1.08, 0.14, 2.74),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.52, metalness: 0.28 })
+      );
+      deck.position.set(-2.7, -0.11, 0);
+      const deckBorder = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(1.09, 0.15, 2.75)),
+        new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 })
+      );
+      deckBorder.position.copy(deck.position);
+      const meterDeck = new THREE.Mesh(
+        new THREE.BoxGeometry(1.92, 0.12, 0.48),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.52, metalness: 0.28 })
+      );
+      meterDeck.position.set(-1.75, -0.09, -1.25);
+      g2.add(deck, deckBorder, meterDeck);
+
+      // Đèn LED phân cực (cạnh trái) & Điện kế G (mắc nối tiếp ngay trên ray sau r2, không che khuất nhau)
+      this.s2Bulb = this.createVLXTLedLampStand3D();
+      this.s2Bulb.position.set(-2.7, 0.42, 0.20);
+      this.s2Bulb.rotation.y = 0.36;
 
       this.s2Meter = this.createVLXTBenchMeter3D('Điện kế G (mV)');
-      this.s2Meter.position.set(-2.7, 0.95, 0);
-      this.s2Bulb = this.createVLXTLedLampStand3D();
-      this.s2Bulb.position.set(-2.7, -0.95, 0);
-      g2.add(this.s2Meter, this.s2Bulb);
+      this.s2Meter.position.set(-1.75, 0.58, -1.25);
+      this.s2Meter.rotation.y = 0.22;
+      g2.add(this.s2Bulb, this.s2Meter);
+
+      // Dây đồng & chốt đồng nối kín mạch nối tiếp: Ray r1 -> Đèn LED -> góc trái -> Điện kế trên r2
+      const wireMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.74, roughness: 0.24 });
+      const postMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.78, roughness: 0.22 });
+      const addWireSeg = (pA, pB, r = 0.036) => {
+        const vA = new THREE.Vector3(pA[0], pA[1], pA[2]);
+        const vB = new THREE.Vector3(pB[0], pB[1], pB[2]);
+        const diff = vB.clone().sub(vA);
+        const len = diff.length();
+        const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), wireMat);
+        mesh.position.copy(vA).add(vB).multiplyScalar(0.5);
+        mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), diff.normalize());
+        g2.add(mesh);
+      };
+      const addPost = (px, py, pz) => {
+        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.068, 0.11, 12), postMat);
+        p.position.set(px, py, pz);
+        g2.add(p);
+      };
+
+      // Chốt 1 & 2 tại đế Đèn, Chốt 3 & 4 tại hai bên Điện kế trên ray r2
+      addPost(-2.7, 0.01, 0.56);
+      addPost(-2.7, 0.01, -0.16);
+      addPost(-2.45, 0.02, -1.25);
+      addPost(-1.05, 0.02, -1.25);
+      // Ốc nối góc trái ray r1 và r2
+      addPost(-2.7, 0.02, 1.25);
+      addPost(-2.7, 0.02, -1.25);
+
+      // Đoạn dây nối tiếp r1 -> Đèn -> góc trái -> Điện kế -> r2
+      addWireSeg([-2.7, 0.0, 1.25], [-2.7, 0.0, 0.56]);
+      addWireSeg([-2.7, 0.0, 0.56], [-2.7, 0.14, 0.42]);
+      addWireSeg([-2.7, 0.14, -0.02], [-2.7, 0.0, -0.16]);
+      addWireSeg([-2.7, 0.0, -0.16], [-2.7, 0.0, -1.25]);
+      addWireSeg([-2.7, 0.0, -1.25], [-2.45, 0.0, -1.25]);
+      addWireSeg([-2.45, 0.0, -1.25], [-2.32, 0.16, -1.25]);
+      addWireSeg([-1.18, 0.16, -1.25], [-1.05, 0.0, -1.25]);
 
       this.s2BArrows = [];
-      [-1.4, -0.2, 1.0].forEach(x => {
-        const a = this.createArrow3D(new THREE.Vector3(0, -1, 0), new THREE.Vector3(x, 1.55, -0.45), 2.8, 0x38bdf8, x === -0.2 ? 'B' : null, 0.025);
+      [-0.5, 0.5, 1.5].forEach(x => {
+        const a = this.createArrow3D(new THREE.Vector3(0, -1, 0), new THREE.Vector3(x, 1.55, -0.45), 2.8, 0x38bdf8, x === 0.5 ? 'B' : null, 0.025);
         g2.add(a);
         this.s2BArrows.push(a);
       });
 
       this.s2Rod = new THREE.Group();
-      this.s2Rod.position.set(0.3, 0, 0);
+      this.s2Rod.position.set(0.55, 0, 0);
       const rodMesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.09, 0.09, 2.8, 16),
+        new THREE.CylinderGeometry(0.085, 0.085, 2.76, 16),
         new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.74, roughness: 0.24 })
       );
       rodMesh.rotation.x = Math.PI / 2;
       this.s2Rod.add(rodMesh);
+
+      // Khớp trượt tiếp điện tại 2 đầu thanh dẫn tiếp xúc với 2 thanh ray
+      [-1.25, 1.25].forEach(cz => {
+        const slider = new THREE.Mesh(
+          new THREE.BoxGeometry(0.22, 0.16, 0.18),
+          new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.76, roughness: 0.24 })
+        );
+        slider.position.set(0, 0, cz);
+        this.s2Rod.add(slider);
+      });
+
+      // Hạt dòng điện cảm ứng chạy tuần hoàn dọc mạch kín (Thanh trượt -> Ray r1 -> Đèn & Điện kế -> Ray r2)
+      this.s2CurrentDots = [];
+      const dotGeo = new THREE.SphereGeometry(0.056, 10, 10);
+      const dotMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+      for (let i = 0; i < 20; i++) {
+        const d = new THREE.Mesh(dotGeo, dotMat);
+        d.userData.phase = i / 20;
+        g2.add(d);
+        this.s2CurrentDots.push(d);
+      }
 
       this.s2Hand = this.create3DHand('right-flat');
       this.s2Hand.position.set(0, 0.05, 0);
@@ -148,7 +238,7 @@
       g2.add(this.s2Rod);
 
       this.registerDraggable(this.s2Rod, {
-        bounds: { minX: -1.8, maxX: 2.0, minY: 0, maxY: 0, minZ: 0, maxZ: 0 },
+        bounds: { minX: -0.75, maxX: 2.0, minY: 0, maxY: 0, minZ: 0, maxZ: 0 },
         onDragStart: () => { this.s2AutoSlide = false; }
       });
       this.syncS2Hand(1);
@@ -260,7 +350,7 @@
         this.rebuildS1Coil();
       } else {
         this.s2BDir = -1; this.s2AutoSlide = true; this.s2ShowHand = true;
-        this.s2Rod.position.set(0.3, 0, 0);
+        this.s2Rod.position.set(0.55, 0, 0);
         this.syncS2Hand(1);
       }
       this.resetCamera();
@@ -316,7 +406,7 @@
         this.updateLegend();
       } else {
         if (this.s2AutoSlide && !this.isPaused) {
-          this.s2Rod.position.x = Math.sin(this.time * 1.8) * 1.45;
+          this.s2Rod.position.x = 0.55 + Math.sin(this.time * 1.8) * 1.15;
         }
         const vx = dt > 0 ? (this.s2Rod.position.x - this.s2PrevX) / dt : 0;
         this.s2PrevX = this.s2Rod.position.x;
@@ -327,6 +417,33 @@
         this.s2Bulb.setCurrentSigned(signedEmf);
         if (Math.abs(vx) > 0.05) {
           this.syncS2Hand(vx >= 0 ? 1 : -1);
+        }
+
+        // Cập nhật dòng hạt điện tích chạy tuần hoàn theo đúng chiều Ic qua toàn bộ vòng mạch kín
+        if (this.s2CurrentDots && this.s2CurrentDots.length) {
+          const xR = this.s2Rod.position.x;
+          const xL = -2.7;
+          const lenZ = 2.5;
+          const lenX = Math.max(0.2, xR - xL);
+          const perim = 2 * lenZ + 2 * lenX;
+          for (const d of this.s2CurrentDots) {
+            d.userData.phase = (d.userData.phase + dt * signedEmf * 0.35) % 1;
+            if (d.userData.phase < 0) d.userData.phase += 1;
+            const s = d.userData.phase * perim;
+            if (s < lenZ) {
+              // Dọc thanh dẫn trượt: (-1.25 -> +1.25)
+              d.position.set(xR, 0.09, -1.25 + s);
+            } else if (s < lenZ + lenX) {
+              // Dọc thanh ray trước r1: (xR -> xL, +1.25)
+              d.position.set(xR - (s - lenZ), 0.06, 1.25);
+            } else if (s < 2 * lenZ + lenX) {
+              // Dọc nhánh trái qua Đèn LED & Điện kế: (xL, +1.25 -> -1.25)
+              d.position.set(xL, 0.06, 1.25 - (s - lenZ - lenX));
+            } else {
+              // Dọc thanh ray sau r2: (xL -> xR, -1.25)
+              d.position.set(xL + (s - 2 * lenZ - lenX), 0.06, -1.25);
+            }
+          }
         }
       }
     }

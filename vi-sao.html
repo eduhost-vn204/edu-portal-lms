@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>1000 Câu Hỏi Vì Sao — Vật Lý Đời Sống | Vật Lý Xuân Trường</title>
-  <meta name="description" content="Giải mã các hiện tượng vật lý đời sống thú vị qua series TikTok Vật Lý Xuân Trường: tại sao chim đậu dây điện không bị giật, chạm gạch thấy lạnh hơn thảm, u tai máy bay...">
+  <title>1000 Câu Hỏi Vật Lý Thực Tế Ứng Dụng | Vật Lý Xuân Trường</title>
+  <meta name="description" content="Giải mã 1000 câu hỏi Vật lý thực tế ứng dụng qua series video Thầy Xuân Trường: tại sao chim đậu dây điện không bị giật, chạm gạch thấy lạnh hơn thảm, ù tai máy bay...">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
@@ -202,8 +202,12 @@
       flex-direction: column;
       position: relative;
     }
-    .vs-video-frame iframe {
-      width: 100%; height: 100%; border: none; background: #000000;
+    .vs-video-frame iframe,
+    .vs-video-frame video {
+      width: 100%; height: 100%; border: none; background: #000000; display: block;
+    }
+    .vs-video-frame video {
+      object-fit: contain;
     }
     .vs-storyboard {
       flex: 1; padding: 18px 16px;
@@ -250,7 +254,7 @@
     .vs-tiktok-cta:hover { background: #0369a1; }
 
     /* Right Explanation Column */
-    .vs-detail-col { display: flex; flex-direction: column; gap: 14px; }
+    .vs-detail-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     .vs-detail-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .vs-cat-pill {
       padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700;
@@ -261,6 +265,7 @@
     .vs-info-box {
       padding: 13px 15px; border-radius: 12px;
       background: var(--surface-2); border: 1px solid var(--border);
+      min-width: 0; max-width: 100%;
     }
     .vs-info-box.myth { border-left: 3px solid var(--amber); }
     .vs-info-box.science { border-left: 3px solid var(--blue); }
@@ -348,7 +353,7 @@
         <a href="danh-gia-nang-luc.html?v=20261124c">🎯 Test Điểm Thi Khảo Sát Quốc Gia</a>
         <a href="baihoc.html">Khóa Học</a>
         <a href="mo-hinh.html">Mô Hình 3D</a>
-        <a href="vi-sao.html" class="active">1000 Vì Sao</a>
+        <a href="vi-sao.html" class="active" title="1000 Câu Hỏi Vật Lý Thực Tế Ứng Dụng">Vật Lý Thực Tế</a>
         <a href="phong-thi-thu.html">Phòng Thi Thử</a>
         <a href="huongdan.html">Hướng Dẫn Học</a>
         <a href="goi-hoc.html" class="nav-item-pro">Gói Pro <span class="nav-pro-badge">50k</span></a>
@@ -373,7 +378,7 @@
       <a href="danh-gia-nang-luc.html?v=20261124c">🎯 Test Điểm Thi Khảo Sát Quốc Gia</a>
       <a href="baihoc.html">📚 Khóa Học</a>
       <a href="mo-hinh.html">🧊 Mô Hình 3D</a>
-      <a href="vi-sao.html" class="active">💡 1000 Câu Hỏi Vì Sao</a>
+      <a href="vi-sao.html" class="active">💡 1000 Câu Hỏi Vật Lý Thực Tế Ứng Dụng</a>
       <a href="phong-thi-thu.html">📝 Phòng Thi Thử</a>
       <a href="huongdan.html">🧭 Hướng Dẫn Học</a>
       <a href="goi-hoc.html">💎 Gói Pro (50k)</a>
@@ -383,8 +388,8 @@
   <main class="vs-page">
     <div class="vs-hero">
       <div>
-        <h1><i class="fa-solid fa-lightbulb" style="color:#fbbf24"></i> 1000 Câu Hỏi Vì Sao — Vật Lý Đời Sống</h1>
-        <p>Giải mã những hiện tượng quen thuộc quanh em qua series video TikTok Thầy Xuân Trường kèm chú thích kiến thức, công thức và liên kết bài học chuẩn THPT.</p>
+        <h1><i class="fa-solid fa-lightbulb" style="color:#fbbf24"></i> 1000 Câu Hỏi Vật Lý Thực Tế Ứng Dụng</h1>
+        <p>Xem video giải mã trực tiếp các hiện tượng vật lý thực tế quanh em kèm ngộ nhận thường gặp, công thức và liên kết bài học chuẩn THPT.</p>
       </div>
       <a href="https://tiktok.com/@vatlyxuantruong" id="vs-channel-link" target="_blank" rel="noopener" class="vs-channel-btn">
         <i class="fa-brands fa-tiktok"></i> Kênh TikTok @vatlyxuantruong
@@ -412,7 +417,7 @@
       <span><i class="fa-solid fa-layer-group" style="color:var(--blue);margin-right:6px"></i> Danh sách hiện tượng đã giải mã</span>
       <span id="vs-count-label" style="font-size:13px;color:var(--sub)"></span>
     </div>
-    <section class="vs-grid" id="vs-grid" aria-label="Danh sách các tập 1000 câu hỏi vì sao"></section>
+    <section class="vs-grid" id="vs-grid" aria-label="Danh sách các tập 1000 câu hỏi Vật Lý thực tế ứng dụng"></section>
   </main>
 
   <script>
@@ -451,6 +456,11 @@
       return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
+    function parseEpisodeNum(ep) {
+      const m = String(ep || '').match(/\d+/);
+      return m ? parseInt(m[0], 10) : 999999;
+    }
+
     function extractTikTokId(item) {
       if (item.tiktokVideoId && /^\d+$/.test(String(item.tiktokVideoId).trim())) {
         return String(item.tiktokVideoId).trim();
@@ -480,9 +490,14 @@
       }
 
       const ttId = extractTikTokId(item);
-      const videoHtml = ttId
-        ? `<iframe src="https://www.tiktok.com/embed/v2/${ttId}?lang=vi-VN" allowfullscreen allow="encrypted-media;" title="${esc(item.question)}"></iframe>`
-        : `<div class="vs-storyboard">
+      let videoHtml = '';
+      if (item.videoUrl) {
+        const posterAttr = item.posterUrl ? ` poster="${esc(item.posterUrl)}"` : '';
+        videoHtml = `<video class="vs-native-video" controls playsinline preload="metadata"${posterAttr} src="${esc(item.videoUrl)}" title="${esc(item.question)}"></video>`;
+      } else if (ttId) {
+        videoHtml = `<iframe src="https://www.tiktok.com/embed/v2/${ttId}?lang=vi-VN" allowfullscreen allow="encrypted-media;" title="${esc(item.question)}"></iframe>`;
+      } else {
+        videoHtml = `<div class="vs-storyboard">
             <div>
               <div class="vs-sb-top">
                 <span class="vs-ep-badge"><i class="fa-brands fa-tiktok"></i> ${esc(item.episode)}</span>
@@ -501,6 +516,7 @@
               </a>
             </div>
           </div>`;
+      }
 
       const spot = document.getElementById('vs-spotlight');
       spot.innerHTML = `
@@ -592,10 +608,11 @@
 
     document.addEventListener('DOMContentLoaded', async function () {
       try {
-        const res = await fetch('data/vi-sao.json?v=20261130');
+        const res = await fetch('data/vi-sao.json?v=20261201');
         const data = await res.json();
         CHANNEL_URL = data.tiktokChannelUrl || CHANNEL_URL;
         ALL_ITEMS = Array.isArray(data.items) ? data.items : [];
+        ALL_ITEMS.sort((a, b) => parseEpisodeNum(a.episode) - parseEpisodeNum(b.episode));
         const chLink = document.getElementById('vs-channel-link');
         if (chLink) chLink.href = CHANNEL_URL;
       } catch (e) {

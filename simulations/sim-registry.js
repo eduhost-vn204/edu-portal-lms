@@ -684,7 +684,7 @@
         subTasks.push(loadScript("https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"));
       }
       if (typeof window.VLXTSimBase3D === 'undefined') {
-        subTasks.push(loadScript("simulations/sim-core-3d.js?v=20261130c"));
+        subTasks.push(loadScript("simulations/sim-core-3d.js?v=20261201"));
       }
       return Promise.all(subTasks);
     }).then(() => {
@@ -694,8 +694,8 @@
           loader.load(url, (gltf) => resolve(gltf.scene), undefined, () => resolve(null));
         });
         return Promise.all([
-          loadGlb("simulations/models/hand-left.glb?v=20261130c"),
-          loadGlb("simulations/models/hand-right.glb?v=20261130c")
+          loadGlb("simulations/models/hand-left.glb?v=20261201"),
+          loadGlb("simulations/models/hand-right.glb?v=20261201")
         ]).then(([leftScene, rightScene]) => {
           if (leftScene || rightScene) {
             window.__VLXT_HAND_GLTF = { left: leftScene, right: rightScene };
@@ -734,7 +734,7 @@
       await ensureLibraries();
 
       if (config.scriptUrl) {
-        const verUrl = config.scriptUrl.includes('?') ? config.scriptUrl : `${config.scriptUrl}?v=20261130c`;
+        const verUrl = config.scriptUrl.includes('?') ? config.scriptUrl : `${config.scriptUrl}?v=20261201`;
         await loadScript(verUrl);
       }
 
@@ -782,7 +782,7 @@
 
       await ensureLibraries();
       if (config.scriptUrl) {
-        const verUrl = config.scriptUrl.includes('?') ? config.scriptUrl : `${config.scriptUrl}?v=20261130c`;
+        const verUrl = config.scriptUrl.includes('?') ? config.scriptUrl : `${config.scriptUrl}?v=20261201`;
         await loadScript(verUrl);
       }
 

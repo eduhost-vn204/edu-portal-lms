@@ -1,3 +1,17 @@
+## Bàn giao gần nhất (01/12/2026 08:08) — Phát Hành `main`: Nâng Cấp "1000 Câu Hỏi Vật Lý Thực Tế Ứng Dụng" (Phát Video Trực Tiếp & Đúng Thứ Tự Tập) + Mạch Kín Thanh Dẫn Trượt `B24`
+- **Mục tiêu & Thay đổi**:
+  1. **Trang `1000 Câu Hỏi Vật Lý Thực Tế Ứng Dụng` (`vi-sao.html`, `data/vi-sao.json`, `assets/videos/vi-sao/`)**:
+     - Đổi tiêu đề trang, `<title>`, SEO description và nhãn navbar đồng bộ sang **"1000 Câu Hỏi Vật Lý Thực Tế Ứng Dụng"** (nhãn desktop gọn `Vật Lý Thực Tế` trên 9 trang chính để không tràn ở `1280px`; giữ nguyên `phong-thi-thu.html` và menu mobile chuyên biệt của `index.html`, `hoso.html`, `danhsach-ly12.html`).
+     - Chuyển đổi & nén toàn bộ 7 video từ `tiktok-video-studio` sang chuẩn web nhẹ sắc nét **`720×1280` H.264 `+faststart`** (`20.14 MB` tổng cho 7 tập `ep01, ep03, ep04, ep05, ep06, ep07, ep09`) kèm 7 ảnh bìa `.jpg`; hiển thị trực tiếp trình phát `<video controls playsinline poster="...">` ở khung 9:16 bên trái song song phần giải mã công thức KaTeX bên phải.
+     - Sắp xếp đúng thứ tự tăng dần (`Tập 01 → 03 → 04 → 05 → 06 → 07 → 09`) trong `data/vi-sao.json` và tự động sort `parseEpisodeNum(episode)` khi render ở `vi-sao.html`; xử lý gọn `min-width: 0` trên cột công thức để mobile `390px` không bị tràn ngang.
+  2. **Sửa mạch điện kín thí nghiệm thanh dẫn trượt `B24` Màn 2 (`simulations/sim-b24-cam-ung-lenz.js`, `?v=20261201`)**:
+     - Loại bỏ thanh nối tắt `rEnd`, dựng 4 trụ đỡ cách điện nối khung ray xuống bàn thí nghiệm `y = -2.35`, lắp bệ cách điện và đấu **nối tiếp trực tiếp** Đèn LED (`s2Bulb`) và Điện kế (`s2Meter`) vào hai thanh ray qua 6 chốt đấu dây đồng + dây dẫn đồng khép kín.
+     - Bổ sung 20 hạt dòng điện cảm ứng chạy tuần hoàn dọc vòng mạch kín (`thanh trượt → ray r1 → Đèn LED → Điện kế → ray r2 → thanh trượt`) đồng bộ chiều & tốc độ theo `signedEmf`.
+- **Kiểm tra đã chạy sau lần sửa cuối**:
+  - `JSON_AND_MEDIA_OK [1, 3, 4, 5, 6, 7, 9]`, `node --check` JS, AST `<script>` & `</html>` trên 9 trang HTML, Zero AI Glow, `git diff --check`: PASS 100%.
+  - Playwright E2E (`verify_visao_and_b24.py` → `VISAO_AND_B24_CIRCUIT_E2E_OK`): xác nhận tiêu đề mới, thứ tự tập `['Tập 01'..'Tập 09']`, video Tập 05 nạp `readyState: 4` (`720×1280`), `1280×720` (`sw=1280`), `390×844` (`sw=390`), `B24` Màn 2 hiển thị mạch nối tiếp kín không che khuất qua kiểm tra trực quan `visao_video_sorted.png` và `b24_circuit_wired.png`, `0` console/pageerror.
+- **Rollback Tag**: `rollback-before-visao-b24wire-20261201` (tại `a7e057c`).
+
 ## Bàn giao gần nhất (30/11/2026 21:45) — Phát Hành `main`: Bàn Tay & Cẳng Tay Người Thật `SkinnedMesh` (25 Khớp Xương, MIT)
 - **Mục tiêu & Thay đổi**:
   1. Thay thế hoàn toàn bàn tay ghép hình khối bằng mô hình lưới xương mềm **`SkinnedMesh` 25 khớp chuẩn giải phẫu** (`simulations/models/hand-right.glb` & `simulations/models/hand-left.glb`, gốc MIT từ `@webxr-input-profiles/assets@1.0`, xem `simulations/models/LICENSE.txt`) đã xử lý hình học kéo dài liền mạch vòng cổ tay thành **cẳng tay trần tự nhiên** (2.556 tam giác/tay, pháp tuyến mượt 360°).
