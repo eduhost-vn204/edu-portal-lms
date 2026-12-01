@@ -1,3 +1,16 @@
+## Bàn giao gần nhất (01/12/2026 10:12) — Phát Hành `main`: Đấu Nối Mạch Kín Chuẩn Vật Lý Cho Bài 25 (Định Luật Faraday)
+- **Mục tiêu & Thay đổi**:
+  1. **`simulations/sim-b25-faraday.js` (`?v=20261201e`)**:
+     - Thay cột đỡ rời rạc bằng hệ trụ cách điện nối bàn thí nghiệm (`y = -2.42`) kèm 2 tay kẹp giữ chặt cuộn 4 vòng & cuộn 2 vòng từ phía sau (`z = -0.95`), hoàn toàn trống đường xuyên nam châm.
+     - Xây dựng `rebuildWiring(rig)` nối mạch kín đúng nguyên lý Faraday:
+       - Chế độ **2 Cuộn dây**: cuộn `4` vòng và cuộn `2` vòng nối tiếp kín qua 2 cực Đỏ `I(+)` / Xanh `I(−)` của **Đèn LED** (`[-1.97, 1.38, 0]` & `[-1.13, 1.38, 0]`).
+       - Chế độ **1 Cuộn dây**: tự động nối thẳng 2 đầu cuộn `4` vòng khép kín lên Đèn LED, không còn dây thừa hở.
+       - **Mili-Vôn kế (`mV`)**: đấu **song song** chuẩn qua 2 nhánh dây Đỏ `(+)` / Xanh `(−)` vào 2 cọc dưới thân đồng hồ (`[-0.10, 1.25, 0]` & `[0.80, 1.25, 0]`), kèm các hạt dòng điện cảm ứng (`wireDots`) chạy đồng bộ trên dây nối chính.
+- **Kiểm tra đã chạy sau lần sửa cuối**:
+  - `node --check` `sim-b25-faraday.js` & `sim-registry.js`: PASS 100%.
+  - Playwright E2E (`verify_b25_faraday.py` → `B25_FARADAY_CIRCUIT_E2E_OK`, `0` console/pageerror), kiểm tra trực quan 2 ảnh `b25_faraday_2coils.png` và `b25_faraday_1coil.png`.
+- **Rollback Tag**: `rollback-before-b25-circuit-20261201` (tại `b529ce7`).
+
 ## Bàn giao gần nhất (01/12/2026 10:04) — Phát Hành `main`: Khớp Đúng Số Vòng Dây 3D Tỉ Lệ Thực `1:1` Với Số Hiển Thị (`Bài 27` Máy Biến Áp & `Bài 23` Từ Thông)
 - **Mục tiêu & Thay đổi**:
   1. **`simulations/sim-b27-ung-dung-cu.js` Màn 1 (`?v=20261201d`)**:
