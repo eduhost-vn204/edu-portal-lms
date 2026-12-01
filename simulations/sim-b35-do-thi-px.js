@@ -1,6 +1,9 @@
 /**
- * MÔ HÌNH 3D BÀI 35: ĐỒ THỊ PHÓNG XẠ & ỨNG DỤNG ĐỊNH TUỔI CỔ VẬT
+ * MÔ HÌNH 3D VLXT LAB STUDIO — BÀI 35: ĐỒ THỊ PHÓNG XẠ & ĐỊNH TUỔI CỔ VẬT ¹⁴C
  * Mã bài: Bf0c2006a6c22
+ *   1. Quy luật phân rã phóng xạ N = N₀·2^(-t/T) (64 hạt nhân 3D phân rã + đồ thị thời gian thực)
+ *   2. Định tuổi cổ vật bằng ¹⁴C (T = 5730 năm, chọn mẫu cổ vật + máy đo Geiger)
+ *   3. Ứng dụng y học hạt nhân (Hệ thống xạ trị quay chiếu tụ chùm γ vào khối u)
  */
 (function (root, factory) {
   if (typeof define === 'function' && define.amd) define([], factory);
@@ -9,32 +12,50 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
+  const ARTIFACTS = [
+    { label: 'Cành cây tươi (100%)', pct: 100 },
+    { label: 'Cột gỗ cổ (50%)', pct: 50 },
+    { label: 'Xương hóa thạch (25%)', pct: 25 },
+    { label: 'Than cổ đại (12.5%)', pct: 12.5 }
+  ];
+
   class SimB35DoThiPX extends window.VLXTSimBase3D {
     constructor(container, options = {}) {
-      super(container, Object.assign({ autoInit: false }, options));
-      this.halfLives = 0; // t / T trong [0..4]
+      super(container, Object.assign({ autoInit: false, usePhetUI: true }, options));
+      // Cảnh 1: Phân rã 64 hạt
+      this.halfLives = 0; // t / T in [0..4]
       this.autoRun = true;
-      this.c14Ratio = 25; // % C14 còn lại (tối đa 100%, 50%=5730 năm, 25%=11460 năm)
       this.atoms = [];
-      this.beamTarget = null;
+
+      // Cảnh 2: Định tuổi C-14
+      this.c14Pct = 25;
+      this.artifactIdx = 2;
+      this.s2Wood = null;
+
+      // Cảnh 3: Xạ trị Y học
+      this.gantrySpeed = 1.4;
+      this.beamPower = 80;
+      this.gantryPivot = null;
+      this.beamMesh = null;
+
       this.init();
     }
 
     getSceneConfigs() {
       return [
-        { id: 'half-life', label: '1. Phân rã N = N₀·2^(-t/T)', cameraPos: [0, 2.0, 6.8], cameraTarget: [0, 0, 0] },
-        { id: 'c14-dating', label: '2. Định tuổi cổ vật ¹⁴C', cameraPos: [0, 1.8, 6.0], cameraTarget: [0, 0, 0] },
-        { id: 'nuclear-med', label: '3. Y học hạt nhân (Xạ trị)', cameraPos: [0, 2.0, 6.2], cameraTarget: [0, 0, 0] }
+        { id: 'half-life', label: '1. Phân rã N = N₀·2^(-t/T)', cameraPos: [0.4, 2.0, 6.8], cameraTarget: [0.3, 0, 0] },
+        { id: 'c14-dating', label: '2. Định tuổi cổ vật ¹⁴C', cameraPos: [0.4, 1.9, 6.4], cameraTarget: [0.25, 0, 0] },
+        { id: 'nuclear-med', label: '3. Y học hạt nhân (Xạ trị)', cameraPos: [0.4, 2.0, 6.4], cameraTarget: [0.2, 0, 0] }
       ];
     }
 
     buildScenes() {
-      // Scene 1: Khối 64 hạt nhân (4x4x4) phân rã ngẫu nhiên
+      // ── CẢNH 1: KHỐI 64 HẠT NHÂN (4x4x4) PHÂN RÃ NGẪU NHIÊN ──
       const g1 = this.sceneGroups[0];
+      g1.add(this.createLabBenchGrid3D({ y: -2.15 }));
+
       const geo = new THREE.SphereGeometry(0.18, 12, 12);
-      const order = [];
-      for (let i = 0; i < 64; i++) order.push(i);
-      // Deterministic shuffle so replay is consistent
+      const order = Array.from({ length: 64 }, (_, i) => i);
       for (let i = 63; i > 0; i--) {
         const j = (i * 37 + 13) % (i + 1);
         [order[i], order[j]] = [order[j], order[i]];
@@ -43,9 +64,8 @@
       for (let x = 0; x < 4; x++) {
         for (let y = 0; y < 4; y++) {
           for (let z = 0; z < 4; z++) {
-            const mat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3 });
-            const m = new THREE.Mesh(geo, mat);
-            m.position.set(-1.3 + (x - 1.5) * 0.58, (y - 1.5) * 0.58, (z - 1.5) * 0.58);
+            const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3 }));
+            m.position.set((x - 1.5) * 0.58, (y - 1.5) * 0.58, (z - 1.5) * 0.58);
             m.userData.rank = order[idx++];
             g1.add(m);
             this.atoms.push(m);
@@ -53,126 +73,235 @@
         }
       }
 
-      // Scene 2: Cổ vật gỗ + đồng hồ đo tỉ lệ C14
+      const lblParent = this.createLabelSprite('Mẹ ¹⁴C (Xanh)', '#bae6fd', 'rgba(12,74,110,0.9)');
+      lblParent.position.set(-1.35, 1.65, 0); lblParent.scale.set(1.22, 0.28, 1);
+      const lblDau = this.createLabelSprite('Con ¹⁴N (Cam)', '#fde68a', 'rgba(120,53,15,0.9)');
+      lblDau.position.set(1.35, 1.65, 0); lblDau.scale.set(1.22, 0.28, 1);
+      g1.add(lblParent, lblDau);
+
+      // ── CẢNH 2: ĐỊNH TUỔI CỔ VẬT ¹⁴C + ĐẦU DÒ GEIGER ──
       const g2 = this.sceneGroups[1];
-      const wood = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.55, 0.65, 2.4, 20),
+      g2.add(this.createLabBenchGrid3D({ y: -2.05 }));
+
+      this.s2Wood = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.55, 0.65, 2.3, 20),
         new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.85 })
       );
-      wood.rotation.z = Math.PI / 3;
-      g2.add(wood);
-      const lbl = this.createLabelSprite('Mẫu gỗ cổ vật chứa ¹⁴C (T = 5730 năm)', '#fde68a');
-      lbl.position.set(0, 1.35, 0);
-      lbl.scale.set(2.8, 0.5, 1);
-      g2.add(lbl);
+      this.s2Wood.rotation.z = Math.PI / 2;
+      this.s2Wood.position.set(0, -0.45, 0);
+      g2.add(this.s2Wood);
 
-      // Scene 3: Chiếu chùm tia gamma hội tụ diệt khối u (Y học)
+      // Đầu dò Geiger & dây nối xuống mẫu gỗ cổ
+      const probe = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18, 0.24, 0.72, 16),
+        new THREE.MeshStandardMaterial({ color: 0x10b981, metalness: 0.55 })
+      );
+      probe.position.set(0, 0.72, 0);
+      const geigerBody = new THREE.Mesh(
+        new THREE.BoxGeometry(1.1, 0.65, 0.5),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 })
+      );
+      geigerBody.position.set(1.65, 0.72, 0);
+      const cable = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.03, 0.03, 1.65, 8),
+        new THREE.MeshBasicMaterial({ color: 0x94a3b8 })
+      );
+      cable.rotation.z = Math.PI / 2;
+      cable.position.set(0.82, 0.72, 0);
+      g2.add(probe, geigerBody, cable);
+
+      const lblProbe = this.createLabelSprite('Đầu dò ¹⁴C', '#a7f3d0', 'rgba(6,78,59,0.9)');
+      lblProbe.position.set(0, 1.42, 0); lblProbe.scale.set(1.15, 0.28, 1);
+      g2.add(lblProbe);
+
+      // ── CẢNH 3: Y HỌC HẠT NHÂN (MÁY XẠ TRỊ QUAY) ──
       const g3 = this.sceneGroups[2];
-      const body = new THREE.Mesh(
-        new THREE.SphereGeometry(1.4, 24, 24),
-        new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.16, depthWrite: false })
-      );
-      const tumor = new THREE.Mesh(
-        new THREE.SphereGeometry(0.32, 16, 16),
-        new THREE.MeshStandardMaterial({ color: 0xef4444 })
-      );
-      tumor.position.set(0.2, 0.1, 0);
-      g3.add(body, tumor);
+      g3.add(this.createLabBenchGrid3D({ y: -2.05 }));
 
-      [-0.8, 0, 0.8].forEach(ang => {
-        const beam = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.05, 0.05, 4.2, 10),
-          new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.75 })
-        );
-        beam.rotation.z = Math.PI / 2 + ang * 0.5;
-        beam.position.set(0.2, 0.1, 0);
-        g3.add(beam);
-      });
+      const bodyShell = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.92, 0.92, 2.3, 24),
+        new THREE.MeshPhysicalMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.22, roughness: 0.3 })
+      );
+      bodyShell.rotation.x = Math.PI / 2;
+      const tumor = new THREE.Mesh(
+        new THREE.SphereGeometry(0.28, 18, 18),
+        new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35 })
+      );
+      g3.add(bodyShell, tumor);
+
+      const gantryRing = new THREE.Mesh(
+        new THREE.TorusGeometry(2.05, 0.07, 10, 48),
+        new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65 })
+      );
+      g3.add(gantryRing);
+
+      this.gantryPivot = new THREE.Group();
+      const head = new THREE.Mesh(
+        new THREE.BoxGeometry(0.45, 0.55, 0.45),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.6 })
+      );
+      head.position.set(0, 2.05, 0);
+      this.beamMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.05, 0.16, 2.05, 12),
+        new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.65 })
+      );
+      this.beamMesh.position.set(0, 1.02, 0);
+      this.gantryPivot.add(head, this.beamMesh);
+      g3.add(this.gantryPivot);
+
+      const lblTumor = this.createLabelSprite('Tâm khối u', '#fecaca', 'rgba(127,29,29,0.9)');
+      lblTumor.position.set(0, -1.35, 0); lblTumor.scale.set(1.12, 0.28, 1);
+      g3.add(lblTumor);
     }
 
-    renderControls(box) {
-      const r = this.makeRow(6);
+    renderControls(dock) {
       if (this.currentSceneIdx === 0) {
-        r.appendChild(this.makeSlider('Thời gian t / T', 0, 4.0, 0.2, Number(this.halfLives.toFixed(1)), 'T', (v) => {
-          this.autoRun = false;
+        const c1 = this.makeVLXTCard('Quy luật phân rã');
+        c1.appendChild(this.makeVLXTStepperSlider('Thời gian t/T', 0, 4.0, 0.25, this.halfLives, ' T', (v) => {
           this.halfLives = v;
+          this.autoRun = false;
           this.updateLegend();
+          this.drawDecayPlot();
         }));
-        r.appendChild(this.makeButton(this.autoRun ? '⏸ Dừng' : '▶ Chạy mô phỏng', () => {
+        c1.appendChild(this.makeVLXTActionBtn(this.autoRun ? '⏸ Dừng thời gian' : '▶ Chạy phân rã', () => {
           this.autoRun = !this.autoRun;
           this.refreshControls();
         }, this.autoRun));
-        r.appendChild(this.makeButton('🔄 Reset t = 0', () => {
-          this.halfLives = 0; this.autoRun = true; this.refreshControls(); this.updateLegend();
-        }));
-      } else if (this.currentSceneIdx === 1) {
-        r.appendChild(this.makeSlider('¹⁴C còn lại', 6.25, 100, 6.25, this.c14Ratio, '%', (v) => {
-          this.c14Ratio = v;
+        c1.appendChild(this.makeVLXTActionBtn('🔄 Khôi phục 100% N₀', () => {
+          this.halfLives = 0;
+          this.autoRun = true;
+          this.refreshControls();
           this.updateLegend();
         }));
+        dock.appendChild(c1);
+        this.drawDecayPlot();
+      } else if (this.currentSceneIdx === 1) {
+        const c1 = this.makeVLXTCard('Định tuổi cổ vật ¹⁴C');
+        c1.appendChild(this.makeVLXTStepperSlider('Tỉ lệ ¹⁴C còn lại', 5, 100, 5, Math.round(this.c14Pct), ' %', (v) => {
+          this.c14Pct = v;
+          this.updateLegend();
+          this.drawC14Plot();
+        }));
+        ARTIFACTS.forEach((art, idx) => {
+          c1.appendChild(this.makeVLXTActionBtn(art.label, () => {
+            this.artifactIdx = idx;
+            this.c14Pct = art.pct;
+            this.refreshControls();
+            this.updateLegend();
+            this.drawC14Plot();
+          }, this.c14Pct === art.pct));
+        });
+        dock.appendChild(c1);
+        this.drawC14Plot();
       } else {
-        r.appendChild(this.makeButton('☢️ Hội tụ chùm tia γ diệt tế bào u', () => {}, true));
+        const c1 = this.makeVLXTCard('Xạ trị hội tụ');
+        c1.appendChild(this.makeVLXTStepperSlider('Tốc độ quay đầu chiếu', 0.5, 3.0, 0.5, this.gantrySpeed, 'x', (v) => {
+          this.gantrySpeed = v;
+          this.updateLegend();
+        }));
+        c1.appendChild(this.makeVLXTStepperSlider('Cường độ tia γ', 20, 100, 20, this.beamPower, ' %', (v) => {
+          this.beamPower = v;
+          this.updateLegend();
+        }));
+        c1.appendChild(this.makeVLXTActionBtn(this.isPaused ? '▶ Bật tia γ' : '⏸ Tạm dừng', () => this.togglePause(), this.isPaused));
+        dock.appendChild(c1);
+        this.hidePlot();
       }
-      box.appendChild(r);
-      this.drawDecayPlot();
     }
 
     drawDecayPlot() {
-      if (this.currentSceneIdx !== 0) {
-        this.hidePlot();
-        return;
-      }
+      if (this.currentSceneIdx !== 0) return;
       this.showPlot((ctx, w, h) => {
-        const { padL, padT, plotW, plotH } = this.drawAxes2D(ctx, w, h, 't/T', 'N/N₀', 'Đồ thị bán rã phóng xạ');
-        const mapX = (u) => padL + (u / 4.0) * plotW;
-        const mapY = (frac) => padT + plotH - frac * plotH;
-
+        const remainPct = 100 * Math.pow(0.5, this.halfLives);
+        const { padL, padT, plotW, plotH } = this.drawAxes2D(ctx, w, h, 't/T', 'N(%)', `Còn ${remainPct.toFixed(0)}%`);
         ctx.strokeStyle = '#38bdf8';
         ctx.lineWidth = 2.2;
         ctx.beginPath();
-        for (let u = 0; u <= 4.0; u += 0.1) {
-          const x = mapX(u), y = mapY(Math.pow(2, -u));
-          if (u === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        for (let i = 0; i <= 40; i++) {
+          const tT = (i / 40) * 4.0;
+          const x = padL + (tT / 4.0) * plotW;
+          const y = padT + plotH - Math.pow(0.5, tT) * plotH * 0.9;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
         ctx.stroke();
 
-        const fracNow = Math.pow(2, -this.halfLives);
+        const mx = padL + (this.halfLives / 4.0) * plotW;
+        const my = padT + plotH - Math.pow(0.5, this.halfLives) * plotH * 0.9;
         ctx.fillStyle = '#fbbf24';
-        ctx.beginPath(); ctx.arc(mapX(this.halfLives), mapY(fracNow), 5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI * 2); ctx.fill();
       });
+    }
+
+    drawC14Plot() {
+      if (this.currentSceneIdx !== 1) return;
+      this.showPlot((ctx, w, h) => {
+        const tT = Math.log2(100 / this.c14Pct);
+        const ageYears = Math.round(5730 * tT);
+        const { padL, padT, plotW, plotH } = this.drawAxes2D(ctx, w, h, 't/T', '¹⁴C(%)', `${ageYears} năm`);
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i <= 40; i++) {
+          const tt = (i / 40) * 4.5;
+          const x = padL + (tt / 4.5) * plotW;
+          const y = padT + plotH - Math.pow(0.5, tt) * plotH * 0.9;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        const mx = padL + Math.min(1, tT / 4.5) * plotW;
+        const my = padT + plotH - (this.c14Pct / 100) * plotH * 0.9;
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+
+    onResetAll() {
+      this.halfLives = 0; this.autoRun = true;
+      this.c14Pct = 25; this.artifactIdx = 2;
+      this.gantrySpeed = 1.4; this.beamPower = 80; this.isPaused = false;
+      this.resetCamera();
+      this.refreshControls();
+      this.updateLegend();
     }
 
     getLegendHtml() {
       if (this.currentSceneIdx === 0) {
-        const remainFrac = Math.pow(2, -this.halfLives);
-        const remainCount = Math.round(64 * remainFrac);
-        return `<strong style="color:#38bdf8">ĐỊNH LUẬT PHÓNG XẠ: N = N₀·2^(-t/T)</strong>
-          <div>• t = <b>${this.halfLives.toFixed(2)} T</b> → Còn lại: <b style="color:#fbbf24">${remainCount}/64 hạt (${(remainFrac * 100).toFixed(1)}%)</b></div>
-          <div>• Hạt xanh: mẹ chưa phân rã | Hạt xám: con đã phân rã</div>`;
+        const remain = Math.round(64 * Math.pow(0.5, this.halfLives));
+        return `<strong style="color:#38bdf8">ĐỊNH LUẬT PHÓNG XẠ: N = N₀·2^(−t/T)</strong>
+          <div>• t = <b>${this.halfLives.toFixed(2)} T</b> | Còn: <b style="color:#38bdf8">${remain}/64</b> | Đã phân rã: <b style="color:#f59e0b">${64 - remain}/64</b></div>`;
       }
       if (this.currentSceneIdx === 1) {
-        const ageYears = 5730 * Math.log2(100 / this.c14Ratio);
-        return `<strong style="color:#fbbf24">ĐỊNH TUỔI CỔ VẬT BẰNG ¹⁴C (T = 5730 năm)</strong>
-          <div>• Tỉ lệ ¹⁴C còn lại: <b>${this.c14Ratio}%</b></div>
-          <div>• Tuổi cổ vật t = T·log₂(N₀/N) ≈ <b style="color:#34d399">${Math.round(ageYears).toLocaleString('vi-VN')} năm</b></div>`;
+        const ageYears = Math.round(5730 * Math.log2(100 / this.c14Pct));
+        return `<strong style="color:#f59e0b">ĐỊNH TUỔI CỔ VẬT ¹⁴C (T = 5.730 năm)</strong>
+          <div>• Tỉ lệ ¹⁴C còn: <b>${this.c14Pct}%</b> → Tuổi mẫu vật: <b style="color:#34d399">${ageYears.toLocaleString('vi-VN')} năm</b></div>`;
       }
-      return `<strong style="color:#ef4444">ỨNG DỤNG Y HỌC HẠT NHÂN</strong>
-        <div>• Chiếu nhiều chùm tia γ hội tụ đúng khối u giúp phá hủy tế bào bệnh mà ít hại mô lành</div>`;
+      return `<strong style="color:#ef4444">Y HỌC HẠT NHÂN — XẠ TRỊ QUAY HỘI TỤ</strong>
+        <div>• Chùm tia γ (<b>${this.beamPower}%</b>) quay quanh bệnh nhân hội tụ liều cao tại khối u, bảo vệ mô lành</div>`;
     }
 
     update(dt) {
       if (this.currentSceneIdx === 0) {
-        if (this.autoRun && !this.isPaused) {
-          this.halfLives = (this.halfLives + dt * 0.45) % 4.0;
-          this.updateLegend();
+        if (this.autoRun) {
+          this.halfLives = (this.halfLives + dt * 0.36) % 4.25;
+          if (this.halfLives > 4.0) this.halfLives = 0;
         }
-        const remainCount = Math.round(64 * Math.pow(2, -this.halfLives));
-        this.atoms.forEach(a => {
-          const alive = a.userData.rank < remainCount;
-          a.material.color.setHex(alive ? 0x38bdf8 : 0x475569);
-          a.scale.setScalar(alive ? 1.0 : 0.72);
+        const remainCount = Math.round(64 * Math.pow(0.5, this.halfLives));
+        const decayed = 64 - remainCount;
+        this.atoms.forEach((a) => {
+          const isDecayed = a.userData.rank < decayed;
+          a.material.color.setHex(isDecayed ? 0xf59e0b : 0x38bdf8);
+          a.scale.setScalar(isDecayed ? 0.78 : 1.0);
         });
         this.drawDecayPlot();
+        const key = Math.round(this.halfLives * 10);
+        if (key !== this._lastLegendKey) {
+          this._lastLegendKey = key;
+          this.updateLegend();
+        }
+      } else if (this.currentSceneIdx === 2 && this.gantryPivot) {
+        this.gantryPivot.rotation.z += dt * this.gantrySpeed;
+        this.beamMesh.material.opacity = 0.15 + (this.beamPower / 100) * 0.70;
       }
     }
   }

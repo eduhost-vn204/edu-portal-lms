@@ -1,3 +1,30 @@
+## Bàn giao gần nhất (01/12/2026 15:20) — Phát Hành `main`: Nâng Cấp Toàn Diện 5 Mô Hình 3D Chương 4 Vật Lí Hạt Nhân (`B31`–`B35`) Theo Chuẩn `VLXT 3D Lab Studio`
+- **Mục tiêu & Thay đổi (`?v=20261201f`)**:
+  1. **`simulations/sim-b31-cau-tao-hn.js` (Bài 31 — Cấu tạo hạt nhân & Tán xạ Rutherford)**:
+     - Màn 1 (`1. Tạo Hạt Nhân (Z, N)`): Chỉnh `Z` (`1..8`), `N` (`0..10`) và mẫu đồng vị (`¹H..¹⁶O`), dựng **đúng `Z` proton (đỏ) + `N` neutron (xanh) + `Z` electron lớp K/L**.
+     - Màn 2 (`2. Tán xạ α (Rutherford)`): Chuyển đổi **Mô hình Rutherford (Hạt nhân)** vs **Thomson (Bánh nhân nho)** với 24 hạt α đẩy theo lực Coulomb thực tế + vệt quỹ đạo, chỉnh năng lượng α & điện tích bia `Z`.
+     - Màn 3 (`3. Bán kính R = r₀·A^(1/3)`): Thước kẹp 3D + đồ thị `R(A)`.
+  2. **`simulations/sim-b32-nl-lien-ket.js` (Bài 32 — Độ hụt khối & Năng lượng liên kết)**:
+     - Màn 1 (`1. Cân độ hụt khối Δm`): Cân đòn 3D đối chiếu `2p + 2n` rời (`4,0320u`) nặng hơn `⁴He` (`4,0015u`), nút **Ghép / Tách** phát xung `W_lk = 28,3 MeV`.
+     - Màn 2 (`2. Tỏa năng lượng W_lk`): Tổng hợp `²D`, `⁴He`, `¹²C` tỏa bức xạ γ.
+     - Màn 3 (`3. Đường cong W_lkr(A)`): Đường cong 3D + 2D đạt đỉnh bền vững tại `⁵⁶Fe` (`8,79 MeV/nuclon`).
+  3. **`simulations/sim-b33-phan-ung-hn.js` (Bài 33 — Phân hạch, Nhiệt hạch & Bảo toàn)**:
+     - Màn 1 (`1. Phân hạch & Lò ²³⁵U`): Chuyển giữa 1 hạt nhân `²³⁶U*` tách mảnh và **Lò phản ứng dây chuyền 16 hạt nhân `²³⁵U`** với **3 thanh điều khiển Bo/Cd (`0..100%`)** hấp thụ nơtron + đồ thị phân hạch realtime.
+     - Màn 2 (`2. Nhiệt hạch D + T`): Vượt rào thế Coulomb từ `80 triệu K` để tổng hợp `²D + ³T → ⁴He + n`.
+     - Màn 3 (`3. 4 Định luật bảo toàn`): Minh họa động lượng & bảo toàn `Z, A`.
+  4. **`simulations/sim-b34-phong-xa.js` (Bài 34 — Phóng xạ α, β⁻, β⁺, γ)**:
+     - Màn 1 (`1. Lệch trong điện trường E`): Chỉnh cường độ `E` và đảo cực bản tụ cho 3 tia `α (+2e)`, `γ (0)`, `β⁻ (−1e)`.
+     - Màn 2 (`2. Đâm xuyên (Giấy/Nhôm/Chì)`): Bật/tắt 3 màn chắn + **Đầu dò Geiger** + biểu đồ cột cường độ `α / β⁻ / γ`.
+     - Màn 3 (`3. Cơ chế α, β⁻, β⁺, γ`): Chọn 4 cơ chế phân rã tương ứng.
+  5. **`simulations/sim-b35-do-thi-px.js` (Bài 35 — Đồ thị bán rã & Định tuổi ¹⁴C)**:
+     - Màn 1 (`1. Phân rã N = N₀·2^(-t/T)`): Khối 64 hạt nhân phân rã đồng bộ với đồ thị hàm mũ `2^(-t/T)`.
+     - Màn 2 (`2. Định tuổi cổ vật ¹⁴C`): Chọn 4 mẫu cổ vật / kéo `% ¹⁴C` + đầu dò Geiger tính tuổi chính xác.
+     - Màn 3 (`3. Y học hạt nhân (Xạ trị)`): Hệ thống xạ trị quay hội tụ chùm γ vào tâm khối u.
+- **Kiểm tra đã chạy sau lần sửa cuối**:
+  - `node --check` toàn bộ 5 file Chương 4 + `sim-registry.js`, Zero AI Glow: PASS 100%.
+  - Playwright E2E (`verify_ch4_all.py` → `CH4_ALL_5_E2E_OK`, `0` console/pageerror), kiểm tra trực quan 5 ảnh chụp (`ch4_b31_rutherford.png`, `ch4_b32_mass_defect.png`, `ch4_b33_fission_reactor.png`, `ch4_b34_penetration.png`, `ch4_b35_c14_dating.png`).
+- **Rollback Tag**: `rollback-before-ch4-upgrade-20261201` (tại `4341faa`).
+
 ## Bàn giao gần nhất (01/12/2026 10:12) — Phát Hành `main`: Đấu Nối Mạch Kín Chuẩn Vật Lý Cho Bài 25 (Định Luật Faraday)
 - **Mục tiêu & Thay đổi**:
   1. **`simulations/sim-b25-faraday.js` (`?v=20261201e`)**:
