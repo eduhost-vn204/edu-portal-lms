@@ -1,3 +1,15 @@
+## Bàn giao gần nhất (01/12/2026 08:52) — Phát Hành `main`: Sửa Đúng Nguyên Lý Vật Lý & Đấu Nối Mạch Kín Bài 26 (Thủy điện + Khung dây) & Bài 24 (Thanh trượt)
+- **Mục tiêu & Thay đổi**:
+  1. **`simulations/sim-b26-may-phat-ac.js` (`?v=20261201b`)**:
+     - **Màn 1 (Thủy điện Pelton)**: Dời bồn chứa (`x = -3.70`) và vòi phun mica (`x = -3.55`) sang mép trái để tia nước rơi **tiếp tuyến vào các gáo cánh ngoài bên trái (`x ≈ -3.42`)**, tuyệt đối không chạm thanh nam châm bên trong; đảo chiều quay khớp mô-men nước đập bên trái (`+Z`). Bổ sung **2 dây đồng + chốt Đỏ/Xanh** nối trực tiếp 2 đầu cuộn dây stato lên 2 cực `I(+)/I(−)` của Đèn LED & Vôn kế.
+     - **Màn 2 (Khung dây quay & Vành khuyên)**: Tách hở đáy khung dây, nối 2 đầu khung qua 2 nhánh đồng hàn chặt vào **2 Vành khuyên (`ring1`, `ring2`)** trên trục cách điện, đặt **2 Chổi quét than đứng yên** ép sát mặt ngoài 2 vành khuyên, và kéo **2 dây đồng mạch ngoài** (kèm hạt dòng xoay chiều AC) nối từ 2 chổi quét ra 2 cực Đỏ `I(+)` & Xanh `I(−)` của Đèn LED bên dưới cực `S`.
+  2. **`simulations/sim-b24-cam-ung-lenz.js` Màn 2 (`?v=20261201b`)**:
+     - Tách hở ray sau `r2` tại khoảng lắp Điện kế (`-2.42..-0.88`) để **không nối tắt gầm Điện kế**, đặt **Đèn LED (`s2Bulb`)** xoay dọc theo mạch cạnh trái (`rotation.y = Math.PI/2`) nối rõ cọc Đỏ `(+)` vào `r1` và cọc Xanh `(−)` qua góc trái vào cọc trái của **Điện kế `G (mV)`**, còn cọc phải của Điện kế nối vào đoạn ray sau `r2`.
+- **Kiểm tra đã chạy sau lần sửa cuối**:
+  - `node --check` 3 file JS, Zero AI Glow, `git diff --check`: PASS 100%.
+  - Playwright E2E (`verify_b26_b24_physics.py` → `B26_B24_PHYSICS_FIX_E2E_OK`, `0` console/pageerror), đã kiểm tra trực quan 3 ảnh chụp `fix_b26_hydro.png`, `fix_b26_frame.png`, `fix_b24_sliding_circuit.png`.
+- **Rollback Tag**: `rollback-before-b26-b24-physics-20261201` (tại `a133507`).
+
 ## Bàn giao gần nhất (01/12/2026 08:08) — Phát Hành `main`: Nâng Cấp "1000 Câu Hỏi Vật Lý Thực Tế Ứng Dụng" (Phát Video Trực Tiếp & Đúng Thứ Tự Tập) + Mạch Kín Thanh Dẫn Trượt `B24`
 - **Mục tiêu & Thay đổi**:
   1. **Trang `1000 Câu Hỏi Vật Lý Thực Tế Ứng Dụng` (`vi-sao.html`, `data/vi-sao.json`, `assets/videos/vi-sao/`)**:

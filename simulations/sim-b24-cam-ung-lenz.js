@@ -112,8 +112,10 @@
 
       const railMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.72, roughness: 0.26 });
       const r1 = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.09, 0.09), railMat); r1.position.set(-0.2, 0, 1.25);
-      const r2 = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.09, 0.09), railMat); r2.position.set(-0.2, 0, -1.25);
-      g2.add(r1, r2);
+      // Tách hở ray sau r2 tại khoảng (-2.42..-0.88) để Điện kế mắc nối tiếp thực sự (không bị ray nối tắt bên dưới)
+      const r2Right = new THREE.Mesh(new THREE.BoxGeometry(3.18, 0.09, 0.09), railMat); r2Right.position.set(0.71, 0, -1.25);
+      const r2Stub = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.09, 0.09), railMat); r2Stub.position.set(-2.56, 0, -1.25);
+      g2.add(r1, r2Right, r2Stub);
 
       // 4 trụ đỡ cách điện nối 4 góc khung ray xuống mặt bàn thí nghiệm (y = -2.35)
       const pillarMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55, metalness: 0.25 });
@@ -126,37 +128,41 @@
         g2.add(leg, foot);
       });
 
-      // Bảng mạch cách điện bên trái đỡ Đèn LED & bệ đỡ Điện kế gắn trực tiếp lên ray sau r2
+      // Bảng mạch cách điện bên trái đỡ Đèn LED & bệ cách điện đỡ Điện kế ở khoảng hở ray sau r2
       const deck = new THREE.Mesh(
-        new THREE.BoxGeometry(1.08, 0.14, 2.74),
+        new THREE.BoxGeometry(0.96, 0.14, 2.74),
         new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.52, metalness: 0.28 })
       );
       deck.position.set(-2.7, -0.11, 0);
       const deckBorder = new THREE.LineSegments(
-        new THREE.EdgesGeometry(new THREE.BoxGeometry(1.09, 0.15, 2.75)),
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(0.97, 0.15, 2.75)),
         new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 })
       );
       deckBorder.position.copy(deck.position);
       const meterDeck = new THREE.Mesh(
-        new THREE.BoxGeometry(1.92, 0.12, 0.48),
+        new THREE.BoxGeometry(1.78, 0.12, 0.48),
         new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.52, metalness: 0.28 })
       );
-      meterDeck.position.set(-1.75, -0.09, -1.25);
+      meterDeck.position.set(-1.65, -0.11, -1.25);
       g2.add(deck, deckBorder, meterDeck);
 
-      // Đèn LED phân cực (cạnh trái) & Điện kế G (mắc nối tiếp ngay trên ray sau r2, không che khuất nhau)
+      // Đèn LED xoay dọc trục Z (2 cực (+) / (−) hướng thẳng ra 2 đầu ray r1 và r2, mặt đèn quay sang phải)
       this.s2Bulb = this.createVLXTLedLampStand3D();
-      this.s2Bulb.position.set(-2.7, 0.42, 0.20);
-      this.s2Bulb.rotation.y = 0.36;
+      this.s2Bulb.position.set(-2.7, 0.44, 0.0);
+      this.s2Bulb.rotation.y = Math.PI / 2;
 
+      // Điện kế G mắc nối tiếp vào đúng 2 đầu hở của ray sau r2
       this.s2Meter = this.createVLXTBenchMeter3D('Điện kế G (mV)');
-      this.s2Meter.position.set(-1.75, 0.58, -1.25);
-      this.s2Meter.rotation.y = 0.22;
+      this.s2Meter.position.set(-1.65, 0.56, -1.25);
+      this.s2Meter.rotation.y = 0.10;
       g2.add(this.s2Bulb, this.s2Meter);
 
-      // Dây đồng & chốt đồng nối kín mạch nối tiếp: Ray r1 -> Đèn LED -> góc trái -> Điện kế trên r2
+      // Dây đồng & cọc đấu dây Đỏ (+) / Xanh (-) nối kín mạch nối tiếp:
+      // Ray r1 -> Cọc (+) Đèn -> Đèn -> Cọc (-) Đèn -> Góc r2 -> Cọc trái Điện kế -> Điện kế -> Cọc phải Điện kế -> Ray r2Right
       const wireMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.74, roughness: 0.24 });
-      const postMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.78, roughness: 0.22 });
+      const postBrass = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.78, roughness: 0.22 });
+      const postRed = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.3 });
+      const postGreen = new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.3 });
       const addWireSeg = (pA, pB, r = 0.036) => {
         const vA = new THREE.Vector3(pA[0], pA[1], pA[2]);
         const vB = new THREE.Vector3(pB[0], pB[1], pB[2]);
@@ -167,29 +173,26 @@
         mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), diff.normalize());
         g2.add(mesh);
       };
-      const addPost = (px, py, pz) => {
-        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.068, 0.11, 12), postMat);
+      const addPost = (px, py, pz, mat = postBrass) => {
+        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.068, 0.12, 12), mat);
         p.position.set(px, py, pz);
         g2.add(p);
       };
 
-      // Chốt 1 & 2 tại đế Đèn, Chốt 3 & 4 tại hai bên Điện kế trên ray r2
-      addPost(-2.7, 0.01, 0.56);
-      addPost(-2.7, 0.01, -0.16);
-      addPost(-2.45, 0.02, -1.25);
-      addPost(-1.05, 0.02, -1.25);
-      // Ốc nối góc trái ray r1 và r2
-      addPost(-2.7, 0.02, 1.25);
-      addPost(-2.7, 0.02, -1.25);
+      // Cọc (+) Đỏ & (-) Xanh tại 2 đầu Đèn nằm dọc trục Z
+      addPost(-2.7, 0.04, 0.62, postRed);
+      addPost(-2.7, 0.04, -0.62, postGreen);
+      // Cọc nối 2 đầu góc trái r1 & r2, và cọc Trái / Phải Điện kế G
+      addPost(-2.7, 0.02, 1.25, postBrass);
+      addPost(-2.7, 0.02, -1.25, postBrass);
+      addPost(-2.42, 0.02, -1.25, postRed);
+      addPost(-0.88, 0.02, -1.25, postGreen);
 
-      // Đoạn dây nối tiếp r1 -> Đèn -> góc trái -> Điện kế -> r2
-      addWireSeg([-2.7, 0.0, 1.25], [-2.7, 0.0, 0.56]);
-      addWireSeg([-2.7, 0.0, 0.56], [-2.7, 0.14, 0.42]);
-      addWireSeg([-2.7, 0.14, -0.02], [-2.7, 0.0, -0.16]);
-      addWireSeg([-2.7, 0.0, -0.16], [-2.7, 0.0, -1.25]);
-      addWireSeg([-2.7, 0.0, -1.25], [-2.45, 0.0, -1.25]);
-      addWireSeg([-2.45, 0.0, -1.25], [-2.32, 0.16, -1.25]);
-      addWireSeg([-1.18, 0.16, -1.25], [-1.05, 0.0, -1.25]);
+      // Dây nối mạch kín hoàn toàn không có đoạn nối tắt
+      addWireSeg([-2.7, 0.0, 1.25], [-2.7, 0.04, 0.62]);
+      addWireSeg([-2.7, 0.04, -0.62], [-2.7, 0.0, -1.25]);
+      addWireSeg([-2.42, 0.02, -1.25], [-2.35, 0.24, -1.25]);
+      addWireSeg([-0.95, 0.24, -1.25], [-0.88, 0.02, -1.25]);
 
       this.s2BArrows = [];
       [-0.5, 0.5, 1.5].forEach(x => {

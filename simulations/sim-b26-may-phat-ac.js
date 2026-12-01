@@ -47,43 +47,43 @@
       this.s1Grid.position.set(-0.35, 0.05, 0);
       g1.add(this.s1Grid);
 
-      // Bồn chứa nước cao áp + Van điều tiết VLXT ở góc trên trái (né gọn bảng HUD)
+      // Bồn chứa nước cao áp + Van điều tiết VLXT lệch sang trái để vòi phun thẳng vào mép cánh gáo ngoài
       const tankGroup = new THREE.Group();
-      tankGroup.position.set(-2.85, 1.30, 0);
+      tankGroup.position.set(-3.70, 1.24, 0);
       const tankShell = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.50, 0.50, 0.85, 24),
+        new THREE.CylinderGeometry(0.46, 0.46, 0.78, 24),
         new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.25, roughness: 0.15 })
       );
       const tankWater = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.45, 0.45, 0.65, 24),
+        new THREE.CylinderGeometry(0.41, 0.41, 0.58, 24),
         new THREE.MeshStandardMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.78, roughness: 0.2 })
       );
-      tankWater.position.y = -0.07;
+      tankWater.position.y = -0.06;
       const tankCap = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.52, 0.52, 0.08, 24),
+        new THREE.CylinderGeometry(0.48, 0.48, 0.08, 24),
         new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6, roughness: 0.3 })
       );
-      tankCap.position.y = 0.44;
+      tankCap.position.y = 0.40;
 
       this.valveLever = new THREE.Mesh(
-        new THREE.BoxGeometry(0.38, 0.08, 0.14),
+        new THREE.BoxGeometry(0.34, 0.08, 0.14),
         new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.3 })
       );
-      this.valveLever.position.set(0.50, -0.25, 0.15);
+      this.valveLever.position.set(0.45, -0.22, 0.15);
 
       tankGroup.add(tankShell, tankWater, tankCap, this.valveLever);
       g1.add(tankGroup);
 
-      // Máng dẫn nước mica trong suốt nghiêng từ bồn chứa xuống cánh Pelton
+      // Vòi phun mica nghiêng ngắn nhắm chuẩn vào mép cánh gáo bên trái (x = -3.40) — KHÔNG chạm nam châm bên trong
       const chute = new THREE.Mesh(
-        new THREE.BoxGeometry(1.15, 0.10, 0.40),
-        new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.30, roughness: 0.15 })
+        new THREE.BoxGeometry(0.68, 0.09, 0.32),
+        new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35, roughness: 0.15 })
       );
-      chute.position.set(-2.22, 0.88, 0);
-      chute.rotation.z = -0.52;
+      chute.position.set(-3.55, 0.72, 0);
+      chute.rotation.z = -0.68;
       const chuteEdge = new THREE.LineSegments(
-        new THREE.EdgesGeometry(new THREE.BoxGeometry(1.15, 0.10, 0.40)),
-        new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.7 })
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(0.68, 0.09, 0.32)),
+        new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.75 })
       );
       chuteEdge.position.copy(chute.position);
       chuteEdge.rotation.copy(chute.rotation);
@@ -164,7 +164,7 @@
         bounds: { minX: -3.8, maxX: 2.0, minY: -2.0, maxY: 2.0, minZ: 0.25, maxZ: 0.25 }
       });
 
-      // ── MÀN 2: KHUNG DÂY QUAY, VÀNH KHUYÊN & ĐỒ THỊ SIN ──
+      // ── MÀN 2: KHUNG DÂY QUAY, 2 VÀNH KHUYÊN, 2 CHỔI QUÉT & MẠCH NGOÀI NỐI BÓNG ĐÈN ──
       const g2 = this.sceneGroups[1];
       g2.add(this.createLabBenchGrid3D({ y: -2.35 }));
 
@@ -182,22 +182,92 @@
         g2.add(this.createArrow3D(new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1.65, y, 0), 3.3, 0x38bdf8, y === 0.5 ? 'B' : null, 0.016));
       }
 
-      this.s2Rotor = new THREE.Group();
       const wireMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.74, roughness: 0.24 });
+      const brushMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65, metalness: 0.25 });
+      const postMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.78, roughness: 0.22 });
+      const addSeg = (parent, pA, pB, r = 0.036, mat = wireMat) => {
+        const vA = new THREE.Vector3(pA[0], pA[1], pA[2]);
+        const vB = new THREE.Vector3(pB[0], pB[1], pB[2]);
+        const diff = vB.clone().sub(vA);
+        const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, diff.length(), 10), mat);
+        mesh.position.copy(vA).add(vB).multiplyScalar(0.5);
+        mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), diff.normalize());
+        parent.add(mesh);
+      };
+
+      this.s2Rotor = new THREE.Group();
       const s1 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.45, 0.08), wireMat); s1.position.z = 0.72;
       const s2 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.45, 0.08), wireMat); s2.position.z = -0.72;
-      const tB = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 1.45), wireMat); tB.position.y = 0.72;
-      const bB = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 1.45), wireMat); bB.position.y = -0.72;
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.3, 12), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
-      shaft.position.y = -1.05;
-      const ring1 = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.04, 10, 24), wireMat); ring1.rotation.x = Math.PI / 2; ring1.position.y = -1.5;
-      const ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.04, 10, 24), wireMat); ring2.rotation.x = Math.PI / 2; ring2.position.y = -1.8;
-      this.s2Rotor.add(s1, s2, tB, bB, shaft, ring1, ring2);
+      const tB = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 1.48), wireMat); tB.position.y = 0.72;
+      // Tách hở giữa đáy khung dây thành 2 đầu dây dẫn riêng xuống hàn vào 2 vành khuyên
+      const bB1 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.58), wireMat); bB1.position.set(0, -0.72, 0.45);
+      const bB2 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.58), wireMat); bB2.position.set(0, -0.72, -0.45);
+
+      const shaft = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.055, 0.055, 1.38, 14),
+        new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6 })
+      );
+      shaft.position.y = -1.38;
+
+      const ring1 = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.042, 12, 28), wireMat);
+      ring1.rotation.x = Math.PI / 2; ring1.position.y = -1.32;
+      const ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.042, 12, 28), wireMat);
+      ring2.rotation.x = Math.PI / 2; ring2.position.y = -1.70;
+
+      // 2 nhánh dây đồng quay nối chặt 2 đầu khung dây vào vành khuyên 1 & vành khuyên 2
+      addSeg(this.s2Rotor, [0, -0.72, 0.18], [0, -1.32, 0.24], 0.032);
+      addSeg(this.s2Rotor, [0, -0.72, -0.18], [0, -1.32, -0.10], 0.032);
+      addSeg(this.s2Rotor, [0, -1.32, -0.10], [0, -1.70, -0.24], 0.032);
+
+      this.s2Rotor.add(s1, s2, tB, bB1, bB2, shaft, ring1, ring2);
       g2.add(this.s2Rotor);
 
+      // 2 chổi quét than đứng yên ép sát vào mặt ngoài vành khuyên 1 & vành khuyên 2
+      const brush1 = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.11, 0.14), brushMat);
+      brush1.position.set(0.32, -1.32, 0);
+      const brush2 = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.11, 0.14), brushMat);
+      brush2.position.set(0.32, -1.70, 0);
+      g2.add(brush1, brush2);
+
+      const lblRings = this.createLabelSprite('Chổi quét & Vành', '#fde68a', 'rgba(15,23,42,0.88)');
+      lblRings.position.set(0.05, -2.14, 0.35);
+      lblRings.scale.set(1.42, 0.32, 1);
+      g2.add(lblRings);
+
+      // Bóng đèn đặt tại (1.85, -1.62, 0.25) gọn dưới cực S, 2 cực I(+) trái (1.43, -1.92) & I(-) phải (2.27, -1.92)
       this.s2Bulb = this.createVLXTLedLampStand3D();
-      this.s2Bulb.position.set(1.45, -1.65, 0);
+      this.s2Bulb.position.set(1.85, -1.62, 0.25);
       g2.add(this.s2Bulb);
+
+      [[1.43, -1.92, 0.25], [2.27, -1.92, 0.25]].forEach(([px, py, pz]) => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.14, 12), postMat);
+        post.rotation.z = Math.PI / 2;
+        post.position.set(px, py, pz);
+        g2.add(post);
+      });
+
+      // Dây mạch ngoài: Chổi 1 -> Cực I(+) đèn ; Chổi 2 -> Cực I(-) đèn
+      addSeg(g2, [0.42, -1.32, 0], [1.22, -1.32, 0.25], 0.036);
+      addSeg(g2, [1.22, -1.32, 0.25], [1.22, -1.92, 0.25], 0.036);
+      addSeg(g2, [1.22, -1.92, 0.25], [1.43, -1.92, 0.25], 0.036);
+
+      addSeg(g2, [0.42, -1.70, 0], [0.42, -2.18, 0], 0.036);
+      addSeg(g2, [0.42, -2.18, 0], [2.42, -2.18, 0.25], 0.036);
+      addSeg(g2, [2.42, -2.18, 0.25], [2.42, -1.92, 0.25], 0.036);
+      addSeg(g2, [2.42, -1.92, 0.25], [2.27, -1.92, 0.25], 0.036);
+
+      // Hạt dòng xoay chiều trên 2 nhánh dây từ chổi quét ra bóng đèn
+      this.s2ACDots = [];
+      const acDotGeo = new THREE.SphereGeometry(0.052, 8, 8);
+      const acDotMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+      for (let i = 0; i < 8; i++) {
+        const d1 = new THREE.Mesh(acDotGeo, acDotMat);
+        d1.userData = { branch: 1, phase: i / 8 };
+        const d2 = new THREE.Mesh(acDotGeo, acDotMat);
+        d2.userData = { branch: 2, phase: i / 8 };
+        g2.add(d1, d2);
+        this.s2ACDots.push(d1, d2);
+      }
     }
 
     rebuildS1Coil() {
@@ -205,6 +275,30 @@
       while (this.s1CoilRig.children.length) this.s1CoilRig.remove(this.s1CoilRig.children[0]);
       this.s1Coil = this.createCopperCoil3D({ radius: 0.68, turns: this.s1Turns, pitch: 0.25, wireRadius: 0.05 });
       this.s1CoilRig.add(this.s1Coil);
+
+      // 2 dây dẫn đồng nối 2 đầu cuộn dây stato lên 2 cực I(+) & I(-) của Đèn / Vôn kế
+      const wireMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.74, roughness: 0.24 });
+      const addLead = (pA, pB, r = 0.035) => {
+        const vA = new THREE.Vector3(pA[0], pA[1], pA[2]);
+        const vB = new THREE.Vector3(pB[0], pB[1], pB[2]);
+        const diff = vB.clone().sub(vA);
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, diff.length(), 10), wireMat);
+        m.position.copy(vA).add(vB).multiplyScalar(0.5);
+        m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), diff.normalize());
+        this.s1CoilRig.add(m);
+      };
+      const xHalf = Math.max(0.14, (this.s1Turns * 0.25) / 2);
+      addLead([-xHalf, 0.68, 0], [-0.42, 1.12, 0]);
+      addLead([-0.42, 1.12, 0], [-0.42, 1.45, 0]);
+      addLead([xHalf, 0.68, 0], [0.42, 1.12, 0]);
+      addLead([0.42, 1.12, 0], [0.42, 1.45, 0]);
+
+      // Chốt đồng tại 2 cực dưới đế Đèn/Vôn kế
+      const postRed = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.14, 12), new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.3 }));
+      postRed.position.set(-0.42, 1.45, 0);
+      const postGreen = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.14, 12), new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.3 }));
+      postGreen.position.set(0.42, 1.45, 0);
+      this.s1CoilRig.add(postRed, postGreen);
     }
 
     renderControls(dock) {
@@ -301,22 +395,23 @@
     update(dt) {
       if (this.currentSceneIdx === 0) {
         const omega = (this.waterFlow / 100) * 5.2;
-        this.wheelAngle -= dt * omega;
+        // Nước đập vào các gáo bên trái đi xuống => bánh xe quay ngược chiều kim đồng hồ (+Z)
+        this.wheelAngle += dt * omega;
         this.turbineGroup.rotation.z = this.wheelAngle;
         this.valveLever.rotation.z = (this.waterFlow / 100) * 0.65;
 
-        // Tia nước chảy dọc máng mica nghiêng từ (-2.9, 1.55) xuống mép bánh xe Pelton (-1.9, 0.8) rồi bắn xuống
+        // Tia nước chảy dọc vòi phun (-3.65, 0.88) tới (-3.38, 0.54) rồi rơi thẳng vào các gáo ngoài bên trái (x ~ -3.42), tuyệt đối không chạm nam châm
         this.waterDrops.forEach(d => {
           d.visible = this.waterFlow > 3;
           if (!d.visible) return;
           d.userData.phase = (d.userData.phase + dt * (0.65 + (this.waterFlow / 100) * 1.45)) % 1;
           const u = d.userData.phase;
-          if (u < 0.55) {
-            const k = u / 0.55;
-            d.position.set(-2.65 + k * 0.90, 1.12 - k * 0.50, 0);
+          if (u < 0.28) {
+            const k = u / 0.28;
+            d.position.set(-3.65 + k * 0.27, 0.88 - k * 0.34, 0);
           } else {
-            const k = (u - 0.55) / 0.45;
-            d.position.set(-1.75 + k * 0.12, 0.62 - k * 2.00, 0);
+            const k = (u - 0.28) / 0.72;
+            d.position.set(-3.38 - k * 0.14, 0.54 - k * 2.75, 0);
           }
         });
 
@@ -332,7 +427,21 @@
       } else {
         this.rotorAngle += dt * this.rps * Math.PI * 2 * 0.65;
         this.s2Rotor.rotation.y = this.rotorAngle;
-        this.s2Bulb.setCurrentSigned(Math.sin(this.rotorAngle * this.polePairs));
+        const acSignal = Math.sin(this.rotorAngle * this.polePairs);
+        this.s2Bulb.setCurrentSigned(acSignal);
+        if (this.s2ACDots) {
+          for (const d of this.s2ACDots) {
+            const speed = acSignal * 0.9;
+            d.userData.phase = (d.userData.phase + dt * speed * (d.userData.branch === 1 ? 1 : -1)) % 1;
+            if (d.userData.phase < 0) d.userData.phase += 1;
+            const u = d.userData.phase;
+            if (d.userData.branch === 1) {
+              d.position.set(0.42 + u * 0.80, -1.32, u * 0.25);
+            } else {
+              d.position.set(0.42 + u * 2.00, -2.18, u * 0.25);
+            }
+          }
+        }
         this.drawSinePlot();
       }
     }
