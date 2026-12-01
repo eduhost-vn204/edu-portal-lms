@@ -1,3 +1,19 @@
+## Bàn giao gần nhất (01/12/2026 09:50) — Phát Hành `main`: Nâng Cấp Bài 26 (Cặp Cực & Mật Độ Hạt Điện), Dựng Lại Toàn Diện Bài 27 (Biến Áp, Bếp Từ, Ghi-ta Điện) & Bài 28 Màn 3 (Phát & Thu Sóng Vô Tuyến)
+- **Mục tiêu & Thay đổi**:
+  1. **`simulations/sim-b26-may-phat-ac.js` (`?v=20261201c`) — Màn 2**:
+     - Xây dựng `rebuildS2Poles()` tạo động `2·p` cực từ `N/S` xen kẽ (`p = 1..4`) bố trí đối xứng quanh gông từ stato kèm mũi tên đường sức từ hướng tâm khi tăng giảm thanh trượt **Số cặp cực `p`**.
+     - Chuẩn hóa quỹ đạo 2 nhánh dây mạch ngoài theo độ dài cung `s2Path1`/`s2Path2` với khoảng cách hạt đồng nhất (`DS = 0.26`) và vận tốc dài giống nhau ở cả 2 nhánh dây nối bóng đèn.
+  2. **`simulations/sim-b27-ung-dung-cu.js` (`?v=20261201c`) — Dựng lại toàn bộ 3 cảnh theo chuẩn `VLXTSimBase3D` (`usePhetUI: true`)**:
+     - **Màn 1 (Máy biến áp)**: Lõi thép ghép 6 lá mỏng cách điện, cuộn sơ cấp `N₁` (`100..600` vòng) & thứ cấp `N₂` (`100..1000` vòng) dựng lại số vòng xoắn thật khi kéo slider (`rebuildTransformerCoils()`), nối Nguồn AC `220V` bên trái & Bóng đèn LED bên phải kèm hạt dòng AC và 16 mũi tên từ thông xoay chiều `Φ(t)` đảo chiều trong lõi + dao động ký 2 kênh `u₁(t), u₂(t)`.
+     - **Màn 2 (Bếp từ & Dòng Foucault)**: Mặt cắt đủ 4 lớp (thanh Ferrite dẫn từ + cuộn dây đồng xoắn `~25 kHz` + mặt kính Ceramic + nồi bán trong suốt sôi bọt khí), đường sức từ xuyên đáy nồi, 3 vòng xoáy Foucault đảo chiều nhanh + chuyển đổi **Nồi đáy sắt từ / Nồi thủy tinh** + đồ thị nhiệt độ `T(t)`.
+     - **Màn 3 (Đàn ghi-ta điện)**: Dây đàn thép dao động 24 đoạn (`Mi 82 Hz`, `La 110 Hz`, `Rê 147 Hz`, dây thép vs ni-lông), khối `Cuộn Pick-up` (3 lõi nam châm + cuộn dây đồng + đường sức từ biến thiên theo dây rung), dây dẫn tín hiệu nối ra `Âm ly & Loa` với màng loa rung đẩy vòng sóng âm + dao động ký `e(t)`.
+  3. **`simulations/sim-b28-song-dt.js` (`?v=20261201c`) — Nâng cấp Màn 3 (`3. Phát & Thu sóng vô tuyến`)**:
+     - Hai cột lưỡng cực **Anten Phát (`f₁`)** và **Anten Thu LC (`f₂`)** với electron dao động dọc thanh anten, sóng ngang `E ⊥ B` lan truyền kèm cung mặt sóng, đèn báo & nút **Bắt cộng hưởng (`f₂ = f₁`)** và đồ thị 2 đường `Tx / Rx`.
+- **Kiểm tra đã chạy sau lần sửa cuối**:
+  - `node --check` 4 file JS (`sim-b26`, `sim-b27`, `sim-b28`, `sim-registry`) + Zero AI Glow: PASS 100%.
+  - Playwright E2E (`verify_b26_b27_b28.py` → `B26_B27_B28_E2E_OK`, `0` console/pageerror), kiểm tra trực quan cả 5 ảnh (`b26_poles_p3.png`, `b27_transformer.png`, `b27_stove.png`, `b27_guitar.png`, `b28_radio.png`).
+- **Rollback Tag**: `rollback-before-b26-b27-b28-20261201` (tại `d8b9284`).
+
 ## Bàn giao gần nhất (01/12/2026 08:52) — Phát Hành `main`: Sửa Đúng Nguyên Lý Vật Lý & Đấu Nối Mạch Kín Bài 26 (Thủy điện + Khung dây) & Bài 24 (Thanh trượt)
 - **Mục tiêu & Thay đổi**:
   1. **`simulations/sim-b26-may-phat-ac.js` (`?v=20261201b`)**:

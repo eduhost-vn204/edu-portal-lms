@@ -34,7 +34,7 @@
     getSceneConfigs() {
       return [
         { id: 'hydro-gen', label: '🌊 Thủy điện Pelton & Máy phát AC', cameraPos: [0.85, 1.30, 8.6], cameraTarget: [0.65, -0.05, 0] },
-        { id: 'ac-frame', label: '⚙️ Khung dây quay & Đồ thị hình sin', cameraPos: [1.8, 2.15, 6.8], cameraTarget: [0.7, 0, 0] }
+        { id: 'ac-frame', label: '⚙️ Khung dây quay & Đồ thị hình sin', cameraPos: [1.6, 2.75, 7.2], cameraTarget: [0.55, -0.15, 0] }
       ];
     }
 
@@ -168,19 +168,9 @@
       const g2 = this.sceneGroups[1];
       g2.add(this.createLabBenchGrid3D({ y: -2.35 }));
 
-      const nPole = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.9, 1.7), new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.35 }));
-      nPole.position.x = -2.0;
-      const sPole = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.9, 1.7), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35 }));
-      sPole.position.x = 2.0;
-      g2.add(nPole, sPole);
-
-      const lN = this.createLabelSprite('N', '#fecaca', 'rgba(127,29,29,0.9)'); lN.position.set(-2.0, 1.25, 0); lN.scale.set(0.5, 0.28, 1);
-      const lS = this.createLabelSprite('S', '#bfdbfe', 'rgba(30,58,138,0.9)'); lS.position.set(2.0, 1.25, 0); lS.scale.set(0.5, 0.28, 1);
-      g2.add(lN, lS);
-
-      for (let y = -0.5; y <= 0.5; y += 0.5) {
-        g2.add(this.createArrow3D(new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1.65, y, 0), 3.3, 0x38bdf8, y === 0.5 ? 'B' : null, 0.016));
-      }
+      this.s2StatorGroup = new THREE.Group();
+      g2.add(this.s2StatorGroup);
+      this.rebuildS2Poles();
 
       const wireMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.74, roughness: 0.24 });
       const brushMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65, metalness: 0.25 });
@@ -256,17 +246,107 @@
       addSeg(g2, [2.42, -2.18, 0.25], [2.42, -1.92, 0.25], 0.036);
       addSeg(g2, [2.42, -1.92, 0.25], [2.27, -1.92, 0.25], 0.036);
 
-      // Hạt dòng xoay chiều trên 2 nhánh dây từ chổi quét ra bóng đèn
+      // Hạt dòng xoay chiều trên 2 nhánh dây từ chổi quét ra bóng đèn (mật độ & tốc độ dài đồng nhất)
+      const buildPolyline = (pts) => {
+        const segs = [];
+        let totalLen = 0;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const a = new THREE.Vector3(pts[i][0], pts[i][1], pts[i][2]);
+          const b = new THREE.Vector3(pts[i + 1][0], pts[i + 1][1], pts[i + 1][2]);
+          const len = a.distanceTo(b);
+          segs.push({ a, b, len, start: totalLen, end: totalLen + len });
+          totalLen += len;
+        }
+        return { segs, totalLen };
+      };
+      this.s2Path1 = buildPolyline([[0.42, -1.32, 0], [1.22, -1.32, 0.25], [1.22, -1.92, 0.25], [1.43, -1.92, 0.25]]);
+      this.s2Path2 = buildPolyline([[0.42, -1.70, 0], [0.42, -2.18, 0], [2.42, -2.18, 0.25], [2.42, -1.92, 0.25], [2.27, -1.92, 0.25]]);
+
       this.s2ACDots = [];
       const acDotGeo = new THREE.SphereGeometry(0.052, 8, 8);
       const acDotMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
-      for (let i = 0; i < 8; i++) {
-        const d1 = new THREE.Mesh(acDotGeo, acDotMat);
-        d1.userData = { branch: 1, phase: i / 8 };
-        const d2 = new THREE.Mesh(acDotGeo, acDotMat);
-        d2.userData = { branch: 2, phase: i / 8 };
-        g2.add(d1, d2);
-        this.s2ACDots.push(d1, d2);
+      const DS = 0.26;
+      const n1 = Math.max(4, Math.round(this.s2Path1.totalLen / DS));
+      for (let i = 0; i < n1; i++) {
+        const d = new THREE.Mesh(acDotGeo, acDotMat);
+        d.userData = { branch: 1, s: (i / n1) * this.s2Path1.totalLen };
+        g2.add(d);
+        this.s2ACDots.push(d);
+      }
+      const n2 = Math.max(4, Math.round(this.s2Path2.totalLen / DS));
+      for (let i = 0; i < n2; i++) {
+        const d = new THREE.Mesh(acDotGeo, acDotMat);
+        d.userData = { branch: 2, s: (i / n2) * this.s2Path2.totalLen };
+        g2.add(d);
+        this.s2ACDots.push(d);
+      }
+    }
+
+    rebuildS2Poles() {
+      if (!this.s2StatorGroup) return;
+      while (this.s2StatorGroup.children.length) this.s2StatorGroup.remove(this.s2StatorGroup.children[0]);
+
+      const nMat = new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.35 });
+      const sMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35 });
+
+      if (this.polePairs <= 1) {
+        const nPole = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.9, 1.7), nMat);
+        nPole.position.x = -2.0;
+        const sPole = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.9, 1.7), sMat);
+        sPole.position.x = 2.0;
+        this.s2StatorGroup.add(nPole, sPole);
+
+        const lN = this.createLabelSprite('N', '#fecaca', 'rgba(127,29,29,0.9)');
+        lN.position.set(-2.0, 1.25, 0); lN.scale.set(0.5, 0.28, 1);
+        const lS = this.createLabelSprite('S', '#bfdbfe', 'rgba(30,58,138,0.9)');
+        lS.position.set(2.0, 1.25, 0); lS.scale.set(0.5, 0.28, 1);
+        this.s2StatorGroup.add(lN, lS);
+
+        for (let y = -0.5; y <= 0.5; y += 0.5) {
+          this.s2StatorGroup.add(this.createArrow3D(new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1.65, y, 0), 3.3, 0x38bdf8, y === 0.5 ? 'B' : null, 0.016));
+        }
+        return;
+      }
+
+      const totalPoles = this.polePairs * 2;
+      const radius = 2.02;
+      const arcW = Math.min(1.08, (2 * Math.PI * 1.62) / totalPoles * 0.62);
+
+      // Gông từ nối các cặp cực stato xung quanh khung dây quay
+      const yoke = new THREE.Mesh(
+        new THREE.TorusGeometry(2.34, 0.12, 12, 56),
+        new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.72, roughness: 0.32 })
+      );
+      yoke.rotation.x = Math.PI / 2;
+      this.s2StatorGroup.add(yoke);
+
+      for (let k = 0; k < totalPoles; k++) {
+        const theta = Math.PI + (k * Math.PI) / this.polePairs;
+        const isNorth = (k % 2 === 0);
+        const px = Math.cos(theta) * radius;
+        const pz = Math.sin(theta) * radius;
+
+        const pole = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.28, arcW), isNorth ? nMat : sMat);
+        pole.position.set(px, 0, pz);
+        pole.rotation.y = -theta;
+        this.s2StatorGroup.add(pole);
+
+        const lbl = this.createLabelSprite(
+          isNorth ? 'N' : 'S',
+          isNorth ? '#fecaca' : '#bfdbfe',
+          isNorth ? 'rgba(127,29,29,0.9)' : 'rgba(30,58,138,0.9)'
+        );
+        lbl.position.set(px, 0.90, pz);
+        lbl.scale.set(0.42, 0.25, 1);
+        this.s2StatorGroup.add(lbl);
+
+        // Đường sức từ hướng vào tâm từ cực N, hoặc đi từ tâm ra cực S
+        const dirInward = new THREE.Vector3(-Math.cos(theta), 0, -Math.sin(theta));
+        const bDir = isNorth ? dirInward : dirInward.clone().negate();
+        const origin = isNorth
+          ? new THREE.Vector3(Math.cos(theta) * 1.72, 0.12, Math.sin(theta) * 1.72)
+          : new THREE.Vector3(Math.cos(theta) * 1.02, 0.12, Math.sin(theta) * 1.02);
+        this.s2StatorGroup.add(this.createArrow3D(bDir, origin, 0.72, 0x38bdf8, k === 0 ? 'B' : null, 0.015));
       }
     }
 
@@ -334,7 +414,9 @@
           this.rps = v; this.updateLegend();
         }));
         c1.appendChild(this.makeVLXTStepperSlider('Số cặp cực p', 1, 4, 1, this.polePairs, '', (v) => {
-          this.polePairs = v; this.updateLegend();
+          this.polePairs = v;
+          this.rebuildS2Poles();
+          this.updateLegend();
         }));
         c1.appendChild(this.makeVLXTActionBtn(this.isPaused ? '▶ Quay tiếp' : '⏸ Tạm dừng', () => this.togglePause(), this.isPaused));
         dock.appendChild(c1);
@@ -374,6 +456,7 @@
         this.rebuildS1Coil();
       } else {
         this.rps = 1.0; this.polePairs = 1; this.isPaused = false;
+        this.rebuildS2Poles();
       }
       this.resetCamera();
       this.refreshControls();
@@ -430,16 +513,23 @@
         const acSignal = Math.sin(this.rotorAngle * this.polePairs);
         this.s2Bulb.setCurrentSigned(acSignal);
         if (this.s2ACDots) {
-          for (const d of this.s2ACDots) {
-            const speed = acSignal * 0.9;
-            d.userData.phase = (d.userData.phase + dt * speed * (d.userData.branch === 1 ? 1 : -1)) % 1;
-            if (d.userData.phase < 0) d.userData.phase += 1;
-            const u = d.userData.phase;
-            if (d.userData.branch === 1) {
-              d.position.set(0.42 + u * 0.80, -1.32, u * 0.25);
-            } else {
-              d.position.set(0.42 + u * 2.00, -2.18, u * 0.25);
+          const samplePolyline = (path, sPos) => {
+            const sMod = ((sPos % path.totalLen) + path.totalLen) % path.totalLen;
+            for (let i = 0; i < path.segs.length; i++) {
+              const seg = path.segs[i];
+              if (sMod <= seg.end || i === path.segs.length - 1) {
+                const t = seg.len > 1e-6 ? (sMod - seg.start) / seg.len : 0;
+                return new THREE.Vector3().lerpVectors(seg.a, seg.b, t);
+              }
             }
+            return new THREE.Vector3();
+          };
+          const linSpeed = acSignal * 1.45;
+          for (const d of this.s2ACDots) {
+            const path = d.userData.branch === 1 ? this.s2Path1 : this.s2Path2;
+            const sign = d.userData.branch === 1 ? 1 : -1;
+            d.userData.s = (((d.userData.s + dt * linSpeed * sign) % path.totalLen) + path.totalLen) % path.totalLen;
+            d.position.copy(samplePolyline(path, d.userData.s));
           }
         }
         this.drawSinePlot();
