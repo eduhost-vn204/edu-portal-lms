@@ -2242,11 +2242,11 @@ svg.logo-atom-icon,
     </div>
     <div class="star-label" id="lbl-4">
       <span class="star-code">Shatabhisha</span>
-      <span class="star-vn">Hướng Dẫn Học</span>
+      <span class="star-vn">1000 Câu Hỏi Vì Sao</span>
     </div>
     <div class="star-label" id="lbl-5">
       <span class="star-code">Skat</span>
-      <span class="star-vn">Gói Pro</span>
+      <span class="star-vn">Mô Hình 3D</span>
     </div>
 
     <!-- HITBOX TƯƠNG TÁC -->
@@ -2254,8 +2254,8 @@ svg.logo-atom-icon,
     <div class="star-hitbox" id="hit-1" data-idx="1" title="Phòng Thi Thử (Sadalmelik)"></div>
     <div class="star-hitbox" id="hit-2" data-idx="2" title="Hồ Sơ Cá Nhân (Sadachbia)"></div>
     <div class="star-hitbox" id="hit-3" data-idx="3" style="display:none !important; pointer-events:none !important"></div>
-    <div class="star-hitbox" id="hit-4" data-idx="4" title="Hướng Dẫn Học (Shatabhisha)"></div>
-    <div class="star-hitbox" id="hit-5" data-idx="5" title="Gói Pro (Skat)"></div>
+    <div class="star-hitbox" id="hit-4" data-idx="4" title="1000 Câu Hỏi Vì Sao (Shatabhisha)"></div>
+    <div class="star-hitbox" id="hit-5" data-idx="5" title="Mô Hình 3D (Skat)"></div>
 
     <!-- HỐ ĐEN GARGANTUA (BÊN TRÁI): TEST ĐIỂM THI THPT -->
     <div class="star-label celestial-label" id="lbl-blackhole">
@@ -3186,8 +3186,8 @@ var aquariusTabStars = [
   { idx:1, starCode:'SADALMELIK',  tabName:'Phòng Thi Thử',     link:'phong-thi-thu.html',     x:-215, y:  74, z:-580, color:UNIFIED_STAR_COLOR, planetColor:0xd97706, atmoColor:0xfbbf24, baseScale:35.0 },
   { idx:2, starCode:'SADACHBIA',   tabName:'Hồ Sơ Cá Nhân',     link:'hoso.html',              x: 138, y:  34, z:-590, color:UNIFIED_STAR_COLOR, planetColor:0x9333ea, atmoColor:0xe879f9, baseScale:35.0 },
   { idx:3, starCode:'ALBALI',      tabName:'Đánh Giá Năng Lực', link:'danh-gia-nang-luc.html?v=20261124c', x: -32, y: 112, z:-590, color:UNIFIED_STAR_COLOR, planetColor:0x0ea5e9, atmoColor:0x7dd3fc, baseScale:16.0, isConstellationNodeOnly:true },
-  { idx:4, starCode:'SHATABHISHA', tabName:'Hướng Dẫn Học',     link:'huongdan.html',          x:-135, y: -72, z:-580, color:UNIFIED_STAR_COLOR, planetColor:0x059669, atmoColor:0x34d399, baseScale:35.0 },
-  { idx:5, starCode:'SKAT',        tabName:'Gói Pro',           link:'goi-hoc.html',           x: 205, y: -68, z:-600, color:UNIFIED_STAR_COLOR, planetColor:0xea580c, atmoColor:0xf97316, baseScale:35.0 }
+  { idx:4, starCode:'SHATABHISHA', tabName:'1000 Câu Hỏi Vì Sao', link:'vi-sao.html', x:-135, y: -72, z:-580, color:UNIFIED_STAR_COLOR, planetColor:0x059669, atmoColor:0x34d399, baseScale:35.0 },
+  { idx:5, starCode:'SKAT',        tabName:'Mô Hình 3D',           link:'mo-hinh.html', x: 205, y: -68, z:-600, color:UNIFIED_STAR_COLOR, planetColor:0xea580c, atmoColor:0xf97316, baseScale:35.0 }
 ];
 
 var aquariusSecondaryStars = [
@@ -6022,8 +6022,8 @@ if(location.hash) {
     var aliasMap = {
       'thithu': 1, 'thi-thu': 1, 'phongthithu': 1, 'sadalmelik': 1,
       'hoso': 2, 'ho-so': 2, 'profile': 2, 'sadachbia': 2,
-      'huongdan': 4, 'huong-dan': 4, 'huongdanhoc': 4, 'huong-dan-hoc': 4, 'shatabhisha': 4,
-      'goipro': 5, 'goi-pro': 5, 'goihoc': 5, 'goi-hoc': 5, 'skat': 5
+      'visao': 4, 'vi-sao': 4, '1000visao': 4, '1000-vi-sao': 4, '1000cauhoivisao': 4, 'shatabhisha': 4,
+      'mohinh': 5, 'mo-hinh': 5, 'mohinh3d': 5, 'mo-hinh-3d': 5, '3d': 5, 'skat': 5
     };
     var targetIdx = aliasMap[rawHash];
     if(targetIdx !== undefined && tabMeshes[targetIdx]) {
