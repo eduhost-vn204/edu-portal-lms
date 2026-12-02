@@ -1,415 +1,393 @@
 /**
- * MODULE MÔ PHỎNG 3D VẬT LÝ XUÂN TRƯỜNG — BÀI 15
- * Tên: Áp suất theo mô hình động học phân tử & Động năng - Nhiệt độ
- * Công nghệ: Three.js (r128) + OrbitControls + GSAP
- * Bản quyền: Vật Lý Xuân Trường (vatlyxuantruong.io.vn)
+ * MÔ HÌNH 3D VLXT LAB STUDIO — BÀI 15: ÁP SUẤT THEO MÔ HÌNH ĐHPT & ĐỘNG NĂNG PHÂN TỬ
+ * Mã bài: Bf5228f7e1791
+ *   1. Vi mô: Va chạm đàn hồi 1 phân tử truyền Δp = 2m₀vₓ → lực nén F⃗ & sóng xung kích thành phải
+ *   2. Áp suất vĩ mô p = ⅓ μ m₀ v² = ⅔ μ W_đ phụ thuộc mật độ hạt N & nhiệt độ T
+ *   3. Động năng trung bình W_đ = 3/2 k_B T & Đường cong phân bố tốc độ Maxwell-Boltzmann
  */
-
 (function (root, factory) {
-  if (typeof define === 'function' && define.amd) {
-    define([], factory);
-  } else if (typeof module === 'object' && module.exports) {
-    module.exports = factory();
-  } else {
-    root.SimB15ApSuat = factory();
-  }
+  if (typeof define === 'function' && define.amd) define([], factory);
+  else if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.SimB15ApSuat = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
 
-  class SimulationB15 {
+  class SimB15ApSuat extends window.VLXTSimBase3D {
     constructor(container, options = {}) {
-      this.container = container;
-      this.options = Object.assign({
-        isModal: false,
-        onCollision: null
-      }, options);
+      super(container, Object.assign({ autoInit: false, usePhetUI: true }, options));
+      this.options = Object.assign({ onCollision: null }, options);
+      this.tempK = 300; // 100 .. 900 K
+      this.numParticles = 36; // 15 .. 60
+      this.heroOnly = false;
+      this.collisionCount = 0;
 
-      this.animId = null;
-      this.scene = null;
-      this.camera = null;
-      this.renderer = null;
-      this.controls = null;
-      this.isDestroyed = false;
-
-      this.state = {
-        speedFactor: 1.0,
-        isSlowMo: false,
-        isHot: false,
-        heroOnly: false,
-        collisionCount: 0
-      };
-
-      this.particles = [];
-      this.heroParticle = null;
-      this.shockwaves = [];
-      this.wallMat = null;
+      this.s1Particles = [];
+      this.heroMesh = null;
+      this.heroVel = new THREE.Vector3(2.4, 0.75, 0.55);
+      this.heroArrow = null;
       this.forceArrow = null;
-      this.pGroup = null;
+      this.wallMat = null;
+      this.wallGlow = 0;
+      this.shockwaves = [];
 
-      // Kích thước buồng khí vi mô
-      this.boxW = 20;
-      this.boxH = 13;
-      this.boxD = 15;
+      this.s2Particles = [];
+      this.s2NeedlePivot = null;
+      this.pressHistory = [];
 
+      this.s3Particles = [];
       this.init();
     }
 
-    init() {
-      const w = this.container.clientWidth || 360;
-      const h = this.container.clientHeight || 300;
+    getSceneConfigs() {
+      return [
+        { id: 'impulse', label: '1. Vi mô: Δp = 2m₀vₓ', cameraPos: [1.4, 1.9, 7.6], cameraTarget: [0.3, 0, 0] },
+        { id: 'pressure', label: '2. Áp suất p = ⅓ μm₀v²', cameraPos: [1.2, 1.95, 7.0], cameraTarget: [0.3, 0, 0] },
+        { id: 'kinetic', label: '3. Động năng Wđ = 3/2 kBT', cameraPos: [0.4, 1.95, 6.8], cameraTarget: [0.2, 0, 0] }
+      ];
+    }
 
-      // 1. Scene
-      this.scene = new THREE.Scene();
-      this.scene.background = new THREE.Color(0x070D1E);
+    buildScenes() {
+      // ── CẢNH 1: HẠT TIÊU ĐIỂM ĐỎ VA CHẠM THÀNH BÌNH SINH XUNG LỰC Δp = 2m₀vₓ ──
+      const g1 = this.sceneGroups[0];
+      g1.add(this.createLabBenchGrid3D({ y: -1.95 }));
 
-      // 2. Camera
-      this.camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 1000);
-      this.camera.position.set(19, 13, 27);
+      const boxW = 3.8, boxH = 2.5, boxD = 2.5;
+      g1.add(new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(boxW, boxH, boxD)),
+        new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 })
+      ));
 
-      // 3. Renderer
-      this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
-      this.renderer.setSize(w, h);
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      this.container.appendChild(this.renderer.domElement);
-
-      // 4. Controls
-      if (typeof THREE.OrbitControls !== 'undefined') {
-        this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
-        this.controls.enableDamping = true;
-        this.controls.dampingFactor = 0.06;
-        this.controls.maxDistance = 85;
-        this.controls.minDistance = 8;
-      }
-
-      // 5. Lights
-      const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
-      this.scene.add(ambientLight);
-
-      const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
-      dirLight.position.set(15, 20, 15);
-      this.scene.add(dirLight);
-
-      const bluePoint = new THREE.PointLight(0x38bdf8, 1.5, 40);
-      bluePoint.position.set(-10, 6, 0);
-      this.scene.add(bluePoint);
-
-      // 6. Chamber Wireframe
-      const boxGeo = new THREE.BoxGeometry(this.boxW, this.boxH, this.boxD);
-      const edges = new THREE.EdgesGeometry(boxGeo);
-      const lineMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35 });
-      const boxWireframe = new THREE.LineSegments(edges, lineMat);
-      this.scene.add(boxWireframe);
-
-      // Grid đáy buồng
-      const gridHelper = new THREE.GridHelper(this.boxW, 16, 0x1e3a8a, 0x1e293b);
-      gridHelper.position.y = -this.boxH / 2;
-      this.scene.add(gridHelper);
-
-      // 7. Thành bình chịu lực bên phải (X = +boxW / 2 = 10)
-      const wallThick = 0.8;
-      const wallGeo = new THREE.BoxGeometry(wallThick, this.boxH, this.boxD);
       this.wallMat = new THREE.MeshStandardMaterial({
-        color: 0x1e293b,
-        roughness: 0.25,
-        metalness: 0.85,
-        emissive: 0x0f172a,
-        emissiveIntensity: 0.3
+        color: 0x1e293b, roughness: 0.28, metalness: 0.75, emissive: 0x0f172a, emissiveIntensity: 0.4
       });
-      const wallMesh = new THREE.Mesh(wallGeo, this.wallMat);
-      wallMesh.position.set(this.boxW / 2 + wallThick / 2, 0, 0);
-      this.scene.add(wallMesh);
+      const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.18, boxH, boxD), this.wallMat);
+      rightWall.position.set(boxW / 2 + 0.09, 0, 0);
+      rightWall.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.18, boxH, boxD)), new THREE.LineBasicMaterial({ color: 0x38bdf8 })));
+      g1.add(rightWall);
 
-      // Viền sáng quanh thành bình
-      const wallEdgeGeo = new THREE.EdgesGeometry(wallGeo);
-      const wallEdgeMat = new THREE.LineBasicMaterial({ color: 0x38bdf8 });
-      const wallEdges = new THREE.LineSegments(wallEdgeGeo, wallEdgeMat);
-      wallMesh.add(wallEdges);
+      this.forceArrow = this.createArrow3D(new THREE.Vector3(1, 0, 0), new THREE.Vector3(boxW / 2 + 0.20, 0, 0), 1.05, 0xdc2626, 'F = Δp/Δt', 0.045);
+      g1.add(this.forceArrow);
 
-      // Mũi tên lực bên ngoài chỉ sang phải (+X)
-      const arrowDir = new THREE.Vector3(1, 0, 0);
-      const arrowOrigin = new THREE.Vector3(this.boxW / 2 + wallThick + 0.1, 0, 0);
-      this.forceArrow = new THREE.ArrowHelper(arrowDir, arrowOrigin, 4.0, 0xdc2626, 1.2, 0.65);
-      this.scene.add(this.forceArrow);
+      const lblDp = this.createLabelSprite('Δp = 2m₀vₓ (Va chạm đàn hồi)', '#fde68a', 'rgba(120,53,15,0.92)');
+      lblDp.position.set(0.65, 1.56, 0);
+      g1.add(lblDp);
 
-      // 8. Shockwave Pool (sóng xung kích va chạm)
-      this.shockwaves = [];
-      const ringGeo = new THREE.RingGeometry(0.1, 0.45, 24);
+      const ringGeo = new THREE.RingGeometry(0.08, 0.24, 24);
       for (let i = 0; i < 3; i++) {
-        const ringMat = new THREE.MeshBasicMaterial({
-          color: 0xf59e0b,
-          side: THREE.DoubleSide,
-          transparent: true,
-          opacity: 0
-        });
-        const ring = new THREE.Mesh(ringGeo, ringMat);
+        const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide, transparent: true, opacity: 0 }));
         ring.rotation.y = -Math.PI / 2;
-        ring.position.x = this.boxW / 2 - 0.05;
-        this.scene.add(ring);
-        this.shockwaves.push({ mesh: ring, active: false });
+        ring.position.x = boxW / 2 - 0.02;
+        g1.add(ring);
+        this.shockwaves.push({ mesh: ring, t: 0, active: false });
       }
 
-      // 9. Khối hạt khí thông thường (38 hạt)
-      const sphereGeo = new THREE.SphereGeometry(0.42, 16, 16);
-      this.normalMat = new THREE.MeshPhongMaterial({
-        color: 0x0284c7,
-        emissive: 0x0369a1,
-        shininess: 95
-      });
-
-      this.pGroup = new THREE.Group();
-      this.scene.add(this.pGroup);
-      const PARTICLE_COUNT = 38;
-      for (let i = 0; i < PARTICLE_COUNT; i++) {
-        const mesh = new THREE.Mesh(sphereGeo, this.normalMat);
-        mesh.position.set(
-          (Math.random() - 0.5) * (this.boxW - 2.5),
-          (Math.random() - 0.5) * (this.boxH - 2.5),
-          (Math.random() - 0.5) * (this.boxD - 2.5)
-        );
-        const speed = 0.08 + Math.random() * 0.05;
-        const vel = new THREE.Vector3(
-          (Math.random() - 0.5) * 2,
-          (Math.random() - 0.5) * 2,
-          (Math.random() - 0.5) * 2
-        ).normalize().multiplyScalar(speed);
-
-        this.particles.push({ mesh, vel, radius: 0.42 });
-        this.pGroup.add(mesh);
+      const pGeo = new THREE.SphereGeometry(0.085, 12, 12);
+      for (let i = 0; i < 36; i++) {
+        const m = new THREE.Mesh(pGeo, new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3 }));
+        m.position.set((Math.random() - 0.5) * (boxW - 0.5), (Math.random() - 0.5) * (boxH - 0.5), (Math.random() - 0.5) * (boxD - 0.5));
+        m.userData.vel = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize().multiplyScalar(2.0);
+        g1.add(m);
+        this.s1Particles.push(m);
       }
 
-      // 10. Hạt tiêu điểm "Hero Molecule" (Đỏ nổi bật, to 0.75, có vector vận tốc)
-      const heroGeo = new THREE.SphereGeometry(0.75, 24, 24);
-      const heroMat = new THREE.MeshPhongMaterial({
-        color: 0xef4444,
-        emissive: 0xb91c1c,
-        shininess: 100
-      });
-      const heroMesh = new THREE.Mesh(heroGeo, heroMat);
-      heroMesh.position.set(-6, 1.2, 0);
-      this.scene.add(heroMesh);
+      this.heroMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.17, 20, 20),
+        new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.25 })
+      );
+      this.heroMesh.position.set(-1.1, 0.25, 0);
+      this.heroArrow = this.createArrow3D(this.heroVel, this.heroMesh.position, 0.72, 0xfca5a5, null, 0.03);
+      g1.add(this.heroMesh, this.heroArrow);
 
-      const heroArrowDir = new THREE.Vector3(1, 0, 0);
-      const heroArrow = new THREE.ArrowHelper(heroArrowDir, heroMesh.position, 2.6, 0xfca5a5, 0.8, 0.45);
-      this.scene.add(heroArrow);
+      // ── CẢNH 2: ÁP SUẤT VĨ MÔ p = ⅓ μ m₀ v² + ĐỒNG HỒ ÁP KẾ THÀNH BÌNH ──
+      const g2 = this.sceneGroups[1];
+      g2.add(this.createLabBenchGrid3D({ y: -1.95 }));
+      g2.add(new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(3.4, 2.5, 2.4)),
+        new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 })
+      ));
 
-      const heroVel = new THREE.Vector3(0.14, 0.04, 0.03);
-      this.heroParticle = { mesh: heroMesh, vel: heroVel, radius: 0.75, arrow: heroArrow };
+      // Đồng hồ áp kế gắn trực tiếp thành phải buồng
+      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.52, 12), new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.7 }));
+      pipe.rotation.z = Math.PI / 2;
+      pipe.position.set(1.94, 0, 0);
+      const dialCvs = document.createElement('canvas');
+      dialCvs.width = 256; dialCvs.height = 256;
+      const dCtx = dialCvs.getContext('2d');
+      dCtx.fillStyle = '#0f172a';
+      dCtx.beginPath(); dCtx.arc(128, 128, 118, 0, Math.PI * 2); dCtx.fill();
+      dCtx.strokeStyle = '#38bdf8'; dCtx.lineWidth = 6;
+      dCtx.beginPath(); dCtx.arc(128, 128, 108, Math.PI * 0.75, Math.PI * 2.25); dCtx.stroke();
+      dCtx.fillStyle = '#fbbf24'; dCtx.font = 'bold 26px system-ui, sans-serif'; dCtx.textAlign = 'center';
+      dCtx.fillText('p (atm)', 128, 194);
+      const dialFace = new THREE.Mesh(new THREE.CircleGeometry(0.54, 28), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(dialCvs) }));
+      dialFace.position.set(2.38, 0.35, 0.06);
+      const dialRim = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 0.10, 28), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.65 }));
+      dialRim.rotation.x = Math.PI / 2;
+      dialRim.position.set(2.38, 0.35, 0);
+      this.s2NeedlePivot = new THREE.Group();
+      this.s2NeedlePivot.position.set(2.38, 0.35, 0.08);
+      const nBar = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.40, 0.02), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+      nBar.position.y = 0.16;
+      this.s2NeedlePivot.add(nBar);
+      g2.add(pipe, dialRim, dialFace, this.s2NeedlePivot);
 
-      // 11. Bắt đầu vòng lặp Render
-      this.animate = this.animate.bind(this);
-      this.animate();
+      for (let i = 0; i < 60; i++) {
+        const m = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 10), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+        m.position.set((Math.random() - 0.5) * 3.0, (Math.random() - 0.5) * 2.1, (Math.random() - 0.5) * 2.0);
+        m.userData.vel = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize().multiplyScalar(2.0);
+        g2.add(m);
+        this.s2Particles.push(m);
+      }
 
-      // 12. Lắng nghe resize container
-      this.handleResize = this.handleResize.bind(this);
-      window.addEventListener('resize', this.handleResize);
-    }
-
-    triggerShockwave(y, z, isHero = false) {
-      if (typeof gsap === 'undefined') return;
-      const sw = this.shockwaves.find(s => !s.active) || this.shockwaves[0];
-      sw.active = true;
-      sw.mesh.position.y = y;
-      sw.mesh.position.z = z;
-      sw.mesh.scale.set(1, 1, 1);
-      sw.mesh.material.color.set(isHero ? 0xef4444 : 0x38bdf8);
-      sw.mesh.material.opacity = 1;
-
-      gsap.to(sw.mesh.scale, {
-        x: isHero ? 5.2 : 2.8,
-        y: isHero ? 5.2 : 2.8,
-        duration: isHero ? 0.6 : 0.3,
-        ease: "power2.out"
-      });
-      gsap.to(sw.mesh.material, {
-        opacity: 0,
-        duration: isHero ? 0.6 : 0.3,
-        ease: "power2.out",
-        onComplete: () => { sw.active = false; }
-      });
-
-      if (isHero) {
-        gsap.to(this.wallMat.emissive, {
-          r: 0.95, g: 0.25, b: 0.1,
-          duration: 0.12,
-          yoyo: true,
-          repeat: 1,
-          onComplete: () => this.wallMat.emissive.setHex(0x0f172a)
-        });
-        if (this.forceArrow) {
-          gsap.fromTo(this.forceArrow.scale, { x: 1.45, y: 1.45, z: 1.45 }, { x: 1, y: 1, z: 1, duration: 0.4, ease: "back.out(2)" });
-        }
+      // ── CẢNH 3: ĐỘNG NĂNG TRUNG BÌNH W_đ = 3/2 k_B T & PHÂN BỐ MAXWELL-BOLTZMANN ──
+      const g3 = this.sceneGroups[2];
+      g3.add(this.createLabBenchGrid3D({ y: -1.95 }));
+      g3.add(new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(3.4, 2.5, 2.4)),
+        new THREE.LineBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.55 })
+      ));
+      for (let i = 0; i < 32; i++) {
+        const speedMult = 0.45 + (i % 8) * 0.16;
+        const m = new THREE.Mesh(new THREE.SphereGeometry(0.095, 12, 12), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+        m.position.set((Math.random() - 0.5) * 3.0, (Math.random() - 0.5) * 2.1, (Math.random() - 0.5) * 2.0);
+        m.userData.vel = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize().multiplyScalar(2.0 * speedMult);
+        g3.add(m);
+        this.s3Particles.push(m);
       }
     }
 
-    animate() {
-      if (this.isDestroyed) return;
-      this.animId = requestAnimationFrame(this.animate);
-
-      if (this.controls) this.controls.update();
-
-      const dt = this.state.speedFactor;
-      const halfW = this.boxW / 2;
-      const halfH = this.boxH / 2;
-      const halfD = this.boxD / 2;
-
-      // 1. Chuyển động hạt thông thường
-      if (!this.state.heroOnly) {
-        for (let i = 0; i < this.particles.length; i++) {
-          const p = this.particles[i];
-          p.mesh.position.addScaledVector(p.vel, dt);
-
-          // Va chạm thành phải (+X)
-          if (p.mesh.position.x >= halfW - p.radius) {
-            p.mesh.position.x = halfW - p.radius;
-            p.vel.x = -Math.abs(p.vel.x);
-            this.state.collisionCount++;
-            this.triggerShockwave(p.mesh.position.y, p.mesh.position.z, false);
-            if (this.options.onCollision) this.options.onCollision(this.state.collisionCount, false);
-          } else if (p.mesh.position.x <= -halfW + p.radius) {
-            p.mesh.position.x = -halfW + p.radius;
-            p.vel.x = Math.abs(p.vel.x);
-          }
-
-          // Thành Y
-          if (p.mesh.position.y >= halfH - p.radius) {
-            p.mesh.position.y = halfH - p.radius;
-            p.vel.y = -Math.abs(p.vel.y);
-          } else if (p.mesh.position.y <= -halfH + p.radius) {
-            p.mesh.position.y = -halfH + p.radius;
-            p.vel.y = Math.abs(p.vel.y);
-          }
-
-          // Thành Z
-          if (p.mesh.position.z >= halfD - p.radius) {
-            p.mesh.position.z = halfD - p.radius;
-            p.vel.z = -Math.abs(p.vel.z);
-          } else if (p.mesh.position.z <= -halfD + p.radius) {
-            p.mesh.position.z = -halfD + p.radius;
-            p.vel.z = Math.abs(p.vel.z);
-          }
-        }
-      }
-
-      // 2. Chuyển động hạt tiêu điểm Hero Molecule
-      if (this.heroParticle) {
-        const hp = this.heroParticle;
-        hp.mesh.position.addScaledVector(hp.vel, dt);
-
-        if (hp.mesh.position.x >= halfW - hp.radius) {
-          hp.mesh.position.x = halfW - hp.radius;
-          hp.vel.x = -Math.abs(hp.vel.x);
-          this.state.collisionCount++;
-          this.triggerShockwave(hp.mesh.position.y, hp.mesh.position.z, true);
-          if (this.options.onCollision) this.options.onCollision(this.state.collisionCount, true);
-        } else if (hp.mesh.position.x <= -halfW + hp.radius) {
-          hp.mesh.position.x = -halfW + hp.radius;
-          hp.vel.x = Math.abs(hp.vel.x);
-        }
-
-        if (hp.mesh.position.y >= halfH - hp.radius) {
-          hp.mesh.position.y = halfH - hp.radius;
-          hp.vel.y = -Math.abs(hp.vel.y);
-        } else if (hp.mesh.position.y <= -halfH + hp.radius) {
-          hp.mesh.position.y = -halfH + hp.radius;
-          hp.vel.y = Math.abs(hp.vel.y);
-        }
-
-        if (hp.mesh.position.z >= halfD - hp.radius) {
-          hp.mesh.position.z = halfD - hp.radius;
-          hp.vel.z = -Math.abs(hp.vel.z);
-        } else if (hp.mesh.position.z <= -halfD + hp.radius) {
-          hp.mesh.position.z = -halfD + hp.radius;
-          hp.vel.z = Math.abs(hp.vel.z);
-        }
-
-        hp.arrow.position.copy(hp.mesh.position);
-        hp.arrow.setDirection(hp.vel.clone().normalize());
-      }
-
-      this.renderer.render(this.scene, this.camera);
-    }
-
-    handleResize() {
-      if (this.isDestroyed || !this.container) return;
-      const w = this.container.clientWidth;
-      const h = this.container.clientHeight;
-      if (w === 0 || h === 0) return;
-      this.camera.aspect = w / h;
-      this.camera.updateProjectionMatrix();
-      this.renderer.setSize(w, h);
-    }
-
+    // Các phương thức tương thích ngược với baihoc.html
     toggleSlowMo() {
-      this.state.isSlowMo = !this.state.isSlowMo;
-      const base = this.state.isHot ? 1.8 : 1.0;
-      const target = this.state.isSlowMo ? 0.2 : base;
-      if (typeof gsap !== 'undefined') {
-        gsap.to(this.state, { speedFactor: target, duration: 0.35 });
-      } else {
-        this.state.speedFactor = target;
-      }
-      return this.state.isSlowMo;
+      return super.toggleSlowMo();
     }
-
     toggleTemp() {
-      this.state.isHot = !this.state.isHot;
-      const baseSpeed = this.state.isHot ? 1.8 : 1.0;
-      const target = this.state.isSlowMo ? baseSpeed * 0.2 : baseSpeed;
-      if (typeof gsap !== 'undefined') {
-        gsap.to(this.state, { speedFactor: target, duration: 0.35 });
-        gsap.to(this.normalMat.color, {
-          r: this.state.isHot ? 0.95 : 0.01,
-          g: this.state.isHot ? 0.6 : 0.52,
-          b: this.state.isHot ? 0.1 : 0.78,
-          duration: 0.4
-        });
-      } else {
-        this.state.speedFactor = target;
-      }
-      return this.state.isHot;
+      this.tempK = this.tempK >= 500 ? 300 : 600;
+      this.refreshControls();
+      this.updateLegend();
+      return this.tempK >= 500;
     }
-
     toggleMode() {
-      this.state.heroOnly = !this.state.heroOnly;
-      if (this.pGroup) this.pGroup.visible = !this.state.heroOnly;
-      return this.state.heroOnly;
+      this.heroOnly = !this.heroOnly;
+      this.s1Particles.forEach((p) => { p.visible = !this.heroOnly; });
+      this.refreshControls();
+      this.updateLegend();
+      return this.heroOnly;
     }
 
-    resetCamera() {
-      if (typeof gsap !== 'undefined') {
-        gsap.to(this.camera.position, { x: 19, y: 13, z: 27, duration: 0.7, ease: "power2.inOut" });
-        if (this.controls) {
-          gsap.to(this.controls.target, { x: 0, y: 0, z: 0, duration: 0.7, ease: "power2.inOut" });
+    getMacroPressureAtm() {
+      return (this.numParticles / 36) * (this.tempK / 300) * 1.0;
+    }
+
+    renderControls(dock) {
+      if (this.currentSceneIdx === 0) {
+        const c1 = this.makeVLXTCard('Tương tác vi mô Δp = 2m₀vₓ');
+        c1.appendChild(this.makeVLXTStepperSlider('Nhiệt độ T', 150, 900, 50, this.tempK, ' K', (v) => {
+          this.tempK = v;
+          this.updateLegend();
+        }));
+        c1.appendChild(this.makeVLXTActionBtn(this.heroOnly ? '🎯 Chỉ 1 hạt tiêu điểm (Hiện cả khối)' : '🔬 Hiện cả 37 hạt (Chọn 1 hạt)', () => this.toggleMode(), this.heroOnly));
+        c1.appendChild(this.makeVLXTActionBtn(this.slowMo ? '▶ Tốc độ thực' : '⏱ Xem chậm (Slow-Mo)', () => {
+          this.toggleSlowMo();
+          this.refreshControls();
+        }, this.slowMo));
+        c1.appendChild(this.makeVLXTActionBtn(this.isPaused ? '▶ Tiếp tục' : '⏸ Tạm dừng', () => this.togglePause(), this.isPaused));
+        dock.appendChild(c1);
+        this.hidePlot();
+      } else if (this.currentSceneIdx === 1) {
+        const c1 = this.makeVLXTCard('Tham số áp suất p = ⅓ μm₀v²');
+        c1.appendChild(this.makeVLXTStepperSlider('Mật độ số hạt N', 15, 60, 5, this.numParticles, ' hạt', (v) => {
+          this.numParticles = v;
+          this.updateLegend();
+        }));
+        c1.appendChild(this.makeVLXTStepperSlider('Nhiệt độ T', 150, 900, 50, this.tempK, ' K', (v) => {
+          this.tempK = v;
+          this.updateLegend();
+        }));
+        c1.appendChild(this.makeVLXTActionBtn(this.isPaused ? '▶ Tiếp tục' : '⏸ Tạm dừng', () => this.togglePause(), this.isPaused));
+        dock.appendChild(c1);
+        this.drawPressurePlot();
+      } else {
+        const c1 = this.makeVLXTCard('Động năng Wđ = 3/2 kBT');
+        c1.appendChild(this.makeVLXTStepperSlider('Nhiệt độ T', 100, 900, 50, this.tempK, ' K', (v) => {
+          this.tempK = v;
+          this.drawMaxwellPlot();
+          this.updateLegend();
+        }));
+        c1.appendChild(this.makeVLXTActionBtn(this.isPaused ? '▶ Tiếp tục' : '⏸ Tạm dừng', () => this.togglePause(), this.isPaused));
+        dock.appendChild(c1);
+        this.drawMaxwellPlot();
+      }
+    }
+
+    drawPressurePlot() {
+      if (this.currentSceneIdx !== 1) return;
+      this.showPlot((ctx, w, h) => {
+        const pNow = this.getMacroPressureAtm();
+        const { padL, padT, plotW, plotH } = this.drawAxes2D(ctx, w, h, 't', 'p(atm)', `p = ${pNow.toFixed(2)} atm`);
+        const arr = this.pressHistory;
+        if (arr.length < 2) return;
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        arr.forEach((v, i) => {
+          const x = padL + (i / (arr.length - 1)) * plotW;
+          const y = padT + plotH - (Math.min(v, 5.0) / 5.0) * plotH * 0.9;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      });
+    }
+
+    drawMaxwellPlot() {
+      if (this.currentSceneIdx !== 2) return;
+      this.showPlot((ctx, w, h) => {
+        const wd_eV = (1.5 * 8.617e-5 * this.tempK * 1000).toFixed(1);
+        const { padL, padT, plotW, plotH } = this.drawAxes2D(ctx, w, h, 'v', 'f(v)', `Wđ = ${wd_eV} meV`);
+        const vp = Math.sqrt(this.tempK / 300) * 0.42; // đỉnh xác suất chuẩn hóa [0..1]
+        ctx.strokeStyle = '#a78bfa';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        let maxF = 0.001;
+        const pts = [];
+        for (let i = 0; i <= 50; i++) {
+          const u = i / 50; // 0..1.2
+          const f = (u * u / (vp * vp * vp)) * Math.exp(-(u * u) / (vp * vp));
+          if (f > maxF) maxF = f;
+          pts.push([u, f]);
+        }
+        pts.forEach(([u, f], idx) => {
+          const x = padL + u * plotW;
+          const y = padT + plotH - (f / (maxF * 1.15)) * plotH * 0.9;
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      });
+    }
+
+    onResetAll() {
+      this.tempK = 300;
+      this.numParticles = 36;
+      this.heroOnly = false;
+      this.collisionCount = 0;
+      this.pressHistory = [];
+      this.isPaused = false;
+      this.slowMo = false;
+      this.s1Particles.forEach((p) => { p.visible = true; });
+      this.resetCamera();
+      this.refreshControls();
+      this.updateLegend();
+    }
+
+    getLegendHtml() {
+      if (this.currentSceneIdx === 0) {
+        return `<strong style="color:#ef4444">VA CHẠM PHÂN TỬ &amp; XUNG LỰC: Δp = 2m₀vₓ</strong>
+          <div>• <span style="color:#fca5a5">Hạt tiêu điểm đỏ</span> truyền xung lực khi đập thành bình, tạo lực đẩy <b style="color:#f87171">F</b></div>
+          <div>• T = <b>${this.tempK} K</b> | Tổng va chạm thành phải: <b style="color:#fbbf24">${this.collisionCount}</b></div>`;
+      }
+      if (this.currentSceneIdx === 1) {
+        const pNow = this.getMacroPressureAtm();
+        return `<strong style="color:#38bdf8">ÁP SUẤT KHÍ: p = ⅓ μ·m₀·v² = ⅔ μ·W<sub>đ</sub></strong>
+          <div>• Mật độ N = <b>${this.numParticles} hạt</b> | Nhiệt độ T = <b>${this.tempK} K</b></div>
+          <div>• Áp suất trên áp kế thành phải: <b style="color:#fbbf24">${pNow.toFixed(2)} atm</b></div>`;
+      }
+      const wd_1e21 = (1.5 * 1.38 * this.tempK * 0.01).toFixed(2); // 1.5 * 1.38e-23 * T = x * 1e-21 J
+      return `<strong style="color:#a78bfa">ĐỘNG NĂNG TRUNG BÌNH: W<sub>đ</sub> = ³/₂ k<sub>B</sub>·T</strong>
+        <div>• Nhiệt độ T = <b>${this.tempK} K</b> → W<sub>đ</sub> = <b style="color:#fbbf24">${wd_1e21} × 10⁻²¹ J</b></div>
+        <div>• Đỉnh đường phân bố tốc độ Maxwell–Boltzmann dịch phải khi T tăng</div>`;
+    }
+
+    triggerImpact(y, z, isHero) {
+      const sw = this.shockwaves.find((s) => !s.active) || this.shockwaves[0];
+      if (sw) {
+        sw.active = true;
+        sw.t = 0;
+        sw.mesh.position.set(1.88, y, z);
+        sw.mesh.scale.setScalar(1);
+        sw.mesh.material.color.setHex(isHero ? 0xef4444 : 0x38bdf8);
+        sw.mesh.material.opacity = 1;
+      }
+      if (isHero) this.wallGlow = 1.0;
+      if (this.options.onCollision) this.options.onCollision(this.collisionCount, isHero);
+    }
+
+    update(dt) {
+      const speedMult = Math.sqrt(this.tempK / 300);
+
+      if (this.currentSceneIdx === 0) {
+        const halfW = 1.82, halfH = 1.15, halfD = 1.15;
+        if (!this.heroOnly) {
+          for (const p of this.s1Particles) {
+            p.position.addScaledVector(p.userData.vel, dt * speedMult);
+            if (p.position.x > halfW) {
+              p.position.x = halfW; p.userData.vel.x = -Math.abs(p.userData.vel.x);
+              this.collisionCount++;
+              this.triggerImpact(p.position.y, p.position.z, false);
+            } else if (p.position.x < -halfW) { p.position.x = -halfW; p.userData.vel.x = Math.abs(p.userData.vel.x); }
+            if (Math.abs(p.position.y) > halfH) { p.position.y = Math.sign(p.position.y) * halfH; p.userData.vel.y *= -1; }
+            if (Math.abs(p.position.z) > halfD) { p.position.z = Math.sign(p.position.z) * halfD; p.userData.vel.z *= -1; }
+          }
+        }
+        if (this.heroMesh) {
+          const limH = 1.72;
+          this.heroMesh.position.addScaledVector(this.heroVel, dt * speedMult);
+          if (this.heroMesh.position.x > limH) {
+            this.heroMesh.position.x = limH;
+            this.heroVel.x = -Math.abs(this.heroVel.x);
+            this.collisionCount++;
+            this.triggerImpact(this.heroMesh.position.y, this.heroMesh.position.z, true);
+            this.updateLegend();
+          } else if (this.heroMesh.position.x < -limH) {
+            this.heroMesh.position.x = -limH;
+            this.heroVel.x = Math.abs(this.heroVel.x);
+          }
+          if (Math.abs(this.heroMesh.position.y) > 1.05) { this.heroMesh.position.y = Math.sign(this.heroMesh.position.y) * 1.05; this.heroVel.y *= -1; }
+          if (Math.abs(this.heroMesh.position.z) > 1.05) { this.heroMesh.position.z = Math.sign(this.heroMesh.position.z) * 1.05; this.heroVel.z *= -1; }
+
+          this.heroArrow.position.copy(this.heroMesh.position);
+          this.heroArrow._setVector(this.heroVel, 0.75);
+        }
+        this.shockwaves.forEach((sw) => {
+          if (!sw.active) return;
+          sw.t += dt * 2.5;
+          sw.mesh.scale.setScalar(1 + sw.t * 3.5);
+          sw.mesh.material.opacity = Math.max(0, 1 - sw.t);
+          if (sw.t >= 1) sw.active = false;
+        });
+        if (this.wallMat) {
+          this.wallGlow = Math.max(0, this.wallGlow - dt * 3.0);
+          this.wallMat.emissive.setRGB(0.06 + this.wallGlow * 0.85, 0.09 + this.wallGlow * 0.2, 0.16);
+        }
+      } else if (this.currentSceneIdx === 1) {
+        const pNow = this.getMacroPressureAtm();
+        if (this.s2NeedlePivot) {
+          this.s2NeedlePivot.rotation.z = Math.PI * 0.75 - Math.min(1, pNow / 5.0) * Math.PI * 1.5;
+        }
+        this.s2Particles.forEach((p, idx) => {
+          p.visible = idx < this.numParticles;
+          if (!p.visible) return;
+          p.position.addScaledVector(p.userData.vel, dt * speedMult);
+          if (Math.abs(p.position.x) > 1.60) { p.position.x = Math.sign(p.position.x) * 1.60; p.userData.vel.x *= -1; }
+          if (Math.abs(p.position.y) > 1.15) { p.position.y = Math.sign(p.position.y) * 1.15; p.userData.vel.y *= -1; }
+          if (Math.abs(p.position.z) > 1.10) { p.position.z = Math.sign(p.position.z) * 1.10; p.userData.vel.z *= -1; }
+        });
+        if (this.pressHistory.length === 0 || Math.floor(this.time * 4) > Math.floor((this.time - dt) * 4)) {
+          this.pressHistory.push(pNow);
+          if (this.pressHistory.length > 45) this.pressHistory.shift();
+          this.drawPressurePlot();
         }
       } else {
-        this.camera.position.set(19, 13, 27);
-        if (this.controls) this.controls.target.set(0, 0, 0);
-      }
-    }
-
-    destroy() {
-      this.isDestroyed = true;
-      if (this.animId) cancelAnimationFrame(this.animId);
-      window.removeEventListener('resize', this.handleResize);
-
-      if (this.controls) this.controls.dispose();
-
-      // Giải phóng bộ nhớ WebGL
-      if (this.scene) {
-        this.scene.traverse((obj) => {
-          if (obj.geometry) obj.geometry.dispose();
-          if (obj.material) {
-            if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
-            else obj.material.dispose();
-          }
-        });
-      }
-
-      if (this.renderer && this.renderer.domElement && this.renderer.domElement.parentNode) {
-        this.renderer.domElement.parentNode.removeChild(this.renderer.domElement);
-        this.renderer.dispose();
+        const hotRatio = THREE.MathUtils.clamp((this.tempK - 100) / 800, 0, 1);
+        const col = new THREE.Color().setHSL(0.55 - hotRatio * 0.52, 0.9, 0.58);
+        for (const p of this.s3Particles) {
+          p.material.color.copy(col);
+          p.position.addScaledVector(p.userData.vel, dt * speedMult);
+          if (Math.abs(p.position.x) > 1.60) { p.position.x = Math.sign(p.position.x) * 1.60; p.userData.vel.x *= -1; }
+          if (Math.abs(p.position.y) > 1.15) { p.position.y = Math.sign(p.position.y) * 1.15; p.userData.vel.y *= -1; }
+          if (Math.abs(p.position.z) > 1.10) { p.position.z = Math.sign(p.position.z) * 1.10; p.userData.vel.z *= -1; }
+        }
       }
     }
   }
 
-  return SimulationB15;
+  return SimB15ApSuat;
 });

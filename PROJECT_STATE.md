@@ -1,3 +1,20 @@
+## Bàn giao gần nhất (02/12/2026 22:10) — Phát Hành `main`: Nâng Cấp Toàn Bộ 7 Mô Hình Chương 2 (`B09`–`B15`) Chuẩn SGK & PhET Gas Properties
+
+- **Commit**: `(vừa tạo trong đợt bàn giao này)` (cùng rollback tag `rollback-before-ch2-upgrade-20261202`) trên `origin/main` & `upstream/main`.
+- **Files đã sửa**:
+  - `simulations/sim-core-3d.js`: giữ nguyên `createCylinderRig`, bổ sung bộ dụng cụ thí nghiệm khí chuẩn **`createGasLabApparatus3D(opts)`** (xi-lanh chia vạch thể tích `1L–5L`, áp kế đồng hồ chia vạch `0–5 atm` nối ống đồng thật, nhiệt kế thủy ngân nối thành trái, đế nhiệt lửa/đá/bể ổn nhiệt, tùy chọn quả nặng đẳng áp, chốt khóa đỏ đẳng tích và bơm tay có ống van nạp khí).
+  - `simulations/sim-b09-mhdhpt-khi.js`: nâng lên `usePhetUI: true`; bổ sung hạt phấn Brown + quỹ đạo zíc-zắc 3D (`showBrownian`), va chạm đàn hồi 3D thật theo pháp tuyến tâm-tâm kèm đồ thị tần suất va chạm, và lực hút tầm ngắn thật cho Khí thực ở Cảnh 3.
+  - `simulations/sim-b10-pt-trangthai.js`: chuyển sang `createGasLabApparatus3D` + `usePhetUI: true`; thêm biểu đồ cột kiểm chứng bất biến `pV/T = 0.010` và đồ thị `(p, V)` đối chiếu đường gốc `T₁ = 300 K` với `T` hiện tại.
+  - `simulations/sim-b11-boyle.js`: chuyển sang `createGasLabApparatus3D({ waterBath: true })`; đồ thị `T₁ = 300K < T₂ = 600K`; bể nước Cảnh 3 có thước đo `0m–20m`, nút tự nổi bọt khí & đồ thị `V(h)`.
+  - `simulations/sim-b12-charles.js`: chuyển sang `createGasLabApparatus3D({ weight: true, waterBath: true })`, 3 nút nhanh SGK (`Nước đá 273K`, `Nước phòng 300K`, `Nước nóng 373K`), 2 đường đẳng áp `p₁ < p₂` cắt `-273°C`, và khinh khí cầu có 2 mũi tên lực 3D `Fₐ (Ác-si-mét)` vs `P (Trọng lực)`.
+  - `simulations/sim-b13-gaylussac.js`: dùng `createGasLabApparatus3D({ locked: true })`, đổi `V₁/V₂` dịch chốt piston thật trên 3D, và dựng Nồi áp suất kim loại hoàn chỉnh (quai cầm, áp kế chia vạch, ngọn lửa bếp, van xả áp bật mở & phun hơi khi `p ≥ 2.5 atm`).
+  - `simulations/sim-b14-clapeyron.js`: thêm bơm tay 3D (`withPump: true`, `triggerPumpStroke()`), Cảnh 2 so sánh 2 buồng `H₂` vs `He/O₂/CO₂` kèm biểu đồ cột `v_rms (m/s)`.
+  - `simulations/sim-b15-apsuat.js`: chuyển sang kế thừa `VLXTSimBase3D` (`usePhetUI: true`) giữ nguyên các hàm tương thích ngược `baihoc.html`; bổ sung Cảnh 2 áp suất vĩ mô gắn áp kế thành bình và Cảnh 3 đường phân bố tốc độ Maxwell-Boltzmann + `Wđ = 3/2 kBT`.
+  - `mo-hinh.html`, `baihoc.html`, `simulations/sim-registry.js`: bỏ `15` khỏi `isLegacyHud` để B15 dùng HUD mới không bị đè, và bump cache-bust `?v=20261202b` -> `?v=20261202c`.
+- **Kiểm tra**: `node --check` sạch cả 9 file JS; Playwright `verify_ch2_upgrade.py` (`CH2_ALL_7_SIMS_E2E_OK`) kiểm tra không có console/page error và duyệt trực quan đủ 14 ảnh chụp trên cả 7 bài (`B09–B15`).
+- **Điều phải giữ nguyên**: Không dùng AI glow, giữ `phong-thi-thu.html` CBT sáng chuẩn Bộ GD&ĐT, giữ menu điện thoại chuyên biệt các trang `index.html`, `hoso.html`, `danhsach-ly12.html`, giữ hàm `createCylinderRig` tương thích ngược và các method legacy `toggleSlowMo/toggleTemp/toggleMode/resetCamera` của `SimB15ApSuat` cho `baihoc.html`.
+- **Việc còn lại**: Hoàn tất push `main` và xác minh live HTTP 200.
+
 ## Bàn giao gần nhất (02/12/2026 14:15) — Phát Hành `main`: Nâng Toàn Bộ Cỡ Chữ Chú Thích HUD, Mô Tả & Nhãn 3D Canvas Đọc Rõ Ở Góc Nhìn Mặc Định (Chương 2–3–4)
 
 - **Commit**: `(vừa tạo trong đợt bàn giao này)` (cùng rollback tag `rollback-before-font-readability-20261202`) trên `origin/main` & `upstream/main`.

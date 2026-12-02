@@ -1828,6 +1828,351 @@
       return { group: grp, piston, radius, minY: -height / 2 + 0.06 };
     }
 
+    /**
+     * Bộ dụng cụ thí nghiệm Khí lí tưởng chuẩn SGK & PhET:
+     * Xi-lanh chia vạch thể tích + piston (tuỳ chọn quả nặng đẳng áp / chốt khoá đẳng tích)
+     * + Áp kế đồng hồ chia vạch 0..5 atm nối ống đồng + Nhiệt kế gắn thành + Đế nhiệt (lửa/đá/bể nước) + Bơm tay (tùy chọn).
+     */
+    createGasLabApparatus3D(opts = {}) {
+      const radius = opts.radius || 1.32;
+      const height = opts.height || 3.1;
+      const grp = new THREE.Group();
+
+      // 1. Bể nước ổn nhiệt / nước đá / nước nóng (nếu waterBath: true)
+      let waterMesh = null;
+      if (opts.waterBath) {
+        const bathWall = new THREE.Mesh(
+          new THREE.CylinderGeometry(radius + 0.72, radius + 0.72, height * 0.62, 32, 1, true),
+          new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.18, roughness: 0.15, side: THREE.DoubleSide, depthWrite: false })
+        );
+        bathWall.position.y = -height / 2 + (height * 0.62) / 2 - 0.06;
+        waterMesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(radius + 0.68, radius + 0.68, height * 0.56, 32),
+          new THREE.MeshPhysicalMaterial({ color: 0x0284c7, transparent: true, opacity: 0.20, roughness: 0.2, depthWrite: false })
+        );
+        waterMesh.position.y = -height / 2 + (height * 0.56) / 2 - 0.04;
+        const bathRim = new THREE.Mesh(
+          new THREE.TorusGeometry(radius + 0.72, 0.035, 10, 32),
+          new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.5 })
+        );
+        bathRim.rotation.x = Math.PI / 2;
+        bathRim.position.y = -height / 2 + height * 0.62 - 0.06;
+        grp.add(bathWall, waterMesh, bathRim);
+      }
+
+      // 2. Thành xi-lanh thủy tinh trong suốt + Vạch chia thể tích 1..5
+      const glassMat = new THREE.MeshPhysicalMaterial({
+        color: 0xbae6fd, transparent: true, opacity: 0.16, roughness: 0.12, metalness: 0.05,
+        side: THREE.DoubleSide, depthWrite: false
+      });
+      const wall = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, height, 32, 1, true), glassMat);
+      grp.add(wall);
+
+      const scaleCvs = document.createElement('canvas');
+      scaleCvs.width = 128; scaleCvs.height = 512;
+      const sCtx = scaleCvs.getContext('2d');
+      sCtx.clearRect(0, 0, 128, 512);
+      sCtx.strokeStyle = '#e2e8f0';
+      sCtx.fillStyle = '#bae6fd';
+      sCtx.font = 'bold 26px system-ui, sans-serif';
+      sCtx.textAlign = 'left';
+      sCtx.textBaseline = 'middle';
+      for (let i = 1; i <= 5; i++) {
+        const yPx = 472 - (i / 5.2) * 430;
+        sCtx.lineWidth = 4;
+        sCtx.beginPath(); sCtx.moveTo(10, yPx); sCtx.lineTo(54, yPx); sCtx.stroke();
+        sCtx.fillText(`${i}L`, 62, yPx);
+        if (i < 5) {
+          const yMid = 472 - ((i + 0.5) / 5.2) * 430;
+          sCtx.lineWidth = 2;
+          sCtx.beginPath(); sCtx.moveTo(10, yMid); sCtx.lineTo(36, yMid); sCtx.stroke();
+        }
+      }
+      const scaleStrip = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.46, height * 0.90),
+        new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(scaleCvs), transparent: true, depthWrite: false, side: THREE.DoubleSide })
+      );
+      scaleStrip.position.set(radius * 0.72, 0, radius * 0.74);
+      scaleStrip.rotation.y = Math.PI * 0.22;
+      grp.add(scaleStrip);
+
+      // Đáy kim loại và vành miệng trên
+      const baseY = -height / 2 - 0.09;
+      const base = new THREE.Mesh(
+        new THREE.CylinderGeometry(radius + 0.10, radius + 0.14, 0.18, 32),
+        new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.55, roughness: 0.35 })
+      );
+      base.position.y = baseY;
+      const topRing = new THREE.Mesh(
+        new THREE.TorusGeometry(radius, 0.05, 12, 32),
+        new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.65, roughness: 0.28 })
+      );
+      topRing.rotation.x = Math.PI / 2;
+      topRing.position.y = height / 2;
+      grp.add(base, topRing);
+
+      // 3. Piston + gioăng cao su + thanh đẩy (tùy chọn quả nặng hoặc chốt khóa)
+      const piston = new THREE.Group();
+      const disc = new THREE.Mesh(
+        new THREE.CylinderGeometry(radius - 0.03, radius - 0.03, 0.18, 32),
+        new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.65, roughness: 0.28 })
+      );
+      const seal = new THREE.Mesh(
+        new THREE.TorusGeometry(radius - 0.02, 0.038, 10, 32),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 })
+      );
+      seal.rotation.x = Math.PI / 2;
+      const rod = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.10, 0.10, 1.45, 16),
+        new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.72, roughness: 0.22 })
+      );
+      rod.position.y = 0.80;
+      const handle = new THREE.Mesh(
+        new THREE.BoxGeometry(0.88, 0.13, 0.22),
+        new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35 })
+      );
+      handle.position.y = 1.54;
+      piston.add(disc, seal, rod, handle);
+
+      if (opts.weight) {
+        const weight = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.46, 0.48, 0.38, 24),
+          new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.65, roughness: 0.28 })
+        );
+        weight.position.y = 1.80;
+        const wKnob = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.11, 0.11, 0.12, 12),
+          new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.7 })
+        );
+        wKnob.position.y = 2.04;
+        piston.add(weight, wKnob);
+      }
+
+      let lockBar = null;
+      if (opts.locked) {
+        lockBar = new THREE.Mesh(
+          new THREE.BoxGeometry(radius * 2 + 0.5, 0.15, 0.30),
+          new THREE.MeshStandardMaterial({ color: 0xef4444, metalness: 0.45, roughness: 0.35 })
+        );
+        lockBar.position.y = 0.85;
+        grp.add(lockBar);
+      }
+      piston.position.y = 0.4;
+      grp.add(piston);
+
+      // 4. Áp kế đồng hồ chia vạch (0..5 atm) nối ống đồng từ thành đáy phải bình
+      const pipeMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.72, roughness: 0.28 });
+      const pipeH = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.68, 12), pipeMat);
+      pipeH.rotation.z = Math.PI / 2;
+      pipeH.position.set(radius + 0.30, -height / 2 + 0.22, 0);
+      const pipeV = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.92, 12), pipeMat);
+      pipeV.position.set(radius + 0.62, -height / 2 + 0.66, 0);
+      grp.add(pipeH, pipeV);
+
+      const gaugeX = radius + 0.62;
+      const gaugeY = -height / 2 + 1.48;
+      const gaugeGrp = new THREE.Group();
+      gaugeGrp.position.set(gaugeX, gaugeY, 0);
+
+      const dialCvs = document.createElement('canvas');
+      dialCvs.width = 256; dialCvs.height = 256;
+      const dCtx = dialCvs.getContext('2d');
+      dCtx.fillStyle = '#0f172a';
+      dCtx.beginPath(); dCtx.arc(128, 128, 120, 0, Math.PI * 2); dCtx.fill();
+      dCtx.strokeStyle = '#38bdf8'; dCtx.lineWidth = 6;
+      dCtx.beginPath(); dCtx.arc(128, 128, 110, Math.PI * 0.75, Math.PI * 1.95); dCtx.stroke();
+      dCtx.strokeStyle = '#ef4444'; dCtx.lineWidth = 8;
+      dCtx.beginPath(); dCtx.arc(128, 128, 110, Math.PI * 1.95, Math.PI * 2.25); dCtx.stroke();
+
+      dCtx.fillStyle = '#f8fafc';
+      dCtx.font = 'bold 20px system-ui, sans-serif';
+      dCtx.textAlign = 'center';
+      dCtx.textBaseline = 'middle';
+      for (let v = 0; v <= 5; v++) {
+        const a = Math.PI * 0.75 + (v / 5) * Math.PI * 1.5;
+        dCtx.strokeStyle = v >= 4 ? '#ef4444' : '#e2e8f0';
+        dCtx.lineWidth = 4;
+        dCtx.beginPath();
+        dCtx.moveTo(128 + Math.cos(a) * 86, 128 + Math.sin(a) * 86);
+        dCtx.lineTo(128 + Math.cos(a) * 106, 128 + Math.sin(a) * 106);
+        dCtx.stroke();
+        dCtx.fillText(String(v), 128 + Math.cos(a) * 68, 128 + Math.sin(a) * 68);
+      }
+      dCtx.fillStyle = '#fbbf24';
+      dCtx.font = 'bold 20px system-ui, sans-serif';
+      dCtx.fillText('atm', 128, 198);
+
+      const dialBody = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.54, 0.54, 0.14, 28),
+        new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.65 })
+      );
+      dialBody.rotation.x = Math.PI / 2;
+      const dialFace = new THREE.Mesh(
+        new THREE.CircleGeometry(0.51, 28),
+        new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(dialCvs) })
+      );
+      dialFace.position.z = 0.075;
+      const needlePivot = new THREE.Group();
+      needlePivot.position.z = 0.095;
+      const needleMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.045, 0.38, 0.02),
+        new THREE.MeshBasicMaterial({ color: 0xef4444 })
+      );
+      needleMesh.position.y = 0.15;
+      const needleCap = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.03, 14), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+      needleCap.rotation.x = Math.PI / 2;
+      needlePivot.add(needleMesh, needleCap);
+      gaugeGrp.add(dialBody, dialFace, needlePivot);
+      grp.add(gaugeGrp);
+
+      // 5. Nhiệt kế gắn thành trái bình
+      const thermX = -radius - 0.34;
+      const thermClamp = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.08, 0.08), new THREE.MeshStandardMaterial({ color: 0x64748b }));
+      thermClamp.position.set(-radius - 0.16, 0.15, 0);
+      const thermBack = new THREE.Mesh(
+        new THREE.BoxGeometry(0.24, 1.85, 0.06),
+        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 })
+      );
+      thermBack.position.set(thermX, 0.05, -0.04);
+      const thermBulbMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+      const thermBulb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 16), thermBulbMat);
+      thermBulb.position.set(thermX, -0.82, 0.02);
+      const thermColMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+      const thermCol = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 1.0, 12), thermColMat);
+      thermCol.position.set(thermX, -0.25, 0.02);
+      grp.add(thermClamp, thermBack, thermBulb, thermCol);
+
+      // 6. Đế nhiệt kép dưới đáy (Ngọn lửa đèn cồn / Khay đá lạnh)
+      const heaterBase = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.68, 0.82, 0.18, 24),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6 })
+      );
+      heaterBase.position.y = baseY - 0.24;
+      const hotFlameGrp = new THREE.Group();
+      hotFlameGrp.position.y = baseY - 0.12;
+      [-0.22, 0, 0.22].forEach((fx, fi) => {
+        const cone = new THREE.Mesh(
+          new THREE.ConeGeometry(fi === 1 ? 0.16 : 0.11, fi === 1 ? 0.36 : 0.26, 12),
+          new THREE.MeshBasicMaterial({ color: fi === 1 ? 0xfef08a : 0xf97316, transparent: true, opacity: 0.88 })
+        );
+        cone.position.set(fx, fi === 1 ? 0.12 : 0.08, 0);
+        hotFlameGrp.add(cone);
+      });
+      const coldIceGrp = new THREE.Group();
+      coldIceGrp.position.y = baseY - 0.10;
+      [-0.30, 0, 0.30].forEach((ix, ii) => {
+        const cube = new THREE.Mesh(
+          new THREE.BoxGeometry(0.24, 0.20, 0.24),
+          new THREE.MeshPhysicalMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.78, roughness: 0.15 })
+        );
+        cube.position.set(ix, 0.02, ii === 1 ? 0.12 : -0.05);
+        cube.rotation.y = ii * 0.45;
+        coldIceGrp.add(cube);
+      });
+      coldIceGrp.visible = false;
+      hotFlameGrp.visible = false;
+      grp.add(heaterBase, hotFlameGrp, coldIceGrp);
+
+      // 7. Bơm tay nạp khí bên trái (nếu withPump: true — dùng cho Bài 14 Clapeyron)
+      let pumpHandleGrp = null;
+      let pumpAnim = 0;
+      if (opts.withPump) {
+        const px = -radius - 1.05;
+        const pumpBody = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.16, 0.16, 1.35, 16),
+          new THREE.MeshStandardMaterial({ color: 0x0ea5e9, metalness: 0.45, roughness: 0.35 })
+        );
+        pumpBody.position.set(px, -height / 2 + 0.65, 0);
+        const pumpFoot = new THREE.Mesh(
+          new THREE.BoxGeometry(0.55, 0.10, 0.35),
+          new THREE.MeshStandardMaterial({ color: 0x334155 })
+        );
+        pumpFoot.position.set(px, -height / 2 - 0.04, 0);
+        const hose = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.04, 0.04, 1.05, 10),
+          new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.7 })
+        );
+        hose.rotation.z = Math.PI / 2;
+        hose.position.set(-radius - 0.52, -height / 2 + 0.12, 0);
+
+        pumpHandleGrp = new THREE.Group();
+        const pShaft = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.045, 0.045, 0.95, 12),
+          new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.75 })
+        );
+        pShaft.position.y = 0.48;
+        const pGrip = new THREE.Mesh(
+          new THREE.BoxGeometry(0.62, 0.10, 0.12),
+          new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.4 })
+        );
+        pGrip.position.y = 0.95;
+        pumpHandleGrp.add(pShaft, pGrip);
+        pumpHandleGrp.position.set(px, -height / 2 + 0.95, 0);
+        grp.add(pumpBody, pumpFoot, hose, pumpHandleGrp);
+      }
+
+      const minY = -height / 2 + 0.05;
+      const maxPistonY = height / 2 - 0.25;
+      const minPistonY = -height / 2 + 0.45;
+      let curPressure = 1.0;
+
+      return {
+        group: grp,
+        piston,
+        lockBar,
+        radius,
+        minY,
+        minPistonY,
+        maxPistonY,
+        setPistonByNorm(norm01) {
+          const u = THREE.MathUtils.clamp(norm01, 0, 1);
+          const target = minPistonY + u * (maxPistonY - minPistonY);
+          piston.position.y += (target - piston.position.y) * 0.16;
+          if (lockBar) lockBar.position.y = piston.position.y + 0.16;
+        },
+        setPressure(pAtm) {
+          curPressure += (THREE.MathUtils.clamp(pAtm, 0, 5.2) - curPressure) * 0.18;
+          // Trên CanvasTexture: 0 rad là +X (phải), Pi/2 là +Y (dưới canvas) => xoay kim từ góc 0 atm (-135°) sang 5 atm (+135°)
+          needlePivot.rotation.z = Math.PI * 0.75 - (curPressure / 5.0) * Math.PI * 1.5;
+        },
+        setTemperature(tempK) {
+          const tNorm = THREE.MathUtils.clamp((tempK - 100) / 650, 0, 1);
+          const colH = 0.22 + tNorm * 1.32;
+          thermCol.scale.set(1, colH, 1);
+          thermCol.position.y = -0.78 + colH * 0.5;
+          const colHex = tempK <= 275 ? 0x38bdf8 : (tempK >= 400 ? 0xef4444 : 0xf59e0b);
+          thermColMat.color.setHex(colHex);
+          thermBulbMat.color.setHex(colHex);
+          if (waterMesh) {
+            const wCol = tempK <= 280 ? 0x38bdf8 : (tempK >= 360 ? 0xf97316 : 0x0284c7);
+            waterMesh.material.color.setHex(wCol);
+          }
+        },
+        setThermalMode(mode, intensity = 0.8) {
+          hotFlameGrp.visible = (mode === 'hot');
+          coldIceGrp.visible = (mode === 'cold');
+          if (mode === 'hot') {
+            hotFlameGrp.scale.setScalar(0.75 + intensity * 0.45);
+          }
+        },
+        triggerPumpStroke() {
+          if (pumpHandleGrp) pumpAnim = 1.0;
+        },
+        updateEffects(dt) {
+          if (hotFlameGrp.visible) {
+            hotFlameGrp.children.forEach((c, idx) => {
+              c.scale.y = 0.88 + 0.18 * Math.sin(Date.now() * 0.015 + idx * 2);
+            });
+          }
+          if (pumpHandleGrp && pumpAnim > 0) {
+            pumpAnim = Math.max(0, pumpAnim - dt * 2.8);
+            const drop = Math.sin(pumpAnim * Math.PI) * 0.58;
+            pumpHandleGrp.position.y = -height / 2 + 0.95 - drop;
+          }
+        }
+      };
+    }
+
     createGasParticles(count, radius, minY, maxY, color = 0x38bdf8) {
       const particles = [];
       const geo = new THREE.SphereGeometry(0.075, 10, 10);

@@ -14,7 +14,7 @@
   <script src="vlxt-telemetry.js?v=20261128b"></script>
   <script src="auth.js?v=20261127"></script>
   <script defer src="vlxt-feedback-hub.js?v=20261127"></script>
-  <script src="simulations/sim-registry.js?v=20261202b"></script>
+  <script src="simulations/sim-registry.js?v=20261202c"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -713,8 +713,8 @@
       const lessonLink = document.getElementById('mh-lesson-link');
       if (lessonLink) lessonLink.href = `baihoc.html#lesson/${cfg.lessonKey}`;
 
-      // Legacy HUD overlays only needed for B1-B6 and B15 (new VLXTSimBase3D models render their own legend + 2D plot)
-      const isLegacyHud = [1, 2, 3, 4, 5, 6, 15].includes(cfg.lessonNum);
+      // Legacy HUD overlays only needed for B1-B6 (B9-B35 render their own VLXT Lab Studio legend + 2D plot)
+      const isLegacyHud = [1, 2, 3, 4, 5, 6].includes(cfg.lessonNum);
       const hudImpactEl = document.getElementById('sim-hud-impact');
       const hudStatsEl = document.getElementById('sim-hud-stats');
       if (hudImpactEl) hudImpactEl.style.display = isLegacyHud ? '' : 'none';
