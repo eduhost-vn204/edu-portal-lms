@@ -2,8 +2,8 @@
  * MÔ HÌNH 3D VLXT LAB STUDIO — BÀI 33: PHẢN ỨNG HẠT NHÂN (PHÂN HẠCH & NHIỆT HẠCH)
  * Mã bài: B762a4f776cf9
  *   1. Phân hạch U-235 (1 hạt nhân U-236* tách mảnh & Lò phản ứng dây chuyền với chất làm chậm + thanh điều khiển Bo/Cd)
- *   2. Phản ứng nhiệt hạch D + T → He + n + 17,6 MeV (Rào thế Coulomb theo nhiệt độ Plasma)
- *   3. Kiểm chứng 4 định luật bảo toàn (Z, A, Động lượng, Năng lượng toàn phần)
+ *   2. Phản ứng nhiệt hạch ²₁D + ³₁T → ⁴₂He + ¹₀n + 17,6 MeV (Gắn nhãn ký hiệu trực tiếp theo từng hạt nhân)
+ *   3. Kiểm chứng trực quan 4 Định luật bảo toàn (Z, A, Động lượng p⃗, Năng lượng toàn phần E)
  */
 (function (root, factory) {
   if (typeof define === 'function' && define.amd) define([], factory);
@@ -14,6 +14,186 @@
 
   const nucHtml = (A, Z, sym) =>
     `<span style="display:inline-flex;align-items:center;vertical-align:middle;line-height:1"><span style="display:inline-flex;flex-direction:column;font-size:0.74em;line-height:0.95;text-align:right;margin-right:2px"><span>${A}</span><span>${Z}</span></span><span>${sym}</span></span>`;
+
+  /** Tạo Sprite nhãn hạt nhân có số khối A (trên), điện tích Z (dưới) và tên mô tả rõ nét */
+  function createNuclideSprite(A, Z, sym, subText = '', color = '#f8fafc', bgColor = 'rgba(15,23,42,0.92)') {
+    const canvas = document.createElement('canvas');
+    canvas.width = 360;
+    canvas.height = 104;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = bgColor;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3;
+    const r = 16, x = 8, y = 8, bw = 344, bh = 88;
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.lineTo(x + bw - r, y);
+    ctx.quadraticCurveTo(x + bw, y, x + bw, y + r); ctx.lineTo(x + bw, y + bh - r);
+    ctx.quadraticCurveTo(x + bw, y + bh, x + bw - r, y + bh); ctx.lineTo(x + r, y + bh);
+    ctx.quadraticCurveTo(x, y + bh, x, y + bh - r); ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = color;
+    ctx.textBaseline = 'middle';
+
+    // Đo chiều rộng phần ký hiệu A/Z + sym (+ subText) để căn giữa chính xác
+    ctx.font = 'bold 21px system-ui, -apple-system, sans-serif';
+    const wA = ctx.measureText(String(A)).width;
+    const wZ = ctx.measureText(String(Z)).width;
+    const stackW = Math.max(wA, wZ);
+    ctx.font = 'bold 34px system-ui, -apple-system, sans-serif';
+    const wSym = ctx.measureText(sym).width;
+    ctx.font = 'bold 22px system-ui, -apple-system, sans-serif';
+    const wSub = subText ? ctx.measureText(' ' + subText).width : 0;
+
+    const totalW = stackW + 4 + wSym + wSub;
+    let cx = 180 - totalW / 2;
+
+    ctx.textAlign = 'right';
+    ctx.font = 'bold 20px system-ui, -apple-system, sans-serif';
+    ctx.fillText(String(A), cx + stackW, 38);
+    ctx.fillText(String(Z), cx + stackW, 64);
+
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 34px system-ui, -apple-system, sans-serif';
+    ctx.fillText(sym, cx + stackW + 4, 52);
+
+    if (subText) {
+      ctx.font = 'bold 22px system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText(' ' + subText, cx + stackW + 4 + wSym, 52);
+    }
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.needsUpdate = true;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+    sp.scale.set(1.36, 0.39, 1);
+    return sp;
+  }
+
+  /** Tạo Sprite văn bản sắc nét nhiều dòng hoặc rộng hơn chuẩn legacy */
+  function createWideBannerSprite(lines, color = '#f8fafc', bgColor = 'rgba(15,23,42,0.92)', widthPx = 560) {
+    const lineH = 34;
+    const hPx = 28 + lines.length * lineH;
+    const canvas = document.createElement('canvas');
+    canvas.width = widthPx;
+    canvas.height = hPx;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = bgColor;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3;
+    const r = 16, x = 6, y = 6, bw = widthPx - 12, bh = hPx - 12;
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.lineTo(x + bw - r, y);
+    ctx.quadraticCurveTo(x + bw, y, x + bw, y + r); ctx.lineTo(x + bw, y + bh - r);
+    ctx.quadraticCurveTo(x + bw, y + bh, x + bw - r, y + bh); ctx.lineTo(x + r, y + bh);
+    ctx.quadraticCurveTo(x, y + bh, x, y + bh - r); ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    lines.forEach((ln, idx) => {
+      const text = typeof ln === 'string' ? ln : ln.text;
+      const col = (typeof ln === 'object' && ln.color) ? ln.color : color;
+      const font = (typeof ln === 'object' && ln.font) ? ln.font : 'bold 23px system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = col;
+      ctx.font = font;
+      ctx.fillText(text, widthPx / 2, 20 + idx * lineH + lineH / 2);
+    });
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.needsUpdate = true;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+    sp.scale.set(widthPx / 240, hPx / 240, 1);
+    return sp;
+  }
+
+  /** Tạo cụm hạt nhân gồm proton (đỏ) và neutron (xanh dương) bên trong nhóm 3D */
+  function createNucleonCluster(protons, neutrons, nucleonR = 0.14) {
+    const grp = new THREE.Group();
+    const pMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.30, metalness: 0.1 });
+    const nMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.32, metalness: 0.1 });
+    const offsets = [
+      [0, 0, 0],
+      [-0.95, 0.25, 0.2], [0.95, -0.25, -0.2],
+      [0.15, 0.95, -0.2], [-0.2, -0.95, 0.25],
+      [0.65, 0.65, 0.55], [-0.65, -0.65, -0.55]
+    ];
+    let idx = 0;
+    const total = protons + neutrons;
+    const scaleSpread = total <= 2 ? 0.85 : (total <= 4 ? 0.92 : 1.0);
+    for (let i = 0; i < protons; i++) {
+      const o = offsets[idx % offsets.length];
+      const s = new THREE.Mesh(new THREE.SphereGeometry(nucleonR, 14, 14), pMat);
+      if (total === 1) s.position.set(0, 0, 0);
+      else if (total === 2) s.position.set((i === 0 ? -0.75 : 0.75) * nucleonR, 0, 0);
+      else s.position.set(o[0] * nucleonR * scaleSpread, o[1] * nucleonR * scaleSpread, o[2] * nucleonR * scaleSpread);
+      grp.add(s);
+      idx++;
+    }
+    for (let j = 0; j < neutrons; j++) {
+      const o = offsets[idx % offsets.length];
+      const s = new THREE.Mesh(new THREE.SphereGeometry(nucleonR, 14, 14), nMat);
+      if (total === 1) s.position.set(0, 0, 0);
+      else if (total === 2) s.position.set((idx === 0 ? -0.75 : 0.75) * nucleonR, 0, 0);
+      else s.position.set(o[0] * nucleonR * scaleSpread, o[1] * nucleonR * scaleSpread, o[2] * nucleonR * scaleSpread);
+      grp.add(s);
+      idx++;
+    }
+    return grp;
+  }
+
+  const CONSERVATION_LAWS = [
+    {
+      id: 'charge',
+      btnLabel: '1. Bảo toàn Điện tích (Z)',
+      shortTitle: 'ĐỊNH LUẬT 1: BẢO TOÀN ĐIỆN TÍCH (∑Z trước = ∑Z sau)',
+      bannerLines: [
+        { text: '1. BẢO TOÀN ĐIỆN TÍCH (Z)', color: '#f87171', font: 'bold 25px system-ui, sans-serif' },
+        { text: 'Trước: Z(D) + Z(T) = 1 + 1 = 2e', color: '#bae6fd', font: 'bold 22px system-ui, sans-serif' },
+        { text: 'Sau:   Z(He) + Z(n) = 2 + 0 = 2e  ✓', color: '#34d399', font: 'bold 22px system-ui, sans-serif' }
+      ],
+      hudDesc: '• Tổng số proton (điện tích) trước phản ứng <b>1 + 1 = 2</b> luôn bằng sau phản ứng <b>2 + 0 = 2</b>.'
+    },
+    {
+      id: 'massnum',
+      btnLabel: '2. Bảo toàn Số khối (A)',
+      shortTitle: 'ĐỊNH LUẬT 2: BẢO TOÀN SỐ NUCLÔN A (∑A trước = ∑A sau)',
+      bannerLines: [
+        { text: '2. BẢO TOÀN SỐ KHỐI / NUCLÔN (A)', color: '#fbbf24', font: 'bold 25px system-ui, sans-serif' },
+        { text: 'Trước: A(D) + A(T) = 2 + 3 = 5 nuclôn', color: '#bae6fd', font: 'bold 22px system-ui, sans-serif' },
+        { text: 'Sau:   A(He) + A(n) = 4 + 1 = 5 nuclôn  ✓', color: '#34d399', font: 'bold 22px system-ui, sans-serif' }
+      ],
+      hudDesc: '• Tổng số nuclôn trước <b>2 + 3 = 5</b> bằng tổng số nuclôn sau <b>4 + 1 = 5</b> (không mất hay sinh thêm nuclôn).'
+    },
+    {
+      id: 'momentum',
+      btnLabel: '3. Bảo toàn Động lượng (p)',
+      shortTitle: 'ĐỊNH LUẬT 3: BẢO TOÀN VECTƠ ĐỘNG LƯỢNG (p trước = p sau)',
+      bannerLines: [
+        { text: '3. BẢO TOÀN VECTƠ ĐỘNG LƯỢNG (vectơ p)', color: '#38bdf8', font: 'bold 24px system-ui, sans-serif' },
+        { text: 'p(D) + p(T) = p(He) + p(n)', color: '#bae6fd', font: 'bold 22px system-ui, sans-serif' },
+        { text: 'Hạt He nặng bay chậm, n nhẹ bay nhanh để tổng p bảo toàn  ✓', color: '#34d399', font: 'bold 20px system-ui, sans-serif' }
+      ],
+      hudDesc: '• Theo quy tắc hình bình hành: <b>p<sub>trước</sub> = p<sub>He</sub> + p<sub>n</sub></b> (hạt nhẹ ¹₀n mang phần lớn động năng bay ra).'
+    },
+    {
+      id: 'energy',
+      btnLabel: '4. Bảo toàn Năng lượng toàn phần',
+      shortTitle: 'ĐỊNH LUẬT 4: BẢO TOÀN NĂNG LƯỢNG TOÀN PHẦN (E trước = E sau)',
+      bannerLines: [
+        { text: '4. BẢO TOÀN NĂNG LƯỢNG TOÀN PHẦN', color: '#34d399', font: 'bold 25px system-ui, sans-serif' },
+        { text: 'm_trước = 5,03015 u  >  m_sau = 5,01127 u (KHÔNG bảo toàn m!)', color: '#f87171', font: 'bold 20px system-ui, sans-serif' },
+        { text: 'Δm·c² = +17,6 MeV chuyển thành Động năng K_sau  ✓', color: '#fde047', font: 'bold 21px system-ui, sans-serif' }
+      ],
+      hudDesc: '• <b>Không có bảo toàn khối lượng!</b> Khối lượng giảm Δm = 0,01888 u chuyển hóa thành <b>+17,6 MeV</b> động năng.'
+    }
+  ];
 
   class SimB33PhanUngHN extends window.VLXTSimBase3D {
     constructor(container, options = {}) {
@@ -33,15 +213,19 @@
       this.s2Phase = 0;
 
       // Cảnh 3: 4 định luật bảo toàn
-      this.s3Angle = 0;
+      this.lawIdx = 0; // 0..3
+      this.s3Phase = 0;
+      this.s3LawBanner = null;
+      this.s3VectorGroup = null;
+
       this.init();
     }
 
     getSceneConfigs() {
       return [
         { id: 'fission', label: '1. Phân hạch & Lò U-235', cameraPos: [0.35, 1.9, 7.6], cameraTarget: [0.25, 0, 0] },
-        { id: 'fusion', label: '2. Nhiệt hạch D + T', cameraPos: [0.35, 1.85, 6.4], cameraTarget: [0.25, 0, 0] },
-        { id: 'conservation', label: '3. 4 Định luật bảo toàn', cameraPos: [0.35, 1.9, 6.8], cameraTarget: [0.25, 0, 0] }
+        { id: 'fusion', label: '2. Nhiệt hạch D + T', cameraPos: [0.35, 1.85, 6.6], cameraTarget: [0.25, 0, 0] },
+        { id: 'conservation', label: '3. 4 Định luật bảo toàn', cameraPos: [0.35, 1.95, 7.2], cameraTarget: [0.2, 0.1, 0] }
       ];
     }
 
@@ -111,46 +295,229 @@
       this.triggerChainStart();
       this.syncS1Visibility();
 
-      // ── CẢNH 2: NHIỆT HẠCH D + T → He + n ──
+      // ── CẢNH 2: NHIỆT HẠCH ²₁D + ³₁T → ⁴₂He + ¹₀n + 17,6 MeV (Gắn ký hiệu trực tiếp trên hạt) ──
       const g2 = this.sceneGroups[1];
       g2.add(this.createLabBenchGrid3D({ y: -2.15 }));
 
       const tokamakRing = new THREE.Mesh(
-        new THREE.TorusGeometry(2.3, 0.04, 10, 48),
+        new THREE.TorusGeometry(2.35, 0.045, 10, 48),
         new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35 })
       );
       tokamakRing.rotation.x = Math.PI / 2;
-      tokamakRing.position.y = -0.35;
+      tokamakRing.position.y = -0.55;
       g2.add(tokamakRing);
 
-      this.s2D = new THREE.Mesh(new THREE.SphereGeometry(0.32, 18, 18), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
-      this.s2T = new THREE.Mesh(new THREE.SphereGeometry(0.38, 18, 18), new THREE.MeshStandardMaterial({ color: 0x10b981 }));
-      this.s2He = new THREE.Mesh(new THREE.SphereGeometry(0.46, 20, 20), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
-      this.s2n = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 14), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+      // Mỗi hạt nhân là 1 Group chứa cụm proton+neutron + nhãn Sprite đi kèm ngay phía trên quả cầu
+      this.s2D = new THREE.Group();
+      this.s2D.add(createNucleonCluster(1, 1, 0.19));
+      const lblD = createNuclideSprite(2, 1, 'D', '(Đơteri)', '#7dd3fc', 'rgba(12,74,110,0.92)');
+      lblD.position.set(0, 0.56, 0);
+      this.s2D.add(lblD);
+
+      this.s2T = new THREE.Group();
+      this.s2T.add(createNucleonCluster(1, 2, 0.19));
+      const lblT = createNuclideSprite(3, 1, 'T', '(Triti)', '#6ee7b7', 'rgba(6,78,59,0.92)');
+      lblT.position.set(0, 0.60, 0);
+      this.s2T.add(lblT);
+
+      this.s2He = new THREE.Group();
+      this.s2He.add(createNucleonCluster(2, 2, 0.21));
+      const lblHe = createNuclideSprite(4, 2, 'He', '(Heli)', '#fca5a5', 'rgba(127,29,29,0.92)');
+      lblHe.position.set(0, 0.68, 0);
+      this.s2He.add(lblHe);
+
+      this.s2n = new THREE.Group();
+      this.s2n.add(createNucleonCluster(0, 1, 0.16));
+      const lblN = createNuclideSprite(1, 0, 'n', '(Nơtron)', '#fde047', 'rgba(113,63,18,0.92)');
+      lblN.position.set(0, -0.52, 0);
+      this.s2n.add(lblN);
+
       this.s2Flash = new THREE.Mesh(
-        new THREE.TorusGeometry(0.45, 0.04, 8, 28),
+        new THREE.TorusGeometry(0.48, 0.045, 8, 32),
         new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0 })
       );
-      g2.add(this.s2D, this.s2T, this.s2He, this.s2n, this.s2Flash);
+      this.s2EnergyLbl = createWideBannerSprite(
+        [{ text: '⚡ TỎA NĂNG LƯỢNG + 17,6 MeV', color: '#fde047', font: 'bold 24px system-ui, sans-serif' }],
+        '#facc15',
+        'rgba(113,63,18,0.92)',
+        440
+      );
+      this.s2EnergyLbl.position.set(0, 1.35, 0);
+      this.s2EnergyLbl.visible = false;
 
-      const lblD = this.createLabelSprite('Đơteri D', '#bae6fd', 'rgba(12,74,110,0.9)'); lblD.position.set(-1.6, 0.9, 0); lblD.scale.set(0.95, 0.28, 1);
-      const lblT = this.createLabelSprite('Triti T', '#a7f3d0', 'rgba(6,78,59,0.9)'); lblT.position.set(1.6, 0.9, 0); lblT.scale.set(0.95, 0.28, 1);
-      g2.add(lblD, lblT);
+      // Chú thích màu nuclon ở dưới mặt bàn
+      const legendNuc = createWideBannerSprite(
+        [{ text: '● Đỏ: Proton (p)   ● Xanh: Nơtron (n)', color: '#e2e8f0', font: 'bold 21px system-ui, sans-serif' }],
+        '#475569',
+        'rgba(15,23,42,0.92)',
+        460
+      );
+      legendNuc.position.set(0, -1.65, 0.2);
 
-      // ── CẢNH 3: 4 ĐỊNH LUẬT BẢO TOÀN ──
+      g2.add(this.s2D, this.s2T, this.s2He, this.s2n, this.s2Flash, this.s2EnergyLbl, legendNuc);
+
+      // ── CẢNH 3: 4 ĐỊNH LUẬT BẢO TOÀN TRONG PHẢN ỨNG HẠT NHÂN ──
       const g3 = this.sceneGroups[2];
       g3.add(this.createLabBenchGrid3D({ y: -2.15 }));
 
-      this.s3Before = new THREE.Mesh(new THREE.SphereGeometry(0.50, 20, 20), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
-      this.s3Before.position.set(-1.6, 0.2, 0);
-      this.s3Arrow = this.createArrow3D(new THREE.Vector3(1, 0, 0), new THREE.Vector3(-0.7, 0.2, 0), 1.35, 0x38bdf8, 'Bảo toàn Z, A', 0.04);
-      this.s3AfterA = new THREE.Mesh(new THREE.SphereGeometry(0.38, 18, 18), new THREE.MeshStandardMaterial({ color: 0x10b981 }));
-      this.s3AfterB = new THREE.Mesh(new THREE.SphereGeometry(0.32, 18, 18), new THREE.MeshStandardMaterial({ color: 0xa78bfa }));
-      this.s3VecA = this.createArrow3D(new THREE.Vector3(1, 0.5, 0), new THREE.Vector3(1.4, 0.7, 0), 1.1, 0x10b981, 'p₁', 0.03);
-      this.s3VecB = this.createArrow3D(new THREE.Vector3(1, -0.5, 0), new THREE.Vector3(1.4, -0.3, 0), 1.1, 0xa78bfa, 'p₂', 0.03);
-      this.s3AfterA.position.set(1.4, 0.7, 0);
-      this.s3AfterB.position.set(1.4, -0.3, 0);
-      g3.add(this.s3Before, this.s3Arrow, this.s3AfterA, this.s3AfterB, this.s3VecA, this.s3VecB);
+      // Phản ứng mẫu cố định: ²₁D + ³₁T → ⁴₂He + ¹₀n (+17,6 MeV) chia 2 vế TRƯỚC | SAU
+      const lblBefore = createWideBannerSprite(
+        [{ text: 'TRƯỚC PHẢN ỨNG (ΣZ = 2, ΣA = 5)', color: '#bae6fd', font: 'bold 21px system-ui, sans-serif' }],
+        '#0284c7',
+        'rgba(12,74,110,0.9)',
+        420
+      );
+      lblBefore.position.set(-1.85, 1.15, 0);
+
+      const lblAfter = createWideBannerSprite(
+        [{ text: 'SAU PHẢN ỨNG (ΣZ = 2, ΣA = 5)', color: '#6ee7b7', font: 'bold 21px system-ui, sans-serif' }],
+        '#059669',
+        'rgba(6,78,59,0.9)',
+        420
+      );
+      lblAfter.position.set(1.85, 1.15, 0);
+
+      // Hạt bên TRÁI (Trước phản ứng): ²₁D và ³₁T
+      this.s3D = new THREE.Group();
+      this.s3D.add(createNucleonCluster(1, 1, 0.16));
+      const s3LblD = createNuclideSprite(2, 1, 'D', '(Z=1, A=2)', '#7dd3fc', 'rgba(12,74,110,0.92)');
+      s3LblD.position.set(0, 0.48, 0); s3LblD.scale.set(1.22, 0.35, 1);
+      this.s3D.add(s3LblD);
+      this.s3D.position.set(-2.35, 0.35, 0);
+
+      this.s3T = new THREE.Group();
+      this.s3T.add(createNucleonCluster(1, 2, 0.16));
+      const s3LblT = createNuclideSprite(3, 1, 'T', '(Z=1, A=3)', '#6ee7b7', 'rgba(6,78,59,0.92)');
+      s3LblT.position.set(0, -0.52, 0); s3LblT.scale.set(1.22, 0.35, 1);
+      this.s3T.add(s3LblT);
+      this.s3T.position.set(-1.35, -0.55, 0);
+
+      // Mũi tên chuyển tiếp trung tâm →
+      this.s3MidArrow = this.createArrow3D(new THREE.Vector3(1, 0, 0), new THREE.Vector3(-0.48, -0.05, 0), 0.96, 0x38bdf8, null, 0.045);
+
+      // Hạt bên PHẢI (Sau phản ứng): ⁴₂He và ¹₀n
+      this.s3He = new THREE.Group();
+      this.s3He.add(createNucleonCluster(2, 2, 0.17));
+      const s3LblHe = createNuclideSprite(4, 2, 'He', '(Z=2, A=4)', '#fca5a5', 'rgba(127,29,29,0.92)');
+      s3LblHe.position.set(0, 0.52, 0); s3LblHe.scale.set(1.22, 0.35, 1);
+      this.s3He.add(s3LblHe);
+      this.s3He.position.set(1.45, 0.38, 0);
+
+      this.s3n = new THREE.Group();
+      this.s3n.add(createNucleonCluster(0, 1, 0.15));
+      const s3LblN = createNuclideSprite(1, 0, 'n', '(Z=0, A=1)', '#fde047', 'rgba(113,63,18,0.92)');
+      s3LblN.position.set(0, 0.46, 0); s3LblN.scale.set(1.22, 0.35, 1);
+      this.s3n.add(s3LblN);
+      this.s3n.position.set(2.35, -0.55, 0);
+
+      // Nhóm vectơ động lượng p (hiện nổi bật nhất khi chọn Định luật 3: Bảo toàn Động lượng)
+      this.s3VectorGroup = new THREE.Group();
+      const vD = this.createArrow3D(new THREE.Vector3(1, -0.15, 0), new THREE.Vector3(-2.35, 0.35, 0), 0.78, 0x38bdf8, 'p(D)', 0.028);
+      const vT = this.createArrow3D(new THREE.Vector3(0.8, 0.45, 0), new THREE.Vector3(-1.35, -0.55, 0), 0.58, 0x10b981, 'p(T)', 0.028);
+      const vHe = this.createArrow3D(new THREE.Vector3(0.85, 0.48, 0), new THREE.Vector3(1.45, 0.38, 0), 0.85, 0xef4444, 'p(He)', 0.032);
+      const vN = this.createArrow3D(new THREE.Vector3(0.95, -0.45, 0), new THREE.Vector3(2.35, -0.55, 0), 1.05, 0xfacc15, 'p(n)', 0.032);
+      this.s3VectorGroup.add(vD, vT, vHe, vN);
+
+      g3.add(lblBefore, lblAfter, this.s3D, this.s3T, this.s3MidArrow, this.s3He, this.s3n, this.s3VectorGroup);
+      this.syncConservationScene();
+    }
+
+    syncConservationScene() {
+      const g3 = this.sceneGroups[2];
+      if (!g3) return;
+      if (this.s3LawBanner) {
+        g3.remove(this.s3LawBanner);
+        this.s3LawBanner.material.map.dispose();
+        this.s3LawBanner.material.dispose();
+      }
+      const law = CONSERVATION_LAWS[this.lawIdx] || CONSERVATION_LAWS[0];
+      const borderCol = law.id === 'charge' ? '#f87171' : (law.id === 'massnum' ? '#fbbf24' : (law.id === 'momentum' ? '#38bdf8' : '#34d399'));
+      this.s3LawBanner = createWideBannerSprite(law.bannerLines, borderCol, 'rgba(15,23,42,0.95)', 660);
+      this.s3LawBanner.position.set(0, -1.62, 0.25);
+      g3.add(this.s3LawBanner);
+
+      if (this.s3VectorGroup) {
+        this.s3VectorGroup.visible = (law.id === 'momentum' || law.id === 'energy');
+      }
+      this.drawConservationPlot();
+    }
+
+    drawConservationPlot() {
+      if (this.currentSceneIdx !== 2) return;
+      const law = CONSERVATION_LAWS[this.lawIdx] || CONSERVATION_LAWS[0];
+      this.showPlot((ctx, w, h) => {
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        if (law.id === 'charge' || law.id === 'massnum') {
+          const isZ = law.id === 'charge';
+          const title = isZ ? 'ΣZ: 2 = 2' : 'ΣA: 5 = 5';
+          const { padL, padT, plotW, plotH } = this.drawAxes2D(ctx, w, h, 'Vế', isZ ? 'Z' : 'A', title);
+          const colA = isZ ? '#ef4444' : '#38bdf8';
+          const colB = isZ ? '#f59e0b' : '#10b981';
+          const v1 = isZ ? 1 : 2, v2 = isZ ? 1 : 3;
+          const v3 = isZ ? 2 : 4, v4 = isZ ? 0 : 1;
+          const maxV = isZ ? 2.4 : 6.0;
+          const barW = plotW * 0.22;
+
+          // Cột Trước phản ứng (xếp chồng 2 phần)
+          const h1 = (v1 / maxV) * plotH * 0.85;
+          const h2 = (v2 / maxV) * plotH * 0.85;
+          const xBefore = padL + plotW * 0.20;
+          ctx.fillStyle = colA;
+          ctx.fillRect(xBefore, padT + plotH - h1, barW, h1);
+          ctx.fillStyle = colB;
+          ctx.fillRect(xBefore, padT + plotH - h1 - h2, barW, h2);
+
+          // Cột Sau phản ứng (xếp chồng 2 phần)
+          const h3 = (v3 / maxV) * plotH * 0.85;
+          const h4 = (v4 / maxV) * plotH * 0.85;
+          const xAfter = padL + plotW * 0.60;
+          ctx.fillStyle = colA;
+          ctx.fillRect(xAfter, padT + plotH - h3, barW, h3);
+          ctx.fillStyle = colB;
+          ctx.fillRect(xAfter, padT + plotH - h3 - h4, barW, h4);
+
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = 'bold 10px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`Trước=${v1 + v2}`, xBefore + barW / 2, padT + plotH - h1 - h2 - 5);
+          ctx.fillText(`Sau=${v3 + v4}`, xAfter + barW / 2, padT + plotH - h3 - h4 - 5);
+        } else if (law.id === 'momentum') {
+          const { padL, padT, plotW, plotH } = this.drawAxes2D(ctx, w, h, '', 'p', 'p_trước = p(He)+p(n)');
+          const ox = padL + 14, oy = padT + plotH * 0.60;
+          const drawVec = (x0, y0, dx, dy, col, lbl, lx, ly) => {
+            ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + dx, y0 + dy); ctx.stroke();
+            ctx.font = 'bold 10px system-ui, sans-serif';
+            ctx.fillText(lbl, x0 + lx, y0 + ly);
+          };
+          drawVec(ox, oy, plotW * 0.72, 0, '#38bdf8', 'p_trước', plotW * 0.30, 14);
+          drawVec(ox, oy, plotW * 0.28, -plotH * 0.30, '#ef4444', 'p(He)', plotW * 0.04, -plotH * 0.28);
+          drawVec(ox + plotW * 0.28, oy - plotH * 0.30, plotW * 0.44, plotH * 0.30, '#facc15', 'p(n)', plotW * 0.48, -plotH * 0.16);
+        } else {
+          const { padL, padT, plotW, plotH } = this.drawAxes2D(ctx, w, h, 'Vế', 'E', 'ΔE = +17,6 MeV');
+          const barW = plotW * 0.24;
+          const xB = padL + plotW * 0.18, xA = padL + plotW * 0.58;
+          const totalH = plotH * 0.84;
+          const kBefore = totalH * 0.06;
+          const kAfter = totalH * 0.26;
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillRect(xB, padT + plotH - (totalH - kBefore), barW, totalH - kBefore);
+          ctx.fillStyle = '#facc15';
+          ctx.fillRect(xB, padT + plotH - totalH, barW, kBefore);
+
+          ctx.fillStyle = '#10b981';
+          ctx.fillRect(xA, padT + plotH - (totalH - kAfter), barW, totalH - kAfter);
+          ctx.fillStyle = '#facc15';
+          ctx.fillRect(xA, padT + plotH - totalH, barW, kAfter);
+
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = 'bold 9.5px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('m_tr·c²+K', xB + barW / 2, padT + plotH - totalH - 4);
+          ctx.fillText('m_s·c²+K+ΔE', xA + barW / 2, padT + plotH - totalH - 4);
+        }
+      });
     }
 
     syncS1Visibility() {
@@ -225,10 +592,18 @@
         dock.appendChild(c1);
         this.hidePlot();
       } else {
-        const c1 = this.makeVLXTCard('Bảo toàn phản ứng hạt nhân');
+        const c1 = this.makeVLXTCard('Kiểm chứng 4 Định luật');
+        CONSERVATION_LAWS.forEach((law, idx) => {
+          c1.appendChild(this.makeVLXTActionBtn(law.btnLabel, () => {
+            this.lawIdx = idx;
+            this.syncConservationScene();
+            this.refreshControls();
+            this.updateLegend();
+          }, this.lawIdx === idx));
+        });
         c1.appendChild(this.makeVLXTActionBtn(this.isPaused ? '▶ Chạy tiếp' : '⏸ Tạm dừng', () => this.togglePause(), this.isPaused));
         dock.appendChild(c1);
-        this.hidePlot();
+        this.drawConservationPlot();
       }
     }
 
@@ -254,10 +629,12 @@
       this.s1Mode = 'reactor';
       this.rodDepth = 35;
       this.plasmaTempMK = 110;
+      this.lawIdx = 0;
       this.isPaused = false;
       this.updateReactorRods();
       this.triggerChainStart();
       this.syncS1Visibility();
+      this.syncConservationScene();
       this.resetCamera();
       this.refreshControls();
       this.updateLegend();
@@ -277,10 +654,12 @@
       if (this.currentSceneIdx === 1) {
         const fused = this.plasmaTempMK >= 80;
         return `<strong style="color:#34d399">NHIỆT HẠCH: ${nucHtml(2, 1, 'D')} + ${nucHtml(3, 1, 'T')} → ${nucHtml(4, 2, 'He')} + ${nucHtml(1, 0, 'n')} + 17,6 MeV</strong>
-          <div>• Nhiệt độ T = <b>${this.plasmaTempMK} triệu K</b> → <b style="color:${fused ? '#34d399' : '#f87171'}">${fused ? 'ĐỦ vượt rào Coulomb → Tổng hợp thành ' + nucHtml(4, 2, 'He') + '!' : 'Chưa đủ nhiệt độ (&lt; 80 triệu K) → Đẩy nhau!'}</b></div>`;
+          <div>• Nhiệt độ T = <b>${this.plasmaTempMK} triệu K</b> → <b style="color:${fused ? '#34d399' : '#f87171'}">${fused ? 'ĐỦ vượt rào Coulomb → Tổng hợp thành ' + nucHtml(4, 2, 'He') + ' + ' + nucHtml(1, 0, 'n') + '!' : 'Chưa đủ nhiệt độ (&lt; 80 triệu K) → Đẩy nhau!'}</b></div>`;
       }
-      return `<strong style="color:#38bdf8">4 ĐỊNH LUẬT BẢO TOÀN TRONG PHẢN ỨNG HẠT NHÂN</strong>
-        <div>• Bảo toàn: Điện tích <b>Z</b>, Số nuclôn <b>A</b>, Động lượng <b>p⃗</b>, Năng lượng toàn phần</div>`;
+      const law = CONSERVATION_LAWS[this.lawIdx] || CONSERVATION_LAWS[0];
+      return `<strong style="color:#38bdf8">${law.shortTitle}</strong>
+        <div>• Phản ứng: ${nucHtml(2, 1, 'D')} + ${nucHtml(3, 1, 'T')} → ${nucHtml(4, 2, 'He')} + ${nucHtml(1, 0, 'n')} + 17,6 MeV</div>
+        <div>${law.hudDesc}</div>`;
     }
 
     update(dt) {
@@ -354,38 +733,43 @@
           this.drawFissionPlot();
         }
       } else if (this.currentSceneIdx === 1) {
-        this.s2Phase = (this.s2Phase + dt * 0.42) % 1;
+        this.s2Phase = (this.s2Phase + dt * 0.36) % 1;
         const p = this.s2Phase;
         const canFuse = this.plasmaTempMK >= 80;
         if (p < 0.42) {
           const u = p / 0.42;
-          const stopDist = canFuse ? 0.15 : 0.65;
+          const stopDist = canFuse ? 0.18 : 0.72;
           this.s2D.visible = this.s2T.visible = true;
           this.s2He.visible = this.s2n.visible = false;
+          this.s2EnergyLbl.visible = false;
           this.s2Flash.material.opacity = 0;
-          this.s2D.position.set(-1.9 + u * (1.9 - stopDist), 0, 0);
-          this.s2T.position.set(1.9 - u * (1.9 - stopDist), 0, 0);
+          this.s2D.position.set(-2.05 + u * (2.05 - stopDist), 0, 0);
+          this.s2T.position.set(2.05 - u * (2.05 - stopDist), 0, 0);
         } else if (canFuse) {
           const u = (p - 0.42) / 0.58;
           this.s2D.visible = this.s2T.visible = false;
           this.s2He.visible = this.s2n.visible = true;
-          this.s2He.position.set(-u * 1.1, u * 0.25, 0);
-          this.s2n.position.set(u * 2.1, -u * 0.35, 0);
-          this.s2Flash.scale.setScalar(1 + u * 3.0);
+          this.s2EnergyLbl.visible = (u < 0.85);
+          this.s2He.position.set(-0.48 - u * 1.15, u * 0.25, 0);
+          this.s2n.position.set(0.48 + u * 1.75, -u * 0.28, 0);
+          this.s2Flash.scale.setScalar(1 + u * 2.8);
           this.s2Flash.material.opacity = Math.max(0, (1 - u) * 0.85);
         } else {
           const u = (p - 0.42) / 0.58;
           this.s2D.visible = this.s2T.visible = true;
           this.s2He.visible = this.s2n.visible = false;
+          this.s2EnergyLbl.visible = false;
           this.s2Flash.material.opacity = 0;
-          this.s2D.position.set(-0.65 - u * 1.25, u * 0.45, 0);
-          this.s2T.position.set(0.65 + u * 1.25, -u * 0.45, 0);
+          this.s2D.position.set(-0.72 - u * 1.35, u * 0.45, 0);
+          this.s2T.position.set(0.72 + u * 1.35, -u * 0.45, 0);
         }
       } else {
-        this.s3Angle += dt * 1.6;
-        const pulse = Math.sin(this.s3Angle) * 0.18;
-        this.s3AfterA.position.y = 0.7 + pulse;
-        this.s3AfterB.position.y = -0.3 - pulse;
+        this.s3Phase += dt * 1.8;
+        const bob = Math.sin(this.s3Phase) * 0.08;
+        this.s3D.position.y = 0.35 + bob;
+        this.s3T.position.y = -0.55 - bob;
+        this.s3He.position.y = 0.38 - bob;
+        this.s3n.position.y = -0.55 + bob;
       }
     }
   }

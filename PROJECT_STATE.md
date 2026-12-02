@@ -1,3 +1,15 @@
+## Bàn giao gần nhất (02/12/2026 10:15) — Phát Hành `main`: Nâng Cấp Bài 33 (Nhãn Hạt Nhân Nhiệt Hạch & 4 Định Luật Bảo Toàn), Bài 34 (Nằm Ngang, Rõ 4 Tia & Nhãn Nguyên Tố) và Bài 35 (Màu Nguyên Tố ¹⁴C→¹⁴N, Bỏ C-14, Làm Lại Y Học Hạt Nhân LINAC/Gamma Knife/PET)
+
+- **Commit**: `(vừa tạo trong đợt bàn giao này)` (cùng rollback tag `rollback-before-b33-b35-polish-20261202`) trên `origin/main` & `upstream/main`.
+- **Files đã sửa**:
+  - `simulations/sim-b33-phan-ung-hn.js`: Scene 2 gắn nhãn ký hiệu hạt nhân xếp tầng trực tiếp theo từng hạt (`²₁D`, `³₁T`, `⁴₂He`, `¹₀n`) kèm thẻ năng lượng `+ 17,6 MeV`; Scene 3 xây dựng lại thành bảng kiểm chứng tương tác 4 Định luật bảo toàn (`1. Bảo toàn Điện tích Z`, `2. Bảo toàn Số khối A`, `3. Bảo toàn Động lượng`, `4. Bảo toàn Năng lượng toàn phần`) với sơ đồ Trước/Sau phản ứng, vectơ động lượng và đồ thị 2D đối chứng.
+  - `simulations/sim-b34-phong-xa.js`: Scene 1 chuyển bố cục sang nằm ngang (trái → phải) với 4 chùm tia ký hiệu rõ ràng (`β⁺` electron dương, `α`, `γ`, `β⁻` electron âm), đảo cực đồng bộ cả màu và nhãn bản tụ/từ trường, HUD xuống dòng rõ theo màu; Scene 2 gắn nhãn đầy đủ cho từng tia; Scene 3 gắn nhãn nguyên tố xếp tầng trực tiếp trên hạt nhân mẹ, hạt nhân con và tia phát ra.
+  - `simulations/sim-b35-do-thi-px.js`: Scene 1 làm rõ 2 thẻ màu nguyên tố `● Xanh: ¹⁴₆C (Cacbon-14)` phân rã thành `● Vàng cam: ¹⁴₇N (Nitơ-14)` đồng bộ với đồ thị 2D; bỏ hoàn toàn tab `2. Định tuổi cổ vật C-14`; làm lại hoàn toàn cảnh `2. Y học hạt nhân (Xạ trị & PET)` với bàn bệnh nhân, khối u mục tiêu và 3 chế độ y khoa (`Xạ trị quay LINAC`, `Dao Gamma Knife ⁶⁰Co`, `Chụp PET ¹⁸F hủy cặp 2 tia γ 180°`).
+  - `simulations/sim-registry.js`, `mo-hinh.html`, `baihoc.html`: cập nhật mô tả Bài 35 và nâng cache-bust `?v=20261201i` -> `?v=20261202a`.
+- **Kiểm tra**: `node --check` sạch cho cả 4 file JS; Playwright `verify_b33_b35.py` đạt `B33_B35_E2E_OK`, đã duyệt trực quan toàn bộ ảnh chụp các cảnh B33–B35.
+- **Điều phải giữ nguyên**: Không dùng AI glow, giữ `phong-thi-thu.html` CBT sáng chuẩn Bộ GD&ĐT, giữ menu điện thoại chuyên biệt các trang `index.html`, `hoso.html`, `danhsach-ly12.html`, giữ B35 chỉ còn 2 tab (không còn tab Định tuổi cổ vật C-14).
+- **Việc còn lại**: Hoàn tất push `main` và xác minh live HTTP 200 trên `vatlyxuantruong.io.vn`.
+
 ## Bàn giao gần nhất (01/12/2026 19:38) — Phát Hành `main`: Tinh Chỉnh Bài 31 (Cân Bằng 12 Hạt α, Bỏ Slider Góc) & Bài 32 (Kim Cân Độ Hụt Khối, Sửa Chỉ Số, Đường Cong 24 Nguyên Tố)
 
 - **Commit**: `(vừa tạo trong đợt bàn giao này)` (cùng rollback tag `rollback-before-b31-b32-polish-20261201`) trên `origin/main` & `upstream/main`.

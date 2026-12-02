@@ -1,9 +1,9 @@
 /**
  * MÔ HÌNH 3D VLXT LAB STUDIO — BÀI 34: HIỆN TƯỢNG PHÓNG XẠ (α, β⁻, β⁺, γ)
  * Mã bài: Bdc35c4bbe803
- *   1. Lệch tia α, β⁻, γ trong Điện trường E và Từ trường B (Lực Lorenxơ)
- *   2. Khả năng đâm xuyên qua Giấy, Nhôm, Chì + Đầu dò Geiger & Đồ thị cường độ
- *   3. Cơ chế phân rã α, β⁻, β⁺, γ
+ *   1. Lệch tia α, β⁺ (electron dương), β⁻ (electron âm), γ nằm ngang trong Điện trường E và Từ trường B
+ *   2. Khả năng đâm xuyên qua Giấy, Nhôm (Al), Chì (Pb) + Đầu dò Geiger + ký hiệu từng tia rõ ràng
+ *   3. Cơ chế phân rã α, β⁻, β⁺, γ kèm nhãn nguyên tố xếp tầng trên từng hạt nhân mẹ/con/tia
  */
 (function (root, factory) {
   if (typeof define === 'function' && define.amd) define([], factory);
@@ -15,46 +15,191 @@
   const nucHtml = (A, Z, sym) =>
     `<span style="display:inline-flex;align-items:center;vertical-align:middle;line-height:1"><span style="display:inline-flex;flex-direction:column;font-size:0.74em;line-height:0.95;text-align:right;margin-right:2px"><span>${A}</span><span>${Z}</span></span><span>${sym}</span></span>`;
 
+  /** Tạo Sprite nhãn hạt nhân có A trên, Z dưới + mô tả rõ nét */
+  function createNuclideSprite(A, Z, sym, subText = '', color = '#f8fafc', bgColor = 'rgba(15,23,42,0.92)') {
+    const canvas = document.createElement('canvas');
+    canvas.width = 400;
+    canvas.height = 104;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = bgColor;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3;
+    const r = 16, x = 8, y = 8, bw = 384, bh = 88;
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.lineTo(x + bw - r, y);
+    ctx.quadraticCurveTo(x + bw, y, x + bw, y + r); ctx.lineTo(x + bw, y + bh - r);
+    ctx.quadraticCurveTo(x + bw, y + bh, x + bw - r, y + bh); ctx.lineTo(x + r, y + bh);
+    ctx.quadraticCurveTo(x, y + bh, x, y + bh - r); ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = color;
+    ctx.textBaseline = 'middle';
+
+    ctx.font = 'bold 20px system-ui, -apple-system, sans-serif';
+    const wA = A !== '' ? ctx.measureText(String(A)).width : 0;
+    const wZ = Z !== '' ? ctx.measureText(String(Z)).width : 0;
+    const stackW = Math.max(wA, wZ);
+    ctx.font = 'bold 32px system-ui, -apple-system, sans-serif';
+    const wSym = ctx.measureText(sym).width;
+    ctx.font = 'bold 21px system-ui, -apple-system, sans-serif';
+    const wSub = subText ? ctx.measureText(' ' + subText).width : 0;
+
+    const totalW = (stackW > 0 ? stackW + 4 : 0) + wSym + wSub;
+    const cx = 200 - totalW / 2;
+
+    if (stackW > 0) {
+      ctx.textAlign = 'right';
+      ctx.font = 'bold 19px system-ui, -apple-system, sans-serif';
+      ctx.fillText(String(A), cx + stackW, 38);
+      ctx.fillText(String(Z), cx + stackW, 64);
+    }
+
+    const symX = cx + (stackW > 0 ? stackW + 4 : 0);
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 32px system-ui, -apple-system, sans-serif';
+    ctx.fillText(sym, symX, 52);
+
+    if (subText) {
+      ctx.font = 'bold 21px system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillText(' ' + subText, symX + wSym, 52);
+    }
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.needsUpdate = true;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+    sp.scale.set(1.52, 0.40, 1);
+    return sp;
+  }
+
+  /** Tạo Sprite văn bản ngang đủ rộng cho nhãn tia phóng xạ */
+  function createRaySprite(text, color = '#f8fafc', bgColor = 'rgba(15,23,42,0.92)', widthPx = 420) {
+    const canvas = document.createElement('canvas');
+    canvas.width = widthPx;
+    canvas.height = 84;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = bgColor;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3;
+    const r = 14, x = 6, y = 8, bw = widthPx - 12, bh = 68;
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.lineTo(x + bw - r, y);
+    ctx.quadraticCurveTo(x + bw, y, x + bw, y + r); ctx.lineTo(x + bw, y + bh - r);
+    ctx.quadraticCurveTo(x + bw, y + bh, x + bw - r, y + bh); ctx.lineTo(x + r, y + bh);
+    ctx.quadraticCurveTo(x, y + bh, x, y + bh - r); ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = color;
+    ctx.font = 'bold 25px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, widthPx / 2, 42);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.needsUpdate = true;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+    sp.scale.set(widthPx / 245, 84 / 245, 1);
+    return sp;
+  }
+
+  /** Cụm hạt nhân nhiều nuclon (proton đỏ, neutron xanh) */
+  function createNucleusShell(protons, neutrons, rCore = 0.56) {
+    const grp = new THREE.Group();
+    const pMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.32 });
+    const nMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.34 });
+    const total = 14;
+    const nRed = Math.max(4, Math.round((protons / Math.max(1, protons + neutrons)) * total));
+    for (let i = 0; i < total; i++) {
+      const phi = Math.acos(1 - (2 * (i + 0.5)) / total);
+      const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+      const rad = rCore * 0.52;
+      const s = new THREE.Mesh(new THREE.SphereGeometry(rCore * 0.34, 12, 12), i < nRed ? pMat : nMat);
+      s.position.set(
+        rad * Math.sin(phi) * Math.cos(theta),
+        rad * Math.cos(phi),
+        rad * Math.sin(phi) * Math.sin(theta)
+      );
+      grp.add(s);
+    }
+    const halo = new THREE.Mesh(
+      new THREE.SphereGeometry(rCore, 24, 24),
+      new THREE.MeshPhysicalMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.16, roughness: 0.25, depthWrite: false })
+    );
+    grp.add(halo);
+    return grp;
+  }
+
   const DECAY_MODES = [
     {
-      id: 'alpha', label: 'Phóng xạ α', pColor: 0xef4444,
+      id: 'alpha',
+      label: 'Phóng xạ α (⁴₂He)',
+      pColor: 0xef4444,
+      parent: { A: 238, Z: 92, sym: 'U', tag: '(Mẹ)', p: 92, n: 146 },
+      daughter: { A: 234, Z: 90, sym: 'Th', tag: '(Con)', p: 90, n: 144 },
+      emit: { A: 4, Z: 2, sym: 'He', tag: '(Tia α)', col: '#fca5a5', bg: 'rgba(127,29,29,0.92)' },
       eqHtml: () => `${nucHtml(238, 92, 'U')} → ${nucHtml(234, 90, 'Th')} + ${nucHtml(4, 2, 'He')}`,
-      desc: 'Hạt α (2p + 2n), Z giảm 2, A giảm 4'
+      desc: 'Phát hạt α (⁴₂He gồm 2p + 2n): Z giảm 2, A giảm 4'
     },
     {
-      id: 'beta-', label: 'Phóng xạ β⁻', pColor: 0x38bdf8,
+      id: 'beta-',
+      label: 'Phóng xạ β⁻ (Electron âm)',
+      pColor: 0x38bdf8,
+      parent: { A: 14, Z: 6, sym: 'C', tag: '(Mẹ)', p: 6, n: 8 },
+      daughter: { A: 14, Z: 7, sym: 'N', tag: '(Con)', p: 7, n: 7 },
+      emit: { A: 0, Z: -1, sym: 'e', tag: '(Tia β⁻)', col: '#7dd3fc', bg: 'rgba(12,74,110,0.92)' },
       eqHtml: () => `${nucHtml(14, 6, 'C')} → ${nucHtml(14, 7, 'N')} + ${nucHtml(0, -1, 'e')} + ν̃`,
-      desc: 'Electron β⁻, Z tăng 1, A không đổi'
+      desc: 'Biến 1 n → 1 p + e⁻ + ν̃ (Electron âm β⁻): Z tăng 1, A không đổi'
     },
     {
-      id: 'beta+', label: 'Phóng xạ β⁺', pColor: 0xf472b6,
+      id: 'beta+',
+      label: 'Phóng xạ β⁺ (Electron dương)',
+      pColor: 0xf472b6,
+      parent: { A: 11, Z: 6, sym: 'C', tag: '(Mẹ)', p: 6, n: 5 },
+      daughter: { A: 11, Z: 5, sym: 'B', tag: '(Con)', p: 5, n: 6 },
+      emit: { A: 0, Z: '+1', sym: 'e', tag: '(Tia β⁺)', col: '#f9a8d4', bg: 'rgba(131,24,67,0.92)' },
       eqHtml: () => `${nucHtml(11, 6, 'C')} → ${nucHtml(11, 5, 'B')} + ${nucHtml(0, '+1', 'e')} + ν`,
-      desc: 'Pozitron β⁺, Z giảm 1, A không đổi'
+      desc: 'Biến 1 p → 1 n + e⁺ + ν (Electron dương β⁺ / Pozitron): Z giảm 1, A không đổi'
     },
     {
-      id: 'gamma', label: 'Phóng xạ γ', pColor: 0xfbbf24,
+      id: 'gamma',
+      label: 'Phóng xạ γ (Photon)',
+      pColor: 0xfbbf24,
+      parent: { A: 60, Z: 28, sym: 'Ni*', tag: '(Kích thích)', p: 28, n: 32 },
+      daughter: { A: 60, Z: 28, sym: 'Ni', tag: '(Bền hơn)', p: 28, n: 32 },
+      emit: { A: '', Z: '', sym: 'γ', tag: '(Photon)', col: '#fde047', bg: 'rgba(113,63,18,0.92)' },
       eqHtml: () => `${nucHtml(60, 28, 'Ni')}* → ${nucHtml(60, 28, 'Ni')} + γ`,
-      desc: 'Photon γ trung hòa, Z và A giữ nguyên'
+      desc: 'Phát sóng điện từ năng lượng cao (Photon γ): Z và A giữ nguyên'
     }
   ];
 
   class SimB34PhongXa extends window.VLXTSimBase3D {
     constructor(container, options = {}) {
       super(container, Object.assign({ autoInit: false, usePhetUI: true }, options));
-      // Cảnh 1: Điện trường / Từ trường
+      // Cảnh 1: NẰM NGANG (Nguồn Px trái → Màn huỳnh quang phải)
       this.fieldMode = 'electric'; // 'electric' | 'magnetic'
       this.fieldPct = 80; // 0..100%
       this.polarityFlipped = false;
       this.s1RayLines = [];
+      this.s1RayLabels = [];
       this.s1Dots = [];
       this.s1EGroup = null;
       this.s1BGroup = null;
-      this.s1PlateL = null;
-      this.s1PlateR = null;
-      this.s1LblL = null;
-      this.s1LblR = null;
+      this.s1PlateTop = null;
+      this.s1PlateBot = null;
+      this.s1LblTopNeg = null;
+      this.s1LblTopPos = null;
+      this.s1LblBotPos = null;
+      this.s1LblBotNeg = null;
+      this.s1BInSprites = [];
+      this.s1BOutSprites = [];
 
-      // Cảnh 2: Đâm xuyên
+      // Cảnh 2: Đâm xuyên (Giấy / Nhôm / Chì)
       this.usePaper = true;
       this.useAl = true;
       this.useLead = true;
@@ -62,92 +207,124 @@
       this.s2Dots = [];
       this.s2Beams = [];
 
-      // Cảnh 3: Cơ chế phân rã
+      // Cảnh 3: Cơ chế phân rã kèm nhãn nguyên tố
       this.decayIdx = 0;
+      this.s3Parent = null;
       this.s3Daughter = null;
       this.s3Emit = null;
       this.s3Wave = null;
+      this.s3LabelsGrp = null;
 
       this.init();
     }
 
     getSceneConfigs() {
       return [
-        { id: 'deflection', label: '1. Lệch trong Điện/Từ trường', cameraPos: [0.35, 1.75, 7.0], cameraTarget: [0.2, 0.1, 0] },
-        { id: 'penetration', label: '2. Đâm xuyên (Giấy/Nhôm/Chì)', cameraPos: [0.35, 2.0, 7.2], cameraTarget: [0.25, 0, 0] },
-        { id: 'nuclear-decay', label: '3. Cơ chế α, β⁻, β⁺, γ', cameraPos: [0.35, 1.8, 6.2], cameraTarget: [0.2, 0, 0] }
+        { id: 'deflection', label: '1. Lệch trong Điện/Từ trường', cameraPos: [0.2, 1.45, 7.2], cameraTarget: [0.15, 0, 0] },
+        { id: 'penetration', label: '2. Đâm xuyên (Giấy/Nhôm/Chì)', cameraPos: [0.35, 1.9, 7.4], cameraTarget: [0.15, 0, 0] },
+        { id: 'nuclear-decay', label: '3. Cơ chế α, β⁻, β⁺, γ', cameraPos: [0.35, 1.75, 6.4], cameraTarget: [0.2, 0.1, 0] }
       ];
     }
 
     buildScenes() {
-      // ── CẢNH 1: LỆCH TRONG ĐIỆN TRƯỜNG E & TỪ TRƯỜNG B ──
+      // ── CẢNH 1: BỐ TRÍ NẰM NGANG (NGUỒN BÊN TRÁI → TỤ ĐIỆN / TỪ TRƯỜNG → MÀN BÊN PHẢI) ──
       const g1 = this.sceneGroups[0];
-      g1.add(this.createLabBenchGrid3D({ y: -2.25 }));
+      g1.add(this.createLabBenchGrid3D({ y: -2.15 }));
 
+      // Khối chì chuẩn trực Nguồn phóng xạ bên trái (x = -2.75)
       const leadBox = new THREE.Mesh(
-        new THREE.BoxGeometry(0.95, 0.72, 0.78),
+        new THREE.BoxGeometry(0.86, 0.92, 0.86),
         new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65, roughness: 0.35 })
       );
-      leadBox.position.set(0, -1.82, 0);
-      const lblSrc = this.createLabelSprite('Nguồn Px', '#fde68a', 'rgba(120,53,15,0.9)');
-      lblSrc.position.set(0, -2.08, 0.55); lblSrc.scale.set(0.95, 0.25, 1);
+      leadBox.position.set(-2.75, 0, 0);
+      const lblSrc = createRaySprite('Nguồn Px', '#fde68a', 'rgba(120,53,15,0.92)', 260);
+      lblSrc.position.set(-2.75, -0.78, 0.25);
       g1.add(leadBox, lblSrc);
 
-      // Nhóm Điện trường E (2 bản tụ phẳng)
+      // Màn huỳnh quang thẳng đứng bên phải (x = +1.95 để thoáng hẳn so với bảng điều khiển bên phải)
+      const screenMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.12, 2.95, 1.35),
+        new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.45, metalness: 0.25 })
+      );
+      screenMesh.position.set(1.95, 0, 0);
+      const lblScreen = createRaySprite('Màn huỳnh quang', '#a7f3d0', 'rgba(6,78,59,0.92)', 320);
+      lblScreen.position.set(1.80, 1.78, 0);
+      g1.add(screenMesh, lblScreen);
+
+      // Nhóm Điện trường E: Hai bản tụ NẰM NGANG trên/dưới
       this.s1EGroup = new THREE.Group();
-      this.s1PlateL = new THREE.Mesh(
-        new THREE.BoxGeometry(0.14, 2.55, 1.35),
+      this.s1PlateTop = new THREE.Mesh(
+        new THREE.BoxGeometry(2.75, 0.14, 1.28),
         new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.35 })
       );
-      this.s1PlateL.position.set(-1.65, 0.15, 0);
-      this.s1PlateR = new THREE.Mesh(
-        new THREE.BoxGeometry(0.14, 2.55, 1.35),
+      this.s1PlateTop.position.set(-0.25, 1.42, 0);
+      this.s1PlateBot = new THREE.Mesh(
+        new THREE.BoxGeometry(2.75, 0.14, 1.28),
         new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35 })
       );
-      this.s1PlateR.position.set(1.65, 0.15, 0);
-      this.s1LblL = this.createLabelSprite('Bản Âm (−)', '#bfdbfe', 'rgba(30,58,138,0.9)');
-      this.s1LblL.position.set(-1.65, 1.72, 0); this.s1LblL.scale.set(1.18, 0.28, 1);
-      this.s1LblR = this.createLabelSprite('Bản Dương (+)', '#fecaca', 'rgba(127,29,29,0.9)');
-      this.s1LblR.position.set(1.65, 1.72, 0); this.s1LblR.scale.set(1.22, 0.28, 1);
-      this.s1EGroup.add(this.s1PlateL, this.s1PlateR, this.s1LblL, this.s1LblR);
+      this.s1PlateBot.position.set(-0.25, -1.42, 0);
+
+      this.s1LblTopNeg = createRaySprite('Bản Âm (−)', '#bfdbfe', 'rgba(30,58,138,0.92)', 260);
+      this.s1LblTopNeg.position.set(-0.25, 1.82, 0);
+      this.s1LblTopPos = createRaySprite('Bản Dương (+)', '#fecaca', 'rgba(127,29,29,0.92)', 280);
+      this.s1LblTopPos.position.set(-0.25, 1.82, 0);
+
+      this.s1LblBotPos = createRaySprite('Bản Dương (+)', '#fecaca', 'rgba(127,29,29,0.92)', 280);
+      this.s1LblBotPos.position.set(-0.25, -1.82, 0);
+      this.s1LblBotNeg = createRaySprite('Bản Âm (−)', '#bfdbfe', 'rgba(30,58,138,0.92)', 260);
+      this.s1LblBotNeg.position.set(-0.25, -1.82, 0);
+
+      this.s1EGroup.add(
+        this.s1PlateTop, this.s1PlateBot,
+        this.s1LblTopNeg, this.s1LblTopPos,
+        this.s1LblBotPos, this.s1LblBotNeg
+      );
       g1.add(this.s1EGroup);
 
-      // Nhóm Từ trường B vuông góc màn hình (⊗ / ⊙)
+      // Nhóm Từ trường B (vùng chữ nhật nằm ngang giữa hai bản, vuông góc mặt phẳng màn hình)
       this.s1BGroup = new THREE.Group();
       const bZone = new THREE.Mesh(
-        new THREE.BoxGeometry(3.5, 2.6, 0.6),
+        new THREE.BoxGeometry(2.8, 2.75, 0.65),
         new THREE.MeshPhysicalMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.11, roughness: 0.3, depthWrite: false })
       );
-      bZone.position.set(0, 0.15, -0.2);
+      bZone.position.set(-0.25, 0, -0.2);
       this.s1BGroup.add(bZone);
-      for (let bx = -1.2; bx <= 1.2; bx += 1.2) {
-        for (let by = -0.6; by <= 0.9; by += 0.75) {
-          const spB = this.createLabelSprite('⊗ B', '#7dd3fc', 'rgba(12,74,110,0.85)');
-          spB.position.set(bx, by, -0.25); spB.scale.set(0.55, 0.24, 1);
-          this.s1BGroup.add(spB);
+      for (let bx = -1.15; bx <= 0.65; bx += 0.9) {
+        for (let by = -0.85; by <= 0.85; by += 0.85) {
+          const spIn = this.createLabelSprite('⊗ B', '#7dd3fc', 'rgba(12,74,110,0.85)');
+          spIn.position.set(bx, by, -0.25); spIn.scale.set(0.55, 0.22, 1);
+          const spOut = this.createLabelSprite('⊙ B', '#7dd3fc', 'rgba(12,74,110,0.85)');
+          spOut.position.set(bx, by, -0.25); spOut.scale.set(0.55, 0.22, 1);
+          this.s1BGroup.add(spIn, spOut);
+          this.s1BInSprites.push(spIn);
+          this.s1BOutSprites.push(spOut);
         }
       }
       g1.add(this.s1BGroup);
 
+      // 4 Chùm tia phân biệt rõ: β⁺ (e dương), α (+2e), γ (0), β⁻ (e âm)
       const specs = [
-        { name: 'α (+2e)', color: 0xef4444, eBend: -0.58, bBend: -0.65 },
-        { name: 'γ (0)', color: 0xfbbf24, eBend: 0.0, bBend: 0.0 },
-        { name: 'β⁻ (-1e)', color: 0x38bdf8, eBend: 1.32, bBend: 1.48 }
+        { id: 'beta+', label: 'β⁺ (e⁺ dương)', color: 0xf472b6, textCol: '#f9a8d4', bgCol: 'rgba(131,24,67,0.92)', eBend: 1.08, bBend: 1.15 },
+        { id: 'alpha', label: 'α (⁴₂He)', color: 0xef4444, textCol: '#fca5a5', bgCol: 'rgba(127,29,29,0.92)', eBend: 0.48, bBend: 0.50 },
+        { id: 'gamma', label: 'γ (Photon)', color: 0xfbbf24, textCol: '#fde047', bgCol: 'rgba(113,63,18,0.92)', eBend: 0.00, bBend: 0.00 },
+        { id: 'beta-', label: 'β⁻ (e⁻ âm)', color: 0x38bdf8, textCol: '#7dd3fc', bgCol: 'rgba(12,74,110,0.92)', eBend: -1.08, bBend: -1.15 }
       ];
       specs.forEach((sp) => {
         const line = new THREE.Line(
           new THREE.BufferGeometry(),
           new THREE.LineBasicMaterial({ color: sp.color })
         );
-        g1.add(line);
-        this.s1RayLines.push({ line, spec: sp });
+        const rayLbl = createRaySprite(sp.label, sp.textCol, sp.bgCol, 280);
+        rayLbl.scale.set(0.96, 0.28, 1);
+        g1.add(line, rayLbl);
+        this.s1RayLines.push({ line, spec: sp, rayLbl });
 
-        for (let d = 0; d < 7; d++) {
+        for (let d = 0; d < 8; d++) {
           const dot = new THREE.Mesh(
-            new THREE.SphereGeometry(0.068, 8, 8),
+            new THREE.SphereGeometry(0.062, 8, 8),
             new THREE.MeshBasicMaterial({ color: sp.color })
           );
-          dot.userData = { spec: sp, phase: d / 7 };
+          dot.userData = { spec: sp, phase: d / 8 };
           g1.add(dot);
           this.s1Dots.push(dot);
         }
@@ -159,16 +336,18 @@
       g2.add(this.createLabBenchGrid3D({ y: -2.15 }));
 
       const gun = new THREE.Mesh(
-        new THREE.BoxGeometry(0.85, 2.35, 0.9),
+        new THREE.BoxGeometry(0.82, 2.45, 0.9),
         new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65 })
       );
-      gun.position.set(-2.95, 0, 0);
-      g2.add(gun);
+      gun.position.set(-3.18, 0, 0);
+      const lblGun2 = createRaySprite('Nguồn Px', '#fde68a', 'rgba(120,53,15,0.92)', 240);
+      lblGun2.position.set(-3.18, -1.55, 0); lblGun2.scale.set(0.88, 0.25, 1);
+      g2.add(gun, lblGun2);
 
       const bDefs = [
-        { key: 'paper', x: -1.15, w: 0.04, col: 0xf8fafc, lbl: 'Giấy', lCol: '#f8fafc' },
-        { key: 'al', x: 0.05, w: 0.14, col: 0x94a3b8, lbl: 'Nhôm (Al)', lCol: '#cbd5e1' },
-        { key: 'lead', x: 1.25, w: 0.36, col: 0x475569, lbl: 'Chì (Pb)', lCol: '#fde68a' }
+        { key: 'paper', x: -0.90, w: 0.04, col: 0xf8fafc, lbl: 'Tờ giấy', lCol: '#f8fafc' },
+        { key: 'al', x: 0.25, w: 0.14, col: 0x94a3b8, lbl: 'Nhôm (Al)', lCol: '#cbd5e1' },
+        { key: 'lead', x: 1.40, w: 0.36, col: 0x475569, lbl: 'Chì (Pb)', lCol: '#fde68a' }
       ];
       bDefs.forEach((b) => {
         const mesh = new THREE.Mesh(
@@ -176,33 +355,33 @@
           new THREE.MeshPhysicalMaterial({ color: b.col, transparent: true, opacity: b.key === 'paper' ? 0.90 : 0.72, roughness: 0.4 })
         );
         mesh.position.set(b.x, 0, 0);
-        const lbl = this.createLabelSprite(b.lbl, b.lCol, 'rgba(15,23,42,0.88)');
-        lbl.position.set(b.x, 1.62, 0); lbl.scale.set(1.05, 0.28, 1);
+        const lbl = createRaySprite(b.lbl, b.lCol, 'rgba(15,23,42,0.9)', 260);
+        lbl.position.set(b.x, 1.62, 0); lbl.scale.set(0.98, 0.28, 1);
         g2.add(mesh, lbl);
         this.s2Barriers[b.key] = { mesh, lbl };
       });
 
       const geiger = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.28, 0.28, 2.35, 16),
+        new THREE.CylinderGeometry(0.28, 0.28, 2.45, 16),
         new THREE.MeshStandardMaterial({ color: 0x0f766e, metalness: 0.5 })
       );
-      geiger.position.set(2.45, 0, 0);
-      const lblGeiger = this.createLabelSprite('Đầu dò Geiger', '#a7f3d0', 'rgba(6,78,59,0.9)');
-      lblGeiger.position.set(2.35, 1.62, 0); lblGeiger.scale.set(1.22, 0.28, 1);
+      geiger.position.set(2.55, 0, 0);
+      const lblGeiger = createRaySprite('Đầu dò Geiger', '#a7f3d0', 'rgba(6,78,59,0.92)', 300);
+      lblGeiger.position.set(2.45, 1.62, 0); lblGeiger.scale.set(1.15, 0.28, 1);
       g2.add(geiger, lblGeiger);
 
       const beamRows = [
-        { key: 'alpha', y: 0.78, color: 0xef4444, label: 'α' },
-        { key: 'beta', y: 0.0, color: 0x38bdf8, label: 'β⁻' },
-        { key: 'gamma', y: -0.78, color: 0xfbbf24, label: 'γ' }
+        { key: 'alpha', y: 0.82, color: 0xef4444, label: 'Tia α (⁴₂He)', tCol: '#fca5a5', bg: 'rgba(127,29,29,0.92)' },
+        { key: 'beta', y: 0.00, color: 0x38bdf8, label: 'Tia β⁻/β⁺ (e⁻/e⁺)', tCol: '#7dd3fc', bg: 'rgba(12,74,110,0.92)' },
+        { key: 'gamma', y: -0.82, color: 0xfbbf24, label: 'Tia γ (Photon)', tCol: '#fde047', bg: 'rgba(113,63,18,0.92)' }
       ];
       beamRows.forEach((br) => {
         const line = new THREE.Line(
           new THREE.BufferGeometry(),
           new THREE.LineBasicMaterial({ color: br.color })
         );
-        const lbl = this.createLabelSprite(br.label, '#f8fafc', 'rgba(15,23,42,0.88)');
-        lbl.position.set(-2.35, br.y + 0.24, 0.2); lbl.scale.set(0.45, 0.24, 1);
+        const lbl = createRaySprite(br.label, br.tCol, br.bg, 360);
+        lbl.position.set(-1.92, br.y + 0.30, 0.2); lbl.scale.set(1.22, 0.27, 1);
         g2.add(line, lbl);
         this.s2Beams.push({ key: br.key, y: br.y, line });
 
@@ -218,45 +397,93 @@
       });
       this.syncBarrierVisibility();
 
-      // ── CẢNH 3: CƠ CHẾ PHÓNG XẠ α, β⁻, β⁺, γ ──
+      // ── CẢNH 3: CƠ CHẾ PHÓNG XẠ α, β⁻, β⁺, γ (GẮN NHÃN NGUYÊN TỐ TRÊN TỪNG HẠT) ──
       const g3 = this.sceneGroups[2];
       g3.add(this.createLabBenchGrid3D({ y: -2.15 }));
 
-      this.s3Daughter = new THREE.Mesh(
-        new THREE.SphereGeometry(0.68, 26, 26),
-        new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.35 })
-      );
-      this.s3Emit = new THREE.Mesh(
-        new THREE.SphereGeometry(0.24, 18, 18),
-        new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.3 })
-      );
+      this.s3LabelsGrp = new THREE.Group();
       this.s3Wave = new THREE.Mesh(
-        new THREE.TorusGeometry(0.5, 0.035, 8, 28),
+        new THREE.TorusGeometry(0.6, 0.04, 8, 32),
         new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0 })
       );
-      g3.add(this.s3Daughter, this.s3Emit, this.s3Wave);
+      g3.add(this.s3LabelsGrp, this.s3Wave);
+      this.rebuildDecayActors();
+    }
+
+    rebuildDecayActors() {
+      if (!this.s3LabelsGrp) return;
+      while (this.s3LabelsGrp.children.length > 0) {
+        this.s3LabelsGrp.remove(this.s3LabelsGrp.children[0]);
+      }
+      const m = DECAY_MODES[this.decayIdx] || DECAY_MODES[0];
+
+      // Hạt nhân mẹ (trước khi phân rã)
+      this.s3Parent = new THREE.Group();
+      this.s3Parent.add(createNucleusShell(m.parent.p, m.parent.n, 0.62));
+      const pLbl = createNuclideSprite(m.parent.A, m.parent.Z, m.parent.sym, m.parent.tag, '#fde68a', 'rgba(120,53,15,0.92)');
+      pLbl.position.set(0, 0.98, 0);
+      this.s3Parent.add(pLbl);
+
+      // Hạt nhân con (sau khi phân rã)
+      this.s3Daughter = new THREE.Group();
+      this.s3Daughter.add(createNucleusShell(m.daughter.p, m.daughter.n, 0.58));
+      const dLbl = createNuclideSprite(m.daughter.A, m.daughter.Z, m.daughter.sym, m.daughter.tag, '#6ee7b7', 'rgba(6,78,59,0.92)');
+      dLbl.position.set(0, 0.94, 0);
+      this.s3Daughter.add(dLbl);
+
+      // Hạt phát ra (α / β⁻ / β⁺ / γ)
+      this.s3Emit = new THREE.Group();
+      if (m.id === 'alpha') {
+        this.s3Emit.add(createNucleusShell(2, 2, 0.30));
+      } else {
+        const dot = new THREE.Mesh(
+          new THREE.SphereGeometry(m.id === 'gamma' ? 0.16 : 0.20, 18, 18),
+          new THREE.MeshStandardMaterial({ color: m.pColor, roughness: 0.25 })
+        );
+        this.s3Emit.add(dot);
+      }
+      const eLbl = createNuclideSprite(m.emit.A, m.emit.Z, m.emit.sym, m.emit.tag, m.emit.col, m.emit.bg);
+      eLbl.position.set(0, 0.62, 0);
+      this.s3Emit.add(eLbl);
+
+      this.s3LabelsGrp.add(this.s3Parent, this.s3Daughter, this.s3Emit);
     }
 
     _evalRayPoint(spec, u) {
       const sign = this.polarityFlipped ? -1 : 1;
       const scale = this.fieldPct / 100;
-      const y = -1.45 + u * 3.15;
+      const x = -2.35 + u * 4.25; // nằm ngang từ Nguồn (-2.35) -> Màn (+1.90)
+      const inField = Math.max(0, (u - 0.14) / 0.86);
       if (this.fieldMode === 'electric') {
-        return new THREE.Vector3((u * u) * spec.eBend * scale * sign, y, 0);
+        return new THREE.Vector3(x, (inField * inField) * spec.eBend * scale * sign, 0);
       }
-      // Trong từ trường đều B, quỹ đạo tròn hơn (nếu u > 0.12 khi vào vùng B)
-      const uu = Math.max(0, (u - 0.12) / 0.88);
-      return new THREE.Vector3(Math.pow(uu, 1.85) * spec.bBend * scale * sign, y, 0);
+      return new THREE.Vector3(x, Math.pow(inField, 1.8) * spec.bBend * scale * sign, 0);
     }
 
     syncFieldVisual() {
       const isE = this.fieldMode === 'electric';
       if (this.s1EGroup) this.s1EGroup.visible = isE;
       if (this.s1BGroup) this.s1BGroup.visible = !isE;
+
+      if (this.s1PlateTop && this.s1PlateBot) {
+        this.s1PlateTop.material.color.setHex(this.polarityFlipped ? 0xef4444 : 0x2563eb);
+        this.s1PlateBot.material.color.setHex(this.polarityFlipped ? 0x2563eb : 0xef4444);
+        this.s1LblTopNeg.visible = !this.polarityFlipped;
+        this.s1LblTopPos.visible = this.polarityFlipped;
+        this.s1LblBotPos.visible = !this.polarityFlipped;
+        this.s1LblBotNeg.visible = this.polarityFlipped;
+      }
+      this.s1BInSprites.forEach((sp) => { sp.visible = !this.polarityFlipped; });
+      this.s1BOutSprites.forEach((sp) => { sp.visible = this.polarityFlipped; });
+
       for (const r of this.s1RayLines) {
         const pts = [];
-        for (let i = 0; i <= 30; i++) pts.push(this._evalRayPoint(r.spec, i / 30));
+        for (let i = 0; i <= 32; i++) pts.push(this._evalRayPoint(r.spec, i / 32));
         r.line.geometry.setFromPoints(pts);
+        const endPt = pts[pts.length - 1];
+        if (r.rayLbl) {
+          r.rayLbl.position.set(endPt.x - 0.52, endPt.y + (endPt.y >= 0 ? 0.16 : -0.16), 0.25);
+        }
       }
     }
 
@@ -269,15 +496,15 @@
       this.s2Barriers.lead.mesh.visible = this.useLead;
       this.s2Barriers.lead.lbl.visible = this.useLead;
 
-      const xStopAlpha = this.usePaper ? -1.17 : (this.useAl ? -0.02 : (this.useLead ? 1.07 : 2.35));
-      const xStopBeta = this.useAl ? -0.02 : (this.useLead ? 1.07 : 2.35);
-      const xStopGamma = 2.35;
+      const xStopAlpha = this.usePaper ? -0.92 : (this.useAl ? 0.18 : (this.useLead ? 1.22 : 2.45));
+      const xStopBeta = this.useAl ? 0.18 : (this.useLead ? 1.22 : 2.45);
+      const xStopGamma = 2.45;
 
       this.s2Beams.forEach((b) => {
         const xEnd = b.key === 'alpha' ? xStopAlpha : (b.key === 'beta' ? xStopBeta : xStopGamma);
         b.xEnd = xEnd;
         b.line.geometry.setFromPoints([
-          new THREE.Vector3(-2.52, b.y, 0),
+          new THREE.Vector3(-2.75, b.y, 0),
           new THREE.Vector3(xEnd, b.y, 0)
         ]);
         b.line.material.opacity = (b.key === 'gamma' && this.useLead) ? 0.35 : 0.95;
@@ -294,7 +521,7 @@
         const { padL, padT, plotW, plotH } = this.drawAxes2D(ctx, w, h, 'Tia', 'I(%)', 'Tới Geiger');
         const vals = [
           { lbl: 'α', pct: iAlpha, col: '#ef4444' },
-          { lbl: 'β⁻', pct: iBeta, col: '#38bdf8' },
+          { lbl: 'β', pct: iBeta, col: '#38bdf8' },
           { lbl: 'γ', pct: iGamma, col: '#fbbf24' }
         ];
         const barW = plotW / 5;
@@ -332,10 +559,6 @@
           this.fieldMode === 'electric' ? '🔁 Đảo cực bản tụ (+ ↔ −)' : '🔁 Đảo chiều vectơ B (⊗ ↔ ⊙)',
           () => {
             this.polarityFlipped = !this.polarityFlipped;
-            this.s1PlateL.material.color.setHex(this.polarityFlipped ? 0xef4444 : 0x2563eb);
-            this.s1PlateR.material.color.setHex(this.polarityFlipped ? 0x2563eb : 0xef4444);
-            this.s1LblL.visible = !this.polarityFlipped;
-            this.s1LblR.visible = !this.polarityFlipped;
             this.syncFieldVisual();
             this.updateLegend();
           },
@@ -368,10 +591,12 @@
         DECAY_MODES.forEach((m, i) => {
           c1.appendChild(this.makeVLXTActionBtn(m.label, () => {
             this.decayIdx = i;
+            this.rebuildDecayActors();
             this.refreshControls();
             this.updateLegend();
           }, this.decayIdx === i));
         });
+        c1.appendChild(this.makeVLXTActionBtn(this.isPaused ? '▶ Tiếp tục' : '⏸ Tạm dừng', () => this.togglePause(), this.isPaused));
         dock.appendChild(c1);
         this.hidePlot();
       }
@@ -381,14 +606,11 @@
       this.fieldMode = 'electric';
       this.fieldPct = 80;
       this.polarityFlipped = false;
-      this.s1PlateL.material.color.setHex(0x2563eb);
-      this.s1PlateR.material.color.setHex(0xef4444);
-      this.s1LblL.visible = true;
-      this.s1LblR.visible = true;
       this.usePaper = true; this.useAl = true; this.useLead = true;
       this.decayIdx = 0; this.isPaused = false;
       this.syncFieldVisual();
       this.syncBarrierVisibility();
+      this.rebuildDecayActors();
       this.resetCamera();
       this.refreshControls();
       this.updateLegend();
@@ -396,16 +618,22 @@
 
     getLegendHtml() {
       if (this.currentSceneIdx === 0) {
-        if (this.fieldMode === 'magnetic') {
-          return `<strong style="color:#38bdf8">LỆCH TIA PHÓNG XẠ TRONG TỪ TRƯỜNG B (${this.fieldPct}%)</strong>
-            <div>• Lực Lorenxơ f = |q|vB uốn cong <b style="color:#ef4444">α (+2e)</b> và <b style="color:#38bdf8">β⁻ (−1e)</b> ngược chiều nhau; <b style="color:#fbbf24">γ (0)</b> đi thẳng</div>`;
-        }
-        return `<strong style="color:#38bdf8">LỆCH TIA PHÓNG XẠ TRONG ĐIỆN TRƯỜNG E (${this.fieldPct}%)</strong>
-          <div>• <b style="color:#ef4444">α (+2e)</b>: lệch về bản âm | <b style="color:#fbbf24">γ (0)</b>: truyền thẳng | <b style="color:#38bdf8">β⁻ (−1e)</b>: lệch mạnh về bản dương</div>`;
+        const dirWord = this.polarityFlipped ? 'bản dưới (−)' : 'bản trên (−)';
+        const oppWord = this.polarityFlipped ? 'bản trên (+)' : 'bản dưới (+)';
+        const title = this.fieldMode === 'magnetic'
+          ? `LỆCH TIA TRONG TỪ TRƯỜNG B (${this.fieldPct}%) — BỐ TRÍ NẰM NGANG`
+          : `LỆCH TIA TRONG ĐIỆN TRƯỜNG E (${this.fieldPct}%) — BỐ TRÍ NẰM NGANG`;
+        return `<strong style="color:#38bdf8">${title}</strong>
+          <div><span style="color:#f472b6">● <b>Tia β⁺ (${nucHtml(0, '+1', 'e')} — Electron dương)</b></span>: lệch mạnh về ${this.fieldMode === 'electric' ? dirWord : 'trên/dưới theo lực Lorenxơ'}</div>
+          <div><span style="color:#ef4444">● <b>Tia α (${nucHtml(4, 2, 'He')}, +2e)</b></span>: lệch nhẹ về ${this.fieldMode === 'electric' ? dirWord : 'cùng chiều β⁺ nhưng bán kính lớn hơn'}</div>
+          <div><span style="color:#fbbf24">● <b>Tia γ (Photon, q = 0)</b></span>: không mang điện → truyền thẳng</div>
+          <div><span style="color:#38bdf8">● <b>Tia β⁻ (${nucHtml(0, -1, 'e')} — Electron âm)</b></span>: lệch mạnh về ${this.fieldMode === 'electric' ? oppWord : 'ngược chiều hạt mang điện dương'}</div>`;
       }
       if (this.currentSceneIdx === 1) {
         return `<strong style="color:#fbbf24">KHẢ NĂNG ĐÂM XUYÊN &amp; CHE CHẮN</strong>
-          <div>• <b>Giấy</b> chặn hoàn toàn α | <b>Nhôm</b> chặn β | <b>Chì dày</b> suy giảm cường độ tia γ</div>`;
+          <div><span style="color:#ef4444">● <b>Tia α (${nucHtml(4, 2, 'He')})</b></span>: Tờ giấy chặn hoàn toàn (đâm xuyên yếu nhất)</div>
+          <div><span style="color:#38bdf8">● <b>Tia β⁻ / β⁺ (e⁻, e⁺)</b></span>: Xuyên qua giấy, bị tấm nhôm (Al) chặn lại</div>
+          <div><span style="color:#fbbf24">● <b>Tia γ (Photon)</b></span>: Đâm xuyên mạnh nhất, cần tấm chì (Pb) dày để suy giảm cường độ</div>`;
       }
       const m = DECAY_MODES[this.decayIdx];
       return `<strong style="color:#10b981">${m.label.toUpperCase()}: ${m.eqHtml()}</strong>
@@ -415,35 +643,43 @@
     update(dt) {
       if (this.currentSceneIdx === 0) {
         this.s1Dots.forEach((d) => {
-          d.userData.phase = (d.userData.phase + dt * 0.65) % 1;
+          d.userData.phase = (d.userData.phase + dt * 0.58) % 1;
           d.position.copy(this._evalRayPoint(d.userData.spec, d.userData.phase));
         });
       } else if (this.currentSceneIdx === 1) {
         const mapEnd = {};
-        this.s2Beams.forEach((b) => { mapEnd[b.key] = b.xEnd || 2.35; });
+        this.s2Beams.forEach((b) => { mapEnd[b.key] = b.xEnd || 2.45; });
         this.s2Dots.forEach((d) => {
-          d.userData.phase = (d.userData.phase + dt * 0.72) % 1;
+          d.userData.phase = (d.userData.phase + dt * 0.68) % 1;
           const xEnd = mapEnd[d.userData.key];
-          const x = -2.52 + d.userData.phase * (xEnd + 2.52);
+          const x = -2.75 + d.userData.phase * (xEnd + 2.75);
           d.position.set(x, d.userData.y, 0);
-          d.visible = !(d.userData.key === 'gamma' && this.useLead && x > 1.25 && (Math.round(d.userData.phase * 10) % 2 === 0));
+          d.visible = !(d.userData.key === 'gamma' && this.useLead && x > 1.40 && (Math.round(d.userData.phase * 10) % 2 === 0));
         });
-      } else {
-        const p = (this.time * 0.48) % 1;
-        const m = DECAY_MODES[this.decayIdx];
-        this.s3Emit.material.color.setHex(m.pColor);
-        const isGamma = m.id === 'gamma';
-        this.s3Emit.visible = !isGamma;
-        this.s3Wave.visible = isGamma;
-        if (isGamma) {
-          this.s3Daughter.position.set(0, 0, 0);
-          this.s3Wave.scale.setScalar(1 + p * 3.5);
-          this.s3Wave.material.opacity = (1 - p) * 0.9;
+      } else if (this.s3Parent && this.s3Daughter && this.s3Emit) {
+        const p = (this.time * 0.36) % 1;
+        const m = DECAY_MODES[this.decayIdx] || DECAY_MODES[0];
+        if (p < 0.28) {
+          this.s3Parent.visible = true;
+          this.s3Daughter.visible = false;
+          this.s3Emit.visible = false;
+          this.s3Wave.visible = false;
+          const vib = Math.sin(this.time * 28) * 0.03;
+          this.s3Parent.position.set(vib, 0, 0);
         } else {
-          const emitScale = m.id === 'alpha' ? 1.15 : 0.62;
-          this.s3Emit.scale.setScalar(emitScale);
-          this.s3Daughter.position.set(-p * 0.45, 0, 0);
-          this.s3Emit.position.set(p * 2.55, p * 0.35, 0);
+          const u = (p - 0.28) / 0.72;
+          this.s3Parent.visible = false;
+          this.s3Daughter.visible = true;
+          this.s3Emit.visible = true;
+          this.s3Daughter.position.set(-0.2 - u * 0.85, 0, 0);
+          this.s3Emit.position.set(0.2 + u * 2.15, u * 0.22, 0);
+          if (m.id === 'gamma') {
+            this.s3Wave.visible = true;
+            this.s3Wave.scale.setScalar(1 + u * 3.0);
+            this.s3Wave.material.opacity = (1 - u) * 0.85;
+          } else {
+            this.s3Wave.visible = false;
+          }
         }
       }
     }

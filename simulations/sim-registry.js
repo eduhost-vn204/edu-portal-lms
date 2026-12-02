@@ -577,19 +577,19 @@
       chapterName: "Chương 4 – Vật lí hạt nhân",
       lessonKey: "Bf0c2006a6c22",
       lessonNum: 35,
-      shortTitle: "Đồ thị phóng xạ & Ứng dụng định tuổi ¹⁴C",
+      shortTitle: "Đồ thị phóng xạ & Y học hạt nhân",
       category: "Định luật",
-      tags: ["đồ thị phóng xạ", "chu kì bán rã", "bán rã", "C14", "định tuổi", "y học hạt nhân"],
-      title: "MÔ HÌNH 3D: ĐỊNH LUẬT & ĐỒ THỊ BÁN RÃ PHÓNG XẠ",
+      tags: ["đồ thị phóng xạ", "chu kì bán rã", "bán rã", "y học hạt nhân", "xạ trị", "PET"],
+      title: "MÔ HÌNH 3D: ĐỊNH LUẬT BÁN RÃ & Y HỌC HẠT NHÂN",
       scriptUrl: "simulations/sim-b35-do-thi-px.js",
       className: "SimB35DoThiPX",
       formulaTag: "Định luật phân rã phóng xạ:",
       formulaCore: "N(t) = N_0 \\cdot 2^{-t/T} \\quad ; \\quad H(t) = \\lambda N(t) = H_0 \\cdot 2^{-t/T}",
-      deltaPText: "64 Hạt nhân phân rã · Đồ thị 2^(-t/T) · Định tuổi ¹⁴C",
+      deltaPText: "64 Hạt nhân phân rã ¹⁴C → ¹⁴N · Xạ trị LINAC/Gamma Knife · Chụp PET",
       initialForce: "N = N₀·2^(-t/T)",
       hudStat1: "Chu kì bán rã T",
-      hudStat2: "Định tuổi ¹⁴C & Y học",
-      description: "Theo dõi khối 64 hạt nhân phân rã theo thời gian đồng bộ với đồ thị hàm mũ 2^(-t/T), định tuổi cổ vật bằng ¹⁴C và xạ trị y học hạt nhân."
+      hudStat2: "Xạ trị & Chụp PET",
+      description: "Theo dõi khối 64 hạt nhân ¹⁴C (xanh) phân rã thành ¹⁴N (vàng) đồng bộ với đồ thị hàm mũ 2^(-t/T) và mô phỏng xạ trị LINAC, Dao Gamma Knife, chụp PET trong y học hạt nhân."
     },
     "B7edbba769501": { id: "b36_tongon_hn1", enabled: false, lessonNum: 36, title: "B36. Tổng ôn Chương 4 (P1)" },
     "B736a9a9f39b2": { id: "b37_tongon_hn2", enabled: false, lessonNum: 37, title: "B37. Tổng ôn Chương 4 (P2)" }
@@ -684,7 +684,7 @@
         subTasks.push(loadScript("https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"));
       }
       if (typeof window.VLXTSimBase3D === 'undefined') {
-        subTasks.push(loadScript("simulations/sim-core-3d.js?v=20261201i"));
+        subTasks.push(loadScript("simulations/sim-core-3d.js?v=20261202a"));
       }
       return Promise.all(subTasks);
     }).then(() => {
@@ -694,8 +694,8 @@
           loader.load(url, (gltf) => resolve(gltf.scene), undefined, () => resolve(null));
         });
         return Promise.all([
-          loadGlb("simulations/models/hand-left.glb?v=20261201i"),
-          loadGlb("simulations/models/hand-right.glb?v=20261201i")
+          loadGlb("simulations/models/hand-left.glb?v=20261202a"),
+          loadGlb("simulations/models/hand-right.glb?v=20261202a")
         ]).then(([leftScene, rightScene]) => {
           if (leftScene || rightScene) {
             window.__VLXT_HAND_GLTF = { left: leftScene, right: rightScene };
@@ -734,7 +734,7 @@
       await ensureLibraries();
 
       if (config.scriptUrl) {
-        const verUrl = config.scriptUrl.includes('?') ? config.scriptUrl : `${config.scriptUrl}?v=20261201i`;
+        const verUrl = config.scriptUrl.includes('?') ? config.scriptUrl : `${config.scriptUrl}?v=20261202a`;
         await loadScript(verUrl);
       }
 
@@ -782,7 +782,7 @@
 
       await ensureLibraries();
       if (config.scriptUrl) {
-        const verUrl = config.scriptUrl.includes('?') ? config.scriptUrl : `${config.scriptUrl}?v=20261201i`;
+        const verUrl = config.scriptUrl.includes('?') ? config.scriptUrl : `${config.scriptUrl}?v=20261202a`;
         await loadScript(verUrl);
       }
 
