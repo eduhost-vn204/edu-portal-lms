@@ -21,7 +21,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script src="device-id.js?v=1"></script>
   <script src="ho-tro-chat.js?v=1"></script>
-  <script src="ban-be.js?v=4"></script>
+  <script src="ban-be.js?v=20261202"></script>
   <script src="wrong-bank.js?v=20261118a"></script>
   <script src="dgnl-progress-store.js?v=20261125a"></script>
   <script src="wrong-bank-ui.js?v=20261118a"></script>
@@ -2004,6 +2004,26 @@ function renderPage(profile, lb, nvRes, baihocRows) {
   if (typeof vlxtRenderWidget === 'function') vlxtRenderWidget(u);
   // Cập nhật lại ảnh đại diện/bio/tab Bạn bè (ban-be.js) sau khi DOM vừa được dựng lại
   if (typeof vlxtBanBeRefreshProfileUI === 'function') vlxtBanBeRefreshProfileUI();
+  if (typeof window.vlxtBanBeSyncPublicSummary === 'function') {
+    var _bbTier = (vip && vip.sub && vip.sub.loaiTK === 'premium') ? 'premium'
+      : (vip && vip.sub && (vip.sub.isPaid || vip.sub.loaiTK === 'pro')) ? 'pro'
+      : (vip && vip.sub && vip.sub.loaiTK === 'vip' && vip.sub.msLeft > 0) ? 'vip'
+      : 'free';
+    window.vlxtBanBeSyncPublicSummary({
+      hoten: u.hoten || '',
+      lop: u.lop || '',
+      loaiTK: (vip && vip.sub && vip.sub.loaiTK) || u.loaiTK || 'free',
+      tier: _bbTier,
+      trialExpiry: Number(u.trialExpiry) || 0,
+      lpTotal: lp,
+      bestScore: bestScore,
+      examCount: allScores.length,
+      lessonCount: displayTiendo.length,
+      rankPos: myRankPos > 0 ? myRankPos : null,
+      streak: (nv && nv.streak) ? Number(nv.streak) : 0,
+      masteredWrong: wbStats ? (Number(wbStats.mastered) || 0) : 0
+    });
+  }
   if (typeof vlxtRenderBanBeTab === 'function') vlxtRenderBanBeTab(); // an toàn gọi nhiều lần — tự bỏ qua nếu chưa init xong hoặc đã mount rồi
   if (typeof vlxtRenderWrongBankTab === 'function') vlxtRenderWrongBankTab();
   renderRadarChart();
