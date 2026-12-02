@@ -752,6 +752,18 @@
     return { bestScore: best, examCount: count, topExams: items.slice(0, 3) };
   }
 
+  function fetchPublicProfileGAS(targetKey) {
+    if (typeof VLXT_GAS === 'undefined' || !me || !me.sdt || !targetKey) return Promise.resolve(null);
+    var url = VLXT_GAS + '?type=publicprofile&hs=' + encodeURIComponent(me.sdt) +
+      '&target=' + encodeURIComponent(targetKey) + '&t=' + Date.now();
+    return fetch(url, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) return null;
+      return r.json();
+    }).then(function (d) {
+      return (d && d.ok === true && d.data) ? d.data : null;
+    }).catch(function () { return null; });
+  }
+
   function openPublicProfile(seed) {
     seed = seed || {};
     var lbHit = findLeaderboardEntry(seed.hoten, seed.lop, seed.key);
@@ -913,10 +925,12 @@
         db.ref('friend_requests/' + mySdt + '/' + key).once('value').catch(function () { return { exists: function () { return false; } }; }),
         db.ref('friend_outgoing/' + mySdt + '/' + key).once('value').catch(function () { return { exists: function () { return false; } }; }),
         db.ref('friends/' + key).once('value').then(function (s) { return s.val() || {}; }).catch(function () { return {}; }),
-        tid ? db.ref('dm_threads/' + tid + '/meta').once('value').then(function (s) { return s.val() || {}; }).catch(function () { return {}; }) : Promise.resolve({})
+        tid ? db.ref('dm_threads/' + tid + '/meta').once('value').then(function (s) { return s.val() || {}; }).catch(function () { return {}; }) : Promise.resolve({}),
+        fetchPublicProfileGAS(key)
       ]).then(function (r) {
         if (!document.body.contains(overlay)) return;
-        var pub = r[0] || {};
+        var gasPub = r[7] || {};
+        var pub = Object.assign({}, r[0] || {}, gasPub);
         var detail = r[1] || {};
         var gp = r[2] || {};
         var friendMap = r[5] || {};
