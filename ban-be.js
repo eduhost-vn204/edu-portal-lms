@@ -39,6 +39,11 @@
     if (s.indexOf('@') > -1) return s.toLowerCase().replace(/[.#$\[\]\/]/g, '_'); // key Firebase hợp lệ
     return s.replace(/\D/g, '');
   }
+  function canonPhoneKey(s) {
+    var k = normKey(s);
+    if (/^\d{9}$/.test(k)) return '0' + k;
+    return k;
+  }
   function altPhoneKeys(key) {
     var k = String(key || '').trim();
     var out = [];
@@ -303,12 +308,27 @@
     lb.innerHTML =
       '<div class="vlxt-avatar-lb-box">' +
         '<img class="vlxt-avatar-lb-img" alt="Ảnh đại diện phóng to">' +
+        '<div class="vlxt-avatar-lb-note" style="display:none;margin-top:8px;font-size:11.5px;color:var(--gray2,#94a3b8);"></div>' +
         '<div class="vlxt-avatar-lb-meta">' +
-          '<div class="vlxt-avatar-lb-name">' + escHtml(name || 'Học sinh') + ' ' + tierBadgeHtml(tierInfo) + '</div>' +
+          '<div class="vlxt-avatar-lb-name">' + escHtml(name || 'Học sinh') + ' ' + (tierInfo ? tierBadgeHtml(tierInfo) : '') + '</div>' +
           '<button type="button" class="vlxt-avatar-lb-close">Đóng ✕</button>' +
         '</div>' +
       '</div>';
-    lb.querySelector('img').src = src;
+    var imgEl = lb.querySelector('img');
+    var boxEl = lb.querySelector('.vlxt-avatar-lb-box');
+    var noteEl = lb.querySelector('.vlxt-avatar-lb-note');
+    imgEl.onload = function () {
+      var nw = imgEl.naturalWidth || 0;
+      if (nw > 0 && nw <= 220) {
+        var cap = Math.min(260, Math.max(180, Math.round(nw * 1.5)));
+        boxEl.style.width = 'min(' + (cap + 32) + 'px, 92vw)';
+        imgEl.style.maxWidth = cap + 'px';
+        imgEl.style.margin = '0 auto';
+        noteEl.textContent = 'Ảnh cũ (' + nw + '×' + (imgEl.naturalHeight || nw) + 'px) — đổi ảnh mới để xem phóng to sắc nét hơn.';
+        noteEl.style.display = 'block';
+      }
+    };
+    imgEl.src = src;
     var closeFn = function () {
       if (lb.parentNode) lb.remove();
       document.removeEventListener('keydown', onEsc);
@@ -420,8 +440,6 @@
         applyTier(res[0], null);
       } else if (res[1] && res[1].tier) {
         applyTier(null, res[1]);
-      } else {
-        tierSlotEl.innerHTML = tierBadgeHtml(resolveTierInfo('free'));
       }
     });
   }
@@ -482,15 +500,15 @@
     reader.onload = function (e) {
       var img = new Image();
       img.onload = function () {
-        var size = 420;
+        var size = 600;
         var canvas = document.createElement('canvas');
         canvas.width = size; canvas.height = size;
         var ctx = canvas.getContext('2d');
         var scale = Math.max(size / img.width, size / img.height);
         var w = img.width * scale, h = img.height * scale;
         ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
-        var q = 0.82, out = canvas.toDataURL('image/jpeg', q);
-        while (out.length > 95000 && q > 0.4) { q -= 0.1; out = canvas.toDataURL('image/jpeg', q); }
+        var q = 0.86, out = canvas.toDataURL('image/jpeg', q);
+        while (out.length > 150000 && q > 0.45) { q -= 0.08; out = canvas.toDataURL('image/jpeg', q); }
         cb(out);
       };
       img.onerror = function () { cb(null); };
@@ -603,20 +621,46 @@
     ]).then(function (r) {
       var all = r[0], reqIn = r[1], reqOut = r[2];
       var termDigits = term.replace(/\D/g, '');
+      var myCanon = canonPhoneKey(mySdt);
+      var byCanon = {};
       var matches = [];
+      function upsertMatch(rawKey, hoten, lop, pubObj) {
+        var k = normKey(rawKey);
+        var ck = canonPhoneKey(k);
+        if (!ck || ck === myCanon) return;
+        if (byCanon[ck]) {
+          var ex = byCanon[ck];
+          if (!ex.hoten && hoten) ex.hoten = hoten;
+          if (!ex.lop && lop) ex.lop = lop;
+          if (pubObj) ex.pub = Object.assign({}, ex.pub || {}, pubObj);
+          // Ưu tiên key chuẩn 10 số có số 0 đầu nếu có
+          if (/^0\d{9}$/.test(k)) ex.key = k;
+          return;
+        }
+        var item = { key: k, canonKey: ck, hoten: hoten || '', lop: lop || '', pub: pubObj || null };
+        byCanon[ck] = item;
+        matches.push(item);
+      }
       Object.keys(all).forEach(function (k) {
-        if (k === mySdt) return;
+        if (canonPhoneKey(k) === myCanon) return;
         var p = all[k];
         var nameMatch = (p.hoten || '').toLowerCase().indexOf(term) > -1;
         var sdtMatch = termDigits.length >= 4 && k.indexOf(termDigits) > -1;
-        if (nameMatch || sdtMatch) matches.push({ key: k, hoten: p.hoten, lop: p.lop, pub: p });
+        if (nameMatch || sdtMatch) upsertMatch(k, p.hoten, p.lop, p);
       });
-      // API GAS bổ sung các học sinh chưa từng mở tab Bạn bè/Firebase.
+      // API GAS bổ sung các học sinh chưa từng mở tab Bạn bè/Firebase + cập nhật loaiTK/lpTotal chuẩn từ Google Sheets.
       (r[3] || []).forEach(function (p) {
         var key = normKey(p.key);
-        if (!key || key === mySdt || matches.some(function (m) { return m.key === key; })) return;
-        var pubMatch = all[key] || all['0' + key] || null;
-        matches.push({ key: key, hoten: p.hoten || '', lop: p.lop || '', pub: pubMatch });
+        if (!key || canonPhoneKey(key) === myCanon) return;
+        var gasPub = (p.loaiTK || p.tier || p.lpTotal != null) ? {
+          loaiTK: p.loaiTK || p.tier || '',
+          tier: p.tier || p.loaiTK || '',
+          trialExpiry: Number(p.trialExpiry) || 0,
+          lpTotal: p.lpTotal != null ? Number(p.lpTotal) : undefined
+        } : null;
+        var fbPub = all[key] || all[canonPhoneKey(key)] || null;
+        var mergedPub = (fbPub || gasPub) ? Object.assign({}, fbPub || {}, gasPub || {}) : null;
+        upsertMatch(key, p.hoten || '', p.lop || '', mergedPub);
       });
       matches = matches.slice(0, 20);
       if (!matches.length) { resultsEl.innerHTML = '<div class="vlxt-bb-empty">Không tìm thấy học sinh nào.</div>'; return; }
@@ -625,7 +669,16 @@
         var st = friendState(m.key, reqIn, reqOut);
         var row = document.createElement('div');
         row.className = 'vlxt-bb-row profile-link';
-        row.onclick = function () { openPublicProfile({ key: m.key, hoten: m.hoten, lop: m.lop }); };
+        row.onclick = function () {
+          openPublicProfile({
+            key: m.key,
+            hoten: m.hoten,
+            lop: m.lop,
+            loaiTK: m.pub && (m.pub.tier || m.pub.loaiTK),
+            trialExpiry: m.pub && m.pub.trialExpiry,
+            lpTotal: m.pub && m.pub.lpTotal
+          });
+        };
         row.innerHTML = '<div class="vlxt-bb-av">' + escHtml((m.hoten || 'HS').charAt(0).toUpperCase()) + '</div>' +
           '<div class="vlxt-bb-info"><div class="vlxt-bb-name"><span>' + escHtml(m.hoten) + '</span><span class="vlxt-bb-tier-slot"></span></div>' +
           '<div class="vlxt-bb-sub">Lớp ' + escHtml(m.lop || '') + '</div></div>';
@@ -760,7 +813,7 @@
       if (currentTab === 'info') {
         tabBodyEl.innerHTML =
           '<div class="vlxt-profile-info-grid">' +
-            '<div class="vlxt-profile-kv"><div class="vlxt-profile-kv-lbl">Cấp bậc tài khoản</div><div class="vlxt-profile-kv-val">' + tierBadgeHtml(m.tierInfo) + '</div></div>' +
+            '<div class="vlxt-profile-kv"><div class="vlxt-profile-kv-lbl">Cấp bậc tài khoản</div><div class="vlxt-profile-kv-val">' + (m.tierInfo ? tierBadgeHtml(m.tierInfo) : 'Chưa đồng bộ') + '</div></div>' +
             '<div class="vlxt-profile-kv"><div class="vlxt-profile-kv-lbl">Hạng LP hiện tại</div><div class="vlxt-profile-kv-val">' + escHtml(m.lpRank.name) + ' (' + escHtml(m.lpTotal) + ' LP)</div></div>' +
             '<div class="vlxt-profile-kv"><div class="vlxt-profile-kv-lbl">Lớp học</div><div class="vlxt-profile-kv-val">' + (m.lop ? 'Lớp ' + escHtml(m.lop) : 'Chưa cập nhật') + '</div></div>' +
             '<div class="vlxt-profile-kv"><div class="vlxt-profile-kv-lbl">Điểm thi thử cao nhất</div><div class="vlxt-profile-kv-val">' + (m.bestScore > 0 ? escHtml(fmtScore(m.bestScore)) + ' / 10 điểm' : 'Chưa có bài thi') + '</div></div>' +
@@ -872,11 +925,12 @@
         var name = pub.hoten || seed.hoten || 'Học sinh';
         var lop = pub.lop || seed.lop || '';
         var bio = detail.bio || 'Học sinh chưa cập nhật phần giới thiệu.';
-        var rawTier = pub.tier || pub.loaiTK || gp.tier || 'free';
-        var tierInfo = resolveTierInfo(rawTier, pub.trialExpiry, rawTier === 'pro' || rawTier === 'premium');
+        var rawTier = pub.tier || pub.loaiTK || gp.tier || seed.loaiTK || '';
+        var expVal = pub.trialExpiry || seed.trialExpiry || 0;
+        var tierInfo = rawTier ? resolveTierInfo(rawTier, expVal, rawTier === 'pro' || rawTier === 'premium') : null;
 
         overlay.querySelector('.vlxt-profile-name-text').textContent = name;
-        overlay.querySelector('.vlxt-profile-tier-slot').innerHTML = tierBadgeHtml(tierInfo);
+        overlay.querySelector('.vlxt-profile-tier-slot').innerHTML = tierInfo ? tierBadgeHtml(tierInfo) : '';
         overlay.querySelector('.vlxt-profile-class').textContent = lop ? 'Lớp ' + lop : '';
         overlay.querySelector('.vlxt-profile-bio').textContent = bio;
 
