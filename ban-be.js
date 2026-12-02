@@ -500,7 +500,7 @@
     reader.onload = function (e) {
       var img = new Image();
       img.onload = function () {
-        var size = 600;
+        var size = 800;
         var canvas = document.createElement('canvas');
         canvas.width = size; canvas.height = size;
         var ctx = canvas.getContext('2d');
@@ -508,7 +508,7 @@
         var w = img.width * scale, h = img.height * scale;
         ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
         var q = 0.86, out = canvas.toDataURL('image/jpeg', q);
-        while (out.length > 150000 && q > 0.45) { q -= 0.08; out = canvas.toDataURL('image/jpeg', q); }
+        while (out.length > 240000 && q > 0.5) { q -= 0.08; out = canvas.toDataURL('image/jpeg', q); }
         cb(out);
       };
       img.onerror = function () { cb(null); };
