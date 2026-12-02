@@ -410,8 +410,8 @@
       if (this.s3Label && this.s3Label.parent) this.s3Label.parent.remove(this.s3Label);
       this.s3Label = this.createLabelSprite(`R = ${radFm.toFixed(2)} fm`, '#bae6fd', 'rgba(12,74,110,0.9)');
       this.s3Label.position.set(0.2, rVis + 0.55, 0);
-      this.s3Label.scale.set(1.22, 0.28, 1);
       this.sceneGroups[2].add(this.s3Label);
+      this.enforceReadableSpriteScales();
     }
 
     renderControls(dock) {

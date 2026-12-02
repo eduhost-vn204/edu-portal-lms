@@ -1,3 +1,14 @@
+## Bàn giao gần nhất (02/12/2026 14:15) — Phát Hành `main`: Nâng Toàn Bộ Cỡ Chữ Chú Thích HUD, Mô Tả & Nhãn 3D Canvas Đọc Rõ Ở Góc Nhìn Mặc Định (Chương 2–3–4)
+
+- **Commit**: `(vừa tạo trong đợt bàn giao này)` (cùng rollback tag `rollback-before-font-readability-20261202`) trên `origin/main` & `upstream/main`.
+- **Files đã sửa**:
+  - `simulations/sim-core-3d.js`: nâng `legendOverlay` từ `11.5px` lên `15.5px` (`max-width: 410px`, tự co responsive `syncResponsiveOverlaySizes()` khi khung `< 760px`), nâng `labDock` (`256px`, chữ `14px–14.5px`), `tabBar` (`46px`, nút `14.5px`), đồ thị 2D `plotCanvas` (`320×200`, font `13.5px`), và nâng `createLabelSprite` lên canvas độ phân giải cao đo tự động `bold 44px` kết hợp `enforceReadableSpriteScales()` tự động phóng to toàn bộ nhãn 3D của Chương 2 (`B09–B15`), Chương 3 (`B21–B28`) và Chương 4 (`B31–B35`).
+  - `simulations/sim-b31-cau-tao-hn.js`, `simulations/sim-b32-nl-lien-ket.js`, `simulations/sim-b33-phan-ung-hn.js`, `simulations/sim-b34-phong-xa.js`, `simulations/sim-b35-do-thi-px.js`: nâng cỡ chữ các sprite tùy biến (`createNuclideSprite`, `createWideBannerSprite`, `createRaySprite`, `createColorNuclideBadge`, `createMedTagSprite`) và chữ đồ thị 2D lên `13px–46px`, căn chỉnh lại tọa độ các nhãn lớn ở `B33` Cảnh 3, `B34` Cảnh 1–2 và `B35` Cảnh 1 để không chồng lấn.
+  - `mo-hinh.html`, `baihoc.html`, `simulations/sim-registry.js`: tăng chiều cao khung 3D Desktop `630px`, nâng cỡ chữ `.mh-extra-desc` (`15.5px`), `.sim-formula-tag` (`14.5px`), `.sim-formula-desc` (`16px`), `.sim-card-title` (`16.5px`), các HUD legacy (`14px–15.5px`) và bump cache-bust `?v=20261202a` -> `?v=20261202b`.
+- **Kiểm tra**: `node --check` sạch 7 file JS; Playwright `verify_fonts_all_chapters.py` xác nhận `HUD: 15.5px, ExtraDesc: 15.5px` (`MULTI_CHAPTER_FONTS_E2E_OK`) và duyệt trực quan 8 ảnh chụp đại diện Chương 2 (`B11`), Chương 3 (`B27`) và Chương 4 (`B33–B35`).
+- **Điều phải giữ nguyên**: Không dùng AI glow, giữ `phong-thi-thu.html` CBT sáng chuẩn Bộ GD&ĐT, giữ menu điện thoại chuyên biệt các trang `index.html`, `hoso.html`, `danhsach-ly12.html`, giữ nguyên cơ chế `syncResponsiveOverlaySizes()` để sidebar hẹp và mobile không bị tràn HUD.
+- **Việc còn lại**: Đã hoàn tất và sẵn sàng sang rà soát Chương 2 theo yêu cầu của Thầy.
+
 ## Bàn giao gần nhất (02/12/2026 10:15) — Phát Hành `main`: Nâng Cấp Bài 33 (Nhãn Hạt Nhân Nhiệt Hạch & 4 Định Luật Bảo Toàn), Bài 34 (Nằm Ngang, Rõ 4 Tia & Nhãn Nguyên Tố) và Bài 35 (Màu Nguyên Tố ¹⁴C→¹⁴N, Bỏ C-14, Làm Lại Y Học Hạt Nhân LINAC/Gamma Knife/PET)
 
 - **Commit**: `(vừa tạo trong đợt bàn giao này)` (cùng rollback tag `rollback-before-b33-b35-polish-20261202`) trên `origin/main` & `upstream/main`.

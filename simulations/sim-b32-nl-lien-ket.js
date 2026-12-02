@@ -125,10 +125,10 @@
         dCtx.lineTo(128 + Math.cos(ang) * 108, 130 + Math.sin(ang) * 108);
         dCtx.stroke();
       }
-      dCtx.fillStyle = '#38bdf8'; dCtx.font = 'bold 16px system-ui, sans-serif'; dCtx.textAlign = 'center';
-      dCtx.fillText('NẶNG', 36, 112);
-      dCtx.fillStyle = '#facc15'; dCtx.fillText('0', 128, 36);
-      dCtx.fillStyle = '#10b981'; dCtx.fillText('NHẸ', 220, 112);
+      dCtx.fillStyle = '#38bdf8'; dCtx.font = 'bold 22px system-ui, sans-serif'; dCtx.textAlign = 'center';
+      dCtx.fillText('NẶNG', 40, 110);
+      dCtx.fillStyle = '#facc15'; dCtx.fillText('0', 128, 40);
+      dCtx.fillStyle = '#10b981'; dCtx.fillText('NHẸ', 216, 110);
       const dialTex = new THREE.CanvasTexture(dialCvs);
       const dialPlate = new THREE.Mesh(
         new THREE.PlaneGeometry(1.42, 0.78),
@@ -297,7 +297,7 @@
       }
 
       const lbl = this.createLabelSprite(`${sp.sym}-${sp.A}: Δm=${sp.dm}u`, '#fde68a', 'rgba(120,53,15,0.9)');
-      lbl.position.set(0, -1.62, 0.2); lbl.scale.set(1.32, 0.30, 1);
+      lbl.position.set(0, -1.62, 0.2);
       this.s2Group.add(lbl);
     }
 

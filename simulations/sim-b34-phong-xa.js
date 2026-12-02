@@ -15,17 +15,31 @@
   const nucHtml = (A, Z, sym) =>
     `<span style="display:inline-flex;align-items:center;vertical-align:middle;line-height:1"><span style="display:inline-flex;flex-direction:column;font-size:0.74em;line-height:0.95;text-align:right;margin-right:2px"><span>${A}</span><span>${Z}</span></span><span>${sym}</span></span>`;
 
-  /** Tạo Sprite nhãn hạt nhân có A trên, Z dưới + mô tả rõ nét */
+  /** Tạo Sprite nhãn hạt nhân có A trên, Z dưới + mô tả cỡ chữ to sắc nét */
   function createNuclideSprite(A, Z, sym, subText = '', color = '#f8fafc', bgColor = 'rgba(15,23,42,0.92)') {
+    const mCvs = document.createElement('canvas');
+    const mCtx = mCvs.getContext('2d');
+    mCtx.font = 'bold 26px system-ui, -apple-system, sans-serif';
+    const wA = A !== '' ? mCtx.measureText(String(A)).width : 0;
+    const wZ = Z !== '' ? mCtx.measureText(String(Z)).width : 0;
+    const stackW = Math.max(wA, wZ);
+    mCtx.font = 'bold 44px system-ui, -apple-system, sans-serif';
+    const wSym = mCtx.measureText(sym).width;
+    mCtx.font = 'bold 28px system-ui, -apple-system, sans-serif';
+    const wSub = subText ? mCtx.measureText(' ' + subText).width : 0;
+
+    const totalW = (stackW > 0 ? stackW + 6 : 0) + wSym + wSub;
+    const widthPx = Math.max(260, Math.ceil(totalW + 58));
+    const heightPx = 112;
     const canvas = document.createElement('canvas');
-    canvas.width = 400;
-    canvas.height = 104;
+    canvas.width = widthPx;
+    canvas.height = heightPx;
     const ctx = canvas.getContext('2d');
 
     ctx.fillStyle = bgColor;
     ctx.strokeStyle = color;
-    ctx.lineWidth = 3;
-    const r = 16, x = 8, y = 8, bw = 384, bh = 88;
+    ctx.lineWidth = 4;
+    const r = 18, x = 6, y = 8, bw = widthPx - 12, bh = heightPx - 16;
     ctx.beginPath();
     ctx.moveTo(x + r, y); ctx.lineTo(x + bw - r, y);
     ctx.quadraticCurveTo(x + bw, y, x + bw, y + r); ctx.lineTo(x + bw, y + bh - r);
@@ -37,55 +51,52 @@
 
     ctx.fillStyle = color;
     ctx.textBaseline = 'middle';
-
-    ctx.font = 'bold 20px system-ui, -apple-system, sans-serif';
-    const wA = A !== '' ? ctx.measureText(String(A)).width : 0;
-    const wZ = Z !== '' ? ctx.measureText(String(Z)).width : 0;
-    const stackW = Math.max(wA, wZ);
-    ctx.font = 'bold 32px system-ui, -apple-system, sans-serif';
-    const wSym = ctx.measureText(sym).width;
-    ctx.font = 'bold 21px system-ui, -apple-system, sans-serif';
-    const wSub = subText ? ctx.measureText(' ' + subText).width : 0;
-
-    const totalW = (stackW > 0 ? stackW + 4 : 0) + wSym + wSub;
-    const cx = 200 - totalW / 2;
+    const cx = widthPx / 2 - totalW / 2;
 
     if (stackW > 0) {
       ctx.textAlign = 'right';
-      ctx.font = 'bold 19px system-ui, -apple-system, sans-serif';
-      ctx.fillText(String(A), cx + stackW, 38);
-      ctx.fillText(String(Z), cx + stackW, 64);
+      ctx.font = 'bold 26px system-ui, -apple-system, sans-serif';
+      ctx.fillText(String(A), cx + stackW, 40);
+      ctx.fillText(String(Z), cx + stackW, 74);
     }
 
-    const symX = cx + (stackW > 0 ? stackW + 4 : 0);
+    const symX = cx + (stackW > 0 ? stackW + 6 : 0);
     ctx.textAlign = 'left';
-    ctx.font = 'bold 32px system-ui, -apple-system, sans-serif';
-    ctx.fillText(sym, symX, 52);
+    ctx.font = 'bold 44px system-ui, -apple-system, sans-serif';
+    ctx.fillText(sym, symX, 56);
 
     if (subText) {
-      ctx.font = 'bold 21px system-ui, -apple-system, sans-serif';
+      ctx.font = 'bold 28px system-ui, -apple-system, sans-serif';
       ctx.fillStyle = '#e2e8f0';
-      ctx.fillText(' ' + subText, symX + wSym, 52);
+      ctx.fillText(' ' + subText, symX + wSym, 57);
     }
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.needsUpdate = true;
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
-    sp.scale.set(1.52, 0.40, 1);
+    const h = 0.50;
+    sp.scale.set(h * (widthPx / heightPx), h, 1);
     return sp;
   }
 
-  /** Tạo Sprite văn bản ngang đủ rộng cho nhãn tia phóng xạ */
-  function createRaySprite(text, color = '#f8fafc', bgColor = 'rgba(15,23,42,0.92)', widthPx = 420) {
+  /** Tạo Sprite văn bản ngang đo tự động cỡ chữ to sắc nét */
+  function createRaySprite(text, color = '#f8fafc', bgColor = 'rgba(15,23,42,0.92)') {
+    const mCvs = document.createElement('canvas');
+    const mCtx = mCvs.getContext('2d');
+    mCtx.font = 'bold 38px system-ui, -apple-system, sans-serif';
+    const tw = mCtx.measureText(String(text)).width;
+
+    const widthPx = Math.max(240, Math.ceil(tw + 56));
+    const heightPx = 96;
     const canvas = document.createElement('canvas');
     canvas.width = widthPx;
-    canvas.height = 84;
+    canvas.height = heightPx;
     const ctx = canvas.getContext('2d');
 
     ctx.fillStyle = bgColor;
     ctx.strokeStyle = color;
-    ctx.lineWidth = 3;
-    const r = 14, x = 6, y = 8, bw = widthPx - 12, bh = 68;
+    ctx.lineWidth = 4;
+    const r = 16, x = 6, y = 8, bw = widthPx - 12, bh = heightPx - 16;
     ctx.beginPath();
     ctx.moveTo(x + r, y); ctx.lineTo(x + bw - r, y);
     ctx.quadraticCurveTo(x + bw, y, x + bw, y + r); ctx.lineTo(x + bw, y + bh - r);
@@ -96,15 +107,16 @@
     ctx.stroke();
 
     ctx.fillStyle = color;
-    ctx.font = 'bold 25px system-ui, -apple-system, sans-serif';
+    ctx.font = 'bold 38px system-ui, -apple-system, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, widthPx / 2, 42);
+    ctx.fillText(String(text), widthPx / 2, 48);
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.needsUpdate = true;
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
-    sp.scale.set(widthPx / 245, 84 / 245, 1);
+    const h = 0.46;
+    sp.scale.set(h * (widthPx / heightPx), h, 1);
     return sp;
   }
 
@@ -220,16 +232,16 @@
 
     getSceneConfigs() {
       return [
-        { id: 'deflection', label: '1. Lệch trong Điện/Từ trường', cameraPos: [0.2, 1.45, 7.2], cameraTarget: [0.15, 0, 0] },
-        { id: 'penetration', label: '2. Đâm xuyên (Giấy/Nhôm/Chì)', cameraPos: [0.35, 1.9, 7.4], cameraTarget: [0.15, 0, 0] },
-        { id: 'nuclear-decay', label: '3. Cơ chế α, β⁻, β⁺, γ', cameraPos: [0.35, 1.75, 6.4], cameraTarget: [0.2, 0.1, 0] }
+        { id: 'deflection', label: '1. Lệch trong Điện/Từ trường', cameraPos: [0.2, 1.45, 7.8], cameraTarget: [0.15, 0, 0] },
+        { id: 'penetration', label: '2. Đâm xuyên (Giấy/Nhôm/Chì)', cameraPos: [0.25, 1.9, 8.9], cameraTarget: [0.15, -0.15, 0] },
+        { id: 'nuclear-decay', label: '3. Cơ chế α, β⁻, β⁺, γ', cameraPos: [0.35, 1.75, 6.6], cameraTarget: [0.2, 0.1, 0] }
       ];
     }
 
     buildScenes() {
       // ── CẢNH 1: BỐ TRÍ NẰM NGANG (NGUỒN BÊN TRÁI → TỤ ĐIỆN / TỪ TRƯỜNG → MÀN BÊN PHẢI) ──
       const g1 = this.sceneGroups[0];
-      g1.add(this.createLabBenchGrid3D({ y: -2.15 }));
+      g1.add(this.createLabBenchGrid3D({ y: -2.25 }));
 
       // Khối chì chuẩn trực Nguồn phóng xạ bên trái (x = -2.75)
       const leadBox = new THREE.Mesh(
@@ -237,18 +249,18 @@
         new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65, roughness: 0.35 })
       );
       leadBox.position.set(-2.75, 0, 0);
-      const lblSrc = createRaySprite('Nguồn Px', '#fde68a', 'rgba(120,53,15,0.92)', 260);
-      lblSrc.position.set(-2.75, -0.78, 0.25);
+      const lblSrc = createRaySprite('Nguồn Px', '#fde68a', 'rgba(120,53,15,0.92)');
+      lblSrc.position.set(-2.75, -0.82, 0.25);
       g1.add(leadBox, lblSrc);
 
       // Màn huỳnh quang thẳng đứng bên phải (x = +1.95 để thoáng hẳn so với bảng điều khiển bên phải)
       const screenMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(0.12, 2.95, 1.35),
+        new THREE.BoxGeometry(0.12, 3.25, 1.35),
         new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.45, metalness: 0.25 })
       );
       screenMesh.position.set(1.95, 0, 0);
-      const lblScreen = createRaySprite('Màn huỳnh quang', '#a7f3d0', 'rgba(6,78,59,0.92)', 320);
-      lblScreen.position.set(1.80, 1.78, 0);
+      const lblScreen = createRaySprite('Màn huỳnh quang', '#a7f3d0', 'rgba(6,78,59,0.92)');
+      lblScreen.position.set(1.75, 1.95, 0);
       g1.add(screenMesh, lblScreen);
 
       // Nhóm Điện trường E: Hai bản tụ NẰM NGANG trên/dưới
@@ -257,22 +269,22 @@
         new THREE.BoxGeometry(2.75, 0.14, 1.28),
         new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.35 })
       );
-      this.s1PlateTop.position.set(-0.25, 1.42, 0);
+      this.s1PlateTop.position.set(-0.25, 1.62, 0);
       this.s1PlateBot = new THREE.Mesh(
         new THREE.BoxGeometry(2.75, 0.14, 1.28),
         new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35 })
       );
-      this.s1PlateBot.position.set(-0.25, -1.42, 0);
+      this.s1PlateBot.position.set(-0.25, -1.62, 0);
 
-      this.s1LblTopNeg = createRaySprite('Bản Âm (−)', '#bfdbfe', 'rgba(30,58,138,0.92)', 260);
-      this.s1LblTopNeg.position.set(-0.25, 1.82, 0);
-      this.s1LblTopPos = createRaySprite('Bản Dương (+)', '#fecaca', 'rgba(127,29,29,0.92)', 280);
-      this.s1LblTopPos.position.set(-0.25, 1.82, 0);
+      this.s1LblTopNeg = createRaySprite('Bản Âm (−)', '#bfdbfe', 'rgba(30,58,138,0.92)');
+      this.s1LblTopNeg.position.set(-0.25, 2.05, 0);
+      this.s1LblTopPos = createRaySprite('Bản Dương (+)', '#fecaca', 'rgba(127,29,29,0.92)');
+      this.s1LblTopPos.position.set(-0.25, 2.05, 0);
 
-      this.s1LblBotPos = createRaySprite('Bản Dương (+)', '#fecaca', 'rgba(127,29,29,0.92)', 280);
-      this.s1LblBotPos.position.set(-0.25, -1.82, 0);
-      this.s1LblBotNeg = createRaySprite('Bản Âm (−)', '#bfdbfe', 'rgba(30,58,138,0.92)', 260);
-      this.s1LblBotNeg.position.set(-0.25, -1.82, 0);
+      this.s1LblBotPos = createRaySprite('Bản Dương (+)', '#fecaca', 'rgba(127,29,29,0.92)');
+      this.s1LblBotPos.position.set(-0.25, -2.05, 0);
+      this.s1LblBotNeg = createRaySprite('Bản Âm (−)', '#bfdbfe', 'rgba(30,58,138,0.92)');
+      this.s1LblBotNeg.position.set(-0.25, -2.05, 0);
 
       this.s1EGroup.add(
         this.s1PlateTop, this.s1PlateBot,
@@ -284,17 +296,17 @@
       // Nhóm Từ trường B (vùng chữ nhật nằm ngang giữa hai bản, vuông góc mặt phẳng màn hình)
       this.s1BGroup = new THREE.Group();
       const bZone = new THREE.Mesh(
-        new THREE.BoxGeometry(2.8, 2.75, 0.65),
+        new THREE.BoxGeometry(2.8, 3.1, 0.65),
         new THREE.MeshPhysicalMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.11, roughness: 0.3, depthWrite: false })
       );
       bZone.position.set(-0.25, 0, -0.2);
       this.s1BGroup.add(bZone);
       for (let bx = -1.15; bx <= 0.65; bx += 0.9) {
-        for (let by = -0.85; by <= 0.85; by += 0.85) {
+        for (let by = -0.95; by <= 0.95; by += 0.95) {
           const spIn = this.createLabelSprite('⊗ B', '#7dd3fc', 'rgba(12,74,110,0.85)');
-          spIn.position.set(bx, by, -0.25); spIn.scale.set(0.55, 0.22, 1);
+          spIn.position.set(bx, by, -0.25);
           const spOut = this.createLabelSprite('⊙ B', '#7dd3fc', 'rgba(12,74,110,0.85)');
-          spOut.position.set(bx, by, -0.25); spOut.scale.set(0.55, 0.22, 1);
+          spOut.position.set(bx, by, -0.25);
           this.s1BGroup.add(spIn, spOut);
           this.s1BInSprites.push(spIn);
           this.s1BOutSprites.push(spOut);
@@ -304,18 +316,17 @@
 
       // 4 Chùm tia phân biệt rõ: β⁺ (e dương), α (+2e), γ (0), β⁻ (e âm)
       const specs = [
-        { id: 'beta+', label: 'β⁺ (e⁺ dương)', color: 0xf472b6, textCol: '#f9a8d4', bgCol: 'rgba(131,24,67,0.92)', eBend: 1.08, bBend: 1.15 },
-        { id: 'alpha', label: 'α (⁴₂He)', color: 0xef4444, textCol: '#fca5a5', bgCol: 'rgba(127,29,29,0.92)', eBend: 0.48, bBend: 0.50 },
+        { id: 'beta+', label: 'β⁺ (e⁺ dương)', color: 0xf472b6, textCol: '#f9a8d4', bgCol: 'rgba(131,24,67,0.92)', eBend: 1.26, bBend: 1.28 },
+        { id: 'alpha', label: 'α (⁴₂He)', color: 0xef4444, textCol: '#fca5a5', bgCol: 'rgba(127,29,29,0.92)', eBend: 0.54, bBend: 0.56 },
         { id: 'gamma', label: 'γ (Photon)', color: 0xfbbf24, textCol: '#fde047', bgCol: 'rgba(113,63,18,0.92)', eBend: 0.00, bBend: 0.00 },
-        { id: 'beta-', label: 'β⁻ (e⁻ âm)', color: 0x38bdf8, textCol: '#7dd3fc', bgCol: 'rgba(12,74,110,0.92)', eBend: -1.08, bBend: -1.15 }
+        { id: 'beta-', label: 'β⁻ (e⁻ âm)', color: 0x38bdf8, textCol: '#7dd3fc', bgCol: 'rgba(12,74,110,0.92)', eBend: -1.20, bBend: -1.22 }
       ];
       specs.forEach((sp) => {
         const line = new THREE.Line(
           new THREE.BufferGeometry(),
           new THREE.LineBasicMaterial({ color: sp.color })
         );
-        const rayLbl = createRaySprite(sp.label, sp.textCol, sp.bgCol, 280);
-        rayLbl.scale.set(0.96, 0.28, 1);
+        const rayLbl = createRaySprite(sp.label, sp.textCol, sp.bgCol);
         g1.add(line, rayLbl);
         this.s1RayLines.push({ line, spec: sp, rayLbl });
 
@@ -333,55 +344,55 @@
 
       // ── CẢNH 2: ĐÂM XUYÊN (GIẤY / NHÔM / CHÌ) + GEIGER ──
       const g2 = this.sceneGroups[1];
-      g2.add(this.createLabBenchGrid3D({ y: -2.15 }));
+      g2.add(this.createLabBenchGrid3D({ y: -2.45 }));
 
       const gun = new THREE.Mesh(
-        new THREE.BoxGeometry(0.82, 2.45, 0.9),
+        new THREE.BoxGeometry(0.75, 2.35, 0.85),
         new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65 })
       );
-      gun.position.set(-3.18, 0, 0);
-      const lblGun2 = createRaySprite('Nguồn Px', '#fde68a', 'rgba(120,53,15,0.92)', 240);
-      lblGun2.position.set(-3.18, -1.55, 0); lblGun2.scale.set(0.88, 0.25, 1);
+      gun.position.set(-2.95, -0.45, 0);
+      const lblGun2 = createRaySprite('Nguồn Px', '#fde68a', 'rgba(120,53,15,0.92)');
+      lblGun2.position.set(-2.95, -0.45, 0.55);
       g2.add(gun, lblGun2);
 
       const bDefs = [
-        { key: 'paper', x: -0.90, w: 0.04, col: 0xf8fafc, lbl: 'Tờ giấy', lCol: '#f8fafc' },
-        { key: 'al', x: 0.25, w: 0.14, col: 0x94a3b8, lbl: 'Nhôm (Al)', lCol: '#cbd5e1' },
-        { key: 'lead', x: 1.40, w: 0.36, col: 0x475569, lbl: 'Chì (Pb)', lCol: '#fde68a' }
+        { key: 'paper', x: -0.82, ly: 1.04, w: 0.04, col: 0xf8fafc, lbl: 'Tờ giấy', lCol: '#f8fafc' },
+        { key: 'al', x: 0.25, ly: 1.48, w: 0.14, col: 0x94a3b8, lbl: 'Nhôm (Al)', lCol: '#cbd5e1' },
+        { key: 'lead', x: 1.32, ly: 1.04, w: 0.34, col: 0x475569, lbl: 'Chì (Pb)', lCol: '#fde68a' }
       ];
       bDefs.forEach((b) => {
         const mesh = new THREE.Mesh(
-          new THREE.BoxGeometry(b.w, 2.55, 1.55),
+          new THREE.BoxGeometry(b.w, 2.45, 1.55),
           new THREE.MeshPhysicalMaterial({ color: b.col, transparent: true, opacity: b.key === 'paper' ? 0.90 : 0.72, roughness: 0.4 })
         );
-        mesh.position.set(b.x, 0, 0);
-        const lbl = createRaySprite(b.lbl, b.lCol, 'rgba(15,23,42,0.9)', 260);
-        lbl.position.set(b.x, 1.62, 0); lbl.scale.set(0.98, 0.28, 1);
+        mesh.position.set(b.x, -0.45, 0);
+        const lbl = createRaySprite(b.lbl, b.lCol, 'rgba(15,23,42,0.9)');
+        lbl.position.set(b.x, b.ly, 0);
         g2.add(mesh, lbl);
         this.s2Barriers[b.key] = { mesh, lbl };
       });
 
       const geiger = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.28, 0.28, 2.45, 16),
+        new THREE.CylinderGeometry(0.26, 0.26, 2.35, 16),
         new THREE.MeshStandardMaterial({ color: 0x0f766e, metalness: 0.5 })
       );
-      geiger.position.set(2.55, 0, 0);
-      const lblGeiger = createRaySprite('Đầu dò Geiger', '#a7f3d0', 'rgba(6,78,59,0.92)', 300);
-      lblGeiger.position.set(2.45, 1.62, 0); lblGeiger.scale.set(1.15, 0.28, 1);
+      geiger.position.set(2.35, -0.45, 0);
+      const lblGeiger = createRaySprite('Đầu dò Geiger', '#a7f3d0', 'rgba(6,78,59,0.92)');
+      lblGeiger.position.set(2.25, 1.48, 0);
       g2.add(geiger, lblGeiger);
 
       const beamRows = [
-        { key: 'alpha', y: 0.82, color: 0xef4444, label: 'Tia α (⁴₂He)', tCol: '#fca5a5', bg: 'rgba(127,29,29,0.92)' },
-        { key: 'beta', y: 0.00, color: 0x38bdf8, label: 'Tia β⁻/β⁺ (e⁻/e⁺)', tCol: '#7dd3fc', bg: 'rgba(12,74,110,0.92)' },
-        { key: 'gamma', y: -0.82, color: 0xfbbf24, label: 'Tia γ (Photon)', tCol: '#fde047', bg: 'rgba(113,63,18,0.92)' }
+        { key: 'alpha', y: 0.42, color: 0xef4444, label: 'Tia α (⁴₂He)', tCol: '#fca5a5', bg: 'rgba(127,29,29,0.92)' },
+        { key: 'beta', y: -0.45, color: 0x38bdf8, label: 'Tia β⁻/β⁺ (e⁻/e⁺)', tCol: '#7dd3fc', bg: 'rgba(12,74,110,0.92)' },
+        { key: 'gamma', y: -1.32, color: 0xfbbf24, label: 'Tia γ (Photon)', tCol: '#fde047', bg: 'rgba(113,63,18,0.92)' }
       ];
       beamRows.forEach((br) => {
         const line = new THREE.Line(
           new THREE.BufferGeometry(),
           new THREE.LineBasicMaterial({ color: br.color })
         );
-        const lbl = createRaySprite(br.label, br.tCol, br.bg, 360);
-        lbl.position.set(-1.92, br.y + 0.30, 0.2); lbl.scale.set(1.22, 0.27, 1);
+        const lbl = createRaySprite(br.label, br.tCol, br.bg);
+        lbl.position.set(-1.80, br.y + 0.34, 0.2);
         g2.add(line, lbl);
         this.s2Beams.push({ key: br.key, y: br.y, line });
 
@@ -482,7 +493,8 @@
         r.line.geometry.setFromPoints(pts);
         const endPt = pts[pts.length - 1];
         if (r.rayLbl) {
-          r.rayLbl.position.set(endPt.x - 0.52, endPt.y + (endPt.y >= 0 ? 0.16 : -0.16), 0.25);
+          const yOff = r.spec.id === 'beta+' ? 0.22 : (r.spec.id === 'beta-' ? -0.22 : (r.spec.id === 'alpha' ? 0.14 : -0.14));
+          r.rayLbl.position.set(endPt.x - 0.56, endPt.y + yOff, 0.25);
         }
       }
     }
@@ -496,15 +508,15 @@
       this.s2Barriers.lead.mesh.visible = this.useLead;
       this.s2Barriers.lead.lbl.visible = this.useLead;
 
-      const xStopAlpha = this.usePaper ? -0.92 : (this.useAl ? 0.18 : (this.useLead ? 1.22 : 2.45));
-      const xStopBeta = this.useAl ? 0.18 : (this.useLead ? 1.22 : 2.45);
-      const xStopGamma = 2.45;
+      const xStopAlpha = this.usePaper ? -0.84 : (this.useAl ? 0.18 : (this.useLead ? 1.15 : 2.25));
+      const xStopBeta = this.useAl ? 0.18 : (this.useLead ? 1.15 : 2.25);
+      const xStopGamma = 2.25;
 
       this.s2Beams.forEach((b) => {
         const xEnd = b.key === 'alpha' ? xStopAlpha : (b.key === 'beta' ? xStopBeta : xStopGamma);
         b.xEnd = xEnd;
         b.line.geometry.setFromPoints([
-          new THREE.Vector3(-2.75, b.y, 0),
+          new THREE.Vector3(-2.58, b.y, 0),
           new THREE.Vector3(xEnd, b.y, 0)
         ]);
         b.line.material.opacity = (b.key === 'gamma' && this.useLead) ? 0.35 : 0.95;
@@ -531,9 +543,9 @@
           ctx.fillStyle = v.col;
           ctx.fillRect(x, padT + plotH - bh, barW, bh);
           ctx.fillStyle = '#e2e8f0';
-          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.font = 'bold 13px system-ui, sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(`${v.lbl} ${v.pct}%`, x + barW / 2, Math.max(padT + 10, padT + plotH - bh - 5));
+          ctx.fillText(`${v.lbl} ${v.pct}%`, x + barW / 2, Math.max(padT + 14, padT + plotH - bh - 6));
         });
       });
     }
@@ -648,13 +660,13 @@
         });
       } else if (this.currentSceneIdx === 1) {
         const mapEnd = {};
-        this.s2Beams.forEach((b) => { mapEnd[b.key] = b.xEnd || 2.45; });
+        this.s2Beams.forEach((b) => { mapEnd[b.key] = b.xEnd || 2.25; });
         this.s2Dots.forEach((d) => {
           d.userData.phase = (d.userData.phase + dt * 0.68) % 1;
           const xEnd = mapEnd[d.userData.key];
-          const x = -2.75 + d.userData.phase * (xEnd + 2.75);
+          const x = -2.58 + d.userData.phase * (xEnd + 2.58);
           d.position.set(x, d.userData.y, 0);
-          d.visible = !(d.userData.key === 'gamma' && this.useLead && x > 1.40 && (Math.round(d.userData.phase * 10) % 2 === 0));
+          d.visible = !(d.userData.key === 'gamma' && this.useLead && x > 1.25 && (Math.round(d.userData.phase * 10) % 2 === 0));
         });
       } else if (this.s3Parent && this.s3Daughter && this.s3Emit) {
         const p = (this.time * 0.36) % 1;

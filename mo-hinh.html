@@ -14,7 +14,7 @@
   <script src="vlxt-telemetry.js?v=20261128b"></script>
   <script src="auth.js?v=20261127"></script>
   <script defer src="vlxt-feedback-hub.js?v=20261127"></script>
-  <script src="simulations/sim-registry.js?v=20261202a"></script>
+  <script src="simulations/sim-registry.js?v=20261202b"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -276,8 +276,8 @@
       background: var(--surface);
     }
     .sim-card-title-wrap { flex: 1; min-width: 220px; }
-    .sim-card-title { font-size: 15.5px; font-weight: 800; color: var(--text); }
-    .sim-card-sub { font-size: 12.5px; color: var(--sub); margin-top: 2px; }
+    .sim-card-title { font-size: 16.5px; font-weight: 800; color: var(--text); }
+    .sim-card-sub { font-size: 14px; color: var(--sub); margin-top: 2px; }
     .sim-header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .sim-expand-btn, .mh-lesson-link {
       display: inline-flex; align-items: center; gap: 6px;
@@ -296,7 +296,7 @@
     .sim-stage-wrap {
       position: relative;
       width: 100%;
-      height: 560px;
+      height: 630px;
       background: #04070f;
       overflow: hidden;
     }
@@ -314,21 +314,21 @@
     .sim-hud-hint {
       position: absolute; bottom: 10px; left: 12px; z-index: 15;
       display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(148, 163, 184, 0.22);
-      color: #cbd5e1; padding: 4px 9px; border-radius: 6px; font-size: 11px; pointer-events: none;
+      background: rgba(15, 23, 42, 0.84); border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #e2e8f0; padding: 6px 12px; border-radius: 7px; font-size: 14px; pointer-events: none;
     }
     .sim-pulse-dot { width: 6px; height: 6px; border-radius: 50%; background: #10b981; }
     .sim-hud-force {
-      position: absolute; top: 44px; right: 12px; z-index: 15;
-      background: rgba(15, 23, 42, 0.80); border: 1px solid rgba(148, 163, 184, 0.22);
-      padding: 6px 10px; border-radius: 8px; text-align: right; pointer-events: none;
+      position: absolute; top: 48px; right: 12px; z-index: 15;
+      background: rgba(15, 23, 42, 0.86); border: 1px solid rgba(148, 163, 184, 0.24);
+      padding: 8px 12px; border-radius: 8px; text-align: right; pointer-events: none;
     }
-    .sim-hud-f-val { font-size: 12.5px; font-weight: 800; color: #fbbf24; }
-    .sim-hud-f-sub { font-size: 11px; color: #cbd5e1; }
+    .sim-hud-f-val { font-size: 15.5px; font-weight: 800; color: #fbbf24; }
+    .sim-hud-f-sub { font-size: 14px; color: #cbd5e1; }
     .sim-hud-stats {
       position: absolute; bottom: 10px; right: 12px; z-index: 15;
-      background: rgba(15, 23, 42, 0.80); border: 1px solid rgba(148, 163, 184, 0.22);
-      padding: 4px 10px; border-radius: 6px; font-size: 11.5px; color: #e2e8f0; pointer-events: none;
+      background: rgba(15, 23, 42, 0.86); border: 1px solid rgba(148, 163, 184, 0.24);
+      padding: 6px 12px; border-radius: 7px; font-size: 14px; color: #e2e8f0; pointer-events: none;
     }
     .sim-dot { margin: 0 5px; color: #64748b; }
 
@@ -351,12 +351,12 @@
       background: var(--surface);
     }
     .sim-formula-tag {
-      font-size: 12px; font-weight: 800; color: var(--blue);
-      text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 6px;
+      font-size: 14.5px; font-weight: 800; color: var(--blue);
+      text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 8px;
     }
-    .sim-formula-desc { font-size: 14px; color: var(--text); }
-    .sim-formula-math { margin: 6px 0; font-size: 15.5px; color: var(--text); }
-    .mh-extra-desc { font-size: 13px; color: var(--sub); margin-top: 6px; }
+    .sim-formula-desc { font-size: 16px; color: var(--text); line-height: 1.55; }
+    .sim-formula-math { margin: 8px 0; font-size: 17px; color: var(--text); }
+    .mh-extra-desc { font-size: 15.5px; color: var(--text); opacity: 0.92; line-height: 1.55; margin-top: 8px; }
 
     /* Modal Fullscreen */
     .sim-modal-overlay {

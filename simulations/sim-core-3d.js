@@ -115,16 +115,16 @@
       this.legendOverlay.className = 'sim-legend-overlay';
       this.legendOverlay.style.cssText = [
         'position:absolute',
-        this.usePhetUI ? 'top:10px' : 'top:44px',
+        this.usePhetUI ? 'top:10px' : 'top:48px',
         'left:10px',
-        'background:rgba(15,23,42,0.88)',
-        'border:1px solid rgba(56,189,248,0.24)',
-        'padding:7px 10px', 'border-radius:8px',
-        'font-size:11.5px', 'line-height:1.45', 'color:#e2e8f0',
+        'background:rgba(15,23,42,0.90)',
+        'border:1px solid rgba(56,189,248,0.28)',
+        'padding:10px 14px', 'border-radius:10px',
+        'font-size:15.5px', 'line-height:1.48', 'color:#e2e8f0',
         'pointer-events:none', 'z-index:20',
-        'display:flex', 'flex-direction:column', 'gap:3px',
-        'text-align:left', 'max-width:280px',
-        'box-shadow:0 2px 8px rgba(0,0,0,0.3)'
+        'display:flex', 'flex-direction:column', 'gap:4px',
+        'text-align:left', 'max-width:410px',
+        'box-shadow:0 2px 8px rgba(0,0,0,0.32)'
       ].join(';');
       this.container.appendChild(this.legendOverlay);
 
@@ -133,7 +133,7 @@
       this.plotWrap.className = 'sim-plot-overlay';
       this.plotWrap.style.cssText = [
         'position:absolute',
-        this.usePhetUI ? 'bottom:50px' : 'bottom:10px',
+        this.usePhetUI ? 'bottom:54px' : 'bottom:10px',
         this.usePhetUI ? 'left:10px' : 'right:10px',
         'background:rgba(10,16,32,0.92)',
         'border:1px solid rgba(56,189,248,0.28)',
@@ -142,9 +142,9 @@
         'box-shadow:0 2px 8px rgba(0,0,0,0.3)'
       ].join(';');
       this.plotCanvas = document.createElement('canvas');
-      this.plotCanvas.width = 240;
-      this.plotCanvas.height = 150;
-      this.plotCanvas.style.cssText = 'display:block;width:220px;height:138px;';
+      this.plotCanvas.width = 320;
+      this.plotCanvas.height = 200;
+      this.plotCanvas.style.cssText = 'display:block;width:264px;height:165px;';
       this.plotWrap.appendChild(this.plotCanvas);
       this.container.appendChild(this.plotWrap);
 
@@ -159,7 +159,9 @@
       this.buildScenes();
       this.buildUI();
       this.setupPointerDrag();
+      this.enforceReadableSpriteScales();
       this.switchScene(0);
+      this.syncResponsiveOverlaySizes();
 
       // 9. Resize Observer & Window Resize
       this.onResize = this.onResize.bind(this);
@@ -372,8 +374,8 @@
         this.labDock = document.createElement('div');
         this.labDock.className = 'vlxt-lab-dock';
         this.labDock.style.cssText = [
-          'position:absolute', 'top:10px', 'right:10px', 'width:228px',
-          'max-height:calc(100% - 62px)', 'overflow-y:auto',
+          'position:absolute', 'top:10px', 'right:10px', 'width:256px',
+          'max-height:calc(100% - 66px)', 'overflow-y:auto',
           'display:flex', 'flex-direction:column', 'gap:8px', 'z-index:26'
         ].join(';');
         this.phetDock = this.labDock;
@@ -383,7 +385,7 @@
         this.tabBar = document.createElement('div');
         this.tabBar.className = 'vlxt-bottom-bar';
         this.tabBar.style.cssText = [
-          'position:absolute', 'bottom:0', 'left:0', 'right:0', 'height:40px',
+          'position:absolute', 'bottom:0', 'left:0', 'right:0', 'height:46px',
           'background:rgba(10,16,32,0.96)', 'border-top:1px solid rgba(56,189,248,0.26)',
           'display:flex', 'align-items:center', 'justify-content:center', 'gap:10px',
           'padding:0 12px', 'z-index:25'
@@ -396,7 +398,7 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.textContent = sc.label;
-          btn.style.cssText = 'background:transparent;border:1px solid transparent;color:#cbd5e1;padding:4px 12px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit;transition:background 0.15s,border-color 0.15s;';
+          btn.style.cssText = 'background:transparent;border:1px solid transparent;color:#cbd5e1;padding:6px 14px;border-radius:7px;font-size:14.5px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit;transition:background 0.15s,border-color 0.15s;';
           btn.onclick = () => this.switchScene(idx);
           tabsWrap.appendChild(btn);
           this.tabButtons.push(btn);
@@ -408,9 +410,9 @@
         this.labResetBtn.title = 'Đặt lại bàn thí nghiệm';
         this.labResetBtn.textContent = '↺ Đặt lại';
         this.labResetBtn.style.cssText = [
-          'flex-shrink:0', 'padding:4px 11px', 'border-radius:6px',
+          'flex-shrink:0', 'padding:6px 14px', 'border-radius:7px',
           'background:#1e293b', 'border:1px solid rgba(56,189,248,0.35)',
-          'color:#38bdf8', 'font-size:12px', 'font-weight:700',
+          'color:#38bdf8', 'font-size:14.5px', 'font-weight:700',
           'cursor:pointer', 'white-space:nowrap', 'font-family:inherit'
         ].join(';');
         this.labResetBtn.onclick = () => this.onResetAll();
@@ -435,7 +437,7 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.textContent = sc.label;
-          btn.style.cssText = 'background:transparent;border:1px solid transparent;color:#94a3b8;padding:4px 10px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background 0.15s,color 0.15s;';
+          btn.style.cssText = 'background:transparent;border:1px solid transparent;color:#94a3b8;padding:5px 12px;border-radius:7px;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background 0.15s,color 0.15s;';
           btn.onclick = () => this.switchScene(idx);
           this.tabBar.appendChild(btn);
           this.tabButtons.push(btn);
@@ -478,6 +480,7 @@
       this.hideDefaultToolbars();
       this.refreshControls();
       this.updateLegend();
+      this.enforceReadableSpriteScales();
     }
 
     refreshControls() {
@@ -527,15 +530,15 @@
       card.style.cssText = [
         'background:rgba(15,23,42,0.90)',
         'border:1px solid rgba(56,189,248,0.26)',
-        'border-radius:10px', 'padding:8px 10px',
-        'color:#f1f5f9', 'font-size:12px',
-        'display:flex', 'flex-direction:column', 'gap:6px',
+        'border-radius:10px', 'padding:10px 11px',
+        'color:#f1f5f9', 'font-size:14.5px',
+        'display:flex', 'flex-direction:column', 'gap:7px',
         'box-shadow:0 2px 8px rgba(0,0,0,0.32)'
       ].join(';');
       if (title) {
         const h = document.createElement('div');
         h.textContent = title;
-        h.style.cssText = 'font-size:12px;font-weight:800;color:#38bdf8;border-bottom:1px solid rgba(56,189,248,0.20);padding-bottom:4px;letter-spacing:0.2px;';
+        h.style.cssText = 'font-size:14.5px;font-weight:800;color:#38bdf8;border-bottom:1px solid rgba(56,189,248,0.20);padding-bottom:5px;letter-spacing:0.2px;';
         card.appendChild(h);
       }
       return card;
@@ -544,11 +547,11 @@
 
     makeVLXTCheckbox(label, checked, onChange) {
       const lbl = document.createElement('label');
-      lbl.style.cssText = 'display:flex;align-items:center;gap:7px;cursor:pointer;font-size:11.8px;font-weight:600;color:#e2e8f0;user-select:none;';
+      lbl.style.cssText = 'display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;font-weight:600;color:#e2e8f0;user-select:none;line-height:1.35;';
       const inp = document.createElement('input');
       inp.type = 'checkbox';
       inp.checked = !!checked;
-      inp.style.cssText = 'width:15px;height:15px;accent-color:#0ea5e9;cursor:pointer;flex-shrink:0;';
+      inp.style.cssText = 'width:16px;height:16px;accent-color:#0ea5e9;cursor:pointer;flex-shrink:0;';
       inp.onchange = () => onChange(inp.checked);
       const sp = document.createElement('span');
       sp.textContent = label;
@@ -560,23 +563,23 @@
 
     makeVLXTStepperSlider(label, min, max, step, value, unit, onChange) {
       const wrap = document.createElement('div');
-      wrap.style.cssText = 'display:flex;flex-direction:column;gap:4px;';
+      wrap.style.cssText = 'display:flex;flex-direction:column;gap:5px;';
       const top = document.createElement('div');
-      top.style.cssText = 'display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:600;color:#cbd5e1;';
+      top.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:14px;font-weight:600;color:#cbd5e1;';
       const lEl = document.createElement('span');
       lEl.textContent = label;
       const vEl = document.createElement('span');
       vEl.textContent = `${value}${unit}`;
-      vEl.style.cssText = 'background:#091020;border:1px solid rgba(56,189,248,0.35);padding:1px 6px;border-radius:4px;font-weight:800;color:#38bdf8;font-variant-numeric:tabular-nums;';
+      vEl.style.cssText = 'background:#091020;border:1px solid rgba(56,189,248,0.35);padding:2px 7px;border-radius:4px;font-weight:800;font-size:13.5px;color:#38bdf8;font-variant-numeric:tabular-nums;white-space:nowrap;';
       top.appendChild(lEl);
       top.appendChild(vEl);
 
       const bar = document.createElement('div');
-      bar.style.cssText = 'display:flex;align-items:center;gap:4px;';
+      bar.style.cssText = 'display:flex;align-items:center;gap:5px;';
       const btnDec = document.createElement('button');
       btnDec.type = 'button';
       btnDec.textContent = '−';
-      btnDec.style.cssText = 'width:22px;height:22px;border:1px solid rgba(56,189,248,0.30);background:#1e293b;border-radius:5px;font-size:12px;font-weight:800;cursor:pointer;color:#e2e8f0;line-height:1;';
+      btnDec.style.cssText = 'width:25px;height:25px;border:1px solid rgba(56,189,248,0.30);background:#1e293b;border-radius:5px;font-size:14px;font-weight:800;cursor:pointer;color:#e2e8f0;line-height:1;';
       const inp = document.createElement('input');
       inp.type = 'range';
       inp.min = String(min);
@@ -587,7 +590,7 @@
       const btnInc = document.createElement('button');
       btnInc.type = 'button';
       btnInc.textContent = '+';
-      btnInc.style.cssText = 'width:22px;height:22px;border:1px solid rgba(56,189,248,0.30);background:#1e293b;border-radius:5px;font-size:12px;font-weight:800;cursor:pointer;color:#e2e8f0;line-height:1;';
+      btnInc.style.cssText = 'width:25px;height:25px;border:1px solid rgba(56,189,248,0.30);background:#1e293b;border-radius:5px;font-size:14px;font-weight:800;cursor:pointer;color:#e2e8f0;line-height:1;';
 
       const setVal = (nv) => {
         const clamped = Math.max(min, Math.min(max, Math.round(nv / step) * step));
@@ -632,7 +635,7 @@
           bg = isActive;
         }
       }
-      btn.style.cssText = `width:100%;padding:6px 8px;border-radius:7px;border:${border};background:${bg};color:${color};font-size:11.5px;font-weight:700;cursor:pointer;text-align:center;font-family:inherit;transition:background 0.15s;`;
+      btn.style.cssText = `width:100%;padding:7px 10px;border-radius:7px;border:${border};background:${bg};color:${color};font-size:14px;font-weight:700;cursor:pointer;text-align:center;font-family:inherit;line-height:1.3;transition:background 0.15s;`;
       btn.onclick = onClick;
       return btn;
     }
@@ -656,14 +659,14 @@
       const bg = customBg || (isActive ? '#0284c7' : '#1e293b');
       const color = (isActive || customBg) ? '#ffffff' : '#e2e8f0';
       const border = isActive ? '1px solid #38bdf8' : '1px solid rgba(148,163,184,0.26)';
-      btn.style.cssText = `background:${bg};border:${border};color:${color};padding:5px 10px;border-radius:7px;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background 0.15s;`;
+      btn.style.cssText = `background:${bg};border:${border};color:${color};padding:6px 12px;border-radius:7px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background 0.15s;`;
       btn.onclick = onClick;
       return btn;
     }
 
     makeSlider(label, min, max, step, value, unit, onInput) {
       const wrap = document.createElement('label');
-      wrap.style.cssText = 'display:flex;align-items:center;gap:8px;background:#0f172a;border:1px solid rgba(148,163,184,0.22);padding:4px 10px;border-radius:7px;font-size:11.5px;color:#e2e8f0;font-weight:600;';
+      wrap.style.cssText = 'display:flex;align-items:center;gap:8px;background:#0f172a;border:1px solid rgba(148,163,184,0.22);padding:5px 11px;border-radius:7px;font-size:14px;color:#e2e8f0;font-weight:600;';
       const lbl = document.createElement('span');
       lbl.textContent = label;
       lbl.style.color = '#94a3b8';
@@ -704,7 +707,9 @@
     }
 
     drawAxes2D(ctx, w, h, xLabel, yLabel, title) {
-      const padL = 34, padB = 24, padT = 22, padR = 14;
+      const padL = 42, padB = 28, padT = 26, padR = 14;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = '#091020';
       ctx.fillRect(0, 0, w, h);
 
@@ -718,7 +723,7 @@
       }
 
       ctx.strokeStyle = '#94a3b8';
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.moveTo(padL, padT - 4);
       ctx.lineTo(padL, h - padB);
@@ -726,11 +731,13 @@
       ctx.stroke();
 
       ctx.fillStyle = '#e2e8f0';
-      ctx.font = 'bold 11px system-ui, sans-serif';
-      if (title) ctx.fillText(title, padL, 14);
+      ctx.font = 'bold 13.5px system-ui, sans-serif';
+      if (title) ctx.fillText(title, padL, 17);
       ctx.fillStyle = '#38bdf8';
-      ctx.fillText(yLabel, 4, padT + 4);
-      ctx.fillText(xLabel, w - padR - 20, h - 6);
+      ctx.fillText(yLabel, 5, padT + 6);
+      ctx.textAlign = 'right';
+      ctx.fillText(xLabel, w - padR - 2, h - 7);
+      ctx.textAlign = 'left';
 
       return { padL, padB, padT, padR, plotW: w - padL - padR, plotH: h - padT - padB };
     }
@@ -1450,16 +1457,22 @@
     }
     createAnalogVoltmeter3D(title = 'Mili-Vôn kế (mV)') { return this.createVLXTBenchMeter3D(title); }
 
-    // ── Legacy Geometry Helpers (Giữ nguyên 100%) ──
-    createLabelSprite(text, color = '#f8fafc', bgColor = 'rgba(15,23,42,0.88)') {
+    // ── Legacy Geometry Helpers (Nâng cỡ chữ sắc nét chuẩn 16px+ tương đương tiêu đề) ──
+    createLabelSprite(text, color = '#f8fafc', bgColor = 'rgba(15,23,42,0.92)') {
+      const labelStr = String(text == null ? '' : text);
+      const measureCanvas = document.createElement('canvas');
+      const mctx = measureCanvas.getContext('2d');
+      mctx.font = 'bold 44px system-ui, -apple-system, sans-serif';
+      const tw = mctx.measureText(labelStr).width;
+
       const canvas = document.createElement('canvas');
-      canvas.width = 256;
-      canvas.height = 80;
+      canvas.width = Math.max(240, Math.ceil(tw + 58));
+      canvas.height = 96;
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = bgColor;
       ctx.strokeStyle = color;
-      ctx.lineWidth = 3;
-      const r = 14, x = 8, y = 10, bw = 240, bh = 60;
+      ctx.lineWidth = 4;
+      const r = 16, x = 6, y = 8, bw = canvas.width - 12, bh = 80;
       ctx.beginPath();
       ctx.moveTo(x + r, y);
       ctx.lineTo(x + bw - r, y);
@@ -1475,17 +1488,54 @@
       ctx.stroke();
 
       ctx.fillStyle = color;
-      ctx.font = 'bold 28px system-ui, -apple-system, sans-serif';
+      ctx.font = 'bold 44px system-ui, -apple-system, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(text, 128, 41);
+      ctx.fillText(labelStr, canvas.width / 2, 49);
 
       const tex = new THREE.CanvasTexture(canvas);
       tex.needsUpdate = true;
       const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
       const sp = new THREE.Sprite(mat);
-      sp.scale.set(1.25, 0.39, 1);
+      const aspect = canvas.width / canvas.height;
+      const isShort = labelStr.trim().length <= 3;
+      const h = isShort ? 0.40 : 0.50;
+      sp.userData.__vlxtLabel = true;
+      sp.userData.__aspect = aspect;
+      sp.userData.__short = isShort;
+      sp.scale.set(h * aspect, h, 1);
       return sp;
+    }
+
+    enforceReadableSpriteScales() {
+      if (!this.scene) return;
+      this.scene.traverse((obj) => {
+        if (obj && obj.isSprite && obj.userData && obj.userData.__vlxtLabel) {
+          const minH = obj.userData.__short ? 0.38 : 0.48;
+          if (obj.scale.y < minH) {
+            const aspect = obj.userData.__aspect || (obj.scale.x / Math.max(0.01, obj.scale.y)) || 3.0;
+            obj.scale.set(minH * aspect, minH, 1);
+          }
+        }
+      });
+    }
+
+    syncResponsiveOverlaySizes() {
+      if (!this.container) return;
+      const w = this.container.clientWidth || 960;
+      const isNarrow = w < 760;
+      if (this.legendOverlay) {
+        this.legendOverlay.style.fontSize = isNarrow ? '13px' : '15.5px';
+        this.legendOverlay.style.maxWidth = isNarrow ? '265px' : '410px';
+        this.legendOverlay.style.padding = isNarrow ? '8px 10px' : '10px 14px';
+      }
+      if (this.labDock) {
+        this.labDock.style.width = isNarrow ? '205px' : '256px';
+      }
+      if (this.plotCanvas) {
+        this.plotCanvas.style.width = isNarrow ? '205px' : '264px';
+        this.plotCanvas.style.height = isNarrow ? '128px' : '165px';
+      }
     }
 
     createArrow3D(dirVec, originVec, length = 1.6, color = 0x38bdf8, labelText = null, radius = 0.045) {
@@ -1514,7 +1564,8 @@
       if (labelText) {
         const lbl = this.createLabelSprite(labelText, '#' + color.toString(16).padStart(6, '0'));
         lbl.position.copy(dir.clone().multiplyScalar(length + 0.36));
-        lbl.scale.set(0.95, 0.30, 1);
+        const h = 0.44;
+        lbl.scale.set(h * (lbl.userData.__aspect || 2.8), h, 1);
         grp.add(lbl);
       }
 
@@ -1854,6 +1905,7 @@
       this.camera.aspect = w / h;
       this.camera.updateProjectionMatrix();
       this.renderer.setSize(w, h);
+      this.syncResponsiveOverlaySizes();
     }
 
     destroy() {

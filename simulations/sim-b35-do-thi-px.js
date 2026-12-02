@@ -17,17 +17,23 @@
   const nucHtml = (A, Z, sym) =>
     `<span style="display:inline-flex;align-items:center;vertical-align:middle;line-height:1"><span style="display:inline-flex;flex-direction:column;font-size:0.74em;line-height:0.95;text-align:right;margin-right:2px"><span>${A}</span><span>${Z}</span></span><span>${sym}</span></span>`;
 
-  /** Tạo Sprite thẻ nguyên tố có chấm màu tròn + số khối A / điện tích Z + tên rõ ràng */
+  /** Tạo Sprite thẻ nguyên tố có chấm màu tròn + số khối A / điện tích Z + tên cỡ chữ to sắc nét */
   function createColorNuclideBadge(dotColorHex, A, Z, sym, labelText, borderCol, bgCol) {
+    const mCvs = document.createElement('canvas');
+    const mCtx = mCvs.getContext('2d');
+    mCtx.font = 'bold 28px system-ui, -apple-system, sans-serif';
+    const wLabel = mCtx.measureText(labelText).width;
+    const widthPx = Math.max(480, Math.ceil(142 + wLabel + 36));
+    const heightPx = 104;
     const canvas = document.createElement('canvas');
-    canvas.width = 480;
-    canvas.height = 96;
+    canvas.width = widthPx;
+    canvas.height = heightPx;
     const ctx = canvas.getContext('2d');
 
     ctx.fillStyle = bgCol;
     ctx.strokeStyle = borderCol;
-    ctx.lineWidth = 3;
-    const r = 16, x = 6, y = 8, bw = 468, bh = 80;
+    ctx.lineWidth = 4;
+    const r = 18, x = 6, y = 8, bw = widthPx - 12, bh = heightPx - 16;
     ctx.beginPath();
     ctx.moveTo(x + r, y); ctx.lineTo(x + bw - r, y);
     ctx.quadraticCurveTo(x + bw, y, x + bw, y + r); ctx.lineTo(x + bw, y + bh - r);
@@ -40,46 +46,54 @@
     // Chấm tròn thể hiện đúng màu khối 3D
     ctx.fillStyle = dotColorHex;
     ctx.beginPath();
-    ctx.arc(36, 48, 12, 0, Math.PI * 2);
+    ctx.arc(38, 52, 13, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = '#f8fafc';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.5;
     ctx.stroke();
 
     // Ký hiệu A/Z + sym
     ctx.fillStyle = borderCol;
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'right';
-    ctx.font = 'bold 18px system-ui, -apple-system, sans-serif';
-    ctx.fillText(String(A), 78, 35);
-    ctx.fillText(String(Z), 78, 60);
+    ctx.font = 'bold 24px system-ui, -apple-system, sans-serif';
+    ctx.fillText(String(A), 92, 37);
+    ctx.fillText(String(Z), 92, 68);
 
     ctx.textAlign = 'left';
-    ctx.font = 'bold 28px system-ui, -apple-system, sans-serif';
-    ctx.fillText(sym, 83, 48);
+    ctx.font = 'bold 38px system-ui, -apple-system, sans-serif';
+    ctx.fillText(sym, 98, 52);
 
     ctx.fillStyle = '#e2e8f0';
-    ctx.font = 'bold 20px system-ui, -apple-system, sans-serif';
-    ctx.fillText(labelText, 120, 48);
+    ctx.font = 'bold 28px system-ui, -apple-system, sans-serif';
+    ctx.fillText(labelText, 142, 53);
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.needsUpdate = true;
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
-    sp.scale.set(1.62, 0.34, 1);
+    const h = 0.46;
+    sp.scale.set(h * (widthPx / heightPx), h, 1);
     return sp;
   }
 
-  /** Tạo Sprite văn bản nhãn thiết bị y khoa */
-  function createMedTagSprite(text, color = '#f8fafc', bgCol = 'rgba(15,23,42,0.92)', widthPx = 340) {
+  /** Tạo Sprite văn bản nhãn thiết bị y khoa đo tự động cỡ chữ to sắc nét */
+  function createMedTagSprite(text, color = '#f8fafc', bgCol = 'rgba(15,23,42,0.92)') {
+    const mCvs = document.createElement('canvas');
+    const mCtx = mCvs.getContext('2d');
+    mCtx.font = 'bold 34px system-ui, -apple-system, sans-serif';
+    const tw = mCtx.measureText(String(text)).width;
+
+    const widthPx = Math.max(240, Math.ceil(tw + 52));
+    const heightPx = 92;
     const canvas = document.createElement('canvas');
     canvas.width = widthPx;
-    canvas.height = 80;
+    canvas.height = heightPx;
     const ctx = canvas.getContext('2d');
 
     ctx.fillStyle = bgCol;
     ctx.strokeStyle = color;
-    ctx.lineWidth = 3;
-    const r = 14, x = 6, y = 8, bw = widthPx - 12, bh = 64;
+    ctx.lineWidth = 4;
+    const r = 16, x = 6, y = 8, bw = widthPx - 12, bh = heightPx - 16;
     ctx.beginPath();
     ctx.moveTo(x + r, y); ctx.lineTo(x + bw - r, y);
     ctx.quadraticCurveTo(x + bw, y, x + bw, y + r); ctx.lineTo(x + bw, y + bh - r);
@@ -90,15 +104,16 @@
     ctx.stroke();
 
     ctx.fillStyle = color;
-    ctx.font = 'bold 23px system-ui, -apple-system, sans-serif';
+    ctx.font = 'bold 34px system-ui, -apple-system, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, widthPx / 2, 40);
+    ctx.fillText(String(text), widthPx / 2, 46);
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.needsUpdate = true;
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
-    sp.scale.set(widthPx / 250, 80 / 250, 1);
+    const h = 0.44;
+    sp.scale.set(h * (widthPx / heightPx), h, 1);
     return sp;
   }
 
@@ -142,15 +157,15 @@
 
     getSceneConfigs() {
       return [
-        { id: 'half-life', label: '1. Phân rã N(t) & ΔN(t)', cameraPos: [0.0, 1.9, 7.2], cameraTarget: [0.05, 0, 0] },
-        { id: 'nuclear-med', label: '2. Y học hạt nhân (Xạ trị & PET)', cameraPos: [3.2, 2.35, 5.2], cameraTarget: [0, 0.1, 0] }
+        { id: 'half-life', label: '1. Phân rã N(t) & ΔN(t)', cameraPos: [0.0, 1.95, 8.2], cameraTarget: [0.25, -0.05, 0] },
+        { id: 'nuclear-med', label: '2. Y học hạt nhân (Xạ trị & PET)', cameraPos: [3.2, 2.35, 5.4], cameraTarget: [0, 0.1, 0] }
       ];
     }
 
     buildScenes() {
       // ── CẢNH 1: KHỐI 64 HẠT NHÂN ¹⁴₆C (XANH) → ¹⁴₇N (VÀNG CAM) ──
       const g1 = this.sceneGroups[0];
-      g1.add(this.createLabBenchGrid3D({ y: -2.15 }));
+      g1.add(this.createLabBenchGrid3D({ y: -2.35 }));
 
       const geo = new THREE.SphereGeometry(0.18, 12, 12);
       const order = Array.from({ length: 64 }, (_, i) => i);
@@ -163,7 +178,7 @@
         for (let y = 0; y < 4; y++) {
           for (let z = 0; z < 4; z++) {
             const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3 }));
-            m.position.set(0.25 + (x - 1.5) * 0.56, -0.15 + (y - 1.5) * 0.56, (z - 1.5) * 0.56);
+            m.position.set(0.55 + (x - 1.5) * 0.54, -0.45 + (y - 1.5) * 0.54, (z - 1.5) * 0.54);
             m.userData.rank = order[idx++];
             g1.add(m);
             this.atoms.push(m);
@@ -171,25 +186,22 @@
         }
       }
 
-      // Thẻ ký hiệu màu đặt gọn trong khoảng trống giữa (không chạm HUD trái & card phải)
+      // Xếp 2 thẻ màu thành 2 hàng gọn ở chính giữa phía trên khối hạt (thoáng hẳn HUD trái & card phải)
       const badgeParent = createColorNuclideBadge(
         '#38bdf8', 14, 6, 'C',
-        'Cacbon-14 (Còn lại N)',
+        'Cacbon-14 (Mẹ: Còn lại N)',
         '#38bdf8', 'rgba(12,74,110,0.92)'
       );
-      badgeParent.position.set(-0.55, 1.48, 0);
-
-      const arrowSp = createMedTagSprite('phân rã β⁻ →', '#e2e8f0', 'rgba(15,23,42,0.85)', 210);
-      arrowSp.position.set(0.55, 1.48, 0); arrowSp.scale.set(0.74, 0.26, 1);
+      badgeParent.position.set(0.55, 1.65, 0);
 
       const badgeDaughter = createColorNuclideBadge(
         '#f59e0b', 14, 7, 'N',
-        'Nitơ-14 (Tạo thành ΔN)',
+        'Nitơ-14 (Con: Đã rã ΔN)',
         '#f59e0b', 'rgba(120,53,15,0.92)'
       );
-      badgeDaughter.position.set(1.68, 1.48, 0);
+      badgeDaughter.position.set(0.55, 1.08, 0);
 
-      g1.add(badgeParent, arrowSp, badgeDaughter);
+      g1.add(badgeParent, badgeDaughter);
 
       // ── CẢNH 2: Y HỌC HẠT NHÂN HIỆN ĐẠI (BÀN TRƯỢT BỆNH NHÂN + GANTRY + LINAC / GAMMA KNIFE / PET) ──
       const g2 = this.sceneGroups[1];
@@ -340,14 +352,14 @@
       g2.add(this.petGroup);
 
       // Các nhãn thiết bị trong phòng xạ trị / chẩn đoán
-      const lblTumor = createMedTagSprite('Khối u mục tiêu', '#fecaca', 'rgba(127,29,29,0.92)', 290);
-      lblTumor.position.set(0.85, 0.55, -0.25); lblTumor.scale.set(1.05, 0.28, 1);
+      const lblTumor = createMedTagSprite('Khối u mục tiêu', '#fecaca', 'rgba(127,29,29,0.92)');
+      lblTumor.position.set(0.92, 0.58, -0.25);
 
-      const lblCouch = createMedTagSprite('Bàn bệnh nhân', '#e2e8f0', 'rgba(30,41,59,0.92)', 270);
-      lblCouch.position.set(0, -0.95, 1.45); lblCouch.scale.set(1.00, 0.27, 1);
+      const lblCouch = createMedTagSprite('Bàn bệnh nhân', '#e2e8f0', 'rgba(30,41,59,0.92)');
+      lblCouch.position.set(0, -1.02, 1.45);
 
-      this.lblScanner = createMedTagSprite('Đầu phát LINAC quay', '#bae6fd', 'rgba(12,74,110,0.92)', 360);
-      this.lblScanner.position.set(0, 2.08, -0.25); this.lblScanner.scale.set(1.36, 0.31, 1);
+      this.lblScanner = createMedTagSprite('Đầu phát LINAC quay', '#bae6fd', 'rgba(12,74,110,0.92)');
+      this.lblScanner.position.set(0, 2.15, -0.25);
 
       g2.add(lblTumor, lblCouch, this.lblScanner);
       this.syncMedMode();
@@ -368,8 +380,8 @@
       const labelText = this.medMode === 'linac'
         ? 'Máy xạ trị quay LINAC'
         : (this.medMode === 'gammaknife' ? 'Mũ nguồn ⁶⁰Co Dao Gamma' : 'Vòng đầu dò PET (180°)');
-      this.lblScanner = createMedTagSprite(labelText, '#bae6fd', 'rgba(12,74,110,0.92)', 380);
-      this.lblScanner.position.set(0, 2.08, -0.25); this.lblScanner.scale.set(1.42, 0.31, 1);
+      this.lblScanner = createMedTagSprite(labelText, '#bae6fd', 'rgba(12,74,110,0.92)');
+      this.lblScanner.position.set(0, 2.15, -0.25);
       g2.add(this.lblScanner);
       this.drawMedPlot();
     }
@@ -420,10 +432,10 @@
           ctx.fillRect(xH, padT + plotH - hHealthy, barW, hHealthy);
 
           ctx.fillStyle = '#e2e8f0';
-          ctx.font = 'bold 10.5px system-ui, sans-serif';
+          ctx.font = 'bold 13px system-ui, sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(`Khối u ${tumorDose}%`, xT + barW / 2, Math.max(padT + 10, padT + plotH - hTumor - 4));
-          ctx.fillText(`Mô lành ${healthyDose}%`, xH + barW / 2, padT + plotH - hHealthy - 4);
+          ctx.fillText(`Khối u ${tumorDose}%`, xT + barW / 2, Math.max(padT + 14, padT + plotH - hTumor - 6));
+          ctx.fillText(`Mô lành ${healthyDose}%`, xH + barW / 2, padT + plotH - hHealthy - 6);
         }
       });
     }
@@ -520,12 +532,12 @@
         ctx.stroke();
 
         // Chú thích tên nguyên tố trên đồ thị
-        ctx.font = 'bold 10px system-ui, sans-serif';
+        ctx.font = 'bold 13px system-ui, sans-serif';
         ctx.textAlign = 'right';
         ctx.fillStyle = '#7dd3fc';
         ctx.fillText('¹⁴C: N(t)', padL + plotW - 4, padT + plotH - 8);
         ctx.fillStyle = '#fbbf24';
-        ctx.fillText('¹⁴N: ΔN(t)', padL + plotW - 4, padT + 14);
+        ctx.fillText('¹⁴N: ΔN(t)', padL + plotW - 4, padT + 18);
 
         const mx = padL + (this.halfLives / 4.0) * plotW;
         ctx.fillStyle = '#7dd3fc';
