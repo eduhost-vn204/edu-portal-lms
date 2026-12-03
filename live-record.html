@@ -4493,9 +4493,28 @@ function confirmWrongReviewed(){
 /* ═══════════════════════════════════════════
    QUIZ LOGIC
 ═══════════════════════════════════════════ */
-function evaluateAndPaintPractice(qs){
+function getUnansweredPracticeNumbers(qs){
+    const unans = [];
+    (qs || []).forEach((q,qi)=>{
+        const qType=(q.type==='tf'||q.type==='short')?q.type:'mc';
+        if(qType==='tf'){
+            const letters=['A','B','C','D'].filter(L=>q[L]||q[L.toLowerCase()]);
+            const allPicked = letters.length > 0 && letters.every(L=>!!document.querySelector(`input[name="pq${qi}_${L}"]:checked`));
+            if(!allPicked) unans.push(qi + 1);
+        } else if(qType==='short'){
+            const inp=document.getElementById(`pq-${qi}-input`);
+            if(!inp || !inp.value.trim()) unans.push(qi + 1);
+        } else {
+            if(!document.querySelector(`input[name="pq${qi}"]:checked`)) unans.push(qi + 1);
+        }
+    });
+    return unans;
+}
+
+function evaluateAndPaintPractice(qs, showSkipped){
     let correct=0, answered=0;
     const wrongThisAttempt=[];
+    const unansweredNumbers=[];
     qs.forEach((q,qi)=>{
         const qType=(q.type==='tf'||q.type==='short')?q.type:'mc';
         if(qType==='tf'){
@@ -4514,6 +4533,7 @@ function evaluateAndPaintPractice(qs){
                 if(row) row.classList.add(ok?'result-correct':'result-wrong');
             });
             if(allAnswered){ answered++; if(allRight) correct++; else wrongThisAttempt.push(qi); }
+            else { unansweredNumbers.push(qi + 1); }
             return;
         }
         if(qType==='short'){
@@ -4530,6 +4550,15 @@ function evaluateAndPaintPractice(qs){
                 if(isRight) correct++; else wrongThisAttempt.push(qi);
                 if(inp) inp.classList.add(isRight?'result-correct':'result-wrong');
                 if(!isRight && block){
+                    const hint=document.createElement('div');
+                    hint.className='pq-short-answer-hint';
+                    hint.style.color='var(--green)';
+                    hint.innerHTML='Đáp án đúng: <b>'+pqSafe((q.correct||q.dapan||'').toString())+'</b>';
+                    block.appendChild(hint);
+                }
+            } else {
+                unansweredNumbers.push(qi + 1);
+                if(showSkipped && block){
                     const hint=document.createElement('div');
                     hint.className='pq-short-answer-hint';
                     hint.style.color='var(--green)';
@@ -4560,10 +4589,12 @@ function evaluateAndPaintPractice(qs){
                 tag.textContent=isRight?'✓ Đúng':'✗ Sai';
                 chosenOpt.appendChild(tag);
             }
+        } else {
+            unansweredNumbers.push(qi + 1);
         }
         if(ans){
             const correctOpt=document.querySelector(`#pq-${qi}-${ans}`);
-            if(correctOpt && sel && sel.value.toUpperCase()!==ans){
+            if(correctOpt && ((sel && sel.value.toUpperCase()!==ans) || (!sel && showSkipped))){
                 correctOpt.classList.add('result-correct');
                 const tag=document.createElement('span');
                 tag.className='pq-tag correct-mark';
@@ -4572,7 +4603,7 @@ function evaluateAndPaintPractice(qs){
             }
         }
     });
-    return { correct, answered, wrongThisAttempt };
+    return { correct, answered, wrongThisAttempt, unansweredNumbers };
 }
 
 function applyGradedPracticeUI(key, lesson, submission, opts){
@@ -4581,7 +4612,7 @@ function applyGradedPracticeUI(key, lesson, submission, opts){
     if(!qs.length) return;
     const isRestore = Boolean(opts && opts.isRestore);
     const silent = Boolean(opts && opts.silent);
-    const evalRes = (opts && opts.evalRes) ? opts.evalRes : evaluateAndPaintPractice(qs);
+    const evalRes = (opts && opts.evalRes) ? opts.evalRes : evaluateAndPaintPractice(qs, true);
     const correct = evalRes.correct;
     const wrongThisAttempt = evalRes.wrongThisAttempt;
 
@@ -4647,7 +4678,6 @@ function applyGradedPracticeUI(key, lesson, submission, opts){
 }
 
 function checkPractice(key,force){
-    clearQuizTimer();
     if(typeof window._triggerTrialStart === 'function'){
         window._triggerTrialStart();
     }
@@ -4655,26 +4685,40 @@ function checkPractice(key,force){
     const info=findLesson(decKey);
     if(!info) return;
     const qs=info.lesson.baitap;
-    const evalRes = evaluateAndPaintPractice(qs);
-    const { correct, answered, wrongThisAttempt } = evalRes;
+    const preUnans = getUnansweredPracticeNumbers(qs);
+    const preAnswered = qs.length - preUnans.length;
+    if(!force){
+        if(preAnswered === 0){
+            toast('<i class="fa-solid fa-triangle-exclamation"></i> Hãy chọn ít nhất 1 câu trước khi kiểm tra đáp án nhé!','err');
+            return;
+        }
+        if(preUnans.length > 0){
+            const preview = preUnans.length <= 8 ? preUnans.join(', ') : (preUnans.slice(0, 8).join(', ') + '…');
+            const msg = `Em mới làm ${preAnswered}/${qs.length} câu (còn bỏ trống ${preUnans.length} câu: Câu ${preview}).\nVẫn nộp bài để xem đáp án và lưu kết quả chứ?`;
+            if(typeof window.confirm === 'function' && !window.confirm(msg)) return;
+        }
+    }
+    clearQuizTimer();
+    const evalRes = evaluateAndPaintPractice(qs, true);
+    const { correct, answered, wrongThisAttempt, unansweredNumbers } = evalRes;
 
     if(wrongThisAttempt.length) addWrongQIndices(_lessonCurrentKey, wrongThisAttempt);
-    if(answered<qs.length && !force){ toast('<i class="fa-solid fa-triangle-exclamation"></i> Hãy trả lời đủ các câu nhé!','err'); return; }
     clearQuizProgress(_lessonCurrentKey);
 
     const neededCount = Math.ceil(qs.length * 0.9);
     const passed = correct >= neededCount;
     const wrongNumbers = wrongThisAttempt.map(i => i + 1);
+    const unansNums = Array.isArray(unansweredNumbers) ? unansweredNumbers : preUnans;
     const answersMap = collectPracticeAnswers(qs);
     const meta = _buildPracticeLessonMeta(decKey, info.lesson, info.course);
-    let subRes = { submission: { attemptNo: 1, correctCount: correct, totalQuestions: qs.length, wrongQuestionNumbers: wrongNumbers, passed }, isDuplicate: false };
+    let subRes = { submission: { attemptNo: 1, correctCount: correct, wrongCount: wrongNumbers.length, unansweredCount: unansNums.length, totalQuestions: qs.length, wrongQuestionNumbers: wrongNumbers, unansweredQuestionNumbers: unansNums, passed }, isDuplicate: false };
 
     if (typeof VlxtPracticeProgressStore !== 'undefined') {
         subRes = VlxtPracticeProgressStore.recordSubmission(
             meta,
             qs,
             answersMap,
-            { correct, answered, total: qs.length, passed, wrongNumbers },
+            { correct, answered, wrongCount: wrongNumbers.length, unansweredCount: unansNums.length, total: qs.length, passed, wrongNumbers, unansweredNumbers: unansNums },
             _practiceAccountKey()
         );
     }
@@ -4693,12 +4737,14 @@ function checkPractice(key,force){
             source: 'live-record',
             answeredCount: answered,
             correctCount: correct,
-            wrongCount: Math.max(0, qs.length - correct),
+            wrongCount: wrongNumbers.length,
+            unansweredCount: unansNums.length,
             totalQuestions: qs.length,
             score10: score10,
             passed: passed,
             attemptNo: subObj.attemptNo || 1,
-            wrongQuestionNumbers: wrongNumbers
+            wrongQuestionNumbers: wrongNumbers,
+            unansweredQuestionNumbers: unansNums
         };
         if (typeof VLXT_TELEMETRY !== 'undefined' && typeof VLXT_TELEMETRY.logPracticeSubmit === 'function') {
             VLXT_TELEMETRY.logPracticeSubmit(submitInfo);

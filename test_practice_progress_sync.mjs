@@ -272,4 +272,45 @@ await it('6. VLXT_TELEMETRY.logPracticeSubmit gửi đúng event RTDB & GAS Tele
   assert.ok(rtdbEventCall, 'Phải ghi practice_submit lên RTDB events để Admin Dashboard nhận ngay');
 });
 
+await it('7. Nộp bài khi còn câu bỏ trống tính đúng Đúng / Sai / Bỏ trống và ghi vào Telegram', async () => {
+  fetchCalls.length = 0;
+  const meta = { lessonKey: 'B_SKIP_TEST', lessonName: 'Bài Bỏ Trống', courseName: 'GĐ1' };
+  const sub = Store.recordSubmission(
+    meta,
+    sampleQsSmall,
+    { 0: 'A', 1: { A: 'Đ', B: 'Đ', C: 'Đ', D: 'S' } }, // Câu 1 đúng, Câu 2 sai, Câu 3 bỏ trống
+    undefined,
+    '0378973700'
+  );
+  assert.equal(sub.submission.correctCount, 1);
+  assert.equal(sub.submission.wrongCount, 1);
+  assert.equal(sub.submission.unansweredCount, 1);
+  assert.deepEqual(sub.submission.wrongQuestionNumbers, [2]);
+  assert.deepEqual(sub.submission.unansweredQuestionNumbers, [3]);
+
+  Telemetry.logPracticeSubmit({
+    sdt: '0378973700',
+    ten: 'Phạm Ngọc Anh',
+    lop: '12A1',
+    lessonKey: 'B_SKIP_TEST',
+    lessonName: 'Bài Bỏ Trống',
+    courseName: 'GĐ1',
+    answeredCount: 2,
+    correctCount: 1,
+    wrongCount: 1,
+    unansweredCount: 1,
+    totalQuestions: 3,
+    score10: 3.33,
+    passed: false,
+    attemptNo: 1,
+    wrongQuestionNumbers: [2],
+    unansweredQuestionNumbers: [3]
+  });
+  await Telemetry.flush(false);
+  const gasCall = fetchCalls.find((c) => c.url.includes('script.google.com') && c.body && c.body.includes('Bỏ Trống'));
+  assert.ok(gasCall);
+  const gasBody = JSON.parse(gasCall.body);
+  assert.ok(gasBody.teleDetail.includes('Câu bỏ trống (1): Câu 3'));
+});
+
 console.log(`\n=== TỔNG KẾT: ${passed}/${total} TESTS PASSED ===\n`);

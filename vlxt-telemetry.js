@@ -1802,20 +1802,26 @@
       var correctCnt = Number((info && info.correctCount) || 0);
       var answeredCnt = Number((info && info.answeredCount) || 0);
       var wrongNums = Array.isArray(info && info.wrongQuestionNumbers) ? info.wrongQuestionNumbers.slice() : [];
-      var wrongCnt = (info && info.wrongCount !== undefined) ? Number(info.wrongCount) : Math.max(0, totalQ - correctCnt);
+      var unansNums = Array.isArray(info && info.unansweredQuestionNumbers) ? info.unansweredQuestionNumbers.slice() : [];
+      var wrongCnt = (info && info.wrongCount !== undefined) ? Number(info.wrongCount) : wrongNums.length;
+      var unansCnt = (info && info.unansweredCount !== undefined) ? Number(info.unansweredCount) : unansNums.length;
       var score10 = (info && info.score10 !== undefined) ? Number(info.score10) : (totalQ > 0 ? Number(((correctCnt / totalQ) * 10).toFixed(2)) : 0);
       var passed = Boolean(info && info.passed);
       var attemptNo = Number((info && info.attemptNo) || 1);
 
       var wrongText = formatWrongQuestionSummary(wrongNums, 20);
+      var unansText = unansNums.length ? formatWrongQuestionSummary(unansNums, 20) : '';
       var scoreStr = isNaN(score10) ? '0' : String(Number(score10.toFixed(1)));
       var statusLabel = passed ? 'Đạt (≥90%)' : 'Chưa đạt (<90%)';
 
       var conciseDetail = [
         lessonName,
         correctCnt + '/' + totalQ + ' câu (' + scoreStr + '/10)',
-        passed ? 'Đạt' : ('Sai ' + wrongCnt + ' câu: ' + wrongText)
-      ].join(' · ').slice(0, 300);
+        passed ? 'Đạt' : [
+          wrongCnt ? ('Sai ' + wrongCnt + ': ' + wrongText) : '',
+          unansCnt ? ('Bỏ trống ' + unansCnt + ': ' + unansText) : ''
+        ].filter(Boolean).join(' · ')
+      ].filter(Boolean).join(' · ').slice(0, 300);
 
       var teleLines = [
         '📘 NỘP LUYỆN TẬP BÀI HỌC',
@@ -1825,6 +1831,9 @@
         'Kết quả: ' + correctCnt + '/' + totalQ + ' câu đúng (' + scoreStr + '/10) · ' + statusLabel + ' · Lần ' + attemptNo,
         'Câu làm sai: ' + (wrongNums.length ? wrongText : 'Không sai câu nào 🎉')
       ];
+      if (unansNums.length) {
+        teleLines.push('Câu bỏ trống (' + unansNums.length + '): ' + unansText);
+      }
       var teleDetail = teleLines.join('\n').slice(0, 1800);
 
       track('practice_submit', {
@@ -1843,11 +1852,13 @@
           answeredCount: answeredCnt,
           correctCount: correctCnt,
           wrongCount: wrongCnt,
+          unansweredCount: unansCnt,
           totalQuestions: totalQ,
           score10: score10,
           passed: passed,
           attemptNo: attemptNo,
-          wrongQuestionNumbers: wrongNums.slice(0, 60)
+          wrongQuestionNumbers: wrongNums.slice(0, 60),
+          unansweredQuestionNumbers: unansNums.slice(0, 60)
         }
       });
       flush(false);

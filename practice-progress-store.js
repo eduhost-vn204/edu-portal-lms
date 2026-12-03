@@ -180,7 +180,9 @@
     var answeredCount = 0;
     var correctCount = 0;
     var wrongCount = 0;
+    var unansweredCount = 0;
     var wrongQuestionNumbers = [];
+    var unansweredQuestionNumbers = [];
 
     for (var qi = 0; qi < list.length; qi++) {
       var q = list[qi] || {};
@@ -231,6 +233,11 @@
           }
         } else if (hasAny) {
           tfStatus = 'partial';
+          unansweredCount++;
+          unansweredQuestionNumbers.push(qi + 1);
+        } else {
+          unansweredCount++;
+          unansweredQuestionNumbers.push(qi + 1);
         }
 
         items.push({
@@ -260,6 +267,9 @@
             wrongQuestionNumbers.push(qi + 1);
             shortStatus = 'wrong';
           }
+        } else {
+          unansweredCount++;
+          unansweredQuestionNumbers.push(qi + 1);
         }
         items.push({
           num: qi + 1,
@@ -288,6 +298,9 @@
             wrongQuestionNumbers.push(qi + 1);
             mcStatus = 'wrong';
           }
+        } else {
+          unansweredCount++;
+          unansweredQuestionNumbers.push(qi + 1);
         }
         items.push({
           num: qi + 1,
@@ -308,8 +321,10 @@
       answeredCount: answeredCount,
       correctCount: correctCount,
       wrongCount: wrongCount,
+      unansweredCount: unansweredCount,
       totalQuestions: list.length,
-      wrongQuestionNumbers: wrongQuestionNumbers
+      wrongQuestionNumbers: wrongQuestionNumbers,
+      unansweredQuestionNumbers: unansweredQuestionNumbers
     };
   }
 
@@ -607,7 +622,15 @@
     var wrongNumbers = Array.isArray(evalResult && evalResult.wrongNumbers)
       ? evalResult.wrongNumbers.slice()
       : built.wrongQuestionNumbers;
-    var wrongCnt = Math.max(0, totalQ - correctCnt);
+    var unansNumbers = Array.isArray(evalResult && evalResult.unansweredNumbers)
+      ? evalResult.unansweredNumbers.slice()
+      : built.unansweredQuestionNumbers;
+    var wrongCnt = (evalResult && evalResult.wrongCount !== undefined)
+      ? Number(evalResult.wrongCount)
+      : built.wrongCount;
+    var unansCnt = (evalResult && evalResult.unansweredCount !== undefined)
+      ? Number(evalResult.unansweredCount)
+      : built.unansweredCount;
     var score10 = totalQ > 0 ? Number(((correctCnt / totalQ) * 10).toFixed(2)) : 0;
     var passed = (evalResult && evalResult.passed !== undefined)
       ? Boolean(evalResult.passed)
@@ -629,10 +652,12 @@
       answeredCount: answeredCnt,
       correctCount: correctCnt,
       wrongCount: wrongCnt,
+      unansweredCount: unansCnt,
       totalQuestions: totalQ,
       score10: score10,
       passed: passed,
       wrongQuestionNumbers: wrongNumbers,
+      unansweredQuestionNumbers: unansNumbers,
       answers: cleanAnswers,
       items: built.items
     };
