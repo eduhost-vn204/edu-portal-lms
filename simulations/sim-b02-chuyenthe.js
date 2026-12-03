@@ -644,63 +644,139 @@
       this.groupM3.visible = false;
       this.scene.add(this.groupM3);
 
-      // Đĩa / Khay thí nghiệm chứa khối chất
-      const dishGeo = new THREE.CylinderGeometry(1.6, 1.4, 0.2, 32);
-      const dishMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5, metalness: 0.6 });
-      const dish = new THREE.Mesh(dishGeo, dishMat);
-      dish.position.y = -1.0;
-      this.groupM3.add(dish);
+      // 1. Bệ gia nhiệt / làm lạnh chuẩn phòng thí nghiệm
+      const stageBase = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.75, 1.90, 0.26, 36),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.72 })
+      );
+      stageBase.position.y = -1.16;
+      this.groupM3.add(stageBase);
 
-      // Vành khay
-      const rimGeo = new THREE.TorusGeometry(1.58, 0.05, 16, 48);
-      const rimMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.2, metalness: 0.8 });
-      const rim = new THREE.Mesh(rimGeo, rimMat);
+      this.m3ThermalMat = new THREE.MeshStandardMaterial({
+        color: 0x334155,
+        emissive: 0x0ea5e9,
+        emissiveIntensity: 0.18,
+        roughness: 0.3,
+        metalness: 0.5
+      });
+      const thermalPlate = new THREE.Mesh(new THREE.CylinderGeometry(1.52, 1.56, 0.12, 36), this.m3ThermalMat);
+      thermalPlate.position.y = -0.98;
+      this.groupM3.add(thermalPlate);
+
+      // Vành nhiệt phát sáng quanh đĩa
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(1.58, 0.045, 14, 48), this.m3ThermalMat);
       rim.rotation.x = Math.PI / 2;
-      rim.position.y = -0.9;
+      rim.position.y = -0.91;
       this.groupM3.add(rim);
 
-      // 1. Khối CHẤT RẮN (Khối lập phương tinh thể băng đá / sáp / đá khô CO2)
-      const solidGeo = new THREE.BoxGeometry(1.2, 1.0, 1.2);
-      const solidMat = new THREE.MeshStandardMaterial({
-        color: 0x38bdf8,
-        emissive: 0x0284c7,
-        emissiveIntensity: 0.35,
-        roughness: 0.15,
-        metalness: 0.1,
+      // Thành cốc thủy tinh chịu nhiệt bao quanh khay
+      const glassMat = new THREE.MeshPhysicalMaterial({
+        color: 0xbae6fd,
         transparent: true,
-        opacity: 0.92
+        opacity: 0.15,
+        roughness: 0.1,
+        metalness: 0.05,
+        side: THREE.DoubleSide,
+        depthWrite: false
       });
-      this.solidBlock = new THREE.Mesh(solidGeo, solidMat);
-      this.solidBlock.position.y = -0.4;
+      const glassWall = new THREE.Mesh(new THREE.CylinderGeometry(1.56, 1.50, 1.85, 36, 1, true), glassMat);
+      glassWall.position.y = -0.02;
+      const topRim = new THREE.Mesh(
+        new THREE.TorusGeometry(1.56, 0.032, 10, 36),
+        new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.65 })
+      );
+      topRim.rotation.x = Math.PI / 2;
+      topRim.position.y = 0.90;
+      this.groupM3.add(glassWall, topRim);
+
+      // Tấm kính ngưng tụ lạnh phía trên (chỉ hiện khi Ngưng tụ / Ngưng kết)
+      this.m3CondenserLid = new THREE.Group();
+      const lidGlass = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.62, 1.62, 0.08, 36),
+        new THREE.MeshPhysicalMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.35, roughness: 0.18 })
+      );
+      const lidEdge = new THREE.Mesh(
+        new THREE.TorusGeometry(1.62, 0.035, 10, 36),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.5 })
+      );
+      lidEdge.rotation.x = Math.PI / 2;
+      this.m3CondenserLid.add(lidGlass, lidEdge);
+      this.m3CondenserLid.position.y = 1.48;
+      this.m3CondenserLid.visible = false;
+      this.groupM3.add(this.m3CondenserLid);
+
+      // 2. Cụm TINH THỂ RẮN 3D nhiều mặt vát sắc nét (thay khối hộp phẳng đơn giản)
+      this.solidBlock = new THREE.Group();
+      const crystalMat = new THREE.MeshPhysicalMaterial({
+        color: 0x7dd3fc,
+        emissive: 0x0284c7,
+        emissiveIntensity: 0.28,
+        roughness: 0.14,
+        metalness: 0.08,
+        transparent: true,
+        opacity: 0.88
+      });
+      const edgeMat = new THREE.LineBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.72 });
+      const shards = [
+        { pos: [0, 0.06, 0], s: [1.0, 1.0, 1.0], r: [0.1, 0.4, 0] },
+        { pos: [-0.42, -0.08, 0.25], s: [0.65, 0.72, 0.65], r: [0.25, -0.3, 0.2] },
+        { pos: [0.40, -0.10, -0.20], s: [0.68, 0.68, 0.62], r: [-0.2, 0.5, -0.15] },
+        { pos: [0.18, -0.12, 0.40], s: [0.58, 0.60, 0.58], r: [0.15, 0.8, 0.1] },
+        { pos: [-0.22, -0.10, -0.38], s: [0.62, 0.64, 0.60], r: [-0.15, -0.6, -0.2] }
+      ];
+      shards.forEach((sh) => {
+        const gShard = new THREE.CylinderGeometry(0.42, 0.52, 0.96, 6);
+        const mShard = new THREE.Mesh(gShard, crystalMat);
+        mShard.position.set(...sh.pos);
+        mShard.scale.set(...sh.s);
+        mShard.rotation.set(...sh.r);
+        mShard.add(new THREE.LineSegments(new THREE.EdgesGeometry(gShard), edgeMat));
+        this.solidBlock.add(mShard);
+      });
+      this.solidBlock.position.y = -0.38;
       this.groupM3.add(this.solidBlock);
 
-      // 2. Vũng CHẤT LỎNG (Hình đĩa dẹt lỏng lóng lánh)
-      const liquidGeo = new THREE.CylinderGeometry(1.35, 1.35, 0.15, 32);
-      const liquidMat = new THREE.MeshStandardMaterial({
-        color: 0x06b6d4,
-        emissive: 0x0891b2,
-        emissiveIntensity: 0.4,
-        roughness: 0.1,
-        metalness: 0.4,
+      // 3. Lớp CHẤT LỎNG trong suốt óng ánh + vòng gợn sóng bề mặt
+      const liquidGeo = new THREE.CylinderGeometry(1.44, 1.44, 0.20, 36);
+      const liquidMat = new THREE.MeshPhysicalMaterial({
+        color: 0x0ea5e9,
+        emissive: 0x0369a1,
+        emissiveIntensity: 0.30,
+        roughness: 0.08,
+        metalness: 0.2,
         transparent: true,
-        opacity: 0.85
+        opacity: 0.78
       });
       this.liquidPuddle = new THREE.Mesh(liquidGeo, liquidMat);
-      this.liquidPuddle.position.y = -0.85;
+      this.liquidPuddle.position.y = -0.82;
       this.liquidPuddle.scale.set(0.01, 0.01, 0.01);
-      this.groupM3.add(this.liquidPuddle);
+      this.m3RippleRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.55, 0.68, 32),
+        new THREE.MeshBasicMaterial({ color: 0xbae6fd, side: THREE.DoubleSide, transparent: true, opacity: 0.45 })
+      );
+      this.m3RippleRing.rotation.x = -Math.PI / 2;
+      this.m3RippleRing.position.y = -0.71;
+      this.m3RippleRing.visible = false;
+      this.groupM3.add(this.liquidPuddle, this.m3RippleRing);
 
-      // 3. Hệ thống hạt KHÍ / HƠI / KHÓI THĂNG HOA
+      // 4. Hệ thống hạt HƠI / BỌT SÔI / GIỌT NGƯNG / TINH THỂ SƯƠNG MUỐI
       this.buildProcessParticles();
     }
 
     buildProcessParticles() {
-      const pCount = 60;
-      const pGeo = new THREE.SphereGeometry(0.06, 8, 8);
-      const pMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.7 });
+      const pCount = 48;
+      const pGeo = new THREE.SphereGeometry(0.075, 10, 10);
 
       this.processParticles = [];
       for (let i = 0; i < pCount; i++) {
+        const pMat = new THREE.MeshStandardMaterial({
+          color: 0xe0f2fe,
+          emissive: 0x38bdf8,
+          emissiveIntensity: 0.25,
+          transparent: true,
+          opacity: 0.85,
+          roughness: 0.25
+        });
         const p = new THREE.Mesh(pGeo, pMat);
         p.visible = false;
         this.groupM3.add(p);
@@ -956,24 +1032,6 @@
         };
         rowBtns.appendChild(btnAtt);
         ctrlBox.appendChild(rowBtns);
-
-        // Thanh trượt kéo tinh chỉnh r
-        const rowSlider = document.createElement('div');
-        rowSlider.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:6px; background:rgba(30,41,59,0.7); padding:4px 8px; border-radius:6px; font-size:11px; width:100%; box-sizing:border-box; border:1px solid rgba(255,255,255,0.08);';
-        rowSlider.innerHTML = `
-          <span style="color:#94a3b8; white-space:nowrap;">Kéo khoảng cách r:</span>
-          <input type="range" min="0.65" max="2.8" step="0.05" value="${this.rRatio}" style="flex:1; cursor:pointer;" id="sim-b2-r-slider">
-          <span id="sim-b2-r-val" style="font-weight:700; color:#38bdf8; width:38px; text-align:right;">${this.rRatio.toFixed(2)}r₀</span>
-        `;
-        const slider = rowSlider.querySelector('#sim-b2-r-slider');
-        const valSpan = rowSlider.querySelector('#sim-b2-r-val');
-        slider.oninput = (e) => {
-          this.rRatio = parseFloat(e.target.value);
-          valSpan.textContent = this.rRatio.toFixed(2) + 'r₀';
-          this.updateModel1Positions();
-          this.updateLegendAndContextControls();
-        };
-        ctrlBox.appendChild(rowSlider);
 
       } else if (this.currentSceneIdx === 1) {
         // ── NÚT BẤM RIÊNG CỦA MÔ HÌNH 2 (NƯỚC CHUYỂN THỂ) ──
@@ -1403,96 +1461,146 @@
 
     animateModel3(delta) {
       if (this.processProgress < 1.0) {
-        this.processProgress = Math.min(1.0, this.processProgress + delta * 0.45);
+        this.processProgress = Math.min(1.0, this.processProgress + delta * 0.36);
       }
       const t = this.processProgress;
+      const isHot = ['nong_chay', 'hoa_hoi', 'thang_hoa'].includes(this.currentProcessName);
+      const isCold = ['dong_dac', 'ngung_tu', 'ngung_ket'].includes(this.currentProcessName);
+
+      if (this.m3ThermalMat) {
+        const hex = isHot ? 0xf97316 : (isCold ? 0x38bdf8 : 0x0ea5e9);
+        this.m3ThermalMat.emissive.setHex(hex);
+        this.m3ThermalMat.emissiveIntensity = (isHot || isCold) ? (0.45 + 0.15 * Math.sin(this.time * 4)) : 0.15;
+      }
+      if (this.m3CondenserLid) {
+        this.m3CondenserLid.visible = (this.currentProcessName === 'ngung_tu' || this.currentProcessName === 'ngung_ket');
+      }
 
       if (this.currentProcessName === 'nong_chay') {
-        // Nóng chảy: Rắn xẹp dần xuống (y scale giảm), Vũng lỏng loang to ra
-        this.solidBlock.scale.set(1 - t * 0.85, Math.max(0.05, 1 - t * 0.95), 1 - t * 0.85);
-        this.solidBlock.position.y = -0.4 - t * 0.45;
-        this.liquidPuddle.scale.set(t, 1, t);
+        this.solidBlock.scale.set(1 - t * 0.78, Math.max(0.05, 1 - t * 0.90), 1 - t * 0.78);
+        this.solidBlock.position.y = -0.38 - t * 0.45;
+        this.liquidPuddle.scale.set(0.15 + t * 0.85, 1, 0.15 + t * 0.85);
+        this.m3RippleRing.visible = t > 0.1;
+        this.m3RippleRing.scale.setScalar(0.6 + ((this.time * 0.6) % 1) * 1.1);
+        this.m3RippleRing.material.opacity = 0.42 * (1 - ((this.time * 0.6) % 1));
+        this.processParticles.forEach((p, idx) => {
+          p.mesh.visible = (idx < 16 && t < 0.9);
+          if (!p.mesh.visible) return;
+          p.mesh.material.color.setHex(0x38bdf8);
+          if (p.life <= 0) {
+            p.life = 1.0;
+            p.pos.set((Math.random() - 0.5) * 0.7, -0.35 + Math.random() * 0.3, (Math.random() - 0.5) * 0.7);
+            p.vel.set((Math.random() - 0.5) * 0.35, -0.9, (Math.random() - 0.5) * 0.35);
+          } else {
+            p.life -= delta * 1.2;
+            p.pos.addScaledVector(p.vel, delta);
+            if (p.pos.y < -0.82) p.life = 0;
+          }
+          p.mesh.position.copy(p.pos);
+          p.mesh.scale.setScalar(0.75);
+        });
       } else if (this.currentProcessName === 'dong_dac') {
-        // Đông đặc: Vũng lỏng co lại, Khối rắn trồi lên hình thành lại
         this.solidBlock.scale.set(t * 0.85 + 0.15, t * 0.95 + 0.05, t * 0.85 + 0.15);
-        this.solidBlock.position.y = -0.85 + t * 0.45;
+        this.solidBlock.position.y = -0.82 + t * 0.44;
         this.liquidPuddle.scale.set(Math.max(0.01, 1 - t), 1, Math.max(0.01, 1 - t));
+        this.m3RippleRing.visible = t < 0.85;
+        this.m3RippleRing.scale.setScalar(1.2 - t * 0.6);
+        this.processParticles.forEach((p) => { p.mesh.visible = false; });
       } else if (this.currentProcessName === 'hoa_hoi') {
-        // Hóa hơi: Vũng lỏng cạn dần, Khí bốc mù mịt lên trên
         this.solidBlock.scale.set(0.01, 0.01, 0.01);
-        this.liquidPuddle.scale.set(Math.max(0.01, 1 - t), 1, Math.max(0.01, 1 - t));
+        this.liquidPuddle.scale.set(Math.max(0.02, 1 - t * 0.92), 1, Math.max(0.02, 1 - t * 0.92));
+        this.m3RippleRing.visible = t < 0.95;
+        this.m3RippleRing.scale.setScalar(0.5 + ((this.time * 1.4) % 1) * 1.15);
+        this.m3RippleRing.material.opacity = 0.5 * (1 - ((this.time * 1.4) % 1));
 
         this.processParticles.forEach((p, idx) => {
-          p.mesh.visible = true;
+          p.mesh.visible = (t < 0.96);
+          if (!p.mesh.visible) return;
+          const isBubble = idx % 3 === 0;
+          p.mesh.material.color.setHex(isBubble ? 0x38bdf8 : 0xfef08a);
+          p.mesh.material.opacity = isBubble ? 0.8 : p.life * 0.72;
           if (p.life <= 0) {
             p.life = 1.0;
-            p.pos.set((Math.random() - 0.5) * 1.5, -0.8, (Math.random() - 0.5) * 1.5);
-            p.vel.set((Math.random() - 0.5) * 0.8, 1.2 + Math.random() * 1.5, (Math.random() - 0.5) * 0.8);
+            p.pos.set((Math.random() - 0.5) * 1.6, -0.78, (Math.random() - 0.5) * 1.6);
+            p.vel.set((Math.random() - 0.5) * 0.55, isBubble ? 0.65 : (1.2 + Math.random() * 1.4), (Math.random() - 0.5) * 0.55);
           } else {
-            p.life -= delta * 0.8;
+            p.life -= delta * (isBubble ? 1.5 : 0.72);
             p.pos.addScaledVector(p.vel, delta);
           }
           p.mesh.position.copy(p.pos);
-          p.mesh.scale.setScalar(p.life * 1.2);
+          p.mesh.scale.setScalar(isBubble ? 0.65 : (0.9 + (1 - p.life) * 1.1));
         });
       } else if (this.currentProcessName === 'ngung_tu') {
-        // Ngưng tụ: Khí từ trên tụ lại thành các giọt rơi xuống đọng thành vũng lỏng
         this.solidBlock.scale.set(0.01, 0.01, 0.01);
-        this.liquidPuddle.scale.set(t, 1, t);
+        this.liquidPuddle.scale.set(0.12 + t * 0.88, 1, 0.12 + t * 0.88);
+        this.m3RippleRing.visible = t > 0.15;
+        this.m3RippleRing.scale.setScalar(0.5 + ((this.time * 0.9) % 1) * 1.05);
+        this.m3RippleRing.material.opacity = 0.45 * (1 - ((this.time * 0.9) % 1));
 
         this.processParticles.forEach((p) => {
-          p.mesh.visible = (t < 0.85);
+          p.mesh.visible = (t < 0.92);
+          p.mesh.material.color.setHex(0x7dd3fc);
+          p.mesh.material.opacity = 0.85;
           if (p.life <= 0) {
             p.life = 1.0;
-            p.pos.set((Math.random() - 0.5) * 2.0, 1.5 + Math.random() * 0.5, (Math.random() - 0.5) * 2.0);
-            p.vel.set((Math.random() - 0.5) * 0.2, -1.5, (Math.random() - 0.5) * 0.2);
+            p.pos.set((Math.random() - 0.5) * 2.1, 1.38, (Math.random() - 0.5) * 2.1);
+            p.vel.set((Math.random() - 0.5) * 0.18, -(1.3 + Math.random() * 0.7), (Math.random() - 0.5) * 0.18);
           } else {
-            p.life -= delta;
+            p.life -= delta * 0.95;
             p.pos.addScaledVector(p.vel, delta);
-            if (p.pos.y < -0.85) p.life = 0;
+            if (p.pos.y < -0.78) p.life = 0;
           }
           p.mesh.position.copy(p.pos);
+          p.mesh.scale.set(0.75, 1.15, 0.75);
         });
       } else if (this.currentProcessName === 'thang_hoa') {
-        // Thăng hoa: Khối rắn teo dần và bốc khói trực tiếp, ĐÁY KHÔNG CÓ GIỌT LỎNG NÀO!
+        // Thăng hoa: Khối tinh thể đá khô CO2 teo dần và tỏa sương trắng trực tiếp (ĐÁY KHÔ 100%, KHÔNG CÓ NƯỚC LỎNG)
         this.liquidPuddle.scale.set(0.01, 0.01, 0.01);
-        this.solidBlock.scale.set(Math.max(0.05, 1 - t), Math.max(0.05, 1 - t), Math.max(0.05, 1 - t));
+        this.m3RippleRing.visible = false;
+        this.solidBlock.scale.set(Math.max(0.04, 1 - t), Math.max(0.04, 1 - t), Math.max(0.04, 1 - t));
 
         this.processParticles.forEach((p) => {
-          p.mesh.visible = (t < 0.95);
+          p.mesh.visible = (t < 0.96);
+          p.mesh.material.color.setHex(0xf1f5f9);
+          p.mesh.material.opacity = p.life * 0.68;
           if (p.life <= 0) {
             p.life = 1.0;
-            p.pos.set((Math.random() - 0.5) * 0.8, -0.4, (Math.random() - 0.5) * 0.8);
-            p.vel.set((Math.random() - 0.5) * 1.5, 1.5 + Math.random() * 1.8, (Math.random() - 0.5) * 1.5);
+            p.pos.set((Math.random() - 0.5) * 0.9, -0.35 + Math.random() * 0.3, (Math.random() - 0.5) * 0.9);
+            p.vel.set((Math.random() - 0.5) * 1.4, 1.0 + Math.random() * 1.5, (Math.random() - 0.5) * 1.4);
           } else {
-            p.life -= delta * 0.7;
+            p.life -= delta * 0.65;
             p.pos.addScaledVector(p.vel, delta);
           }
           p.mesh.position.copy(p.pos);
-          p.mesh.scale.setScalar(p.life * 1.4);
+          p.mesh.scale.setScalar(1.0 + (1 - p.life) * 1.4);
         });
       } else if (this.currentProcessName === 'ngung_ket') {
-        // Ngưng kết: Khí lạnh kết tinh thẳng thành tinh thể rắn, ĐÁY KHÔNG QUA THỂ LỎNG!
+        // Ngưng kết: Hơi lạnh kết tinh thẳng thành tinh thể băng sắc nhọn (ĐÁY KHÔNG QUA THỂ LỎNG)
         this.liquidPuddle.scale.set(0.01, 0.01, 0.01);
+        this.m3RippleRing.visible = false;
         this.solidBlock.scale.set(t, t, t);
 
         this.processParticles.forEach((p) => {
-          p.mesh.visible = (t < 0.8);
+          p.mesh.visible = (t < 0.85);
+          p.mesh.material.color.setHex(0xe0f2fe);
+          p.mesh.material.opacity = 0.85;
           if (p.life <= 0) {
             p.life = 1.0;
-            p.pos.set((Math.random() - 0.5) * 2.2, 1.6, (Math.random() - 0.5) * 2.2);
-            p.vel.set(-p.pos.x * 0.8, -1.2, -p.pos.z * 0.8); // tụ về tâm khối rắn
+            p.pos.set((Math.random() - 0.5) * 2.2, 1.38, (Math.random() - 0.5) * 2.2);
+            p.vel.set(-p.pos.x * 0.78, -1.25, -p.pos.z * 0.78);
           } else {
-            p.life -= delta;
+            p.life -= delta * 0.95;
             p.pos.addScaledVector(p.vel, delta);
           }
           p.mesh.position.copy(p.pos);
+          p.mesh.scale.setScalar(0.8);
         });
       } else {
-        // Trạng thái ban đầu: Khối rắn nguyên vẹn
         this.solidBlock.scale.set(1, 1, 1);
-        this.solidBlock.position.y = -0.4;
+        this.solidBlock.position.y = -0.38;
         this.liquidPuddle.scale.set(0.01, 0.01, 0.01);
+        this.m3RippleRing.visible = false;
+        this.processParticles.forEach((p) => { p.mesh.visible = false; });
       }
     }
 

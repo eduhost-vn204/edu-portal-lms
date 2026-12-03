@@ -165,11 +165,11 @@
           this.controls.update();
         }
       } else if (this.currentSceneIdx === 1) {
-        // Mô hình 2: 3 Cột nhiệt kế song song
-        this.camera.position.set(0, 0.2, 6.8);
-        this.camera.lookAt(0, 0, 0);
+        // Mô hình 2: 3 Cột nhiệt kế song song (căn giữa hành lang trống giữa legend trái & dock phải)
+        this.camera.position.set(-0.75, 0.05, 9.9);
+        this.camera.lookAt(-0.75, 0.05, 0);
         if (this.controls) {
-          this.controls.target.set(0, 0, 0);
+          this.controls.target.set(-0.75, 0.05, 0);
           this.controls.update();
         }
       } else {
@@ -439,11 +439,11 @@
       this.groupM2.clear();
 
       // Cấu hình 3 cột nhiệt kế:
-      // X: -1.75 (Celsius), 0 (Kelvin), +1.75 (Fahrenheit)
+      // X: -1.35 (Celsius), -0.15 (Kelvin), +1.05 (Fahrenheit)
       const columnPositions = [
-        { name: 'Celsius', unit: '°C', x: -1.75, color: 0x38bdf8 },
-        { name: 'Kelvin', unit: 'K', x: 0, color: 0x10b981 },
-        { name: 'Fahrenheit', unit: '°F', x: 1.75, color: 0xf59e0b }
+        { name: 'Celsius', unit: '°C', x: -1.35, color: 0x38bdf8 },
+        { name: 'Kelvin', unit: 'K', x: -0.15, color: 0x10b981 },
+        { name: 'Fahrenheit', unit: '°F', x: 1.05, color: 0xf59e0b }
       ];
 
       this.m2Columns = [];
@@ -452,10 +452,10 @@
       const bulbRadius = 0.32;
 
       // Bệ đỡ phía dưới
-      const baseGeom = new THREE.BoxGeometry(4.8, 0.2, 1.2);
+      const baseGeom = new THREE.BoxGeometry(3.8, 0.34, 1.0);
       const baseMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5, metalness: 0.8 });
       const baseMesh = new THREE.Mesh(baseGeom, baseMat);
-      baseMesh.position.y = -2.3;
+      baseMesh.position.set(-0.15, -2.42, 0);
       this.groupM2.add(baseMesh);
 
       columnPositions.forEach((col, idx) => {
@@ -533,18 +533,39 @@
 
         const labelTex = new THREE.CanvasTexture(labelCanvas);
         const labelMat = new THREE.MeshBasicMaterial({ map: labelTex, transparent: true });
-        const labelMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.6), labelMat);
-        labelMesh.position.set(0, 2.65, 0);
+        const labelMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.18, 0.58), labelMat);
+        labelMesh.position.set(0, 2.52, 0);
         colGroup.add(labelMesh);
 
+        // Nhãn khoảng chia rõ tỷ lệ (100 vs 100 vs 180)
+        const divCvs = document.createElement('canvas');
+        divCvs.width = 256;
+        divCvs.height = 56;
+        const dCtx = divCvs.getContext('2d');
+        dCtx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        dCtx.fillRect(0, 0, 256, 56);
+        dCtx.strokeStyle = idx === 2 ? '#f59e0b' : '#38bdf8';
+        dCtx.lineWidth = 3;
+        dCtx.strokeRect(2, 2, 252, 52);
+        dCtx.fillStyle = idx === 2 ? '#fbbf24' : '#7dd3fc';
+        dCtx.font = 'bold 24px sans-serif';
+        dCtx.textAlign = 'center';
+        dCtx.fillText(idx === 2 ? '180 khoảng chia' : '100 khoảng chia', 128, 36);
+        const divMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.12, 0.26),
+          new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(divCvs), transparent: true })
+        );
+        divMesh.position.set(0, -2.44, 0.52);
+        colGroup.add(divMesh);
+
         // 5. Thước vạch chia độ bên cạnh ống (Backplate)
-        const plateGeom = new THREE.PlaneGeometry(0.7, colHeight + 0.2);
+        const plateGeom = new THREE.PlaneGeometry(0.84, colHeight + 0.12);
         const plateMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7 });
         const plate = new THREE.Mesh(plateGeom, plateMat);
-        plate.position.set(-0.35, 0.1, -0.05);
+        plate.position.set(-0.42, 0.1, -0.05);
         colGroup.add(plate);
 
-        // Vạch chia độ chuẩn
+        // Vạch chia độ tỷ lệ chuẩn (100 vs 100 vs 180 khoảng chia)
         this.buildScaleTicks(colGroup, idx, colHeight);
 
         this.m2Columns.push({
@@ -556,9 +577,42 @@
         this.groupM2.add(colGroup);
       });
 
+      // 5b. 3 đường mốc cam ngang chuẩn quốc tế (Điểm sôi, Điểm đóng băng, Độ không tuyệt đối)
+      const landmarks = [
+        { tC: 100, label: 'Điểm sôi' },
+        { tC: 0, label: 'Đóng băng' },
+        { tC: -273.15, label: '0 K tuyệt đối' }
+      ];
+      landmarks.forEach((lm) => {
+        const yPos = -1.9 + this.getM2NormY(lm.tC) * 4.0;
+        const lmGeom = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(-2.1, yPos, 0.12),
+          new THREE.Vector3(1.38, yPos, 0.12)
+        ]);
+        const lmLine = new THREE.Line(
+          lmGeom,
+          new THREE.LineBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.78 })
+        );
+        this.groupM2.add(lmLine);
+
+        const lCvs = document.createElement('canvas');
+        lCvs.width = 256; lCvs.height = 48;
+        const lCtx = lCvs.getContext('2d');
+        lCtx.fillStyle = '#fb923c';
+        lCtx.font = 'bold 21px sans-serif';
+        lCtx.textAlign = 'left';
+        lCtx.fillText(lm.label, 4, 30);
+        const lMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.28, 0.25),
+          new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(lCvs), transparent: true })
+        );
+        lMesh.position.set(2.08, yPos + 0.04, 0.12);
+        this.groupM2.add(lMesh);
+      });
+
       // 6. Đường dóng ngang phát sáng nối 3 cột (Đánh dấu nhiệt độ hiện tại)
       const lineGeom = new THREE.BufferGeometry();
-      const linePositions = new Float32Array([-2.5, 0, 0.2, 2.5, 0, 0.2]);
+      const linePositions = new Float32Array([-2.1, 0, 0.22, 1.38, 0, 0.22]);
       lineGeom.setAttribute('position', new THREE.BufferAttribute(linePositions, 3));
       const lineMat = new THREE.LineBasicMaterial({ color: 0xfacc15, linewidth: 3, transparent: true, opacity: 0.95 });
       this.m2IndicatorLine = new THREE.Line(lineGeom, lineMat);
@@ -568,7 +622,7 @@
       const dotGeom = new THREE.SphereGeometry(0.06, 12, 12);
       const dotMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
       this.m2Dots = [];
-      [-1.75, 0, 1.75].forEach(x => {
+      [-1.35, -0.15, 1.05].forEach(x => {
         const d = new THREE.Mesh(dotGeom, dotMat);
         d.position.set(x, 0, 0.25);
         this.groupM2.add(d);
@@ -578,65 +632,80 @@
       this.updateModel2ColumnsVisual();
     }
 
+    getM2NormY(tC) {
+      // Mốc tỷ lệ chuẩn SGK: -273.15°C -> 0.06 | 0°C -> 0.48 | 100°C -> 0.92
+      if (tC <= 0) {
+        const ny = 0.06 + ((tC + 273.15) / 273.15) * (0.48 - 0.06);
+        return Math.max(0.03, Math.min(0.48, ny));
+      }
+      const ny = 0.48 + (tC / 100.0) * (0.92 - 0.48);
+      return Math.max(0.48, Math.min(1.0, ny));
+    }
+
     buildScaleTicks(parentGroup, typeIdx, totalH) {
-      // typeIdx: 0 (Celsius), 1 (Kelvin), 2 (Fahrenheit)
-      // Mốc chuẩn từ đáy (y = -1.9 ứng với -273°C / 0 K / -460°F)
-      // đến đỉnh (y = 2.0 ứng với 150°C / 423 K / 302°F)
+      // typeIdx: 0 (Celsius - 100 chia), 1 (Kelvin - 100 chia), 2 (Fahrenheit - 180 chia)
       const tickCanvas = document.createElement('canvas');
-      tickCanvas.width = 128;
-      tickCanvas.height = 512;
+      tickCanvas.width = 256;
+      tickCanvas.height = 1024;
       const ctx = tickCanvas.getContext('2d');
-      ctx.clearRect(0, 0, 128, 512);
+      ctx.clearRect(0, 0, 256, 1024);
 
-      ctx.fillStyle = '#94a3b8';
-      ctx.strokeStyle = '#64748b';
-      ctx.lineWidth = 3;
-      ctx.font = 'bold 22px sans-serif';
-      ctx.textAlign = 'right';
+      const nyToY = (ny) => (1.0 - ny) * 1024;
 
-      // Các mốc chính hiển thị trên thước:
-      // Định nghĩa hàm tính tỷ lệ chiều cao [0, 1] cho nhiệt độ Celsius tC
-      const getNormY = (tC) => {
-        // dải từ -273.15 đến +120°C
-        return (tC - (-273.15)) / (120 - (-273.15));
-      };
+      // Vẽ vạch chia chi tiết vùng đóng băng -> sôi (0°C .. 100°C) thể hiện rõ 100 vs 180 khoảng chia
+      const stepCount = typeIdx === 2 ? 18 : 10; // F có 18 bước (10°F/bước), C & K có 10 bước (10°/bước)
+      for (let i = 0; i <= stepCount; i++) {
+        const frac = i / stepCount;
+        const tC = frac * 100.0;
+        const cy = nyToY(this.getM2NormY(tC));
+        const isMajor = (i === 0 || i === stepCount || (typeIdx === 2 ? i % 3 === 0 : i % 2 === 0));
+        ctx.strokeStyle = isMajor ? '#cbd5e1' : '#64748b';
+        ctx.lineWidth = isMajor ? 4 : 2;
+        ctx.beginPath();
+        ctx.moveTo(isMajor ? 185 : 210, cy);
+        ctx.lineTo(250, cy);
+        ctx.stroke();
+      }
+
+      // Các vạch phụ dưới 0°C (-40°, -150°, -273.15°)
+      [-40, -150, -273.15].forEach((tC) => {
+        const cy = nyToY(this.getM2NormY(tC));
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(190, cy);
+        ctx.lineTo(250, cy);
+        ctx.stroke();
+      });
 
       const milestones = [
-        { tC: 100, labelC: '100°', labelK: '373K', labelF: '212°' },
-        { tC: 37, labelC: '37°', labelK: '310K', labelF: '98.6°' },
-        { tC: 0, labelC: '0°', labelK: '273K', labelF: '32°' },
-        { tC: -40, labelC: '-40°', labelK: '233K', labelF: '-40°' },
-        { tC: -273.15, labelC: '-273°', labelK: '0K', labelF: '-460°' }
+        { tC: 100, labelC: '100°', labelK: '373K', labelF: '212°', col: '#fb923c' },
+        { tC: 37, labelC: '37°', labelK: '310K', labelF: '98.6°', col: '#10b981' },
+        { tC: 0, labelC: '0°', labelK: '273K', labelF: '32°', col: '#38bdf8' },
+        { tC: -40, labelC: '-40°', labelK: '233K', labelF: '-40°', col: '#facc15' },
+        { tC: -273.15, labelC: '-273°', labelK: '0K', labelF: '-460°', col: '#94a3b8' }
       ];
 
+      ctx.font = 'bold 34px sans-serif';
+      ctx.textAlign = 'right';
       milestones.forEach(m => {
-        const ny = getNormY(m.tC);
-        const canvasY = 512 - (ny * 480 + 16); // invert y
-        ctx.beginPath();
-        ctx.moveTo(85, canvasY);
-        ctx.lineTo(125, canvasY);
-        ctx.stroke();
-
-        let txt = typeIdx === 0 ? m.labelC : (typeIdx === 1 ? m.labelK : m.labelF);
-        ctx.fillText(txt, 80, canvasY + 7);
+        const cy = nyToY(this.getM2NormY(m.tC));
+        ctx.fillStyle = m.col;
+        const txt = typeIdx === 0 ? m.labelC : (typeIdx === 1 ? m.labelK : m.labelF);
+        ctx.fillText(txt, 178, cy + 12);
       });
 
       const tickTex = new THREE.CanvasTexture(tickCanvas);
       const tickMat = new THREE.MeshBasicMaterial({ map: tickTex, transparent: true });
-      const tickMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.55, totalH), tickMat);
-      tickMesh.position.set(-0.35, 0.1, 0.01);
+      const tickMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.76, totalH), tickMat);
+      tickMesh.position.set(-0.42, 0.1, 0.01);
       parentGroup.add(tickMesh);
     }
 
     updateModel2ColumnsVisual() {
-      // Chiều cao chất lỏng dâng từ y = -2.0 đến max y = 2.0 (khoảng 4.0 đơn vị)
-      // Phạm vi tC: -273.15°C (0 K) đến +120°C
-      const tMin = -273.15;
-      const tMax = 120.0;
-      const ratio = Math.max(0.01, Math.min(1.0, (this.m2TempC - tMin) / (tMax - tMin)));
-
-      const liquidHeight = ratio * 4.0;
-      const topY = -2.0 + liquidHeight;
+      const ny = this.getM2NormY(this.m2TempC);
+      const topY = -1.9 + ny * 4.0;
+      const liquidHeight = Math.max(0.05, topY - (-2.0));
 
       if (this.m2Columns) {
         this.m2Columns.forEach(col => {

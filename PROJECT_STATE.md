@@ -1,3 +1,21 @@
+## Bàn giao gần nhất (03/12/2026 09:18) — Phát Hành `main`: Sửa Chuẩn Vật Lý & Trực Quan 3D Chương 1 (`B04`, `B03`, `B02`)
+
+- **Commit**: `(vừa tạo trong đợt bàn giao này)` trên `origin/main` & `upstream/main`.
+- **Files đã sửa**:
+  - `simulations/sim-b04-nhietdung.js`:
+    - Scene 1 (`Cân bằng nhiệt`): tách pha thả quả cầu (`getM1HeatFrac()`, giữ `100.0°C` / `20.0°C` trong `p <= 0.25`) và pha truyền nhiệt sau khi chạm/ngập vào nước (`p > 0.25`).
+    - Scene 2 (`Nhiệt nóng chảy λ`): đồng bộ kết cấu mạng tinh thể lập phương đặc `3×3×3` với `B01` và chỉnh nhãn `0°C (const)` không bị cắt.
+    - Scene 3 (`Nhiệt hoá hơi L`): mực nước `m3WaterMesh` (pivot đáy) hạ thấp tỷ lệ và số phân tử lỏng trong cốc giảm dần theo `m3EvapProgress`, kèm nút tạm dừng/đặt lại cốc nước và đặt nhãn `100°C (sôi)` thoáng khỏi bảng chú thích.
+  - `simulations/sim-b03-nhietdo.js`:
+    - Scene 2 (`So sánh 3 Thang đo`): bổ sung ánh xạ tỷ lệ chuẩn `getM2NormY(tC)` (`-273.15°C -> 0.06`, `0°C -> 0.48`, `100°C -> 0.92`), vạch chia độ phân giải cao phân biệt `100 khoảng chia` (C/K) với `180 khoảng chia` (F), 3 đường mốc cam (`Điểm sôi`, `Đóng băng`, `0 K tuyệt đối`) và căn khung camera không đè hộp chú thích hay dock phải.
+  - `simulations/sim-b02-chuyenthe.js`:
+    - Scene 1 (`Khoảng cách r`): bỏ thanh kéo `r`, giữ gọn 3 nút mốc (`r = r₀`, `r < r₀`, `r > r₀`).
+    - Scene 3 (`6 Quá trình`): nâng cấp thành mô hình cốc thí nghiệm 3D chi tiết (đế nhiệt kim loại, vỏ thủy tinh, nắp ngưng tụ, tinh thể đa diện vát cạnh, vũng lỏng & gợn sóng, 48 hạt pha tương ứng; nền khô cho Thăng hoa & Ngưng kết).
+  - `mo-hinh.html`, `baihoc.html`, `simulations/sim-registry.js`: nâng cache-bust `?v=20261203b` -> `?v=20261203c`.
+- **Kiểm tra**: `node --check` đạt trên `sim-registry.js` + `sim-b02..b04`, `</html>` hợp lệ; Playwright `1440×900` đạt `0` lỗi console/pageerror và duyệt trực quan đủ 8 ảnh (`b04_fix_s1_drop`, `b04_fix_s1_heat`, `b04_fix_s2`, `b04_fix_s3`, `b03_fix_s2`, `b02_fix_s1`, `b02_fix_s3_melt`, `b02_fix_s3_subl`).
+- **Điều phải giữ nguyên**: Zero AI glow, bố cục dock Chương 1 (`B01`–`B06`), `phong-thi-thu.html` CBT sáng chuẩn Bộ GD&ĐT và menu điện thoại chuyên biệt các trang chính.
+- **Việc còn lại**: Hoàn tất push `main` và xác minh live HTTP `200` (`?v=20261203c`).
+
 ## Bàn giao gần nhất (03/12/2026 08:42) — Phát Hành `main`: Đưa Điều Khiển Chương 1 (`B01`–`B06`) Vào Hộp Dock Nổi Góc Phải Trong Khung 3D
 
 - **Commit**: `(vừa tạo trong đợt bàn giao này)` trên `origin/main` & `upstream/main`.

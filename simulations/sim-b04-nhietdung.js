@@ -62,9 +62,12 @@
 
       // ── BIẾN SỐ MÔ HÌNH 3: NHIỆT HOÁ HƠI RIÊNG ──
       this.m3BoilProgress = 0; // 0 -> 1
-      this.m3IsBoiling = false;
+      this.m3EvapProgress = 0; // 0 -> 1 (mực nước và phân tử vơi dần)
+      this.m3IsBoiling = true;
       this.m3LiquidParticles = [];
       this.m3GasParticles = [];
+      this.m3WaterMesh = null;
+      this.m3Dot = null;
 
       this.init();
     }
@@ -227,11 +230,24 @@
 
       this.m1IsHeating = false;
       this.m2IsMelting = false;
-      this.m3IsBoiling = false;
+      if (idx === 2) {
+        this.m3EvapProgress = 0;
+        this.m3IsBoiling = true;
+        if (this.m3WaterMesh) this.m3WaterMesh.scale.y = 1.0;
+        if (this.m3Dot) this.m3Dot.position.x = 0.3;
+        this.m3LiquidParticles.forEach((p) => { p.mesh.visible = true; });
+        this.m3GasParticles.forEach((p) => { p.mesh.visible = true; });
+      } else {
+        this.m3IsBoiling = false;
+      }
 
       this.resetCamera();
       this.updateLegendAndContextControls();
       this.updateHudStats();
+    }
+
+    getM1HeatFrac() {
+      return this.m1EqProgress <= 0.25 ? 0 : (this.m1EqProgress - 0.25) / 0.75;
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -280,7 +296,7 @@
         emissiveIntensity: 0.6
       });
       this.m1MetalMesh = new THREE.Mesh(metalGeom, this.m1MetalMat);
-      this.m1MetalMesh.position.set(0, 0.8, 0); // Thả từ trên xuống
+      this.m1MetalMesh.position.set(0, 1.15, 0); // Treo phía trên cốc trước khi thả
       this.m1EqGroup.add(this.m1MetalMesh);
 
       this.updateModel1Visuals();
@@ -413,23 +429,25 @@
         this.m1CompareGroup.visible = false;
         this.m1EqGroup.visible = true;
 
-        // Tiến trình thả quả cầu và truyền nhiệt
-        // Quả cầu hạ xuống cốc tại y = -1.1
+        // Pha 1 (p <= 0.25): Quả cầu rơi từ trên không (y=1.15) vào trong nước (y=-1.15), chưa truyền nhiệt
+        // Pha 2 (p > 0.25): Đã ngập hoàn toàn trong nước, bắt đầu tỏa nhiệt & cân bằng nhiệt
         const p = this.m1EqProgress;
-        const ballY = 0.8 - p * 1.9; // 0.8 -> -1.1
+        const dropFrac = Math.min(1.0, p / 0.25);
+        const heatFrac = this.getM1HeatFrac();
+        const ballY = 1.15 - dropFrac * 2.30; // 1.15 -> -1.15
         if (this.m1MetalMesh) {
           this.m1MetalMesh.position.y = ballY;
 
-          // Màu quả cầu nguội dần (đỏ rực 100°C -> vàng cam 36°C)
-          const r = 0.95 - p * 0.2;
-          const g = 0.2 + p * 0.55;
+          // Màu quả cầu giữ nguyên đỏ rực 100°C khi đang rơi, nguội dần khi ngập trong nước
+          const r = 0.95 - heatFrac * 0.2;
+          const g = 0.2 + heatFrac * 0.55;
           const b = 0.2;
           this.m1MetalMat.color.setRGB(r, g, b);
-          this.m1MetalMat.emissive.setRGB(r, g, b).multiplyScalar(0.6 * (1 - p * 0.5));
+          this.m1MetalMat.emissive.setRGB(r, g, b).multiplyScalar(0.6 * (1 - heatFrac * 0.5));
         }
 
-        // Nhiệt độ nước ấm dần từ 20°C -> 36°C
-        const curWaterT = 20 + p * (this.m1FinalTemp - 20);
+        // Nhiệt độ nước chỉ tăng sau khi quả cầu đã ngập vào nước (heatFrac > 0)
+        const curWaterT = 20 + heatFrac * (this.m1FinalTemp - 20);
         if (this.m1EqBeaker && this.m1EqBeaker.stemLiquid) {
           this.m1EqBeaker.stemLiquid.scale.y = 0.3 + (curWaterT / 100) * 1.5;
         }
@@ -471,45 +489,46 @@
       this.m2Molecules = [];
       this.m2Bonds = [];
 
-      // Khung buồng quan sát tinh thể 3D
-      const boxSize = 3.6;
+      // Khung buồng quan sát tinh thể 3D (kích thước đồng bộ với Bài 1)
+      const boxSize = 2.6;
       const boxGeom = new THREE.BoxGeometry(boxSize, boxSize, boxSize);
       const boxEdges = new THREE.EdgesGeometry(boxGeom);
-      const edgeMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.5 });
+      const edgeMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 });
       this.groupM2.add(new THREE.LineSegments(boxEdges, edgeMat));
 
-      // Nhiệt kế bên cạnh buồng (Nhấn mạnh T KHÔNG ĐỔI ở 0°C)
+      // Nhiệt kế bên trái buồng (Nhấn mạnh T KHÔNG ĐỔI ở 0°C)
       const thermoG = new THREE.Group();
-      thermoG.position.set(-2.2, 0, 0);
+      thermoG.position.set(-1.95, 0, 0);
 
       const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 0.9, opacity: 0.35, transparent: true });
-      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.2, 16), glassMat);
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.0, 16), glassMat);
       thermoG.add(stem);
 
       const colMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.5 });
-      this.m2StemLiquid = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.2, 12), colMat);
-      this.m2StemLiquid.position.y = -0.5; // Đứng yên ở vạch 0°C
+      this.m2StemLiquid = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.15, 12), colMat);
+      this.m2StemLiquid.position.y = -0.45; // Đứng yên ở vạch 0°C
       thermoG.add(this.m2StemLiquid);
 
-      // Vạch 0°C phát sáng nổi bật
+      // Nhãn 0°C (const) đầy đủ không bị cắt chữ
       const tickCanvas = document.createElement('canvas');
-      tickCanvas.width = 128;
+      tickCanvas.width = 256;
       tickCanvas.height = 64;
       const tCtx = tickCanvas.getContext('2d');
       tCtx.fillStyle = '#facc15';
-      tCtx.font = 'bold 28px sans-serif';
-      tCtx.fillText('0°C (const)', 10, 42);
+      tCtx.font = 'bold 30px sans-serif';
+      tCtx.textAlign = 'center';
+      tCtx.fillText('0°C (const)', 128, 42);
 
       const tTex = new THREE.CanvasTexture(tickCanvas);
-      const tMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.6), new THREE.MeshBasicMaterial({ map: tTex, transparent: true }));
-      tMesh.position.set(0.7, 0.1, 0);
+      const tMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 0.44), new THREE.MeshBasicMaterial({ map: tTex, transparent: true }));
+      tMesh.position.set(-0.95, 0.12, 0);
       thermoG.add(tMesh);
 
       this.groupM2.add(thermoG);
 
-      // Tạo mạng tinh thể 3x3x3 phân tử (27 hạt) với các liên kết lò xo/thanh nối
+      // Tạo mạng tinh thể lập phương gọn khớp Bài 1 (N=3, spacing=0.48)
       const N = 3;
-      const spacing = 0.85;
+      const spacing = 0.48;
       const sphereGeom = new THREE.SphereGeometry(0.12, 16, 16);
 
       for (let x = 0; x < N; x++) {
@@ -521,10 +540,10 @@
 
             const mat = new THREE.MeshStandardMaterial({
               color: 0x38bdf8,
-              roughness: 0.3,
-              metalness: 0.4,
+              roughness: 0.25,
+              metalness: 0.35,
               emissive: 0x0284c7,
-              emissiveIntensity: 0.3
+              emissiveIntensity: 0.35
             });
             const mesh = new THREE.Mesh(sphereGeom, mat);
             mesh.position.set(posX, posY, posZ);
@@ -534,15 +553,15 @@
               mesh: mesh,
               basePos: new THREE.Vector3(posX, posY, posZ),
               curPos: new THREE.Vector3(posX, posY, posZ),
-              randOffset: new THREE.Vector3((Math.random() - 0.5) * 0.8, (Math.random() - 0.5) * 0.8, (Math.random() - 0.5) * 0.8),
+              randOffset: new THREE.Vector3((Math.random() - 0.5) * 1.1, (Math.random() - 0.5) * 0.45, (Math.random() - 0.5) * 1.1),
               phase: Math.random() * Math.PI * 2
             });
           }
         }
       }
 
-      // Tạo các đường liên kết mạng tinh thể (Bonds)
-      const bondMat = new THREE.LineBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.85, linewidth: 2 });
+      // Tạo các đường liên kết mạng tinh thể (Đỏ cam bền ở thể rắn, đứt gãy dần khi nóng chảy)
+      const bondMat = new THREE.LineBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.85 });
       for (let i = 0; i < this.m2Molecules.length; i++) {
         for (let j = i + 1; j < this.m2Molecules.length; j++) {
           const d = this.m2Molecules[i].basePos.distanceTo(this.m2Molecules[j].basePos);
@@ -564,21 +583,19 @@
     updateModel2Visuals() {
       const p = this.m2MeltProgress; // 0 -> 1
 
-      // Khi p = 0: Rắn tinh thể trật tự, các thanh liên kết nguyên vẹn
-      // Khi p tăng: Các thanh liên kết đứt gãy dần (opacity giảm, ẩn dần),
-      // phân tử dãn cách và trôi tự do (chuyển thành chất lỏng)
+      // Khi p = 0: Rắn tinh thể trật tự (liên kết đỏ cam mạnh như Bài 1)
+      // Khi p tăng: Liên kết yếu sang vàng cam rồi đứt gãy dần, phân tử trượt xuống nửa dưới hộp
       this.m2Bonds.forEach((b, idx) => {
-        // Đứt gãy lần lượt theo tiến trình
         const threshold = (idx / this.m2Bonds.length);
         if (p > threshold) {
           b.line.visible = false;
         } else {
           b.line.visible = true;
-          b.line.material.opacity = Math.max(0.1, 0.85 * (1 - p));
+          b.line.material.color.setHex(p > 0.35 ? 0xf59e0b : 0xef4444);
+          b.line.material.opacity = Math.max(0.15, 0.85 * (1 - p));
         }
       });
 
-      // Màu phân tử đổi từ xanh băng sang xanh nước biển lỏng
       this.m2Molecules.forEach(m => {
         const r = 0.22 + p * 0.1;
         const g = 0.74 - p * 0.1;
@@ -599,18 +616,18 @@
         this.updateHudStats();
       }
 
-      // Dao động và chuyển động phân tử:
-      // Ở thể rắn (p=0): dao động nhỏ quanh vị trí cân bằng cố định
-      // Ở thể lỏng (p->1): trượt và dời vị trí tự do hơn
+      // Ở thể rắn (p=0): dao động nhỏ quanh VTCB lập phương khít
+      // Ở thể lỏng (p->1): các phân tử phá vỡ trật tự tinh thể, trượt về nửa dưới hộp như Bài 1
       this.m2Molecules.forEach(m => {
-        const vibAmp = 0.03 + p * 0.25; // Biên độ dao động
+        const vibAmp = 0.03 + p * 0.16;
         const t = this.time * 4 + m.phase;
 
-        const vx = Math.sin(t) * vibAmp + m.randOffset.x * p * 0.6;
-        const vy = Math.cos(t * 1.2) * vibAmp + m.randOffset.y * p * 0.6;
-        const vz = Math.sin(t * 0.8) * vibAmp + m.randOffset.z * p * 0.6;
+        const targetY = m.basePos.y * (1 - 0.55 * p) - 0.45 * p;
+        const vx = THREE.MathUtils.clamp(m.basePos.x + Math.sin(t) * vibAmp + m.randOffset.x * p * 0.55, -1.1, 1.1);
+        const vy = THREE.MathUtils.clamp(targetY + Math.cos(t * 1.2) * vibAmp + m.randOffset.y * p * 0.45, -1.12, 1.12);
+        const vz = THREE.MathUtils.clamp(m.basePos.z + Math.sin(t * 0.8) * vibAmp + m.randOffset.z * p * 0.55, -1.1, 1.1);
 
-        m.curPos.copy(m.basePos).add(new THREE.Vector3(vx, vy, vz));
+        m.curPos.set(vx, vy, vz);
         m.mesh.position.copy(m.curPos);
       });
 
@@ -648,11 +665,13 @@
       bBottom.position.set(-0.9, -2.1, 0);
       this.groupM3.add(bBottom);
 
-      // Khối chất lỏng trong cốc
+      // Khối chất lỏng trong cốc (pivot tại đáy cốc y = -2.1 để vơi mực nước dần khi hoá hơi)
       const waterGeom = new THREE.CylinderGeometry(1.15, 1.05, 1.6, 24);
+      waterGeom.translate(0, 0.8, 0);
       const waterMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 });
       const waterMesh = new THREE.Mesh(waterGeom, waterMat);
-      waterMesh.position.set(-0.9, -1.3, 0);
+      waterMesh.position.set(-0.9, -2.1, 0);
+      this.m3WaterMesh = waterMesh;
       this.groupM3.add(waterMesh);
 
       // Nhiệt kế đứng yên ở 100°C (nhiệt độ sôi không đổi)
@@ -666,36 +685,39 @@
       stemLiquid.position.y = 0.1; // Chạm vạch 100°C
       thermoG.add(stemLiquid);
 
-      // Nhãn 100°C không đổi
+      // Nhãn 100°C (sôi) rõ ràng không bị cắt chữ
       const lCanvas = document.createElement('canvas');
-      lCanvas.width = 128;
+      lCanvas.width = 256;
       lCanvas.height = 64;
       const lCtx = lCanvas.getContext('2d');
       lCtx.fillStyle = '#ef4444';
-      lCtx.font = 'bold 26px sans-serif';
-      lCtx.fillText('100°C (sôi)', 5, 42);
+      lCtx.font = 'bold 28px sans-serif';
+      lCtx.textAlign = 'center';
+      lCtx.fillText('100°C (sôi)', 128, 42);
 
       const lTex = new THREE.CanvasTexture(lCanvas);
-      const lMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.55), new THREE.MeshBasicMaterial({ map: lTex, transparent: true }));
-      lMesh.position.set(-0.8, 1.1, 0);
+      const lMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.65, 0.42), new THREE.MeshBasicMaterial({ map: lTex, transparent: true }));
+      lMesh.position.set(-0.95, 0.25, 0);
       thermoG.add(lMesh);
 
       this.groupM3.add(thermoG);
 
-      // 2. Các phân tử chất lỏng trong cốc (40 hạt)
+      // 2. Các phân tử chất lỏng trong cốc (35 hạt, lưu vị trí chuẩn hóa để vơi dần theo mực nước)
       const pGeom = new THREE.SphereGeometry(0.075, 12, 12);
       for (let i = 0; i < 35; i++) {
         const mat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.3 });
         const p = new THREE.Mesh(pGeom, mat);
+        const relY = 0.08 + Math.random() * 0.82;
         p.position.set(
-          -0.9 + (Math.random() - 0.5) * 1.5,
-          -1.8 + Math.random() * 1.0,
-          (Math.random() - 0.5) * 1.5
+          -0.9 + (Math.random() - 0.5) * 1.45,
+          -2.1 + relY * 1.5,
+          (Math.random() - 0.5) * 1.45
         );
         this.groupM3.add(p);
         this.m3LiquidParticles.push({
           mesh: p,
-          baseY: p.position.y,
+          relY: relY,
+          phase: Math.random() * Math.PI * 2,
           speed: 0.02 + Math.random() * 0.02
         });
       }
@@ -753,12 +775,13 @@
       const graphLine = new THREE.Line(graphGeom, new THREE.LineBasicMaterial({ color: 0x38bdf8, linewidth: 3 }));
       g.add(graphLine);
 
-      // Điểm sáng chỉ báo vị trí đang sôi trên đồ thị (ở đoạn 4)
+      // Điểm sáng chỉ báo vị trí đang sôi trên đồ thị (chạy dọc đoạn ngang hoá hơi 0.3 -> 1.1)
       const dot = new THREE.Mesh(
         new THREE.SphereGeometry(0.08, 16, 16),
         new THREE.MeshBasicMaterial({ color: 0xfacc15 })
       );
-      dot.position.set(0.7, 0.9, 0.05); // Nằm giữa đoạn hoá hơi
+      dot.position.set(0.3, 0.9, 0.05);
+      this.m3Dot = dot;
       g.add(dot);
 
       // Bảng nhãn đồ thị
@@ -787,20 +810,57 @@
     animateModel3(dt) {
       if (!this.groupM3.visible) return;
 
-      // Hạt chất lỏng sôi dập dềnh
-      this.m3LiquidParticles.forEach(p => {
-        p.mesh.position.y += Math.sin(this.time * 6 + p.baseY) * 0.005;
+      if (this.m3IsBoiling && this.m3EvapProgress < 1.0) {
+        const prevPct = Math.floor(this.m3EvapProgress * 100);
+        this.m3EvapProgress = Math.min(1.0, this.m3EvapProgress + 0.0022 * (dt / 16.6));
+        if (Math.floor(this.m3EvapProgress * 100) !== prevPct) {
+          this.updateLegend();
+          this.updateHudStats();
+        }
+      }
+
+      const levelFrac = 1.0 - this.m3EvapProgress * 0.82;
+      const surfaceY = -2.1 + 1.6 * levelFrac;
+
+      if (this.m3WaterMesh) {
+        this.m3WaterMesh.scale.y = levelFrac;
+      }
+      if (this.m3Dot) {
+        this.m3Dot.position.x = 0.3 + this.m3EvapProgress * 0.8;
+      }
+
+      // Giảm dần số phân tử chất lỏng trong cốc theo lượng nước đã hoá hơi
+      const remainingCount = Math.max(3, Math.round(this.m3LiquidParticles.length * (1.0 - this.m3EvapProgress * 0.88)));
+      this.m3LiquidParticles.forEach((p, idx) => {
+        if (idx >= remainingCount) {
+          p.mesh.visible = false;
+          return;
+        }
+        p.mesh.visible = true;
+        const maxY = Math.max(-1.95, surfaceY - 0.12);
+        const spanY = Math.max(0.08, maxY - (-2.0));
+        const targetY = -2.0 + p.relY * spanY + Math.sin(this.time * 6 + p.phase) * 0.03;
+        p.mesh.position.y = Math.min(maxY, targetY);
       });
 
-      // Hạt hơi nước bứt ra bay vút lên cao (thể hiện thắng lực hút liên kết bề mặt)
+      // Hạt hơi nước bứt ra bay lên từ đúng mặt thoáng đang hạ dần
       this.m3GasParticles.forEach(p => {
-        p.mesh.position.y += p.vy * (dt / 16.6);
-        p.mesh.position.x += p.vx * (dt / 16.6);
-
-        // Bay quá trần thì hồi sinh ở mặt nước
+        if (this.m3EvapProgress >= 1.0 && p.mesh.position.y > 1.7) {
+          p.mesh.visible = false;
+          return;
+        }
+        p.mesh.visible = true;
+        if (this.m3IsBoiling || p.mesh.position.y > surfaceY) {
+          p.mesh.position.y += p.vy * (dt / 16.6);
+          p.mesh.position.x += p.vx * (dt / 16.6);
+        }
         if (p.mesh.position.y > 1.8) {
-          p.mesh.position.y = -0.5;
-          p.mesh.position.x = -0.9 + (Math.random() - 0.5) * 1.3;
+          if (this.m3EvapProgress < 1.0) {
+            p.mesh.position.y = surfaceY;
+            p.mesh.position.x = -0.9 + (Math.random() - 0.5) * 1.3;
+          } else {
+            p.mesh.visible = false;
+          }
         }
       });
     }
@@ -822,14 +882,18 @@
             <div style="color:#94a3b8;">* Cùng công suất P: c nhỏ thì nhiệt độ tăng nhanh hơn (Q = mcΔT).</div>
           `;
         } else {
-          const p = (this.m1EqProgress * 100).toFixed(0);
-          const tM = (100 - this.m1EqProgress * (100 - this.m1FinalTemp)).toFixed(1);
-          const tW = (20 + this.m1EqProgress * (this.m1FinalTemp - 20)).toFixed(1);
+          const heatFrac = this.getM1HeatFrac();
+          const p = (heatFrac * 100).toFixed(0);
+          const tM = (100 - heatFrac * (100 - this.m1FinalTemp)).toFixed(1);
+          const tW = (20 + heatFrac * (this.m1FinalTemp - 20)).toFixed(1);
+          const statusLine = heatFrac === 0
+            ? '• Trạng thái: <b style="color:#facc15;">Đang thả quả cầu vào nước...</b>'
+            : `• Tiến trình truyền nhiệt: <b style="color:#facc15;">${p}%</b> (T<sub>cb</sub> = 36°C)`;
           this.legendOverlay.innerHTML = `
             <strong style="color:#10b981">CÂN BẰNG NHIỆT (Q<sub>tỏa</sub> = Q<sub>thu</sub>)</strong>
             <div>• Thỏi kim loại tỏa nhiệt: <b style="color:#ef4444;">${tM}°C</b></div>
             <div>• Nước thu nhiệt: <b style="color:#38bdf8;">${tW}°C</b></div>
-            <div>• Tiến trình: <b style="color:#facc15;">${p}%</b> (T<sub>cb</sub> = 36°C)</div>
+            ${statusLine}
           `;
         }
       } else if (this.currentSceneIdx === 1) {
@@ -842,10 +906,13 @@
           <div>• Tiến trình tan chảy: <b style="color:#38bdf8;">${p}%</b></div>
         `;
       } else {
+        const remPct = Math.round((1 - this.m3EvapProgress * 0.88) * 100);
+        const evapPct = Math.round(this.m3EvapProgress * 100);
         this.legendOverlay.innerHTML = `
           <strong style="color:#f59e0b">NHIỆT HOÁ HƠI RIÊNG (L)</strong>
           <div>• Công thức: <b style="color:#facc15;">Q = L · m</b></div>
           <div>• Nhiệt độ sôi: <b style="color:#10b981;">100°C (KHÔNG ĐỔI)</b></div>
+          <div>• Lượng nước còn lại: <b style="color:#38bdf8;">${remPct}%</b> (Đã hoá hơi: <b style="color:#facc15;">${evapPct}%</b>)</div>
           <div>• Vi mô: Nhiệt lượng dùng để <b style="color:#ef4444;">thắng lực hút phân tử</b> bứt ra thành hơi.</div>
         `;
       }
@@ -1051,20 +1118,41 @@
       } else {
         // ── CONTROLS MÔ HÌNH 3: NHIỆT HOÁ HƠI RIÊNG ──
         const rowBtns = document.createElement('div');
-        rowBtns.style.cssText = 'display:flex; gap:4px; width:100%; box-sizing:border-box;';
+        rowBtns.style.cssText = 'display:flex; gap:6px; width:100%; box-sizing:border-box;';
 
         const btnBoil = document.createElement('button');
         btnBoil.type = 'button';
         btnBoil.className = 'sim-btn';
-        btnBoil.style.cssText = 'flex:1; padding:7px 4px; font-size:11px; font-weight:700; text-align:center; border-radius:6px; cursor:pointer; background:#ea580c; color:#fff; border:1px solid #f97316;';
-        btnBoil.textContent = '♨️ Quan sát hoá hơi: Phân tử bứt phá thắng lực hút (T = 100°C)';
+        btnBoil.style.cssText = 'flex:1; padding:7px 8px; font-size:13px; font-weight:700; text-align:center; border-radius:7px; cursor:pointer; ' + (this.m3IsBoiling ? 'background:#ea580c; color:#fff; border:1px solid #f97316;' : 'background:#0284c7; color:#fff; border:1px solid #38bdf8;');
+        btnBoil.textContent = this.m3IsBoiling ? '⏸ Tạm dừng đun sôi' : '🔥 Tiếp tục đun sôi (T = 100°C)';
+        btnBoil.onclick = () => {
+          this.m3IsBoiling = !this.m3IsBoiling;
+          this.renderContextControls();
+        };
         rowBtns.appendChild(btnBoil);
+
+        const btnResetEvap = document.createElement('button');
+        btnResetEvap.type = 'button';
+        btnResetEvap.className = 'sim-btn';
+        btnResetEvap.style.cssText = 'flex:1; padding:7px 8px; font-size:13px; font-weight:700; text-align:center; border-radius:7px; cursor:pointer; background:#1e293b; color:#e2e8f0; border:1px solid rgba(56,189,248,0.32);';
+        btnResetEvap.textContent = '🔄 Đặt lại cốc nước';
+        btnResetEvap.onclick = () => {
+          this.m3EvapProgress = 0;
+          this.m3IsBoiling = true;
+          if (this.m3WaterMesh) this.m3WaterMesh.scale.y = 1.0;
+          if (this.m3Dot) this.m3Dot.position.x = 0.3;
+          this.m3LiquidParticles.forEach((p) => { p.mesh.visible = true; });
+          this.m3GasParticles.forEach((p) => { p.mesh.visible = true; });
+          this.updateLegend();
+          this.updateHudStats();
+          this.renderContextControls();
+        };
+        rowBtns.appendChild(btnResetEvap);
         ctrlBox.appendChild(rowBtns);
 
-        // Chú thích giải thích
         const infoRow = document.createElement('div');
-        infoRow.style.cssText = 'font-size:10.5px; color:#cbd5e1; text-align:center; padding:2px 4px;';
-        infoRow.innerHTML = '✨ <i>Nhiệt lượng Q = L·m giải phóng phân tử khỏi bề mặt lỏng mà KHÔNG làm tăng nhiệt độ (đoạn ngang trên đồ thị).</i>';
+        infoRow.style.cssText = 'font-size:12.5px; color:#cbd5e1; text-align:center; padding:2px 4px;';
+        infoRow.innerHTML = '<i>Nhiệt lượng Q = L·m làm nước bốc hơi vơi dần ở 100°C không đổi (đoạn ngang đồ thị).</i>';
         ctrlBox.appendChild(infoRow);
       }
     }
