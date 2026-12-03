@@ -1,3 +1,10 @@
+## Bàn giao gần nhất (03/12/2026 19:16) — Phát Hành `main`: Mở Rộng Khung Video 4:3, Stepper & Cỡ Chữ `huongdan.html`
+
+- **Mục tiêu**: Mở rộng kích thước hiển thị tổng thể trên `huongdan.html` để khung video 4:3, stepper 6 bước, thẻ hướng dẫn, FAQ và lưới Truy cập nhanh rộng rãi, chữ to dễ đọc trên màn hình Desktop (`1920×1080` / `1440×900`), cân đối trên Mobile (`390×844`).
+- **Files đã sửa**:
+  - `huongdan.html`: Tăng `.steps-wrap` (`max-width: 1160px`), `.page-hero` (`max-width: 980px`, `h1 38px`), khung video `.vlxt-gv-frame` (`max-width: min(1060px, 102vh)`), tăng cỡ chữ chip video, stepper `.u042-dot (40px)`, `.step-item`, `.u424-q` và đổi `.links-grid` thành lưới 3 cột Desktop / 2 cột Mobile.
+- **Kiểm tra**: `git diff --check` sạch, Zero AI Glow, Playwright `1920×1080` (`video_box 1058×793.5`), `1440×900` (`video_box 918×688.5`) và `390×844` đạt `0` tràn ngang, `0` lỗi console/pageerror, đã kiểm ảnh chụp trực quan.
+
 ## Bàn giao gần nhất (03/12/2026 18:33) — Phát Hành `main`: Cập Nhật 6 Bước Hướng Dẫn, FAQ & Truy Cập Nhanh Trên `huongdan.html`
 
 - **Mục tiêu**: Cập nhật toàn bộ nội dung chữ, lộ trình bước, câu hỏi thường gặp và thẻ truy cập nhanh trên `huongdan.html` để khớp 100% với giao diện web hiện tại và video hướng dẫn 4:3 mới (không nhắc Gói Pro, nhấn mạnh trải nghiệm miễn phí & các tab mới).
