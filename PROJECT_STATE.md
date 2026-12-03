@@ -1,3 +1,17 @@
+## Bàn giao gần nhất (03/12/2026 18:33) — Phát Hành `main`: Cập Nhật 6 Bước Hướng Dẫn, FAQ & Truy Cập Nhanh Trên `huongdan.html`
+
+- **Mục tiêu**: Cập nhật toàn bộ nội dung chữ, lộ trình bước, câu hỏi thường gặp và thẻ truy cập nhanh trên `huongdan.html` để khớp 100% với giao diện web hiện tại và video hướng dẫn 4:3 mới (không nhắc Gói Pro, nhấn mạnh trải nghiệm miễn phí & các tab mới).
+- **Files đã sửa**:
+  - `huongdan.html`:
+    - Cập nhật hero subtitle & stepper `#guide-wizard-hub` từ 4 bước lên **6 bước** (`Bước 1 / 6` → `Bước 6 / 6`): **Đăng nhập**, **Test Điểm Thi**, **Khóa Học**, **3D & Thực Tế**, **Phòng Thi CBT**, **Hồ Sơ & Bạn Bè** (cập nhật đường nối `.u042-line` `8.33%` và responsive Mobile `@media (max-width:600px)`).
+    - Viết lại 6 khung `.guide-step-pane` sát thực tế tính năng mới (Google 1 chạm / SĐT, đồng bộ đa thiết bị, Test Điểm Thi 3 phần 60 FPS + chẩn đoán, Khóa Học + câu hỏi dừng, Mô Hình 3D 26 thí nghiệm + Vật Lý Thực Tế, Phòng Thi CBT nền sáng chuẩn Bộ, Hồ Sơ Radar 6 trục + Câu Làm Sai + LP + Tab Bạn Bè).
+    - Làm mới 5 mục `#huongdan-faq` và 6 thẻ `.links-grid` (bỏ thẻ Gói Pro, bổ sung **Mô Hình 3D** `mo-hinh.html` và **Vật Lý Thực Tế** `vi-sao.html`).
+    - Tổng quát hóa JS `initGuideWizardAndFaq()` dùng `totalSteps`/`lastIdx` động và `vlxt_guide_progress_v2`.
+- **Kiểm tra**:
+  - `git diff --check` sạch, `</html>` hợp lệ, Zero AI Glow, inline JS `node --check` PASS.
+  - Playwright `Desktop 1440×900` & `Mobile 390×844` PASS 100% (`0` lỗi console/pageerror, `0` tràn ngang, bấm đủ 6 bước `--p: 0.000 -> 1.000` + `Xem toàn bộ` hiển thị đủ 6 pane, đã nghiệm thu ảnh chụp).
+- **Điều phải giữ nguyên**: Zero AI Glow, Fixed Navbar safe padding, video hướng dẫn 4:3 `#vlxt-guide-video-section`, giao diện sáng CBT `phong-thi-thu.html`.
+
 ## Bàn giao gần nhất (03/12/2026 18:25) — Phát Hành `main`: Pop-up Video Hướng Dẫn 4:3 Cho Tài Khoản Mới & Nhúng Trang `huongdan.html`
 
 - **Mục tiêu**:

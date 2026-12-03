@@ -159,7 +159,7 @@
         position:relative; display:flex; justify-content:space-between; margin:4px 8px 0; padding:0; list-style:none;
     }
     .u042-line {
-        position:absolute; left:12.5%; right:12.5%; top:17px; height:3px; border-radius:2px;
+        position:absolute; left:8.33%; right:8.33%; top:17px; height:3px; border-radius:2px;
         background:rgba(148, 163, 184, 0.22); z-index:0;
     }
     .u042-line i {
@@ -398,8 +398,12 @@
         .page-hero { padding:82px 16px 26px; }
         .page-hero h1 { font-size:26px; }
         .step-item { flex-direction:column; gap:12px; }
-        .u042-hub { padding:16px 14px; }
-        .u042-st small { font-size:11px; }
+        .u042-hub { padding:16px 12px; }
+        .u042-steps { margin:4px 0 0; gap:2px; }
+        .u042-line { top:14px; }
+        .u042-dot { width:30px; height:30px; font-size:12px; }
+        .u042-dot svg { width:14px; height:14px; }
+        .u042-st small { font-size:10.5px; line-height:1.2; }
         .u042-foot { flex-direction:column; align-items:stretch; }
         .u042-b { justify-content:center; }
     }
@@ -674,7 +678,7 @@ svg.logo-atom-icon,
 <div class="page-hero">
     <div class="badge-hd"><i class="fa-solid fa-book-open"></i> Hướng dẫn học</div>
     <h1>Bắt đầu học như thế nào?</h1>
-    <p>Làm theo 4 bước đơn giản dưới đây để tận dụng tối đa tất cả tính năng của web Vật Lý Xuân Trường.</p>
+    <p>Làm theo 6 bước ngắn gọn dưới đây để làm chủ toàn bộ tính năng học miễn phí trên web Vật Lý Xuân Trường.</p>
 </div>
 
 <div class="steps-wrap ux">
@@ -708,7 +712,7 @@ svg.logo-atom-icon,
             <div class="u042-hub-title">
                 <i class="fa-solid fa-route" style="color:#38bdf8;"></i>
                 <span>Lộ trình làm quen hệ thống</span>
-                <span class="pill-pct" id="u042-progress-pill">Bước 1 / 4</span>
+                <span class="pill-pct" id="u042-progress-pill">Bước 1 / 6</span>
             </div>
             <div class="u416-tl" id="guide-mode-tablist" role="tablist" aria-label="Chế độ xem hướng dẫn">
                 <span class="u416-th" id="guide-mode-thumb" aria-hidden="true"></span>
@@ -721,19 +725,27 @@ svg.logo-atom-icon,
             <li class="u042-line" aria-hidden="true"><i></i></li>
             <li class="u042-st cur" data-step="0">
                 <button class="u042-dot" type="button"><span>1</span><svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.4"/></svg></button>
-                <small>Tạo tài khoản</small>
+                <small>Đăng nhập</small>
             </li>
             <li class="u042-st" data-step="1">
                 <button class="u042-dot" type="button"><span>2</span><svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.4"/></svg></button>
-                <small>Xem bài học</small>
+                <small>Test Điểm Thi</small>
             </li>
             <li class="u042-st" data-step="2">
                 <button class="u042-dot" type="button"><span>3</span><svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.4"/></svg></button>
-                <small>Luyện đề thi</small>
+                <small>Khóa Học</small>
             </li>
             <li class="u042-st" data-step="3">
                 <button class="u042-dot" type="button"><span>4</span><svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.4"/></svg></button>
-                <small>Theo dõi LP</small>
+                <small>3D &amp; Thực Tế</small>
+            </li>
+            <li class="u042-st" data-step="4">
+                <button class="u042-dot" type="button"><span>5</span><svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.4"/></svg></button>
+                <small>Phòng Thi CBT</small>
+            </li>
+            <li class="u042-st" data-step="5">
+                <button class="u042-dot" type="button"><span>6</span><svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.4"/></svg></button>
+                <small>Hồ Sơ &amp; Bạn Bè</small>
             </li>
         </ol>
 
@@ -743,115 +755,151 @@ svg.logo-atom-icon,
         </div>
     </section>
 
-    <!-- BƯỚC 1: Đăng ký -->
+    <!-- BƯỚC 1: Đăng nhập & đồng bộ miễn phí -->
     <div class="step-section guide-step-pane" data-step="0">
         <div class="step-section-title">
-            <div class="icon">👤</div>
-            Bước 1: Tạo tài khoản
+            <div class="icon"><i class="fa-solid fa-user-check"></i></div>
+            Bước 1: Đăng nhập &amp; đồng bộ miễn phí
         </div>
         <div class="step-list">
             <div class="step-item">
                 <div class="step-num">1</div>
                 <div class="step-body">
-                    <div class="step-title">Vào trang Đăng nhập</div>
-                    <div class="step-desc">Nhấn nút <b>Đăng nhập</b> ở góc trên bên phải, hoặc vào thẳng <a href="login.html" style="color:var(--blue)">login.html</a>.</div>
+                    <div class="step-title">Đăng nhập Google 1 chạm hoặc SĐT</div>
+                    <div class="step-desc">Bấm nút <b>Đăng nhập</b> ở góc trên bên phải (<a href="login.html" style="color:var(--blue)">login.html</a>), chọn đăng nhập nhanh bằng tài khoản <b>Google</b> hoặc tạo tài khoản bằng <b>Số điện thoại + mật khẩu</b>.</div>
+                    <div class="step-tip"><i class="fa-solid fa-circle-check"></i> Trải nghiệm học tập hoàn toàn miễn phí</div>
                 </div>
             </div>
             <div class="step-item">
                 <div class="step-num">2</div>
                 <div class="step-body">
-                    <div class="step-title">Đăng ký tài khoản mới</div>
-                    <div class="step-desc">Nhập <b>Họ tên</b>, <b>Số điện thoại</b> (dùng để đăng nhập), <b>Lớp</b>, rồi nhấn <b>Đăng ký</b>. Hệ thống lưu thông tin vào database an toàn.</div>
-                    <div class="step-tip"><i class="fa-solid fa-circle-check"></i> Miễn phí, không cần email hay mật khẩu</div>
-                </div>
-            </div>
-            <div class="step-item">
-                <div class="step-num">3</div>
-                <div class="step-body">
-                    <div class="step-title">Khi đăng ký thành công</div>
-                    <div class="step-desc">Bạn sẽ thấy tên mình hiện ở góc trên phải màn hình. Nhấn vào tên để xem hồ sơ, số bài đã học và điểm LP (Learning Points).</div>
+                    <div class="step-title">Đồng bộ tiến độ đa thiết bị</div>
+                    <div class="step-desc">Tiến độ xem video, câu hỏi đã làm, điểm LP và sổ tay câu làm sai tự động lưu vào tài khoản. Đổi máy tính hay điện thoại vẫn học tiếp ngay chỗ cũ.</div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- BƯỚC 2: Xem bài học -->
+    <!-- BƯỚC 2: Test Điểm Thi Khảo Sát Quốc Gia -->
     <div class="step-section guide-step-pane" data-step="1">
         <div class="step-section-title">
-            <div class="icon" style="background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.3);color:#10b981;">📚</div>
-            Bước 2: Xem bài học
+            <div class="icon" style="background:rgba(244,63,94,.12);border-color:rgba(244,63,94,.3);color:#fb7185;"><i class="fa-solid fa-bullseye"></i></div>
+            Bước 2: Test Điểm Thi Khảo Sát Quốc Gia
         </div>
         <div class="step-list">
             <div class="step-item">
                 <div class="step-num">1</div>
                 <div class="step-body">
-                    <div class="step-title">Vào mục Khóa Học</div>
-                    <div class="step-desc">Chọn <b>Khóa Học</b> trên thanh menu để xem danh sách tất cả chương và bài học.</div>
+                    <div class="step-title">Cấu trúc đề chuẩn 3 phần + Mô phỏng 60 FPS</div>
+                    <div class="step-desc">Vào tab <a href="danh-gia-nang-luc.html" style="color:var(--blue)"><b>Test Điểm Thi Khảo Sát Quốc Gia</b></a>, làm đầy đủ <b>Trắc nghiệm nhiều lựa chọn</b>, <b>Đúng / Sai</b> và <b>Trả lời ngắn</b>, tích hợp đồ thị &amp; mô phỏng thí nghiệm trực quan mượt 60 FPS.</div>
                 </div>
             </div>
             <div class="step-item">
                 <div class="step-num">2</div>
                 <div class="step-body">
-                    <div class="step-title">Xem video bài học</div>
-                    <div class="step-desc">Mỗi bài có <b>video YouTube</b> nhúng sẵn. Xem đến <b>90%</b> thời lượng video để mở khóa bài tập cuối bài.</div>
-                    <div class="step-tip"><i class="fa-solid fa-lightbulb"></i> Xem xong video → nút "Làm bài tập" sẽ sáng lên</div>
-                </div>
-            </div>
-            <div class="step-item">
-                <div class="step-num">3</div>
-                <div class="step-body">
-                    <div class="step-title">Làm bài tập cuối bài</div>
-                    <div class="step-desc">Trả lời các câu hỏi trắc nghiệm. Đạt <b>8/10 điểm</b> trở lên để nhận <b>LP</b> và ghi nhận tiến độ học.</div>
+                    <div class="step-title">Báo cáo điểm dự kiến &amp; chẩn đoán lỗ hổng</div>
+                    <div class="step-desc">Nộp bài xong hệ thống chấm điểm ngay, ước lượng điểm thi và chỉ rõ chuyên đề mạnh/yếu để em biết cần ưu tiên ôn chương nào trước.</div>
+                    <div class="step-tip"><i class="fa-solid fa-chart-line"></i> Chẩn đoán chính xác ngay sau 1 bài test</div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- BƯỚC 3: Thi thử -->
+    <!-- BƯỚC 3: Khóa Học & câu hỏi dừng -->
     <div class="step-section guide-step-pane" data-step="2">
         <div class="step-section-title">
-            <div class="icon" style="background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.3);color:#f59e0b;">📝</div>
-            Bước 3: Luyện đề thi thử
+            <div class="icon" style="background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.3);color:#10b981;"><i class="fa-solid fa-book-open"></i></div>
+            Bước 3: Học bài giảng &amp; luyện tập trong Khóa Học
         </div>
         <div class="step-list">
             <div class="step-item">
                 <div class="step-num">1</div>
                 <div class="step-body">
-                    <div class="step-title">Vào mục Đề Thi</div>
-                    <div class="step-desc">Chọn <b>Đề Thi</b> trên menu để xem danh sách các đề thi thử. Mỗi đề có số câu và thời gian làm bài.</div>
+                    <div class="step-title">Xem video kèm câu hỏi dừng tương tác</div>
+                    <div class="step-desc">Mở tab <a href="baihoc.html" style="color:var(--blue)"><b>Khóa Học</b></a>, chọn lớp và chuyên đề. Trong lúc xem video sẽ xuất hiện các <b>câu hỏi dừng tương tác</b> giúp kiểm tra ngay độ hiểu bài.</div>
                 </div>
             </div>
             <div class="step-item">
                 <div class="step-num">2</div>
                 <div class="step-body">
-                    <div class="step-title">Làm bài và xem kết quả</div>
-                    <div class="step-desc">Chọn đáp án, nộp bài khi hết thời gian hoặc làm xong. Kết quả hiển thị ngay lập tức kèm đáp án đúng.</div>
-                    <div class="step-tip"><i class="fa-solid fa-trophy"></i> Kết quả được lưu vào bảng xếp hạng</div>
+                    <div class="step-title">Làm bài tập luyện tập &amp; chấm điểm tức thì</div>
+                    <div class="step-desc">Ngay dưới mỗi bài học có bộ câu hỏi luyện tập kèm lời giải chi tiết. Hoàn thành để tích lũy điểm LP và lưu dấu hoàn thành bài trên mọi thiết bị.</div>
+                    <div class="step-tip"><i class="fa-solid fa-lightbulb"></i> Học đến đâu chắc bản chất đến đó</div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- BƯỚC 4: Hồ sơ & LP -->
+    <!-- BƯỚC 4: Mô Hình 3D & Vật Lý Thực Tế -->
     <div class="step-section guide-step-pane" data-step="3">
         <div class="step-section-title">
-            <div class="icon" style="background:rgba(139,92,246,.14);border-color:rgba(139,92,246,.3);color:#a78bfa;">⚡</div>
-            Bước 4: Theo dõi tiến độ &amp; LP
+            <div class="icon" style="background:rgba(14,165,233,.14);border-color:rgba(56,189,248,.32);color:#38bdf8;"><i class="fa-solid fa-cube"></i></div>
+            Bước 4: Khám phá Mô Hình 3D &amp; Vật Lý Thực Tế
         </div>
         <div class="step-list">
             <div class="step-item">
                 <div class="step-num">1</div>
                 <div class="step-body">
-                    <div class="step-title">Learning Points (LP) là gì?</div>
-                    <div class="step-desc">LP là điểm thưởng mỗi khi bạn hoàn thành bài tập hoặc làm tốt đề thi. Dùng LP để theo dõi tiến độ và cạnh tranh trên bảng xếp hạng.</div>
+                    <div class="step-title">Mô Hình 3D — 26 thí nghiệm tương tác</div>
+                    <div class="step-desc">Vào tab <a href="mo-hinh.html" style="color:var(--blue)"><b>Mô Hình 3D</b></a> để xoay 360°, phóng to và kéo thanh trượt thay đổi thông số trực tiếp các thí nghiệm từ trường, sóng, điện xoay chiều, hạt nhân...</div>
                 </div>
             </div>
             <div class="step-item">
                 <div class="step-num">2</div>
                 <div class="step-body">
-                    <div class="step-title">Xem bảng xếp hạng</div>
-                    <div class="step-desc">Vào <b>Hồ Sơ</b> để xem thứ hạng của mình so với các bạn cùng lớp và toàn khóa.</div>
-                    <div class="step-tip"><i class="fa-solid fa-fire"></i> Học đều đặn mỗi ngày để leo hạng!</div>
+                    <div class="step-title">Vật Lý Thực Tế — Hiểu bản chất đời sống</div>
+                    <div class="step-desc">Vào tab <a href="vi-sao.html" style="color:var(--blue)"><b>Vật Lý Thực Tế</b></a> để khám phá kho câu hỏi ứng dụng thực tiễn giải thích các hiện tượng quen thuộc quanh ta theo chuẩn bài thi mới.</div>
+                    <div class="step-tip"><i class="fa-solid fa-vr-cardboard"></i> Chạy mượt trực tiếp trên trình duyệt điện thoại &amp; máy tính</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BƯỚC 5: Phòng Thi CBT -->
+    <div class="step-section guide-step-pane" data-step="4">
+        <div class="step-section-title">
+            <div class="icon" style="background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.3);color:#f59e0b;"><i class="fa-solid fa-laptop-code"></i></div>
+            Bước 5: Thi thử tại Phòng Thi CBT chuẩn Bộ GD&amp;ĐT
+        </div>
+        <div class="step-list">
+            <div class="step-item">
+                <div class="step-num">1</div>
+                <div class="step-body">
+                    <div class="step-title">Giao diện sáng mô phỏng máy tính thật</div>
+                    <div class="step-desc">Mở tab <a href="phong-thi-thu.html" style="color:var(--blue)"><b>Phòng Thi Thử</b></a>, trải nghiệm phòng thi CBT nền sáng chuẩn Bộ GD&amp;ĐT với bước xác nhận số báo danh, bảng chọn câu hỏi và đồng hồ đếm ngược.</div>
+                </div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">2</div>
+                <div class="step-body">
+                    <div class="step-title">Rèn áp lực thời gian &amp; xem đáp án chi tiết</div>
+                    <div class="step-desc">Luyện bấm giờ nghiêm túc như kỳ thi thật. Sau khi nộp bài, xem lại toàn bộ đáp án chi tiết và tự động lưu câu sai về hồ sơ để ôn lại.</div>
+                    <div class="step-tip"><i class="fa-solid fa-trophy"></i> Điểm thi được lưu lịch sử để theo dõi tiến bộ</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BƯỚC 6: Hồ Sơ & Tab Bạn Bè -->
+    <div class="step-section guide-step-pane" data-step="5">
+        <div class="step-section-title">
+            <div class="icon" style="background:rgba(139,92,246,.14);border-color:rgba(139,92,246,.3);color:#a78bfa;"><i class="fa-solid fa-bolt"></i></div>
+            Bước 6: Hồ Sơ Cá Nhân, Bản Đồ Radar &amp; Tab Bạn Bè
+        </div>
+        <div class="step-list">
+            <div class="step-item">
+                <div class="step-num">1</div>
+                <div class="step-body">
+                    <div class="step-title">Bản đồ Radar 6 trục &amp; Sổ tay Câu Làm Sai</div>
+                    <div class="step-desc">Bấm tên tài khoản ở góc phải để vào <a href="hoso.html" style="color:var(--blue)"><b>Hồ Sơ</b></a>. Theo dõi <b>Bản đồ năng lực Radar 6 trục</b> và mở mục <b>Câu Làm Sai</b> để luyện lại đúng những câu từng mất điểm.</div>
+                </div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">2</div>
+                <div class="step-body">
+                    <div class="step-title">Điểm LP, Bảng Xếp Hạng &amp; Tab Bạn Bè</div>
+                    <div class="step-desc">Tích lũy <b>Learning Points (LP)</b> mỗi ngày để leo Bảng Xếp Hạng, đồng thời mở <b>Tab Bạn Bè</b> để kết bạn, xem tiến độ học tập và cùng nhau thi đua.</div>
+                    <div class="step-tip"><i class="fa-solid fa-fire"></i> Duy trì chuỗi học mỗi ngày để leo hạng cùng bạn bè</div>
                 </div>
             </div>
         </div>
@@ -860,53 +908,53 @@ svg.logo-atom-icon,
     <!-- FAQ (LUCIAN #424 ACCORDION) -->
     <div class="step-section" id="huongdan-faq">
         <div class="step-section-title">
-            <div class="icon">❓</div>
+            <div class="icon"><i class="fa-solid fa-circle-question"></i></div>
             Câu hỏi thường gặp
         </div>
         <ul class="u424-ls">
             <li class="u424-it open">
                 <button class="u424-q" type="button" aria-expanded="true">
-                    <span>Quên không đăng nhập, bài học có bị mất không?</span>
+                    <span>Quên không đăng nhập, tiến độ học có bị mất không?</span>
                     <i class="u424-pm" aria-hidden="true"></i>
                 </button>
                 <div class="u424-a" role="region">
-                    <div><p>Tiến độ xem video được lưu tạm trong máy (localStorage). Nếu đăng nhập đúng tài khoản, dữ liệu sẽ đồng bộ lại. Hãy đăng nhập trước khi học để chắc chắn không mất tiến độ.</p></div>
+                    <div><p>Dữ liệu khi chưa đăng nhập chỉ lưu tạm trên trình duyệt hiện tại. Em nên đăng nhập bằng <b>Google</b> hoặc <b>Số điện thoại</b> ngay từ đầu để đồng bộ tiến độ xem video, bài tập, điểm LP và sổ tay câu làm sai trên mọi thiết bị.</p></div>
                 </div>
             </li>
             <li class="u424-it">
                 <button class="u424-q" type="button" aria-expanded="false">
-                    <span>Dùng điện thoại có học được không?</span>
+                    <span>Học và trải nghiệm các tính năng trên web có mất phí không?</span>
                     <i class="u424-pm" aria-hidden="true"></i>
                 </button>
                 <div class="u424-a" role="region">
-                    <div><p>Hoàn toàn được! Web được thiết kế tương thích điện thoại. Tuy nhiên để xem công thức vật lý rõ hơn, dùng máy tính sẽ tiện lợi hơn.</p></div>
+                    <div><p>Các tính năng cốt lõi gồm <b>Test Điểm Thi Khảo Sát Quốc Gia</b>, <b>Khóa Học</b> (video + câu hỏi dừng + bài tập), <b>Mô Hình 3D</b>, <b>Vật Lý Thực Tế</b>, <b>Phòng Thi Thử CBT</b> và <b>Hồ Sơ Bạn Bè</b> đều mở cho học sinh trải nghiệm miễn phí.</p></div>
                 </div>
             </li>
             <li class="u424-it">
                 <button class="u424-q" type="button" aria-expanded="false">
-                    <span>Bài học bị khóa, phải làm gì?</span>
+                    <span>Làm sao để ôn lại những câu em từng làm sai?</span>
                     <i class="u424-pm" aria-hidden="true"></i>
                 </button>
                 <div class="u424-a" role="region">
-                    <div><p>Một số bài yêu cầu xem hết 90% video mới mở được bài tập. Hãy xem video đến gần cuối. Nếu vẫn bị khóa, thử làm mới trang (F5) sau khi xem xong.</p></div>
+                    <div><p>Vào mục <b>Hồ Sơ</b> &rarr; chọn <b>Câu Làm Sai</b>. Hệ thống tự động gom lại toàn bộ câu trả lời sai trong lúc luyện tập và thi thử kèm lời giải để em làm lại đến khi chắc kiến thức.</p></div>
                 </div>
             </li>
             <li class="u424-it">
                 <button class="u424-q" type="button" aria-expanded="false">
-                    <span>Kết quả thi có lưu lại không?</span>
+                    <span>Mô Hình 3D và Vật Lý Thực Tế dùng như thế nào trên điện thoại?</span>
                     <i class="u424-pm" aria-hidden="true"></i>
                 </button>
                 <div class="u424-a" role="region">
-                    <div><p>Có! Kết quả mỗi lần thi được lưu vào hệ thống và hiển thị trong mục Hồ Sơ. Thầy cũng có thể xem kết quả của tất cả học sinh.</p></div>
+                    <div><p>Cả hai mục chạy trực tiếp trên trình duyệt điện thoại và máy tính mà không cần cài thêm app: dùng 1 ngón tay để xoay 360°, 2 ngón tay để thu phóng và kéo thanh trượt thông số để quan sát hiện tượng thay đổi ngay lập tức.</p></div>
                 </div>
             </li>
             <li class="u424-it">
                 <button class="u424-q" type="button" aria-expanded="false">
-                    <span>Quên số điện thoại đăng ký phải làm sao?</span>
+                    <span>Gặp lỗi hiển thị hoặc quên mật khẩu tài khoản SĐT phải làm sao?</span>
                     <i class="u424-pm" aria-hidden="true"></i>
                 </button>
                 <div class="u424-a" role="region">
-                    <div><p>Nhắn tin cho thầy qua Zalo để thầy tra cứu và hỗ trợ đặt lại tài khoản.</p></div>
+                    <div><p>Em bấm nút <b>Báo lỗi &middot; Góp ý</b> ở góc dưới bên phải màn hình hoặc nhắn trực tiếp cho Thầy qua Zalo <b>0964.885.920</b> để được hỗ trợ tra cứu và khôi phục ngay.</p></div>
                 </div>
             </li>
         </ul>
@@ -915,39 +963,39 @@ svg.logo-atom-icon,
     <!-- QUICK LINKS -->
     <div class="step-section">
         <div class="step-section-title">
-            <div class="icon" style="background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.3);color:#10b981;">🔗</div>
+            <div class="icon" style="background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.3);color:#10b981;"><i class="fa-solid fa-compass"></i></div>
             Truy cập nhanh
         </div>
         <div class="links-grid">
-            <a href="danh-gia-nang-luc.html?v=20261124c" class="link-card">
-                <div class="lc-icon">🎯</div>
-                <div class="lc-name">Đánh Giá Năng Lực</div>
-                <div class="lc-desc">Khảo sát điểm thi THPT</div>
+            <a href="danh-gia-nang-luc.html" class="link-card">
+                <div class="lc-icon"><i class="fa-solid fa-bullseye"></i></div>
+                <div class="lc-name">Test Điểm Thi</div>
+                <div class="lc-desc">Khảo sát 3 phần &middot; 60 FPS</div>
             </a>
             <a href="baihoc.html" class="link-card">
-                <div class="lc-icon">📚</div>
+                <div class="lc-icon"><i class="fa-solid fa-book-open"></i></div>
                 <div class="lc-name">Khóa Học</div>
-                <div class="lc-desc">Video bài giảng</div>
+                <div class="lc-desc">Video câu dừng &amp; bài tập</div>
+            </a>
+            <a href="mo-hinh.html" class="link-card">
+                <div class="lc-icon"><i class="fa-solid fa-cube"></i></div>
+                <div class="lc-name">Mô Hình 3D</div>
+                <div class="lc-desc">26 thí nghiệm tương tác</div>
+            </a>
+            <a href="vi-sao.html" class="link-card">
+                <div class="lc-icon"><i class="fa-solid fa-lightbulb"></i></div>
+                <div class="lc-name">Vật Lý Thực Tế</div>
+                <div class="lc-desc">Ứng dụng đời sống</div>
             </a>
             <a href="phong-thi-thu.html" class="link-card">
-                <div class="lc-icon">📝</div>
-                <div class="lc-name">Phòng Thi Thử</div>
-                <div class="lc-desc">Thi thử trắc nghiệm CBT</div>
-            </a>
-            <a href="goi-hoc.html" class="link-card">
-                <div class="lc-icon">👑</div>
-                <div class="lc-name">Gói Pro</div>
-                <div class="lc-desc">Mở khóa toàn bộ lộ trình</div>
-            </a>
-            <a href="login.html" class="link-card">
-                <div class="lc-icon">👤</div>
-                <div class="lc-name">Đăng nhập</div>
-                <div class="lc-desc">Tạo tài khoản học</div>
+                <div class="lc-icon"><i class="fa-solid fa-laptop-code"></i></div>
+                <div class="lc-name">Phòng Thi CBT</div>
+                <div class="lc-desc">Thi thử chuẩn Bộ GD&amp;ĐT</div>
             </a>
             <a href="hoso.html" class="link-card">
-                <div class="lc-icon">⚡</div>
-                <div class="lc-name">Hồ Sơ &amp; LP</div>
-                <div class="lc-desc">Tiến độ &amp; xếp hạng</div>
+                <div class="lc-icon"><i class="fa-solid fa-bolt"></i></div>
+                <div class="lc-name">Hồ Sơ &amp; Bạn Bè</div>
+                <div class="lc-desc">Radar 6 trục &amp; xếp hạng</div>
             </a>
         </div>
     </div>
@@ -964,11 +1012,13 @@ svg.logo-atom-icon,
 })();
 
 (function initGuideWizardAndFaq() {
-    var STORAGE_KEY = 'vlxt_guide_progress_v1';
+    var STORAGE_KEY = 'vlxt_guide_progress_v2';
     var hub = document.getElementById('guide-wizard-hub');
     if (!hub) return;
 
     var sts = Array.prototype.slice.call(hub.querySelectorAll('.u042-st'));
+    var totalSteps = sts.length;
+    var lastIdx = Math.max(0, totalSteps - 1);
     var line = hub.querySelector('.u042-line i');
     var prevBtn = document.getElementById('u042-btn-prev');
     var nextBtn = document.getElementById('u042-btn-next');
@@ -983,7 +1033,7 @@ svg.logo-atom-icon,
     var viewMode = 'step';
     try {
         var savedStep = Number(localStorage.getItem(STORAGE_KEY));
-        if (!isNaN(savedStep) && savedStep >= 0 && savedStep <= 3) curStep = savedStep;
+        if (!isNaN(savedStep) && savedStep >= 0 && savedStep <= lastIdx) curStep = savedStep;
     } catch (e) {}
 
     function positionModeThumb(idx, dir, instant) {
@@ -1030,15 +1080,15 @@ svg.logo-atom-icon,
             if (k === curStep) dot.setAttribute('aria-current', 'step');
             else dot.removeAttribute('aria-current');
         });
-        if (line && line.parentNode) line.parentNode.style.setProperty('--p', (curStep / 3).toFixed(3));
-        if (pill) pill.textContent = 'Bước ' + (curStep + 1) + ' / 4';
+        if (line && line.parentNode) line.parentNode.style.setProperty('--p', (lastIdx > 0 ? (curStep / lastIdx) : 1).toFixed(3));
+        if (pill) pill.textContent = 'Bước ' + (curStep + 1) + ' / ' + totalSteps;
         if (prevBtn) prevBtn.setAttribute('aria-disabled', String(curStep === 0));
-        hub.classList.toggle('is-last', curStep === 3);
-        if (nextBtn) nextBtn.textContent = curStep === 3 ? '🎉 Hoàn tất · Vào Khóa Học →' : 'Đã hiểu · Sang bước tiếp →';
+        hub.classList.toggle('is-last', curStep === lastIdx);
+        if (nextBtn) nextBtn.textContent = curStep === lastIdx ? 'Hoàn tất · Vào Khóa Học →' : 'Đã hiểu · Sang bước tiếp →';
     }
 
     function goToStep(next) {
-        if (next < 0 || next > 3) return;
+        if (next < 0 || next > lastIdx) return;
         var dir = next >= curStep ? 1 : -1;
         curStep = next;
         try { localStorage.setItem(STORAGE_KEY, String(curStep)); } catch (e) {}
@@ -1047,7 +1097,7 @@ svg.logo-atom-icon,
 
     if (nextBtn) {
         nextBtn.addEventListener('click', function () {
-            if (curStep === 3) {
+            if (curStep === lastIdx) {
                 if (typeof window.vlxtToast === 'function') {
                     window.vlxtToast('Hoàn thành hướng dẫn! Chúc em học tốt Vật Lý 12.', { tone: 'success' });
                 }
