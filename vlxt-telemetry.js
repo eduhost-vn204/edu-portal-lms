@@ -16,6 +16,9 @@
   var ANON_ID_KEY = 'vlxt_anon_id_v1';
   var EA_STARTED_PREFIX = 'vlxt_ea_started_';
   var EA_ZALO_PROMPT_PREFIX = 'vlxt_zalo_group_prompted_';
+  var NEW_ACC_VIDEO_PREFIX = 'vlxt_new_acc_video_seen_';
+  var ONBOARDING_VIDEO_SRC = 'assets/videos/huong-dan-web-4x3.mp4';
+  var ONBOARDING_VIDEO_POSTER = 'assets/videos/huong-dan-web-4x3.jpg';
   var GROWTH_PREFIX = 'vlxt_growth_v1_';
   var PENDING_REF_KEY = 'vlxt_pending_ref_v1';
   var DEVICE_ID_FALLBACK_KEY = 'vlxt_growth_dev_id_v1';
@@ -1359,6 +1362,85 @@
     host.insertBefore(chip, host.firstChild);
   }
 
+  function openNewAccountVideoGuideModal(u) {
+    if (typeof document === 'undefined' || !document.body) return;
+    var existing = document.getElementById('vlxt-onboarding-video-bd');
+    if (existing) existing.remove();
+
+    if (!document.getElementById('vlxt-onboarding-video-css') && document.head) {
+      var st = document.createElement('style');
+      st.id = 'vlxt-onboarding-video-css';
+      st.textContent = [
+        '.vlxt-ov-bd{position:fixed;inset:0;z-index:2147483160;background:rgba(2,6,23,0.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;}',
+        '.vlxt-ov-card{width:100%;max-width:740px;max-height:94vh;overflow-y:auto;background:#0f172a;border:1px solid rgba(56,189,248,0.34);border-radius:18px;padding:20px 22px 18px;color:#f1f5f9;font-family:"Plus Jakarta Sans","Inter",system-ui,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,0.6);position:relative;}',
+        '.vlxt-ov-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px;}',
+        '.vlxt-ov-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(14,165,233,0.16);border:1px solid rgba(56,189,248,0.38);color:#38bdf8;font-size:11.5px;font-weight:800;margin-bottom:6px;}',
+        '.vlxt-ov-title{font-size:19px;font-weight:800;color:#ffffff;line-height:1.3;margin:0;}',
+        '.vlxt-ov-sub{font-size:13.5px;color:#cbd5e1;line-height:1.5;margin:0 0 12px;}',
+        '.vlxt-ov-close{width:34px;height:34px;border-radius:9px;border:1px solid rgba(148,163,184,0.28);background:#1e293b;color:#cbd5e1;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}',
+        '.vlxt-ov-close:hover{background:#ef4444;border-color:#ef4444;color:#ffffff;}',
+        '.vlxt-ov-frame{width:100%;aspect-ratio:4/3;background:#04070f;border:1px solid rgba(56,189,248,0.24);border-radius:12px;overflow:hidden;margin-bottom:14px;}',
+        '.vlxt-ov-frame video{width:100%;height:100%;display:block;object-fit:contain;background:#04070f;}',
+        '.vlxt-ov-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;}',
+        '.vlxt-ov-btn-primary{flex:1;min-width:210px;padding:11px 18px;border-radius:11px;border:none;background:#10b981;color:#022c22;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;}',
+        '.vlxt-ov-btn-primary:hover{background:#34d399;}',
+        '.vlxt-ov-btn-link{padding:11px 16px;border-radius:11px;border:1px solid rgba(148,163,184,0.3);background:#1e293b;color:#e2e8f0;font-size:13.5px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;}',
+        '.vlxt-ov-btn-link:hover{border-color:#38bdf8;color:#ffffff;}',
+        '@media(max-width:600px){.vlxt-ov-card{padding:16px 14px 14px;border-radius:14px;}.vlxt-ov-title{font-size:16.5px;}}'
+      ].join('');
+      document.head.appendChild(st);
+    }
+
+    var user = u || getUser();
+    var nameDisplay = (user && user.hoten) ? escHtml(user.hoten) : 'em';
+    var bd = document.createElement('div');
+    bd.id = 'vlxt-onboarding-video-bd';
+    bd.className = 'vlxt-ov-bd';
+    bd.setAttribute('role', 'dialog');
+    bd.setAttribute('aria-modal', 'true');
+    bd.setAttribute('aria-labelledby', 'vlxt-ov-title-el');
+    bd.innerHTML = ''
+      + '<div class="vlxt-ov-card">'
+      +   '<div class="vlxt-ov-head">'
+      +     '<div>'
+      +       '<div class="vlxt-ov-badge">🎬 DÀNH RIÊNG CHO TÀI KHOẢN MỚI · 1 PHÚT 35 GIÂY</div>'
+      +       '<h3 class="vlxt-ov-title" id="vlxt-ov-title-el">Hướng Dẫn Sử Dụng Website Vật Lý Xuân Trường</h3>'
+      +     '</div>'
+      +     '<button type="button" class="vlxt-ov-close" id="vlxt-ov-close-btn" aria-label="Đóng video hướng dẫn">✕</button>'
+      +   '</div>'
+      +   '<p class="vlxt-ov-sub">Chào mừng <strong>' + nameDisplay + '</strong>! Xem nhanh video 4:3 siêu nét này để nắm trọn cách Test điểm thi, học Khóa học, xoay Mô hình 3D, Vật lý thực tế, Phòng thi CBT và Hồ sơ bạn bè — hoàn toàn miễn phí.</p>'
+      +   '<div class="vlxt-ov-frame">'
+      +     '<video id="vlxt-onboarding-video-el" controls playsinline preload="metadata" poster="' + ONBOARDING_VIDEO_POSTER + '">'
+      +       '<source src="' + ONBOARDING_VIDEO_SRC + '" type="video/mp4">'
+      +     '</video>'
+      +   '</div>'
+      +   '<div class="vlxt-ov-foot">'
+      +     '<button type="button" class="vlxt-ov-btn-primary" id="vlxt-ov-ok-btn">Đã hiểu, bắt đầu trải nghiệm ngay →</button>'
+      +     '<a href="huongdan.html" class="vlxt-ov-btn-link">Mở trang Hướng Dẫn Học</a>'
+      +   '</div>'
+      + '</div>';
+
+    function closeVideoModal() {
+      var vEl = document.getElementById('vlxt-onboarding-video-el');
+      if (vEl && typeof vEl.pause === 'function') { try { vEl.pause(); } catch (e) {} }
+      if (bd && bd.parentNode) bd.remove();
+      document.removeEventListener('keydown', onEscClose);
+    }
+    function onEscClose(e) {
+      if (e && e.key === 'Escape') closeVideoModal();
+    }
+
+    document.body.appendChild(bd);
+    var closeBtn = document.getElementById('vlxt-ov-close-btn');
+    var okBtn = document.getElementById('vlxt-ov-ok-btn');
+    if (closeBtn) closeBtn.onclick = closeVideoModal;
+    if (okBtn) okBtn.onclick = closeVideoModal;
+    bd.addEventListener('click', function (e) { if (e && e.target === bd) closeVideoModal(); });
+    document.addEventListener('keydown', onEscClose);
+
+    track('onboarding_video_modal_open', { page: getPageFile() });
+  }
+
   function maybeShowZaloGroupWelcomeModal(u, force) {
     if (typeof document === 'undefined' || !document.body) return;
     var page = getPageFile();
@@ -1368,18 +1450,30 @@
 
     var sdt = normSdt(user.sdt) || safeKey(user.sdt);
     var flagKey = EA_ZALO_PROMPT_PREFIX + sdt;
+    var videoSeenKey = NEW_ACC_VIDEO_PREFIX + sdt;
     var sp = null;
     try { sp = new URLSearchParams(global.location.search || ''); } catch (e) {}
     var hasWelcomeParam = Boolean(sp && sp.get('welcome') === '1');
     var justRegistered = safeStorageGet(global.localStorage, 'vlxt_just_registered') === '1';
 
-    if (!force && !hasWelcomeParam && !justRegistered) {
+    if (justRegistered || hasWelcomeParam) {
+      safeStorageRemove(global.localStorage, 'vlxt_just_registered');
+      safeStorageSet(global.localStorage, flagKey, '1');
+      if (sdt) safeStorageSet(global.localStorage, videoSeenKey, '1');
+      safeStorageSet(global.sessionStorage, 'vlxt_onboarding_video_shown', '1');
+      setTimeout(function () {
+        openNewAccountVideoGuideModal(user);
+      }, 450);
+      return;
+    }
+
+    if (!force) {
+      if (safeStorageGet(global.localStorage, videoSeenKey) === '1') return;
       if (safeStorageGet(global.localStorage, flagKey) === '1') return;
       // Chi tu bat o lan dau khi moi dang ky hoac lan dau dang nhap trong dot 25/11-05/12
       if (!getUserEarlyAccessState(user).active) return;
     }
 
-    safeStorageRemove(global.localStorage, 'vlxt_just_registered');
     safeStorageSet(global.localStorage, flagKey, '1');
     setTimeout(function () {
       openEarlyAccessModal('welcome');
@@ -2027,6 +2121,7 @@
     renderCountdownChip: renderCountdownChip,
     openEarlyAccessModal: openEarlyAccessModal,
     openMissionModal: openMissionModal,
+    openNewAccountVideoGuideModal: openNewAccountVideoGuideModal,
     maybeShowZaloGroupWelcomeModal: maybeShowZaloGroupWelcomeModal
   };
 

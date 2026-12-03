@@ -1,3 +1,24 @@
+## Bàn giao gần nhất (03/12/2026 18:25) — Phát Hành `main`: Pop-up Video Hướng Dẫn 4:3 Cho Tài Khoản Mới & Nhúng Trang `huongdan.html`
+
+- **Mục tiêu**:
+  1. Đưa video hướng dẫn sử dụng website phiên bản **4:3 (`1440 × 1080`, `95.3s`, `22.27 MB`, quay trực tiếp trên web mới nhất gồm Mô Hình 3D, Vật Lý Thực Tế, Hồ Sơ & Bạn Bè, không nhắc Gói Pro)** vào pop-up chào mừng ngay khi học sinh tạo tài khoản mới (`#vlxt-onboarding-video-bd` trong `vlxt-telemetry.js`).
+  2. Khi tài khoản mới đã được mở video hướng dẫn này (`?welcome=1`, `vlxt_just_registered`, `vlxt_onboarding_video_shown`, hoặc `vlxt_new_acc_video_seen_<acc>`), **tắt hoàn toàn 2 pop-up cũ** (Đề xuất Test Điểm Thi ĐGNL & Vào học thử miễn phí trong `smart-marketing-popup.js`).
+  3. Nhúng trực tiếp video 4:3 này vào đầu trang **`huongdan.html`** (`#vlxt-guide-video-section`) kèm 7 nút tua nhanh theo từng phân đoạn (`seekGuideVideo`).
+- **Files đã sửa / thêm**:
+  - `assets/videos/huong-dan-web-4x3.mp4` (`1440×1080`, 30 FPS, `crf=21`, `+faststart`, `22.27 MB`) & `assets/videos/huong-dan-web-4x3.jpg` (poster).
+  - `vlxt-telemetry.js`: Thêm `openNewAccountVideoGuideModal()` (Zero AI Glow, chuẩn phẳng EdTech) và cập nhật `maybeShowZaloGroupWelcomeModal()` ưu tiên bật video 4:3 cho tài khoản mới + lưu cờ `vlxt_new_acc_video_seen_<sdt>`.
+  - `smart-marketing-popup.js`: Thêm `hasNewAccountVideoGuide()` chặn 2 pop-up cũ (ĐGNL & Học thử) khi tài khoản mới đã có video hướng dẫn; tách `?welcome=1` khỏi `isReset`.
+  - `huongdan.html`: Thêm khối `#vlxt-guide-video-section` (`video#vlxt-guide-video-4x3`) và 7 chip chọn nhanh phân đoạn.
+  - `index.html`, `huongdan.html`, `login.html`, `baihoc.html`, `danh-gia-nang-luc.html`, `hoso.html`, `mo-hinh.html`, `vi-sao.html`: Cập nhật cache-busting `?v=20261203v`.
+  - `test_smart_marketing_popup.mjs`: Cập nhật kiểm định version script & bổ sung Case 4.6 xác nhận tài khoản mới có video hướng dẫn không hiện 2 pop-up cũ.
+- **Kiểm tra đã chạy**:
+  - `node -c vlxt-telemetry.js`, `node -c smart-marketing-popup.js` PASS.
+  - `node test_smart_marketing_popup.mjs` (6/6 cases PASS), `node test_early_access_and_telemetry.mjs` (5/5 PASS), `node test_cro_funnel.mjs` (8/8 PASS).
+  - `git diff --check` sạch, `</html>` hợp lệ, Zero AI Glow.
+  - Playwright E2E cục bộ (`verify_onboarding_video_4x3.py`): Check A (`index.html?welcome=1` hiện `#vlxt-onboarding-video-bd` `1440×1080`, `0` pop-up cũ, `vlxt_new_acc_video_seen_0968111222=1`) và Check B (`huongdan.html` tải video `1440×1080` & bấm chip `0:49 Mô Hình 3D` tua đúng `48.6s`) PASS 100%, đã kiểm ảnh chụp trực quan.
+- **Điều phải giữ nguyên**:
+  - Giữ nguyên giao diện CBT nền sáng `phong-thi-thu.html`, đệm Fixed Navbar, Zero AI Glow, và logic mở modal nhiệm vụ thủ công khi bấm chip topbar.
+
 ## Bàn giao gần nhất (03/12/2026 09:43) — Chờ Thầy Duyệt: Đồng Bộ Tiến Độ Luyện Tập Đa Thiết Bị, Thông Báo Telegram 24/7 & Soi Chi Tiết Câu Sai Trên Admin
 
 - **Nhánh tính năng (Chưa merge `main`, chưa deploy GAS)**:

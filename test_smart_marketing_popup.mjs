@@ -20,10 +20,10 @@ console.log('   ✓ Cú pháp hợp lệ 100% (node -c PASS)\n');
 console.log('2. Kiểm tra cấu trúc index.html:');
 const indexHtml = fs.readFileSync('index.html', 'utf8');
 assert.ok(
-  indexHtml.includes('<script src="smart-marketing-popup.js?v=20261124b"></script>'),
-  'index.html phải nhúng thẻ <script src="smart-marketing-popup.js?v=20261124b"></script>'
+  indexHtml.includes('<script src="smart-marketing-popup.js?v=20261203v"></script>'),
+  'index.html phải nhúng thẻ <script src="smart-marketing-popup.js?v=20261203v"></script>'
 );
-console.log('   ✓ Đã nhúng thẻ script smart-marketing-popup.js?v=20261124b trước </body>');
+console.log('   ✓ Đã nhúng thẻ script smart-marketing-popup.js?v=20261203v trước </body>');
 
 assert.ok(indexHtml.trim().endsWith('</html>'), 'index.html phải có thẻ đóng </html>');
 console.log('   ✓ index.html kết thúc chuẩn xác bằng </html>\n');
@@ -239,6 +239,30 @@ function createMockEnvironment(initialLocalStorage = {}, initialSessionStorage =
   const p2 = env.doc.getElementById('vlxt-smart-popup-overlay-trial');
   assert.ok(p2, 'Pop-up 2 phải xuất hiện sau khi đóng Pop-up Retest');
   console.log('   ✓ Case 4.5 PASS: Đóng Pop-up Đề 2 -> Sau 300ms hiện Pop-up 2 (Học thử)');
+}
+
+// Case 4.6: Tài khoản mới đã có video hướng dẫn 4:3 -> KHÔNG hiện 2 pop-up cũ (ĐGNL & Học thử)
+{
+  const env = createMockEnvironment({
+    vlxt_user_v2: JSON.stringify({ sdt: '0968111222', hoten: 'Tân Học Sinh', lop: '12A1' }),
+    vlxt_new_acc_video_seen_0968111222: '1'
+  });
+  env.preloader.classList.add('fade-out');
+
+  const fn = new Function('window', 'document', 'localStorage', 'sessionStorage', 'setTimeout', 'clearTimeout', 'location', popupJs);
+  const winMock = {
+    location: { search: '' },
+    addEventListener: () => {},
+    getComputedStyle: () => ({ display: 'none' })
+  };
+
+  fn(winMock, env.doc, env.storage, env.session, env.fakeSetTimeout, () => {}, winMock.location);
+  env.runTimers();
+
+  assert.strictEqual(env.doc.getElementById('vlxt-smart-popup-overlay'), null, 'Không được hiện Pop-up 1 ĐGNL cho tài khoản mới đã có video hướng dẫn');
+  assert.strictEqual(env.doc.getElementById('vlxt-smart-popup-overlay-retest'), null, 'Không được hiện Pop-up Retest cho tài khoản mới đã có video hướng dẫn');
+  assert.strictEqual(env.doc.getElementById('vlxt-smart-popup-overlay-trial'), null, 'Không được hiện Pop-up 2 Học thử cho tài khoản mới đã có video hướng dẫn');
+  console.log('   ✓ Case 4.6 PASS: Tài khoản mới đã có video hướng dẫn -> Tắt hoàn toàn 2 pop-up cũ (ĐGNL & Học thử)');
 }
 
 console.log('\n═══════════════════════════════════════════════════════════════');

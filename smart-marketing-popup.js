@@ -662,10 +662,41 @@
     }, 1500);
   }
 
+  // Kiểm tra tài khoản mới đã được mở video hướng dẫn 4:3 (nếu có -> tắt hoàn toàn 2 pop-up cũ ĐGNL & Học thử)
+  function hasNewAccountVideoGuide() {
+    try {
+      var sp = new URLSearchParams(window.location.search || '');
+      if (sp.get('welcome') === '1') return true;
+      if (localStorage.getItem('vlxt_just_registered') === '1') return true;
+      if (sessionStorage.getItem('vlxt_onboarding_video_shown') === '1') return true;
+      if (document.getElementById('vlxt-onboarding-video-bd')) return true;
+
+      var u = getCurrentUser();
+      if (u && typeof u === 'object') {
+        var candidates = [];
+        var accKey = normalizeAccKeyLocal(u);
+        if (accKey && accKey !== 'guest') candidates.push(accKey);
+        var rawId = String(u.sdt || u.email || '').trim();
+        if (rawId) {
+          candidates.push(rawId.toLowerCase());
+          var digits = rawId.replace(/\D/g, '');
+          if (digits.length === 9 && /^[1-9]/.test(digits)) candidates.push('0' + digits);
+          if (digits) candidates.push(digits);
+        }
+        for (var i = 0; i < candidates.length; i++) {
+          if (localStorage.getItem('vlxt_new_acc_video_seen_' + candidates[i]) === '1') {
+            return true;
+          }
+        }
+      }
+    } catch (e) {}
+    return false;
+  }
+
   // Khởi động hệ thống Smart Marketing Pop-up
   function initSmartMarketingPopup() {
     var urlParams = new URLSearchParams(window.location.search);
-    var isReset = urlParams.get('reset_popup') === '1' || urlParams.get('welcome') === '1';
+    var isReset = urlParams.get('reset_popup') === '1';
     var isPageReload = false;
     try {
       if (window.performance && typeof window.performance.getEntriesByType === 'function') {
@@ -683,6 +714,10 @@
       } catch (e) {}
     }
 
+    if (hasNewAccountVideoGuide()) {
+      return;
+    }
+
     var session = getSessionState();
 
     // Nếu trong phiên này (khi điều hướng nội bộ) học sinh đã đóng Pop-up 2 hoặc đã bấm học/test -> không tự hiện lại
@@ -695,6 +730,9 @@
 
     // Đợi Preloader kết thúc rồi đợi đúng 15 giây (15000ms)
     waitForPreloaderThen(function () {
+      if (hasNewAccountVideoGuide()) {
+        return;
+      }
       // Đọc lại session state đề phòng thay đổi trong lúc chờ
       var currentSession = getSessionState();
       if (currentSession.p2Dismissed || currentSession.clickedGoTrial || currentSession.clickedGoTest) {
