@@ -86,19 +86,19 @@
       this.container.style.position = 'relative';
       this.container.appendChild(this.renderer.domElement);
 
-      // 4. Overlay Canvas 2D để vẽ đồ thị (Dùng cho Tab 2)
+      // 4. Overlay Canvas 2D để vẽ đồ thị (đặt dưới bên phải, trên thanh tab)
       this.graphCanvas = document.createElement('canvas');
       this.graphCanvas.className = 'sim-graph-canvas';
-      this.graphCanvas.style.cssText = 'position: absolute; right: 10px; top: 40px; width: 170px; height: 160px; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; pointer-events: none; z-index: 20; display: none;';
+      this.graphCanvas.style.cssText = 'position:absolute;right:12px;bottom:54px;width:220px;height:205px;background:rgba(10,16,32,0.92);border:1px solid rgba(56,189,248,0.28);border-radius:8px;pointer-events:none;z-index:20;display:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);';
       this.graphCanvas.width = 340;
       this.graphCanvas.height = 320;
       this.container.appendChild(this.graphCanvas);
       this.graphCtx = this.graphCanvas.getContext('2d');
 
-      // 5. Legend Overlay trong suốt
+      // 5. Legend Overlay chuẩn VLXT Lab Studio
       this.legendOverlay = document.createElement('div');
       this.legendOverlay.className = 'sim-legend-overlay';
-      this.legendOverlay.style.cssText = 'position: absolute; top: 40px; left: 8px; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px); border: 1px solid rgba(255,255,255,0.08); padding: 5px 8px; border-radius: 6px; font-size: 11px; color: #e2e8f0; pointer-events: none; z-index: 20; display: flex; flex-direction: column; gap: 3px; text-shadow: 0 1px 3px rgba(0,0,0,0.9); text-align: left; max-width: 260px;';
+      this.legendOverlay.style.cssText = 'position:absolute;top:10px;left:10px;background:rgba(15,23,42,0.90);border:1px solid rgba(56,189,248,0.28);padding:10px 14px;border-radius:10px;font-size:15.5px;line-height:1.48;color:#e2e8f0;pointer-events:none;z-index:20;display:flex;flex-direction:column;gap:4px;text-align:left;max-width:410px;box-shadow:0 2px 8px rgba(0,0,0,0.32);';
       this.container.appendChild(this.legendOverlay);
 
       // 6. OrbitControls
@@ -479,22 +479,23 @@
     }
 
     buildUI() {
-      // 1. Tab Bar phía trên canvas
+      // 1. Tab Bar phía dưới canvas chuẩn VLXT Lab Studio
       this.tabBar = document.createElement('div');
-      this.tabBar.className = 'sim-tab-bar';
-      this.tabBar.style.cssText = 'position: absolute; top: 6px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; z-index: 25; background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(8px); padding: 3px 5px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 4px 12px rgba(0,0,0,0.4); max-width: 95%;';
+      this.tabBar.className = 'sim-tab-bar vlxt-bottom-bar';
+      this.tabBar.style.cssText = 'position:absolute;bottom:0;left:0;right:0;height:46px;background:rgba(10,16,32,0.96);border-top:1px solid rgba(56,189,248,0.26);display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;z-index:25;overflow-x:auto;';
 
       const tabs = [
-        { id: 0, label: '⚙️ Nguyên lý & Hiệu suất H' },
-        { id: 1, label: '🚗 Động cơ đốt trong 4 kỳ' },
-        { id: 2, label: '📈 Đồ thị nhiệt T-t & Cân bằng' }
+        { id: 0, label: '1. Nguyên lý & Hiệu suất H' },
+        { id: 1, label: '2. Động cơ đốt trong 4 kỳ' },
+        { id: 2, label: '3. Đồ thị nhiệt T-t & Cân bằng' }
       ];
 
       this.tabButtons = [];
       tabs.forEach(t => {
         const btn = document.createElement('button');
+        btn.type = 'button';
         btn.textContent = t.label;
-        btn.style.cssText = 'background: transparent; border: none; color: #94a3b8; padding: 4px 9px; border-radius: 14px; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; white-space: nowrap;';
+        btn.style.cssText = 'background:transparent;border:1px solid transparent;color:#cbd5e1;padding:6px 14px;border-radius:7px;font-size:14.5px;font-weight:700;cursor:pointer;white-space:nowrap;flex:0 0 auto;font-family:inherit;';
         btn.onclick = () => this.switchScene(t.id);
         this.tabBar.appendChild(btn);
         this.tabButtons.push(btn);
@@ -513,15 +514,17 @@
     switchScene(idx) {
       this.currentSceneIdx = idx;
 
-      // Active tab style
+      // Active tab style (phẳng, sắc nét, không AI glow)
       this.tabButtons.forEach((btn, i) => {
         if (i === idx) {
-          btn.style.background = '#38bdf8';
-          btn.style.color = '#0f172a';
-          btn.style.boxShadow = '0 2px 8px rgba(56, 189, 248, 0.4)';
+          btn.style.background = '#0284c7';
+          btn.style.color = '#ffffff';
+          btn.style.borderColor = '#38bdf8';
+          btn.style.boxShadow = 'none';
         } else {
           btn.style.background = 'transparent';
-          btn.style.color = '#94a3b8';
+          btn.style.color = '#cbd5e1';
+          btn.style.borderColor = 'transparent';
           btn.style.boxShadow = 'none';
         }
       });
@@ -622,10 +625,10 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.textContent = label;
-      const bg = customColor ? customColor : (isActive ? '#0284c7' : 'rgba(30, 41, 59, 0.85)');
-      const color = (isActive || customColor) ? '#ffffff' : '#cbd5e1';
-      const border = isActive ? '1px solid #38bdf8' : '1px solid rgba(255,255,255,0.12)';
-      btn.style.cssText = `background: ${bg}; border: ${border}; color: ${color}; padding: 5px 8px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; flex: 1; text-align: center;`;
+      const bg = customColor ? customColor : (isActive ? '#0284c7' : '#1e293b');
+      const color = '#ffffff';
+      const border = isActive ? '1px solid #38bdf8' : '1px solid rgba(56,189,248,0.32)';
+      btn.style.cssText = `background:${bg};border:${border};color:${color};padding:7px 12px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;flex:1;text-align:center;font-family:inherit;`;
       btn.onclick = onClick;
       return btn;
     }
@@ -675,81 +678,58 @@
     updateLegend() {
       if (!this.legendOverlay) return;
 
-      this.legendOverlay.style.maxWidth = '260px';
-      this.legendOverlay.style.fontSize = '11px';
+      this.legendOverlay.style.maxWidth = '410px';
+      this.legendOverlay.style.fontSize = '15.5px';
 
       if (this.currentSceneIdx === 0) {
         this.legendOverlay.innerHTML = `
-          <div style="font-weight: 700; color: #38bdf8; font-size: 11.5px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 2px;">
-            ⚙️ NGUYÊN LÝ ĐỘNG CƠ NHIỆT & HIỆU SUẤT
-          </div>
-          <div>🔥 Nguồn nóng (T₁ = 600K): <b style="color: #ef4444;">Q₁ = ${this.m1Q1} J</b></div>
-          <div>❄️ Nguồn lạnh (T₂ = 300K): <b style="color: #38bdf8;">Q₂ = ${this.m1Q2} J (Thải nhiệt)</b></div>
-          <div>⚡ Công cơ học có ích: <b style="color: #10b981;">A = Q₁ - Q₂ = ${this.m1WorkA} J</b></div>
-          <div style="border-top: 1px dashed rgba(255,255,255,0.15); margin-top: 3px; padding-top: 3px;">
-            🎯 Hiệu suất: <b>H = A / Q₁ = <span style="color: #f59e0b;">${this.m1Eta}%</span></b>
-          </div>
-          <div style="background: rgba(245, 158, 11, 0.15); padding: 2px 5px; border-radius: 4px; margin-top: 2px; color: #fde68a;">
-            👉 <i>Định luật II: H luôn < 100%, không thể chuyển toàn bộ Q thành công!</i>
-          </div>
+          <strong style="color:#38bdf8">NGUYÊN LÝ ĐỘNG CƠ NHIỆT &amp; HIỆU SUẤT</strong>
+          <div>• Nguồn nóng (T₁ = 600K): <b style="color:#ef4444;">Q₁ = ${this.m1Q1} J</b></div>
+          <div>• Nguồn lạnh (T₂ = 300K): <b style="color:#38bdf8;">Q₂ = ${this.m1Q2} J (Thải nhiệt)</b></div>
+          <div>• Công có ích: <b style="color:#10b981;">A = Q₁ − Q₂ = ${this.m1WorkA} J</b> · Hiệu suất <b style="color:#f59e0b;">H = ${this.m1Eta}%</b></div>
+          <div style="color:#fde68a;">• Định luật II: H luôn &lt; 100%, không thể chuyển toàn bộ Q thành công</div>
         `;
       } 
       else if (this.currentSceneIdx === 1) {
         let strokeName = '1. KỲ HÚT (NẠP)';
-        let strokeDesc = 'Van nạp mở, van xả đóng. Piston đi xuống hút hỗn hợp nhiên liệu + không khí.';
+        let strokeDesc = 'Van nạp mở, van xả đóng. Piston đi xuống hút hòa khí.';
         let strokeColor = '#38bdf8';
         if (this.m2Stroke === 2) {
           strokeName = '2. KỲ NÉN';
-          strokeDesc = 'Cả 2 van đóng kín. Piston đi lên nén hòa khí lại ở áp suất & nhiệt độ cao.';
+          strokeDesc = 'Cả 2 van đóng kín. Piston đi lên nén hòa khí áp suất cao.';
           strokeColor = '#f59e0b';
         } else if (this.m2Stroke === 3) {
           strokeName = '3. KỲ NỔ (SINH CÔNG CÓ ÍCH)';
-          strokeDesc = 'Bugi đánh lửa bùng cháy, sinh áp suất cực đại đẩy piston lao xuống. KỲ DUY NHẤT SINH CÔNG!';
+          strokeDesc = 'Bugi đánh lửa bùng cháy đẩy piston đi xuống — kỳ duy nhất sinh công.';
           strokeColor = '#ef4444';
         } else if (this.m2Stroke === 4) {
           strokeName = '4. KỲ XẢ';
-          strokeDesc = 'Van xả mở, van nạp đóng. Piston đi lên quét toàn bộ khí thải ra ngoài ống xả.';
+          strokeDesc = 'Van xả mở, van nạp đóng. Piston đi lên đẩy khí thải ra ngoài.';
           strokeColor = '#94a3b8';
         }
 
         this.legendOverlay.innerHTML = `
-          <div style="font-weight: 700; color: #38bdf8; font-size: 11.5px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 2px;">
-            🚗 ĐỘNG CƠ ĐỐT TRONG 4 KỲ
-          </div>
-          <div style="color: ${strokeColor}; font-weight: 700; font-size: 12px; margin-top: 2px;">
-            ${strokeName}
-          </div>
-          <div style="margin-top: 2px; line-height: 1.3;">
-            ${strokeDesc}
-          </div>
-          <div style="background: rgba(16, 185, 129, 0.15); padding: 2px 5px; border-radius: 4px; margin-top: 3px; color: #a7f3d0;">
-            ${this.m2Auto ? '🔄 Đang chạy tự động 4 kỳ tuần hoàn' : '⏸️ Đang dừng xem chi tiết kỳ này'}
-          </div>
+          <strong style="color:#38bdf8">ĐỘNG CƠ ĐỐT TRONG 4 KỲ</strong>
+          <div style="color:${strokeColor};font-weight:700;">• ${strokeName}</div>
+          <div>• ${strokeDesc}</div>
+          <div style="color:#a7f3d0;">• ${this.m2Auto ? 'Đang chạy tự động 4 kỳ tuần hoàn' : 'Đang dừng xem chi tiết kỳ này'}</div>
         `;
       } 
       else if (this.currentSceneIdx === 2) {
-        this.legendOverlay.style.maxWidth = '130px';
-        this.legendOverlay.style.fontSize = '10px';
-
-        let title = '🧊 KẾT TINH (NƯỚC ĐÁ)';
-        let note = 'Nóng chảy tại 0°C (T không đổi, đoạn nằm ngang!).';
+        let title = 'KẾT TINH (NƯỚC ĐÁ)';
+        let note = 'Nóng chảy tại 0°C (T không đổi, đoạn nằm ngang).';
         if (this.m3Mode === 'amorphous') {
-          title = '🕯️ VÔ ĐỊNH HÌNH';
-          note = 'Đường cong liên tục, không có đoạn ngang!';
+          title = 'VÔ ĐỊNH HÌNH (SÁP)';
+          note = 'Đường cong liên tục, không có đoạn nằm ngang.';
         } else if (this.m3Mode === 'equilibrium') {
-          title = '⚖️ CÂN BẰNG NHIỆT';
-          note = 'Giao nhau tại Tcb = 40°C. Độ dốc tanα ~ 1/(mc).';
+          title = 'CÂN BẰNG NHIỆT';
+          note = 'Giao nhau tại T<sub>cb</sub> = 40°C. Độ dốc tan α ~ 1/(m·c).';
         }
 
         this.legendOverlay.innerHTML = `
-          <div style="font-weight: 700; color: #38bdf8; font-size: 10.5px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 2px;">
-            📈 ĐỒ THỊ NHIỆT T - t
-          </div>
-          <div style="font-weight: 700; color: #f59e0b; margin-top: 2px;">${title}</div>
-          <div>🌡️ T: <b style="color: #38bdf8;">${Math.round(this.m3TempCurrent)}°C</b></div>
-          <div style="background: rgba(56, 189, 248, 0.15); padding: 2px 4px; border-radius: 4px; margin-top: 2px; color: #bae6fd; line-height: 1.25;">
-            👉 ${note}
-          </div>
+          <strong style="color:#38bdf8">ĐỒ THỊ NHIỆT T − t</strong>
+          <div>• Trạng thái: <b style="color:#f59e0b;">${title}</b> | T = <b style="color:#38bdf8;">${Math.round(this.m3TempCurrent)}°C</b></div>
+          <div style="color:#bae6fd;">• ${note}</div>
         `;
       }
     }

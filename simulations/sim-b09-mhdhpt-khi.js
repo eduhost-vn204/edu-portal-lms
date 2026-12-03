@@ -100,7 +100,7 @@
       rightWall.rotation.y = Math.PI / 2;
       rightWall.position.x = 1.7;
       const lblWall = this.createLabelSprite('Thành cảm biến áp suất', '#fde68a', 'rgba(120,53,15,0.92)');
-      lblWall.position.set(1.55, 1.55, 0);
+      lblWall.position.set(0.55, 1.55, 0);
       g2.add(rightWall, lblWall);
 
       const s2Geo = new THREE.SphereGeometry(0.125, 14, 14);
@@ -136,13 +136,13 @@
       rightFrame.position.x = 1.45;
       g3.add(leftFrame, rightFrame);
 
-      const lblL = this.createLabelSprite('KHÍ LÍ TƯỞNG (r ≈ 0)', '#38bdf8', 'rgba(12,74,110,0.92)');
-      lblL.position.set(-1.35, 1.48, 0);
-      const lblR = this.createLabelSprite('KHÍ THỰC (Tương tác)', '#34d399', 'rgba(6,78,59,0.92)');
-      lblR.position.set(1.45, 1.48, 0);
+      const lblL = this.createLabelSprite('KHÍ LÍ TƯỞNG (Chất điểm)', '#38bdf8', 'rgba(12,74,110,0.92)');
+      lblL.position.set(-1.55, 1.48, 0);
+      const lblR = this.createLabelSprite('KHÍ THỰC (Có kích thước)', '#34d399', 'rgba(6,78,59,0.92)');
+      lblR.position.set(1.62, 1.48, 0);
       g3.add(lblL, lblR);
 
-      const smallGeo = new THREE.SphereGeometry(0.06, 10, 10);
+      const smallGeo = new THREE.SphereGeometry(0.032, 10, 10);
       const bigGeo = new THREE.SphereGeometry(0.14, 14, 14);
       for (let i = 0; i < 18; i++) {
         const mi = new THREE.Mesh(smallGeo, new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3 }));
@@ -199,35 +199,13 @@
         }, this.slowMo));
         c1.appendChild(this.makeVLXTActionBtn(this.isPaused ? '▶ Tiếp tục' : '⏸ Tạm dừng', () => this.togglePause(), this.isPaused));
         dock.appendChild(c1);
-        this.drawHitPlot();
+        this.hidePlot();
       } else {
-        const c1 = this.makeVLXTCard('Nhiệt độ so sánh');
-        c1.appendChild(this.makeVLXTActionBtn('❄️ Hạ nhiệt (150 K)', () => { this.tempK = 150; this.refreshControls(); this.updateLegend(); }, this.tempK === 150));
-        c1.appendChild(this.makeVLXTActionBtn('💧 Thường (300 K)', () => { this.tempK = 300; this.refreshControls(); this.updateLegend(); }, this.tempK === 300));
-        c1.appendChild(this.makeVLXTActionBtn('🔥 Nóng (700 K)', () => { this.tempK = 700; this.refreshControls(); this.updateLegend(); }, this.tempK === 700));
+        const c1 = this.makeVLXTCard('So sánh ở T = 700 K');
         c1.appendChild(this.makeVLXTActionBtn(this.isPaused ? '▶ Tiếp tục' : '⏸ Tạm dừng', () => this.togglePause(), this.isPaused));
         dock.appendChild(c1);
         this.hidePlot();
       }
-    }
-
-    drawHitPlot() {
-      if (this.currentSceneIdx !== 1) return;
-      this.showPlot((ctx, w, h) => {
-        const { padL, padT, plotW, plotH } = this.drawAxes2D(ctx, w, h, 't', 'Va chạm', `T=${this.tempK}K · ${this.collisionCount}`);
-        const arr = this.hitHistory;
-        if (arr.length < 2) return;
-        const maxVal = Math.max(8, ...arr);
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        arr.forEach((v, i) => {
-          const x = padL + (i / (arr.length - 1)) * plotW;
-          const y = padT + plotH - (v / maxVal) * plotH * 0.88;
-          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
-      });
     }
 
     setDensity(mode) {
@@ -274,9 +252,9 @@
           <div>• Va chạm giữa phân tử &amp; thành bình hoàn toàn đàn hồi (bảo toàn động lượng &amp; động năng)</div>
           <div>• Va chạm thành cảm biến phải: <b style="color:#fbbf24">${this.collisionCount}</b> (T = ${this.tempK} K)</div>`;
       }
-      return `<strong style="color:#38bdf8">KHÍ LÍ TƯỞNG vs KHÍ THỰC (T = ${this.tempK} K)</strong>
-        <div>• <b style="color:#38bdf8">Khí lí tưởng:</b> chất điểm (r ≈ 0), chỉ tương tác khi va chạm</div>
-        <div>• <b style="color:#34d399">Khí thực:</b> có kích thước riêng &amp; lực hút tầm gần (<span style="color:#f87171">vạch đỏ</span> rõ nhất khi nhiệt độ thấp)</div>`;
+      return `<strong style="color:#38bdf8">KHÍ LÍ TƯỞNG vs KHÍ THỰC (T = 700 K)</strong>
+        <div>• <b style="color:#38bdf8">Khí lí tưởng:</b> coi mỗi phân tử là <b>chất điểm</b> (bỏ qua thể tích riêng, chỉ tương tác khi va chạm đàn hồi)</div>
+        <div>• <b style="color:#34d399">Khí thực:</b> phân tử có kích thước riêng không thể bỏ qua &amp; có lực tương tác tầm gần (<span style="color:#f87171">vạch đỏ</span>)</div>`;
     }
 
     update(dt) {
@@ -359,13 +337,10 @@
           item.arrow.position.copy(item.particle.position);
           item.arrow._setVector(item.particle.userData.vel, 0.55);
         }
-        if (this.hitHistory.length === 0 || Math.floor(this.time * 3) > Math.floor((this.time - dt) * 3)) {
-          this.hitHistory.push(Math.round(speedMult * 5 + frameHits * 2));
-          if (this.hitHistory.length > 40) this.hitHistory.shift();
-          this.drawHitPlot();
-        }
       } else {
-        const step = dt * 1.8 * speedMult;
+        const s3TempK = 700;
+        const s3Speed = Math.sqrt(s3TempK / 300);
+        const step = dt * 1.8 * s3Speed;
         for (const p of this.s3IdealParticles) {
           p.position.addScaledVector(p.userData.vel, step);
           if (p.position.x > -1.35 + 1.08 || p.position.x < -1.35 - 1.08) {
@@ -376,8 +351,8 @@
           if (Math.abs(p.position.z) > 0.90) { p.position.z = Math.sign(p.position.z) * 0.90; p.userData.vel.z *= -1; }
         }
 
-        // Khí thực: có lực hút tầm ngắn khi ở gần (mạnh hơn khi T thấp) và va chạm kích thước hữu hạn
-        const attractStrength = (300 / this.tempK) * 0.65;
+        // Khí thực: có lực hút tầm ngắn khi ở gần và va chạm kích thước hữu hạn
+        const attractStrength = 0.45;
         let linkIdx = 0;
         for (let i = 0; i < this.s3RealParticles.length; i++) {
           for (let j = i + 1; j < this.s3RealParticles.length; j++) {

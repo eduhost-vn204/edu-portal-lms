@@ -882,14 +882,11 @@
             z-index: 1;
         }
 
-        /* HUD bên trong Canvas - Nền hoàn toàn trong suốt để không che khuất mô hình 3D */
+        /* HUD bên trong Canvas chuẩn VLXT Lab Studio */
         .sim-legend-overlay {
-            background: transparent !important;
-            border: none !important;
-            box-shadow: none !important;
-            backdrop-filter: none !important;
-            -webkit-backdrop-filter: none !important;
-            text-shadow: 0 1px 4px rgba(0,0,0,0.95) !important;
+            background: rgba(15, 23, 42, 0.90);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.32);
         }
         .sim-hud-hint {
             position: absolute;
@@ -3283,7 +3280,7 @@
   </script>
   <script src="cache.js?v=5"></script>
   <!-- <script src="nhiem-vu.js?v=20261109p"></script> -->
-  <script src="simulations/sim-registry.js?v=20261202c"></script>
+  <script src="simulations/sim-registry.js?v=20261203a"></script>
 <style>
 /* ─── NAVBAR ĐỒNG NHẤT TOÀN HỆ THỐNG ─── */
 .top-bar, nav.navbar, header.hud-header, .top-bar-phongthi {

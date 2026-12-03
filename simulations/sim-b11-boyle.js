@@ -33,7 +33,7 @@
       return [
         { id: 'isothermal', label: '1. Nén/Dãn đẳng nhiệt', cameraPos: [0.35, 2.0, 7.6], cameraTarget: [0.25, 0.05, 0] },
         { id: 'hyperbola', label: '2. Đường đẳng nhiệt T₁, T₂', cameraPos: [0.35, 2.0, 7.6], cameraTarget: [0.25, 0.05, 0] },
-        { id: 'bubble', label: '3. Bọt khí từ đáy hồ', cameraPos: [0.35, 1.5, 7.4], cameraTarget: [0.20, 0.1, 0] }
+        { id: 'bubble', label: '3. Bọt khí từ đáy hồ', cameraPos: [0.35, 1.5, 7.4], cameraTarget: [-0.70, 0.15, 0] }
       ];
     }
 
@@ -138,7 +138,7 @@
           this.refreshControls();
           this.updateLegend();
         }));
-        c1.appendChild(this.makeVLXTActionBtn(this.autoRise ? '⏸ Dừng nổi' : '🫧 Tự nổi từ đáy hồ', () => {
+        c1.appendChild(this.makeVLXTActionBtn(this.autoRise ? '⏸ Dừng nổi' : '▶ Tự nổi từ đáy hồ', () => {
           this.autoRise = !this.autoRise;
           if (this.autoRise && this.bubbleDepth < 1) this.bubbleDepth = 20;
           this.refreshControls();
@@ -170,32 +170,48 @@
         return;
       }
       this.showPlot((ctx, w, h) => {
-        const { padL, padT, plotW, plotH } = this.drawAxes2D(ctx, w, h, 'V(L)', 'p(atm)', 'Hyperbol Đẳng nhiệt');
-        const mapX = (V) => padL + ((V - 0.8) / 4.6) * plotW;
-        const mapY = (p) => padT + plotH - (Math.min(p, 6.0) / 6.0) * plotH * 0.92;
+        const { padL, padT, plotW, plotH } = this.drawAxes2D(ctx, w, h, 'V(L)', 'p(atm)', 'Đồ thị (p, V)');
+        const pMax = this.currentSceneIdx === 0 ? 4.0 : 6.0;
+        const mapX = (V) => padL + (V / 5.4) * plotW;
+        const mapY = (p) => padT + plotH - (Math.min(p, pMax) / pMax) * plotH * 0.92;
 
         const drawCurve = (T, color, width) => {
+          const C = 3.0 * (T / 300);
+          const vStart = Math.max(0.45, C / pMax);
           ctx.strokeStyle = color;
           ctx.lineWidth = width;
           ctx.beginPath();
-          for (let V = 1.0; V <= 5.0; V += 0.12) {
-            const p = (3.0 * (T / 300)) / V;
+          for (let V = vStart; V <= 5.201; V += 0.05) {
+            const p = C / V;
             const x = mapX(V), y = mapY(p);
-            if (V === 1.0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            if (V === vStart) ctx.moveTo(x, y); else ctx.lineTo(x, y);
           }
           ctx.stroke();
         };
 
-        drawCurve(300, '#38bdf8', this.tempK === 300 ? 2.6 : 1.5);
+        drawCurve(300, '#38bdf8', this.tempK === 300 ? 2.6 : 1.6);
         if (this.currentSceneIdx === 1) {
-          drawCurve(600, '#f97316', this.tempK === 600 ? 2.6 : 1.5);
+          drawCurve(600, '#f97316', this.tempK === 600 ? 2.6 : 1.6);
           ctx.font = 'bold 12px system-ui, sans-serif';
-          ctx.fillStyle = '#38bdf8'; ctx.fillText('T₁=300K', mapX(3.5), mapY(0.85) + 14);
-          ctx.fillStyle = '#f97316'; ctx.fillText('T₂=600K', mapX(3.3), mapY(1.85) - 6);
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillText('T₁=300K', mapX(3.35), mapY(0.90) + 16);
+          ctx.fillStyle = '#f97316';
+          ctx.fillText('T₂=600K', mapX(3.10), mapY(1.94) - 8);
         }
 
-        const pNow = this.getPressureAtm();
+        const pNow = (3.0 * ((this.currentSceneIdx === 0 ? 300 : this.tempK) / 300)) / this.volL;
         const cx = mapX(this.volL), cy = mapY(pNow);
+        ctx.save();
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = 'rgba(251,191,36,0.55)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(padL, cy);
+        ctx.lineTo(cx, cy);
+        ctx.lineTo(cx, padT + plotH);
+        ctx.stroke();
+        ctx.restore();
+
         ctx.fillStyle = '#fbbf24';
         ctx.beginPath(); ctx.arc(cx, cy, 5.8, 0, Math.PI * 2); ctx.fill();
       });

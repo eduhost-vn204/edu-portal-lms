@@ -89,10 +89,10 @@
       this.container.style.position = 'relative';
       this.container.appendChild(this.renderer.domElement);
 
-      // Bảng Chú thích trong suốt (Legend Overlay)
+      // Bảng Chú thích chuẩn VLXT Lab Studio
       this.legendOverlay = document.createElement('div');
       this.legendOverlay.className = 'sim-legend-overlay';
-      this.legendOverlay.style.cssText = 'position: absolute; top: 40px; left: 8px; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(4px); border: 1px solid rgba(255,255,255,0.08); padding: 4px 6px; border-radius: 6px; font-size: 10.5px; color: #e2e8f0; pointer-events: none; z-index: 20; display: flex; flex-direction: column; gap: 2px; text-shadow: 0 1px 3px rgba(0,0,0,0.9); text-align: left; max-width: 240px;';
+      this.legendOverlay.style.cssText = 'position:absolute;top:10px;left:10px;background:rgba(15,23,42,0.90);border:1px solid rgba(56,189,248,0.28);padding:10px 14px;border-radius:10px;font-size:15.5px;line-height:1.48;color:#e2e8f0;pointer-events:none;z-index:20;display:flex;flex-direction:column;gap:4px;text-align:left;max-width:410px;box-shadow:0 2px 8px rgba(0,0,0,0.32);';
       this.container.appendChild(this.legendOverlay);
 
       // 4. OrbitControls
@@ -190,8 +190,8 @@
       let tabsBar = this.container.querySelector('.sim-subscene-tabs');
       if (!tabsBar) {
         tabsBar = document.createElement('div');
-        tabsBar.className = 'sim-subscene-tabs';
-        tabsBar.style.cssText = 'position: absolute; top: 6px; left: 6px; right: 6px; z-index: 25; display: flex; justify-content: center; gap: 4px; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px); padding: 3px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 4px 12px rgba(0,0,0,0.5);';
+        tabsBar.className = 'sim-subscene-tabs vlxt-bottom-bar';
+        tabsBar.style.cssText = 'position:absolute;bottom:0;left:0;right:0;height:46px;background:rgba(10,16,32,0.96);border-top:1px solid rgba(56,189,248,0.26);display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;z-index:25;overflow-x:auto;';
 
         const scenes = [
           { name: '1. Động năng & 0 Kelvin', title: 'Bản chất nhiệt độ & Độ không tuyệt đối' },
@@ -205,12 +205,13 @@
           btn.className = 'sim-tab-btn' + (idx === 0 ? ' active' : '');
           btn.textContent = s.name;
           btn.title = s.title;
-          btn.style.cssText = 'background: ' + (idx === 0 ? '#0284c7' : 'transparent') + '; color: ' + (idx === 0 ? '#fff' : '#94a3b8') + '; border: none; padding: 4px 6px; border-radius: 6px; font-size: 10.5px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; flex: 1; text-align: center;';
+          btn.style.cssText = 'background:' + (idx === 0 ? '#0284c7' : 'transparent') + ';color:' + (idx === 0 ? '#ffffff' : '#cbd5e1') + ';border:1px solid ' + (idx === 0 ? '#38bdf8' : 'transparent') + ';padding:6px 14px;border-radius:7px;font-size:14.5px;font-weight:700;cursor:pointer;white-space:nowrap;flex:0 0 auto;font-family:inherit;';
 
           btn.onclick = () => {
             tabsBar.querySelectorAll('.sim-tab-btn').forEach((b, i) => {
               b.style.background = i === idx ? '#0284c7' : 'transparent';
-              b.style.color = i === idx ? '#fff' : '#94a3b8';
+              b.style.color = i === idx ? '#ffffff' : '#cbd5e1';
+              b.style.borderColor = i === idx ? '#38bdf8' : 'transparent';
               b.classList.toggle('active', i === idx);
             });
             this.switchScene(idx);
@@ -932,11 +933,10 @@
         }
 
         this.legendOverlay.innerHTML = `
-          <div style="font-weight:700; color:#38bdf8; font-size:12px;">❄️ BẢN CHẤT NHIỆT ĐỘ & ĐỘNG NĂNG</div>
+          <strong style="color:#38bdf8">BẢN CHẤT NHIỆT ĐỘ &amp; ĐỘNG NĂNG</strong>
           <div>• Nhiệt độ tuyệt đối: <b style="color:#fbbf24;">T = ${tK} K</b> (${tC}°C)</div>
-          <div>• Động năng trung bình: <b style="color:#f97316;">Ēđ = ³/₂ k T</b> (~${edPercent}%)</div>
+          <div>• Động năng trung bình: <b style="color:#f97316;">W<sub>đ</sub> = ³/₂ k<sub>B</sub>·T</b> (~${edPercent}%)</div>
           <div>• ${noteState}</div>
-          <div style="font-size:10px; color:#94a3b8; font-style:italic;">*Mũi tên chỉ vector vận tốc v⃗, vệt vàng là quỹ đạo 1 hạt tiêu điểm.</div>
         `;
       } else if (this.currentSceneIdx === 1) {
         // Tab 2: So sánh 3 Thang đo
@@ -948,7 +948,7 @@
         if (Math.abs(tC - (-273.15)) < 0.2) {
           highlightText = '<b style="color:#38bdf8;">Độ không tuyệt đối</b>: 0 K = -273,15°C = -459,67°F';
         } else if (Math.abs(tC - (-40)) < 0.2) {
-          highlightText = '<b style="color:#facc15;">Điểm gặp nhau đặc biệt</b>: -40°C = -40°F (hay gặp trong đề thi!)';
+          highlightText = '<b style="color:#facc15;">Điểm gặp nhau đặc biệt</b>: -40°C = -40°F';
         } else if (Math.abs(tC - 0) < 0.2) {
           highlightText = '<b style="color:#38bdf8;">Nước đá đang tan</b>: 0°C = 273,15 K = 32°F';
         } else if (Math.abs(tC - 37) < 0.2) {
@@ -956,23 +956,22 @@
         } else if (Math.abs(tC - 100) < 0.2) {
           highlightText = '<b style="color:#ef4444;">Nước sôi (1 atm)</b>: 100°C = 373,15 K = 212°F';
         } else {
-          highlightText = '• Độ biến thiên: <b style="color:#10b981;">ΔT(K) = Δt(°C)</b> (cùng độ chia)';
+          highlightText = 'Độ biến thiên: <b style="color:#10b981;">ΔT(K) = Δt(°C)</b> (cùng độ chia)';
         }
 
         this.legendOverlay.innerHTML = `
-          <div style="font-weight:700; color:#38bdf8; font-size:12px;">📏 SO SÁNH 3 THANG NHIỆT ĐỘ</div>
+          <strong style="color:#38bdf8">SO SÁNH 3 THANG NHIỆT ĐỘ</strong>
           <div>• Celsius: <b style="color:#38bdf8;">${tC}°C</b> | Kelvin: <b style="color:#10b981;">${tK} K</b> | Fahrenheit: <b style="color:#f59e0b;">${tF}°F</b></div>
-          <div>${highlightText}</div>
-          <div style="font-size:10px; color:#94a3b8; font-style:italic;">*Khoảng chia °F là 180° giữa đá tan & nước sôi, trong khi °C và K là 100°.</div>
+          <div>• ${highlightText}</div>
+          <div style="color:#94a3b8;">* Khoảng chia °F là 180°, còn °C và K đều là 100°.</div>
         `;
       } else {
         // Tab 3: Nhiệt kế & Sự nở vì nhiệt
         const tC = this.m3TempC;
         this.legendOverlay.innerHTML = `
-          <div style="font-weight:700; color:#38bdf8; font-size:12px;">🌡️ NHIỆT KẾ & SỰ NỞ VÌ NHIỆT</div>
+          <strong style="color:#38bdf8">NHIỆT KẾ &amp; SỰ NỞ VÌ NHIỆT</strong>
           <div>• Nhiệt độ đo: <b style="color:#ef4444;">t = ${tC}°C</b></div>
-          <div>• Nguyên lý: Bầu nhận nhiệt → Phân tử dao động xa nhau → V chất lỏng nở → Cột dâng cao</div>
-          <div style="font-size:10px; color:#94a3b8; font-style:italic;">*Kính lúp vi mô bên phải mô phỏng trực tiếp các phân tử chất lỏng trong bầu nhiệt kế dãn nở.</div>
+          <div>• Bầu nhận nhiệt → phân tử dao động xa nhau → chất lỏng dãn nở dâng cao</div>
         `;
       }
     }
@@ -1145,7 +1144,7 @@
           });
         };
         chkVecLabel.appendChild(chkVec);
-        chkVecLabel.appendChild(document.createTextNode('Hiện Vector vận tốc v⃗'));
+        chkVecLabel.appendChild(document.createTextNode('Hiện Vector vận tốc v'));
         rowToggles.appendChild(chkVecLabel);
 
         const chkTrailLabel = document.createElement('label');

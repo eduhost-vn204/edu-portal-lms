@@ -562,6 +562,9 @@
     makePhetCheckbox(label, checked, onChange) { return this.makeVLXTCheckbox(label, checked, onChange); }
 
     makeVLXTStepperSlider(label, min, max, step, value, unit, onChange) {
+      const dec = (String(step).split('.')[1] || '').length;
+      const fmt = (val) => (dec > 0 ? Number(val).toFixed(dec) : String(Math.round(val)));
+
       const wrap = document.createElement('div');
       wrap.style.cssText = 'display:flex;flex-direction:column;gap:5px;';
       const top = document.createElement('div');
@@ -569,7 +572,7 @@
       const lEl = document.createElement('span');
       lEl.textContent = label;
       const vEl = document.createElement('span');
-      vEl.textContent = `${value}${unit}`;
+      vEl.textContent = `${fmt(value)}${unit}`;
       vEl.style.cssText = 'background:#091020;border:1px solid rgba(56,189,248,0.35);padding:2px 7px;border-radius:4px;font-weight:800;font-size:13.5px;color:#38bdf8;font-variant-numeric:tabular-nums;white-space:nowrap;';
       top.appendChild(lEl);
       top.appendChild(vEl);
@@ -593,14 +596,14 @@
       btnInc.style.cssText = 'width:25px;height:25px;border:1px solid rgba(56,189,248,0.30);background:#1e293b;border-radius:5px;font-size:14px;font-weight:800;cursor:pointer;color:#e2e8f0;line-height:1;';
 
       const setVal = (nv) => {
-        const clamped = Math.max(min, Math.min(max, Math.round(nv / step) * step));
+        const clamped = Number(Math.max(min, Math.min(max, Math.round(nv / step) * step)).toFixed(dec));
         inp.value = String(clamped);
-        vEl.textContent = `${clamped}${unit}`;
+        vEl.textContent = `${fmt(clamped)}${unit}`;
         onChange(clamped);
       };
       inp.oninput = () => {
-        const v = parseFloat(inp.value);
-        vEl.textContent = `${v}${unit}`;
+        const v = Number(parseFloat(inp.value).toFixed(dec));
+        vEl.textContent = `${fmt(v)}${unit}`;
         onChange(v);
       };
       btnDec.onclick = () => setVal(parseFloat(inp.value) - step);
@@ -1877,11 +1880,12 @@
       sCtx.font = 'bold 26px system-ui, sans-serif';
       sCtx.textAlign = 'left';
       sCtx.textBaseline = 'middle';
+      const volStep = opts.volStep || 1;
       for (let i = 1; i <= 5; i++) {
         const yPx = 472 - (i / 5.2) * 430;
         sCtx.lineWidth = 4;
         sCtx.beginPath(); sCtx.moveTo(10, yPx); sCtx.lineTo(54, yPx); sCtx.stroke();
-        sCtx.fillText(`${i}L`, 62, yPx);
+        sCtx.fillText(`${i * volStep}L`, 62, yPx);
         if (i < 5) {
           const yMid = 472 - ((i + 0.5) / 5.2) * 430;
           sCtx.lineWidth = 2;

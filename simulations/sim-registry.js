@@ -194,8 +194,8 @@
       formulaCore: "\\frac{p_1 V_1}{T_1} = \\frac{p_2 V_2}{T_2} = \\text{hằng số}",
       deltaPText: "Liên hệ đồng thời 3 thông số (p, V, T)",
       initialForce: "p = 1.00 atm",
-      hudStat1: "V = 3.0 L · T = 300 K",
-      hudStat2: "pV/T = const",
+      hudStat1: "V = 24.6 L · T = 300 K",
+      hudStat2: "pV/T = 0,082 atm·L/K",
       description: "Thay đổi đồng thời thể tích V và nhiệt độ T trên xilanh 3D để kiểm chứng bất biến pV/T và vẽ điểm trạng thái trên đồ thị (p, V)."
     },
     "B4ca24b64572f": {
@@ -684,7 +684,7 @@
         subTasks.push(loadScript("https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"));
       }
       if (typeof window.VLXTSimBase3D === 'undefined') {
-        subTasks.push(loadScript("simulations/sim-core-3d.js?v=20261202c"));
+        subTasks.push(loadScript("simulations/sim-core-3d.js?v=20261203a"));
       }
       return Promise.all(subTasks);
     }).then(() => {
@@ -694,8 +694,8 @@
           loader.load(url, (gltf) => resolve(gltf.scene), undefined, () => resolve(null));
         });
         return Promise.all([
-          loadGlb("simulations/models/hand-left.glb?v=20261202c"),
-          loadGlb("simulations/models/hand-right.glb?v=20261202c")
+          loadGlb("simulations/models/hand-left.glb?v=20261203a"),
+          loadGlb("simulations/models/hand-right.glb?v=20261203a")
         ]).then(([leftScene, rightScene]) => {
           if (leftScene || rightScene) {
             window.__VLXT_HAND_GLTF = { left: leftScene, right: rightScene };
@@ -734,7 +734,7 @@
       await ensureLibraries();
 
       if (config.scriptUrl) {
-        const verUrl = config.scriptUrl.includes('?') ? config.scriptUrl : `${config.scriptUrl}?v=20261202c`;
+        const verUrl = config.scriptUrl.includes('?') ? config.scriptUrl : `${config.scriptUrl}?v=20261203a`;
         await loadScript(verUrl);
       }
 
@@ -782,7 +782,7 @@
 
       await ensureLibraries();
       if (config.scriptUrl) {
-        const verUrl = config.scriptUrl.includes('?') ? config.scriptUrl : `${config.scriptUrl}?v=20261202c`;
+        const verUrl = config.scriptUrl.includes('?') ? config.scriptUrl : `${config.scriptUrl}?v=20261203a`;
         await loadScript(verUrl);
       }
 

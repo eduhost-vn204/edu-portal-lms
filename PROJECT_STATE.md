@@ -1,3 +1,18 @@
+## Bàn giao gần nhất (03/12/2026 08:00) — Phát Hành `main`: Chuẩn Hóa Kiến Thức Chương 2 (`B09`, `B10`, `B11`, `B15`) & Đồng Bộ Giao Diện Chương 1 (`B01`–`B06`)
+
+- **Commit**: `(vừa tạo trong đợt bàn giao này)` trên `origin/main` & `upstream/main`.
+- **Files đã sửa**:
+  - `simulations/sim-core-3d.js`: sửa làm tròn số thực trong `makeVLXTStepperSlider` (triệt tiêu lỗi hiển thị `3.4000000000000004 L`) và thêm tùy chọn `volStep` cho vạch chia thể tích trong `createGasLabApparatus3D`.
+  - `simulations/sim-b10-pt-trangthai.js`: chuẩn hóa hằng số trạng thái sang `pV/T = nR = 0,082 atm·L/K` (`n = 1 mol`, `V` mặc định `24.6 L` tại `300 K` cho `p = 1.00 atm`, thang đo `10L–50L`), cập nhật biểu đồ cột `Bất biến = 0.082` và đồ thị `(p, V)` tính từ gốc `(0, 0)`.
+  - `simulations/sim-b09-mhdhpt-khi.js`: Cảnh 2 bỏ hoàn toàn đồ thị va chạm (`hidePlot()`) và dịch nhãn `Thành cảm biến áp suất` vào trong khung; Cảnh 3 cố định `T = 700 K` (bỏ nút đổi nhiệt độ), thu nhỏ hạt khí lí tưởng (`r = 0.032`) và giải thích rõ phân tử khí lí tưởng là **chất điểm** (bỏ qua thể tích riêng, chỉ tương tác khi va chạm đàn hồi).
+  - `simulations/sim-b11-boyle.js`: dựng đồ thị đẳng nhiệt `(p, V)` về gốc `(0, 0)` với bước mượt `0.05 L` thể hiện đúng đường hyperbol tiệm cận 2 trục kèm đường gióng đứt nét; Cảnh 3 dịch `cameraTarget` để nhãn `Mặt nước (p₀ = 1 atm)` không bị hộp chú thích đè và bỏ emoji gây ô vuông.
+  - `simulations/sim-b15-apsuat.js`: giữ lại duy nhất Mô hình 1 (`1. Vi mô: Δp = 2m₀vₓ`), bỏ Cảnh 2 và Cảnh 3, giữ nguyên các hàm tương thích với `baihoc.html`.
+  - `simulations/sim-b01-thuyet-dhpt.js`, `sim-b02-chuyenthe.js`, `sim-b03-nhietdo.js`, `sim-b04-nhietdung.js`, `sim-b05-noinang.js`, `sim-b06-dongconhiet.js`: chỉ đồng bộ phong cách giao diện (chữ chú thích `15.5px` rõ nét, thanh tab ở đáy `46px`, nút bấm `14px` phẳng sắc nét không AI glow, vị trí đồ thị 2D gọn gàng), **giữ nguyên 100% mô hình 3D và vật lý**.
+  - `mo-hinh.html`, `baihoc.html`, `simulations/sim-registry.js`: đồng bộ CSS `.sim-custom-controls` / `.sim-btn` / `.sim-legend-overlay`, ẩn HUD legacy trùng lặp và nâng cache-bust `?v=20261202c` -> `?v=20261203a`.
+- **Kiểm tra**: `node --check` đạt `100%` trên toàn bộ `12` file JS đã sửa; kiểm tra `</html>` sạch; Playwright headless `1440×900` đạt `0` lỗi console/pageerror trên toàn bộ ảnh chụp kiểm tra (`B01`–`B06`, `B09`, `B10`, `B11`, `B15`).
+- **Điều phải giữ nguyên**: Không dùng AI glow, giữ `phong-thi-thu.html` CBT sáng chuẩn Bộ GD&ĐT, giữ menu điện thoại chuyên biệt các trang `index.html`, `hoso.html`, `danhsach-ly12.html`, không chỉnh sửa phần vật lý/3D của Chương 1 (`B01`–`B06`).
+- **Việc còn lại**: Đẩy lên `main` và xác minh live HTTP `200` trên `vatlyxuantruong.io.vn`.
+
 ## Bàn giao gần nhất (02/12/2026 22:10) — Phát Hành `main`: Nâng Cấp Toàn Bộ 7 Mô Hình Chương 2 (`B09`–`B15`) Chuẩn SGK & PhET Gas Properties
 
 - **Commit**: `(vừa tạo trong đợt bàn giao này)` (cùng rollback tag `rollback-before-ch2-upgrade-20261202`) trên `origin/main` & `upstream/main`.

@@ -89,10 +89,10 @@
       this.container.style.position = 'relative';
       this.container.appendChild(this.renderer.domElement);
 
-      // Bảng Chú thích trong suốt (Legend Overlay) - Đặt dưới dải tabs (top: 38px)
+      // Bảng Chú thích chuẩn VLXT Lab Studio (góc trên bên trái, chữ to rõ nét)
       this.legendOverlay = document.createElement('div');
       this.legendOverlay.className = 'sim-legend-overlay';
-      this.legendOverlay.style.cssText = 'position: absolute; top: 38px; left: 8px; background: transparent; border: none; padding: 2px 4px; font-size: 11px; color: #e2e8f0; pointer-events: none; z-index: 20; display: flex; flex-direction: column; gap: 2.5px; text-shadow: 0 1px 4px rgba(0,0,0,0.95), 0 0 8px rgba(0,0,0,0.9); text-align: left; max-width: 260px;';
+      this.legendOverlay.style.cssText = 'position:absolute;top:10px;left:10px;background:rgba(15,23,42,0.90);border:1px solid rgba(56,189,248,0.28);padding:10px 14px;border-radius:10px;font-size:15.5px;line-height:1.48;color:#e2e8f0;pointer-events:none;z-index:20;display:flex;flex-direction:column;gap:4px;text-align:left;max-width:410px;box-shadow:0 2px 8px rgba(0,0,0,0.32);';
       this.container.appendChild(this.legendOverlay);
 
       // 4. OrbitControls
@@ -169,8 +169,8 @@
       let tabsBar = this.container.querySelector('.sim-subscene-tabs');
       if (!tabsBar) {
         tabsBar = document.createElement('div');
-        tabsBar.className = 'sim-subscene-tabs';
-        tabsBar.style.cssText = 'position: absolute; top: 6px; left: 6px; right: 6px; z-index: 25; display: flex; justify-content: center; gap: 4px; background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(8px); padding: 3px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 4px 12px rgba(0,0,0,0.5);';
+        tabsBar.className = 'sim-subscene-tabs vlxt-bottom-bar';
+        tabsBar.style.cssText = 'position:absolute;bottom:0;left:0;right:0;height:46px;background:rgba(10,16,32,0.96);border-top:1px solid rgba(56,189,248,0.26);display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;z-index:25;overflow-x:auto;';
 
         const scenes = [
           { name: '1. Khoảng cách r', title: 'Lực tương tác phân tử theo khoảng cách r' },
@@ -184,12 +184,13 @@
           btn.className = 'sim-tab-btn' + (idx === 0 ? ' active' : '');
           btn.textContent = s.name;
           btn.title = s.title;
-          btn.style.cssText = 'background: ' + (idx === 0 ? '#0284c7' : 'transparent') + '; color: ' + (idx === 0 ? '#fff' : '#94a3b8') + '; border: none; padding: 3px 6px; border-radius: 6px; font-size: 10.5px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; flex: 1; text-align: center;';
+          btn.style.cssText = 'background:' + (idx === 0 ? '#0284c7' : 'transparent') + ';color:' + (idx === 0 ? '#ffffff' : '#cbd5e1') + ';border:1px solid ' + (idx === 0 ? '#38bdf8' : 'transparent') + ';padding:6px 14px;border-radius:7px;font-size:14.5px;font-weight:700;cursor:pointer;white-space:nowrap;flex:0 0 auto;font-family:inherit;';
 
           btn.onclick = () => {
             tabsBar.querySelectorAll('.sim-tab-btn').forEach((b, i) => {
               b.style.background = i === idx ? '#0284c7' : 'transparent';
-              b.style.color = i === idx ? '#fff' : '#94a3b8';
+              b.style.color = i === idx ? '#ffffff' : '#cbd5e1';
+              b.style.borderColor = i === idx ? '#38bdf8' : 'transparent';
               b.classList.toggle('active', i === idx);
             });
             this.switchScene(idx);
@@ -515,17 +516,17 @@
     buildMiniGraphM2() {
       const graphWrap = document.createElement('div');
       graphWrap.className = 'sim-m2-graph-wrap';
-      graphWrap.style.cssText = 'position: absolute; bottom: 8px; right: 8px; width: 148px; height: 104px; background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; padding: 4px; z-index: 20; pointer-events: none; display: flex; flex-direction: column;';
+      graphWrap.style.cssText = 'position:absolute;bottom:54px;left:10px;width:220px;height:142px;background:rgba(10,16,32,0.92);border:1px solid rgba(56,189,248,0.28);border-radius:8px;padding:6px;z-index:21;pointer-events:none;display:flex;flex-direction:column;box-shadow:0 2px 8px rgba(0,0,0,0.3);';
 
       const title = document.createElement('div');
-      title.style.cssText = 'font-size: 9.5px; font-weight: 700; color: #94a3b8; text-align: center; margin-bottom: 2px;';
+      title.style.cssText = 'font-size:12px;font-weight:700;color:#cbd5e1;text-align:center;margin-bottom:3px;';
       title.textContent = 'ĐƯỜNG BIỂU DIỄN T(t)';
       graphWrap.appendChild(title);
 
       const canvas = document.createElement('canvas');
-      canvas.width = 140;
-      canvas.height = 84;
-      canvas.style.cssText = 'width: 140px; height: 84px;';
+      canvas.width = 208;
+      canvas.height = 112;
+      canvas.style.cssText = 'width:208px;height:112px;';
       graphWrap.appendChild(canvas);
 
       this.m2GraphCanvas = canvas;
@@ -747,50 +748,50 @@
         }
 
         html = `
-          <div style="font-weight:700; color:#38bdf8; font-size:12px;">📏 LỰC TƯƠNG TÁC PHÂN TỬ</div>
-          <div>Khoảng cách: <b>r = ${this.rRatio.toFixed(2)} r₀</b> (${stateText})</div>
-          <div>🔴 <b>F_đẩy</b> hướng ra xa | 🔵 <b>F_hút</b> hướng vào trong</div>
-          <div style="color:#facc15; font-weight:700;">🟡 HỢP LỰC: ${forceStatus}</div>
+          <strong style="color:#38bdf8">LỰC TƯƠNG TÁC PHÂN TỬ</strong>
+          <div>• Khoảng cách: <b>r = ${this.rRatio.toFixed(2)} r₀</b> (${stateText})</div>
+          <div>• <span style="color:#f87171">F<sub>đẩy</sub></span> hướng ra xa | <span style="color:#38bdf8">F<sub>hút</sub></span> hướng vào trong</div>
+          <div style="color:#facc15;font-weight:700;">• Hợp lực: ${forceStatus}</div>
         `;
       } else if (this.currentSceneIdx === 1) {
         // MÔ HÌNH 2: NƯỚC CHUYỂN THỂ
         let phaseDesc = '';
         let formulaDesc = '';
         if (this.tempC < 0) {
-          phaseDesc = '🧊 NƯỚC ĐÁ (Thể Rắn - Mạng lục giác rỗng)';
-          formulaDesc = 'Đun nóng: Q = mc_đá.ΔT';
+          phaseDesc = 'NƯỚC ĐÁ (Thể Rắn - Mạng lục giác rỗng)';
+          formulaDesc = 'Đun nóng: Q = m·c<sub>đá</sub>·ΔT';
         } else if (this.tempC === 0) {
-          phaseDesc = `🔥 ĐANG CHUYỂN THỂ (${Math.round(this.meltProgress * 100)}%) - T = 0°C KHÔNG ĐỔI!`;
-          formulaDesc = 'Phá vỡ / tái lập mạng tinh thể: Q = λ.m';
+          phaseDesc = `ĐANG CHUYỂN THỂ (${Math.round(this.meltProgress * 100)}%) — T = 0°C KHÔNG ĐỔI`;
+          formulaDesc = 'Phá vỡ / tái lập mạng tinh thể: Q = λ·m';
         } else if (this.tempC < 100) {
-          phaseDesc = '💧 NƯỚC LỎNG (Trượt hỗn loạn + Bay hơi bề mặt)';
-          formulaDesc = 'Đun nóng: Q = mc_nước.ΔT';
+          phaseDesc = 'NƯỚC LỎNG (Trượt hỗn loạn + Bay hơi bề mặt)';
+          formulaDesc = 'Đun nóng: Q = m·c<sub>nước</sub>·ΔT';
         } else if (this.tempC === 100) {
-          phaseDesc = `💨 ĐANG CHUYỂN THỂ (${Math.round(this.boilProgress * 100)}%) - T = 100°C KHÔNG ĐỔI!`;
-          formulaDesc = 'Bẻ gãy / tái lập liên kết: Q = L.m';
+          phaseDesc = `ĐANG CHUYỂN THỂ (${Math.round(this.boilProgress * 100)}%) — T = 100°C KHÔNG ĐỔI`;
+          formulaDesc = 'Bẻ gãy / tái lập liên kết: Q = L·m';
         } else {
-          phaseDesc = '☁️ HƠI NƯỚC (Thể Khí - Chuyển động tự do)';
-          formulaDesc = 'Đun nóng hơi: Q = mc_hơi.ΔT';
+          phaseDesc = 'HƠI NƯỚC (Thể Khí - Chuyển động tự do)';
+          formulaDesc = 'Đun nóng hơi: Q = m·c<sub>hơi</sub>·ΔT';
         }
 
-        let modeBadge = this.heatMode === 'heat' ? '🔥 Đang CẤP NHIỆT (Tăng)' : (this.heatMode === 'cool' ? '❄️ Đang TỎA NHIỆT (Giảm)' : '⏸ Đang TẠM DỪNG');
+        let modeBadge = this.heatMode === 'heat' ? 'Đang CẤP NHIỆT (Tăng)' : (this.heatMode === 'cool' ? 'Đang TỎA NHIỆT (Giảm)' : 'Đang TẠM DỪNG');
 
         html = `
-          <div style="font-weight:700; color:#38bdf8; font-size:12px;">💧 CHUYỂN THỂ CỦA NƯỚC (H₂O)</div>
-          <div>Nhiệt độ: <b style="font-size:13px; color:${this.tempC < 0 ? '#38bdf8' : (this.tempC < 100 ? '#06b6d4' : '#ef4444')}">${this.tempC}°C</b> · <span style="font-size:10px; color:#facc15;">${modeBadge}</span></div>
-          <div style="font-weight:700; color:#facc15;">${phaseDesc}</div>
-          <div style="color:#e2e8f0; font-size:10px;">${formulaDesc}</div>
+          <strong style="color:#38bdf8">CHUYỂN THỂ CỦA NƯỚC (H₂O)</strong>
+          <div>• Nhiệt độ: <b style="color:${this.tempC < 0 ? '#38bdf8' : (this.tempC < 100 ? '#06b6d4' : '#ef4444')}">${this.tempC}°C</b> · <span style="color:#facc15;">${modeBadge}</span></div>
+          <div style="font-weight:700;color:#facc15;">• ${phaseDesc}</div>
+          <div style="color:#e2e8f0;">• ${formulaDesc}</div>
         `;
       } else {
         // MÔ HÌNH 3: 6 QUÁ TRÌNH CHUYỂN THỂ
         const pNames = {
-          'solid': '🧊 KHỐI CHẤT RẮN BAN ĐẦU',
-          'nong_chay': '🔥 NÓNG CHẢY (Rắn ➔ Lỏng) · Thu nhiệt Q = λ.m',
-          'dong_dac': '❄️ ĐÔNG ĐẶC (Lỏng ➔ Rắn) · Tỏa nhiệt Q = λ.m',
-          'hoa_hoi': '💨 HÓA HƠI (Lỏng ➔ Khí) · Thu nhiệt Q = L.m',
-          'ngung_tu': '💧 NGƯNG TỤ (Khí ➔ Lỏng) · Tỏa nhiệt Q = L.m',
-          'thang_hoa': '✨ THĂNG HOA (Rắn ➔ Khí) · Không qua thể lỏng',
-          'ngung_ket': '❄️ NGƯNG KẾT (Khí ➔ Rắn) · Không qua thể lỏng'
+          'solid': 'KHỐI CHẤT RẮN BAN ĐẦU',
+          'nong_chay': 'NÓNG CHẢY (Rắn → Lỏng) · Thu nhiệt Q = λ·m',
+          'dong_dac': 'ĐÔNG ĐẶC (Lỏng → Rắn) · Tỏa nhiệt Q = λ·m',
+          'hoa_hoi': 'HÓA HƠI (Lỏng → Khí) · Thu nhiệt Q = L·m',
+          'ngung_tu': 'NGƯNG TỤ (Khí → Lỏng) · Tỏa nhiệt Q = L·m',
+          'thang_hoa': 'THĂNG HOA (Rắn → Khí) · Không qua thể lỏng',
+          'ngung_ket': 'NGƯNG KẾT (Khí → Rắn) · Không qua thể lỏng'
         };
 
         const pDesc = {
@@ -804,10 +805,10 @@
         };
 
         html = `
-          <div style="font-weight:700; color:#38bdf8; font-size:12px;">📦 6 QUÁ TRÌNH CHUYỂN THỂ THỰC TẾ</div>
-          <div style="font-weight:700; color:#facc15;">${pNames[this.currentProcessName] || ''}</div>
-          <div style="font-size:10px; color:#e2e8f0;">${pDesc[this.currentProcessName] || ''}</div>
-          <div style="font-size:9.5px; color:#94a3b8;">*Trong suốt quá trình chuyển thể, nhiệt độ không đổi!</div>
+          <strong style="color:#38bdf8">6 QUÁ TRÌNH CHUYỂN THỂ THỰC TẾ</strong>
+          <div style="font-weight:700;color:#facc15;">• ${pNames[this.currentProcessName] || ''}</div>
+          <div>• ${pDesc[this.currentProcessName] || ''}</div>
+          <div style="color:#94a3b8;">* Trong suốt quá trình chuyển thể, nhiệt độ không đổi.</div>
         `;
       }
       this.legendOverlay.innerHTML = html;
@@ -829,20 +830,20 @@
 
       if (btnHeat) {
         btnHeat.classList.toggle('active', this.heatMode === 'heat');
-        btnHeat.style.background = this.heatMode === 'heat' ? '#ea580c' : 'rgba(30,41,59,0.7)';
-        btnHeat.style.borderColor = this.heatMode === 'heat' ? '#f97316' : 'rgba(255,255,255,0.12)';
-        btnHeat.style.boxShadow = this.heatMode === 'heat' ? '0 0 8px rgba(234,88,12,0.4)' : 'none';
+        btnHeat.style.background = this.heatMode === 'heat' ? '#ea580c' : '#1e293b';
+        btnHeat.style.borderColor = this.heatMode === 'heat' ? '#f97316' : 'rgba(56,189,248,0.32)';
+        btnHeat.style.boxShadow = 'none';
       }
       if (btnCool) {
         btnCool.classList.toggle('active', this.heatMode === 'cool');
-        btnCool.style.background = this.heatMode === 'cool' ? '#0284c7' : 'rgba(30,41,59,0.7)';
-        btnCool.style.borderColor = this.heatMode === 'cool' ? '#38bdf8' : 'rgba(255,255,255,0.12)';
-        btnCool.style.boxShadow = this.heatMode === 'cool' ? '0 0 8px rgba(56,189,248,0.4)' : 'none';
+        btnCool.style.background = this.heatMode === 'cool' ? '#0284c7' : '#1e293b';
+        btnCool.style.borderColor = this.heatMode === 'cool' ? '#38bdf8' : 'rgba(56,189,248,0.32)';
+        btnCool.style.boxShadow = 'none';
       }
       if (btnStop) {
         btnStop.classList.toggle('active', this.heatMode === 'stop');
-        btnStop.style.background = this.heatMode === 'stop' ? '#475569' : 'rgba(30,41,59,0.7)';
-        btnStop.style.borderColor = this.heatMode === 'stop' ? '#94a3b8' : 'rgba(255,255,255,0.12)';
+        btnStop.style.background = this.heatMode === 'stop' ? '#475569' : '#1e293b';
+        btnStop.style.borderColor = this.heatMode === 'stop' ? '#94a3b8' : 'rgba(56,189,248,0.32)';
         btnStop.style.boxShadow = 'none';
       }
 
@@ -1121,10 +1122,8 @@
           const isActive = (this.currentProcessName === p.key);
           const activeBg = p.type === 'absorb' ? '#b45309' : '#0369a1';
           const activeBorder = p.type === 'absorb' ? '1.5px solid #f59e0b' : '1.5px solid #38bdf8';
-          const glow = isActive ? (p.type === 'absorb' ? '0 0 10px rgba(245,158,11,0.45)' : '0 0 10px rgba(56,189,248,0.45)') : 'none';
-
-          btn.style.cssText = `background:${isActive ? activeBg : 'rgba(30, 41, 59, 0.7)'}; border:${isActive ? activeBorder : '1px solid rgba(255,255,255,0.12)'}; box-shadow:${glow}; color:#fff; border-radius:6px; padding:5px 2px; text-align:center; cursor:pointer; transition:all 0.2s ease; display:flex; flex-direction:column; align-items:center; justify-content:center;`;
-          btn.innerHTML = `<span style="font-size:11px; font-weight:700; white-space:nowrap;">${p.label}</span><span style="font-size:9.5px; opacity:0.85; margin-top:1px; white-space:nowrap;">${p.desc}</span>`;
+          btn.style.cssText = `background:${isActive ? activeBg : '#1e293b'};border:${isActive ? activeBorder : '1px solid rgba(56,189,248,0.32)'};box-shadow:none;color:#ffffff;border-radius:7px;padding:7px 8px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;`;
+          btn.innerHTML = `<span style="font-size:13.5px;font-weight:700;white-space:nowrap;">${p.label}</span><span style="font-size:12px;opacity:0.88;margin-top:2px;white-space:nowrap;">${p.desc}</span>`;
           btn.onclick = () => {
             this.triggerProcess(p.key);
           };

@@ -76,10 +76,10 @@
       this.container.style.position = 'relative';
       this.container.appendChild(this.renderer.domElement);
 
-      // Bảng Chú thích trực quan trực tiếp trên màn hình 3D (Legend Overlay) - Nền trong suốt để không che khuất mô hình
+      // Bảng Chú thích chuẩn VLXT Lab Studio (góc trên bên trái, chữ to rõ nét)
       this.legendOverlay = document.createElement('div');
       this.legendOverlay.className = 'sim-legend-overlay';
-      this.legendOverlay.style.cssText = 'position: absolute; top: 8px; left: 8px; background: transparent; border: none; padding: 2px 4px; font-size: 11px; color: #e2e8f0; pointer-events: none; z-index: 20; display: flex; flex-direction: column; gap: 3.5px; text-shadow: 0 1px 4px rgba(0,0,0,0.95), 0 0 8px rgba(0,0,0,0.9); text-align: left; max-width: 250px;';
+      this.legendOverlay.style.cssText = 'position:absolute;top:10px;left:10px;background:rgba(15,23,42,0.90);border:1px solid rgba(56,189,248,0.28);padding:10px 14px;border-radius:10px;font-size:15.5px;line-height:1.48;color:#e2e8f0;pointer-events:none;z-index:20;display:flex;flex-direction:column;gap:4px;text-align:left;max-width:410px;box-shadow:0 2px 8px rgba(0,0,0,0.32);';
       this.container.appendChild(this.legendOverlay);
 
       // 4. OrbitControls
@@ -585,22 +585,17 @@
     // THANH TABS CHUYỂN 3 MÔ HÌNH CHÍNH XÁC THEO Ý THẦY
     // ════════════════════════════════════════════════════════════
     buildSubSceneTabs() {
-      const parentEl = this.container.parentElement;
-      const cardEl = this.container.closest('.sim-sidebar-card') || (parentEl && parentEl.classList.contains('sim-sidebar-card') ? parentEl : null);
-      const modalEl = this.container.closest('.sim-modal-content');
-
-      const existingInCard = cardEl ? cardEl.querySelector('.sim-subtabs-strip') : null;
-      if (existingInCard) existingInCard.remove();
-      const existingInModal = modalEl ? modalEl.querySelector('.sim-subtabs-strip') : null;
-      if (existingInModal) existingInModal.remove();
+      const existing = this.container.querySelector('.sim-subtabs-strip');
+      if (existing) existing.remove();
 
       const bar = document.createElement('div');
-      bar.className = 'sim-subtabs-strip';
+      bar.className = 'sim-subtabs-strip vlxt-bottom-bar';
+      bar.style.cssText = 'position:absolute;bottom:0;left:0;right:0;height:46px;background:rgba(10,16,32,0.96);border-top:1px solid rgba(56,189,248,0.26);display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;z-index:25;overflow-x:auto;';
 
       const tabs = [
-        { idx: 0, label: '1. Cấu trúc & T' },
+        { idx: 0, label: '1. Cấu trúc & Nhiệt độ' },
         { idx: 1, label: '2. Lực liên kết' },
-        { idx: 2, label: '3. TN Brown' }
+        { idx: 2, label: '3. Thí nghiệm Brown' }
       ];
 
       tabs.forEach(t => {
@@ -608,7 +603,9 @@
         btn.type = 'button';
         btn.textContent = t.label;
         btn.title = (t.idx === 0) ? 'Mô hình 1: Cấu trúc 3 Thể & Nhiệt độ (Thuyết ĐHPT)' : ((t.idx === 1) ? 'Mô hình 2: Lực liên kết phân tử ở 3 Thể' : 'Mô hình 3: Thí nghiệm Chuyển động Brown');
-        btn.className = `sim-subtab-btn ${t.idx === this.currentSceneIdx ? 'active' : ''}`;
+        const active = (t.idx === this.currentSceneIdx);
+        btn.className = `sim-subtab-btn ${active ? 'active' : ''}`;
+        btn.style.cssText = `background:${active ? '#0284c7' : 'transparent'};color:${active ? '#ffffff' : '#cbd5e1'};border:1px solid ${active ? '#38bdf8' : 'transparent'};padding:6px 14px;border-radius:7px;font-size:14.5px;font-weight:700;cursor:pointer;white-space:nowrap;flex:0 0 auto;font-family:inherit;`;
         btn.onclick = (e) => {
           e.stopPropagation();
           this.switchScene(t.idx);
@@ -616,19 +613,8 @@
         bar.appendChild(btn);
       });
 
-      if (cardEl && this.container.parentNode === cardEl) {
-        cardEl.insertBefore(bar, this.container);
-      } else if (modalEl && this.container.parentNode) {
-        this.container.parentNode.insertBefore(bar, this.container);
-      } else {
-        bar.style.position = 'absolute';
-        bar.style.top = '6px';
-        bar.style.left = '50%';
-        bar.style.transform = 'translateX(-50%)';
-        bar.style.zIndex = '10';
-        this.container.style.position = 'relative';
-        this.container.appendChild(bar);
-      }
+      this.container.style.position = 'relative';
+      this.container.appendChild(bar);
       this.subtabsBar = bar;
     }
 
@@ -643,7 +629,13 @@
       // Cập nhật tab active
       if (this.subtabsBar) {
         const btns = this.subtabsBar.querySelectorAll('.sim-subtab-btn');
-        btns.forEach((b, i) => b.classList.toggle('active', i === idx));
+        btns.forEach((b, i) => {
+          const active = (i === idx);
+          b.classList.toggle('active', active);
+          b.style.background = active ? '#0284c7' : 'transparent';
+          b.style.color = active ? '#ffffff' : '#cbd5e1';
+          b.style.borderColor = active ? '#38bdf8' : 'transparent';
+        });
       }
 
       this.resetCamera();
@@ -1137,7 +1129,7 @@
             <div class="sim-formula-desc">
               • Các chất đều được cấu tạo từ các hạt riêng biệt gọi là <strong>phân tử</strong> (hoặc nguyên tử).<br>
               • Các phân tử <strong>chuyển động không ngừng, hỗn loạn</strong> (gọi là chuyển động nhiệt).<br>
-              • <em>Quy luật nhiệt độ</em>: <strong>Nhiệt độ càng cao $\\implies$ các phân tử dao động càng mạnh (thể rắn) và chuyển động càng nhanh (thể lỏng, thể khí)!</strong> Hãy kéo thanh nhiệt độ để kiểm chứng trực tiếp.
+              • <em>Quy luật nhiệt độ</em>: <strong>Nhiệt độ càng cao ⇒ các phân tử dao động càng mạnh (thể rắn) và chuyển động càng nhanh (thể lỏng, thể khí)!</strong> Hãy kéo thanh nhiệt độ để kiểm chứng trực tiếp.
             </div>
           `;
           if (typeof renderMath === 'function') renderMath(formulaBox);
@@ -1146,11 +1138,9 @@
         if (this.legendOverlay) {
           const sName = (this.m1State === 'solid') ? 'Rắn' : ((this.m1State === 'liquid') ? 'Lỏng' : 'Khí');
           this.legendOverlay.innerHTML = `
-            <div style="font-weight:700; color:#38bdf8; margin-bottom:2px; font-size:11px; display:flex; align-items:center; gap:4px;">
-              <span>📌</span><span>CHÚ THÍCH (THUYẾT ĐHPT)</span>
-            </div>
-            <div>🔵 <b>Phân tử chất</b> (${sName})</div>
-            <div>🔥 <b>Nhiệt độ:</b> ${this.m1Temp} K (${this.m1Temp > 350 ? 'Nhanh/mạnh' : 'Bình thường'})</div>
+            <strong style="color:#38bdf8">CHÚ THÍCH (THUYẾT ĐHPT)</strong>
+            <div>• <b>Phân tử chất:</b> ${sName}</div>
+            <div>• <b>Nhiệt độ T:</b> ${this.m1Temp} K (${this.m1Temp > 350 ? 'Dao động / bay nhanh' : 'Bình thường'})</div>
           `;
         }
 
@@ -1187,9 +1177,9 @@
             <div class="sim-formula-desc">
               * <strong>Khoảng cách giữa các phân tử càng lớn thì lực liên kết giữa chúng càng yếu</strong>.<br>
               * <strong>Các phân tử sắp xếp có trật tự thì lực liên kết giữa chúng càng mạnh</strong>.<br>
-              • <strong>Thể rắn</strong>: Khoảng cách rất nhỏ, <em>lực liên kết rất mạnh</em> (màu đỏ rực rỡ), phân tử dao động quanh VTCB cố định $\\implies$ có hình dạng và thể tích riêng xác định.<br>
-              • <strong>Thể lỏng</strong>: Khoảng cách lớn hơn một chút, <em>lực liên kết yếu hơn rắn nhưng mạnh hơn khí</em> (màu vàng cam), VTCB có thể dịch chuyển $\\implies$ có thể tích riêng nhưng không có hình dạng riêng.<br>
-              • <strong>Thể khí</strong>: Khoảng cách rất lớn, <em>lực liên kết gần như không đáng kể</em>, phân tử chuyển động tự do hỗn loạn $\\implies$ không có hình dạng, không có thể tích riêng.
+              • <strong>Thể rắn</strong>: Khoảng cách rất nhỏ, <em>lực liên kết rất mạnh</em> (màu đỏ rực rỡ), phân tử dao động quanh VTCB cố định ⇒ có hình dạng và thể tích riêng xác định.<br>
+              • <strong>Thể lỏng</strong>: Khoảng cách lớn hơn một chút, <em>lực liên kết yếu hơn rắn nhưng mạnh hơn khí</em> (màu vàng cam), VTCB có thể dịch chuyển ⇒ có thể tích riêng nhưng không có hình dạng riêng.<br>
+              • <strong>Thể khí</strong>: Khoảng cách rất lớn, <em>lực liên kết gần như không đáng kể</em>, phân tử chuyển động tự do hỗn loạn ⇒ không có hình dạng, không có thể tích riêng.
             </div>
           `;
           if (typeof renderMath === 'function') renderMath(formulaBox);
@@ -1200,11 +1190,9 @@
           const fDot = (this.m2State === 'solid') ? '🔴' : ((this.m2State === 'liquid') ? '🟡' : '🔵');
           const fText = (this.m2State === 'solid') ? 'Rất mạnh' : ((this.m2State === 'liquid') ? 'Trung bình' : 'Rất yếu');
           this.legendOverlay.innerHTML = `
-            <div style="font-weight:700; color:#38bdf8; margin-bottom:2px; font-size:11px; display:flex; align-items:center; gap:4px;">
-              <span>📌</span><span>CHÚ THÍCH (LỰC LIÊN KẾT)</span>
-            </div>
-            <div>🔵 <b>Phân tử chất</b> (${sName2})</div>
-            <div>${fDot} <b>Lực liên kết:</b> ${fText}</div>
+            <strong style="color:#38bdf8">CHÚ THÍCH (LỰC LIÊN KẾT)</strong>
+            <div>• <b>Phân tử chất:</b> ${sName2}</div>
+            <div>• ${fDot} <b>Lực liên kết:</b> ${fText}</div>
           `;
         }
 
@@ -1228,7 +1216,7 @@
             <div class="sim-formula-desc">
               • Chuyển động hỗn loạn không ngừng của <strong>các hạt nhỏ/to hơn lơ lửng</strong> (như hạt phấn hoa trong nước, hạt bụi trong không khí) là <strong>bằng chứng gián tiếp</strong> về chuyển động hỗn loạn không ngừng của các phân tử chất lỏng và chất khí.<br>
               • Hạt to ở giữa không tự bơi mà liên tục bị vô số phân tử môi trường nhỏ li ti chuyển động nhiệt đâm vào từ mọi phía không cân bằng làm nó bị xô đẩy đổi hướng ziczac liên tục.<br>
-              • <em>Ảnh hưởng nhiệt độ</em>: Khi tăng nhiệt độ, các phân tử môi trường chuyển động nhanh hơn $\\implies$ va đập mãnh liệt hơn $\\implies$ hạt to chuyển động hỗn loạn càng mạnh!
+              • <em>Ảnh hưởng nhiệt độ</em>: Khi tăng nhiệt độ, các phân tử môi trường chuyển động nhanh hơn ⇒ va đập mãnh liệt hơn ⇒ hạt to chuyển động hỗn loạn càng mạnh!
             </div>
           `;
           if (typeof renderMath === 'function') renderMath(formulaBox);
@@ -1237,23 +1225,17 @@
         if (this.legendOverlay) {
           if (isLiquid) {
             this.legendOverlay.innerHTML = `
-              <div style="font-weight:700; color:#38bdf8; margin-bottom:3px; font-size:11px; display:flex; align-items:center; gap:4px;">
-                <span>📌</span><span>CHÚ THÍCH THÍ NGHIỆM BROWN</span>
-              </div>
-              <div style="display:flex; align-items:center; gap:5px;"><span style="font-size:13px;">🟡</span><span><b style="color:#fbbf24;">Hạt phấn hoa</b> (lơ lửng trong nước)</span></div>
-              <div style="display:flex; align-items:center; gap:5px;"><span style="font-size:11px;">🔵</span><span><b style="color:#67e8f9;">Phân tử nước</b> (dưới mặt nước)</span></div>
-              <div style="display:flex; align-items:center; gap:5px;"><span style="font-size:11px;">🌊</span><span style="color:#38bdf8;">Mặt thoáng nước (ranh giới thể lỏng)</span></div>
-              <div style="display:flex; align-items:center; gap:5px;"><span style="font-size:11px;">〰️</span><span style="color:#fde047;">Đường vàng: Quỹ đạo ziczac</span></div>
+              <strong style="color:#38bdf8">THÍ NGHIỆM BROWN (NƯỚC)</strong>
+              <div>• <b style="color:#fbbf24;">Hạt phấn hoa</b> lơ lửng trong nước</div>
+              <div>• <b style="color:#67e8f9;">Phân tử nước</b> va chạm hỗn loạn từ mọi phía</div>
+              <div>• <span style="color:#fde047;">Đường vàng:</span> Quỹ đạo zíc-zắc</div>
             `;
           } else {
             this.legendOverlay.innerHTML = `
-              <div style="font-weight:700; color:#38bdf8; margin-bottom:3px; font-size:11px; display:flex; align-items:center; gap:4px;">
-                <span>📌</span><span>CHÚ THÍCH THÍ NGHIỆM BROWN</span>
-              </div>
-              <div style="display:flex; align-items:center; gap:5px;"><span style="font-size:13px;">⚪</span><span><b style="color:#ffffff;">Hạt bụi / khói</b> (lơ lửng trong khí)</span></div>
-              <div style="display:flex; align-items:center; gap:5px;"><span style="font-size:11px;">🔵</span><span><b style="color:#93c5fd;">Phân tử không khí</b> (loãng, bay toàn hộp)</span></div>
-              <div style="display:flex; align-items:center; gap:5px;"><span style="font-size:11px;">📦</span><span style="color:#cbd5e1;">Buồng khí kín (toàn bộ bình)</span></div>
-              <div style="display:flex; align-items:center; gap:5px;"><span style="font-size:11px;">〰️</span><span style="color:#fde047;">Đường vàng: Quỹ đạo ziczac</span></div>
+              <strong style="color:#38bdf8">THÍ NGHIỆM BROWN (KHÔNG KHÍ)</strong>
+              <div>• <b style="color:#ffffff;">Hạt bụi / khói</b> lơ lửng trong không khí</div>
+              <div>• <b style="color:#93c5fd;">Phân tử không khí</b> chuyển động tự do toàn hộp</div>
+              <div>• <span style="color:#fde047;">Đường vàng:</span> Quỹ đạo zíc-zắc</div>
             `;
           }
         }

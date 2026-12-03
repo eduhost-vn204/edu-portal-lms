@@ -89,10 +89,10 @@
       this.container.style.position = 'relative';
       this.container.appendChild(this.renderer.domElement);
 
-      // Bảng Chú thích trong suốt (Legend Overlay)
+      // Bảng Chú thích chuẩn VLXT Lab Studio
       this.legendOverlay = document.createElement('div');
       this.legendOverlay.className = 'sim-legend-overlay';
-      this.legendOverlay.style.cssText = 'position: absolute; top: 40px; left: 8px; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px); border: 1px solid rgba(255,255,255,0.08); padding: 4px 6px; border-radius: 6px; font-size: 10.5px; color: #e2e8f0; pointer-events: none; z-index: 20; display: flex; flex-direction: column; gap: 2px; text-shadow: 0 1px 3px rgba(0,0,0,0.9); text-align: left; max-width: 250px;';
+      this.legendOverlay.style.cssText = 'position:absolute;top:10px;left:10px;background:rgba(15,23,42,0.90);border:1px solid rgba(56,189,248,0.28);padding:10px 14px;border-radius:10px;font-size:15.5px;line-height:1.48;color:#e2e8f0;pointer-events:none;z-index:20;display:flex;flex-direction:column;gap:4px;text-align:left;max-width:410px;box-shadow:0 2px 8px rgba(0,0,0,0.32);';
       this.container.appendChild(this.legendOverlay);
 
       // 4. OrbitControls
@@ -187,8 +187,8 @@
       let tabsBar = this.container.querySelector('.sim-subscene-tabs');
       if (!tabsBar) {
         tabsBar = document.createElement('div');
-        tabsBar.className = 'sim-subscene-tabs';
-        tabsBar.style.cssText = 'position: absolute; top: 6px; left: 6px; right: 6px; z-index: 25; display: flex; justify-content: center; gap: 4px; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px); padding: 3px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 4px 12px rgba(0,0,0,0.5);';
+        tabsBar.className = 'sim-subscene-tabs vlxt-bottom-bar';
+        tabsBar.style.cssText = 'position:absolute;bottom:0;left:0;right:0;height:46px;background:rgba(10,16,32,0.96);border-top:1px solid rgba(56,189,248,0.26);display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;z-index:25;overflow-x:auto;';
 
         const scenes = [
           { name: '1. Nhiệt dung riêng (c)', title: 'Q = mcΔT & Cân bằng nhiệt' },
@@ -202,12 +202,13 @@
           btn.className = 'sim-tab-btn' + (idx === 0 ? ' active' : '');
           btn.textContent = s.name;
           btn.title = s.title;
-          btn.style.cssText = 'background: ' + (idx === 0 ? '#0284c7' : 'transparent') + '; color: ' + (idx === 0 ? '#fff' : '#94a3b8') + '; border: none; padding: 4px 6px; border-radius: 6px; font-size: 10.5px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; flex: 1; text-align: center;';
+          btn.style.cssText = 'background:' + (idx === 0 ? '#0284c7' : 'transparent') + ';color:' + (idx === 0 ? '#ffffff' : '#cbd5e1') + ';border:1px solid ' + (idx === 0 ? '#38bdf8' : 'transparent') + ';padding:6px 14px;border-radius:7px;font-size:14.5px;font-weight:700;cursor:pointer;white-space:nowrap;flex:0 0 auto;font-family:inherit;';
 
           btn.onclick = () => {
             tabsBar.querySelectorAll('.sim-tab-btn').forEach((b, i) => {
               b.style.background = i === idx ? '#0284c7' : 'transparent';
-              b.style.color = i === idx ? '#fff' : '#94a3b8';
+              b.style.color = i === idx ? '#ffffff' : '#cbd5e1';
+              b.style.borderColor = i === idx ? '#38bdf8' : 'transparent';
               b.classList.toggle('active', i === idx);
             });
             this.switchScene(idx);
@@ -815,38 +816,37 @@
           const tW = this.m1TempWater.toFixed(1);
           const tO = this.m1TempOil.toFixed(1);
           this.legendOverlay.innerHTML = `
-            <div style="font-weight:700; color:#38bdf8; font-size:12px;">⚖️ SO SÁNH NHIỆT DUNG RIÊNG (c)</div>
-            <div>• Nước ($c = 4200$): <b style="color:#38bdf8;">${tW}°C</b> (nóng chậm)</div>
-            <div>• Dầu ($c = 2100$): <b style="color:#f59e0b;">${tO}°C</b> (nóng nhanh gấp đôi!)</div>
-            <div style="font-size:10px; color:#94a3b8; font-style:italic;">*Cùng công suất P: c nhỏ thì nhiệt độ tăng nhanh hơn (Q = mcΔT).</div>
+            <strong style="color:#38bdf8">SO SÁNH NHIỆT DUNG RIÊNG (c)</strong>
+            <div>• Nước (c = 4200): <b style="color:#38bdf8;">${tW}°C</b> (nóng chậm)</div>
+            <div>• Dầu (c = 2100): <b style="color:#f59e0b;">${tO}°C</b> (nóng nhanh gấp đôi)</div>
+            <div style="color:#94a3b8;">* Cùng công suất P: c nhỏ thì nhiệt độ tăng nhanh hơn (Q = mcΔT).</div>
           `;
         } else {
           const p = (this.m1EqProgress * 100).toFixed(0);
           const tM = (100 - this.m1EqProgress * (100 - this.m1FinalTemp)).toFixed(1);
           const tW = (20 + this.m1EqProgress * (this.m1FinalTemp - 20)).toFixed(1);
           this.legendOverlay.innerHTML = `
-            <div style="font-weight:700; color:#10b981; font-size:12px;">🤝 CÂN BẰNG NHIỆT (Qtỏa = Qthu)</div>
-            <div>• Thỏi kim loại toả nhiệt: <b style="color:#ef4444;">${tM}°C</b></div>
+            <strong style="color:#10b981">CÂN BẰNG NHIỆT (Q<sub>tỏa</sub> = Q<sub>thu</sub>)</strong>
+            <div>• Thỏi kim loại tỏa nhiệt: <b style="color:#ef4444;">${tM}°C</b></div>
             <div>• Nước thu nhiệt: <b style="color:#38bdf8;">${tW}°C</b></div>
-            <div>• Tiến trình: <b style="color:#facc15;">${p}%</b> (Tcb = 36°C)</div>
+            <div>• Tiến trình: <b style="color:#facc15;">${p}%</b> (T<sub>cb</sub> = 36°C)</div>
           `;
         }
       } else if (this.currentSceneIdx === 1) {
         const p = (this.m2MeltProgress * 100).toFixed(0);
         this.legendOverlay.innerHTML = `
-          <div style="font-weight:700; color:#38bdf8; font-size:12px;">🧊 NHIỆT NÓNG CHẢY RIÊNG (λ)</div>
+          <strong style="color:#38bdf8">NHIỆT NÓNG CHẢY RIÊNG (λ)</strong>
           <div>• Công thức: <b style="color:#facc15;">Q = λ · m</b></div>
-          <div>• Nhiệt độ: <b style="color:#10b981;">0°C (KHÔNG ĐỔI!)</b></div>
-          <div>• Bản chất vi mô: Nhiệt lượng dùng để <b style="color:#ef4444;">phá vỡ mạng tinh thể</b>, tăng thế năng tương tác, động năng TB không đổi.</div>
+          <div>• Nhiệt độ: <b style="color:#10b981;">0°C (KHÔNG ĐỔI)</b></div>
+          <div>• Vi mô: Nhiệt lượng dùng để <b style="color:#ef4444;">phá vỡ mạng tinh thể</b>, động năng TB không đổi.</div>
           <div>• Tiến trình tan chảy: <b style="color:#38bdf8;">${p}%</b></div>
         `;
       } else {
         this.legendOverlay.innerHTML = `
-          <div style="font-weight:700; color:#f59e0b; font-size:12px;">♨️ NHIỆT HOÁ HƠI RIÊNG (L)</div>
+          <strong style="color:#f59e0b">NHIỆT HOÁ HƠI RIÊNG (L)</strong>
           <div>• Công thức: <b style="color:#facc15;">Q = L · m</b></div>
-          <div>• Nhiệt độ sôi: <b style="color:#10b981;">100°C (KHÔNG ĐỔI!)</b></div>
-          <div>• Bản chất vi mô: Nhiệt lượng dùng để <b style="color:#ef4444;">thắng lực hút phân tử</b>, giải phóng phân tử bứt ra mặt thoáng thành thể khí.</div>
-          <div style="font-size:10px; color:#94a3b8; font-style:italic;">*Xem đồ thị 5 đoạn bên phải: 2 đoạn nằm ngang là dấu hiệu chuyển thể!</div>
+          <div>• Nhiệt độ sôi: <b style="color:#10b981;">100°C (KHÔNG ĐỔI)</b></div>
+          <div>• Vi mô: Nhiệt lượng dùng để <b style="color:#ef4444;">thắng lực hút phân tử</b> bứt ra thành hơi.</div>
         `;
       }
     }
