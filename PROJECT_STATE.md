@@ -1,3 +1,17 @@
+## Bàn giao gần nhất (03/12/2026 20:03) — Phát Hành `main`: Tinh Gọn `goi-hoc.html` (Bỏ Gói Cả Năm, Giữ Gói Tháng & Zalo Thầy Cho Lớp Online)
+
+- **Mục tiêu**: Cập nhật trang `goi-hoc.html` theo chỉ thị mới của Thầy: loại bỏ hoàn toàn gói cả năm (`NAM399K` và thanh chuyển đổi Tháng/Cả Năm), chỉ giữ thanh toán **Gói Tháng Linh Hoạt (`50.000đ/tháng`)**, và chuyển thẻ **Lớp Online Cùng Thầy (VIP)** sang nút **Liên Hệ Zalo Thầy (`0964.885.920`)** để đăng ký.
+- **Files đã sửa**:
+  - `goi-hoc.html`:
+    - Xóa thanh so sánh `#u423-billing-bar` và thẻ `#plan-card-NAM399K`; chỉnh `.pricing-grid` thành lưới 2 cột cân giữa (`max-width: 880px`, 1 cột trên Mobile).
+    - Nâng cấp `#plan-card-THANG50K` làm gói chính (`featured`, `primary` CTA `50.000đ/tháng`).
+    - Chuyển `#plan-card-VIP850K` sang hiển thị `Liên hệ Zalo / tư vấn lịch học & học phí` và nút `<a>` mở thẳng `https://zalo.me/0964885920`; không ghi đè `#btn-plan-VIP850K` trong `renderCurrentPlanStateOnPricingCards()`.
+    - Cập nhật `#rsv-plan` & fallback giữ suất từ `NAM399K` sang `THANG50K` (giữ `getPlanMetaByCode('NAM399K')` để tương thích ngược lịch sử tài khoản cũ).
+- **Kiểm tra**:
+  - Inline JS `goi-hoc.html` (`2/2` script) `node --check` PASS, `</html>` hợp lệ, `git diff --check` sạch.
+  - `node test_early_access_and_telemetry.mjs` PASS (`5/5`).
+  - Playwright (`1920×1080` Guest & `THANG50K`, Mobile `390×844`) PASS (`2` thẻ, `0` `#plan-card-NAM399K`, `0` `#u423-billing-bar`, `0` lỗi console/pageerror, `0` tràn ngang, đã nghiệm thu ảnh chụp).
+
 ## Bàn giao gần nhất (03/12/2026 19:16) — Phát Hành `main`: Mở Rộng Khung Video 4:3, Stepper & Cỡ Chữ `huongdan.html`
 
 - **Mục tiêu**: Mở rộng kích thước hiển thị tổng thể trên `huongdan.html` để khung video 4:3, stepper 6 bước, thẻ hướng dẫn, FAQ và lưới Truy cập nhanh rộng rãi, chữ to dễ đọc trên màn hình Desktop (`1920×1080` / `1440×900`), cân đối trên Mobile (`390×844`).

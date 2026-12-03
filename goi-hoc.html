@@ -162,8 +162,11 @@
 
         /* ─── PRICING TIERS ─── */
         .pricing-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 24px; align-items: stretch;
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 26px; align-items: stretch; max-width: 880px; margin: 0 auto;
+        }
+        @media (max-width: 768px) {
+            .pricing-grid { grid-template-columns: 1fr; }
         }
 
         .pricing-card {
@@ -737,7 +740,7 @@ svg.logo-atom-icon,
             <div style="font-size:12.5px;color:#94a3b8;margin-top:3px">Em có thể <b>Mua VIP Mở Full 100%</b> ngay bên dưới hoặc <b>Đăng ký giữ suất ưu đãi</b> trước khi kết thúc đợt trải nghiệm sớm.</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-            <button type="button" id="btn-banner-reserve-vip" onclick="openReserveVipModal('NAM399K')" style="padding:10px 14px;border-radius:10px;border:1px solid #f59e0b;background:#d97706;color:#ffffff;font-size:13px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px">📌 Giữ Suất Ưu Đãi</button>
+            <button type="button" id="btn-banner-reserve-vip" onclick="openReserveVipModal('THANG50K')" style="padding:10px 14px;border-radius:10px;border:1px solid #f59e0b;background:#d97706;color:#ffffff;font-size:13px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px">📌 Giữ Suất Ưu Đãi</button>
             <a href="https://zalo.me/g/str1pllhp4uxa3rtvnou" target="_blank" rel="noopener" onclick="if(window.VLXT_TELEMETRY)VLXT_TELEMETRY.track('zalo_group_click',{target:'goihoc_banner'});" style="padding:10px 14px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#38bdf8;font-size:13px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px">👥 Nhóm Zalo Web</a>
         </div>
     </div>
@@ -745,33 +748,11 @@ svg.logo-atom-icon,
     <!-- ─── BANNER GÓI HIỆN TẠI CỦA HỌC SINH ─── -->
     <div id="active-plan-banner" style="display:none;max-width:1100px;margin:0 auto 28px;background:rgba(16,185,129,0.14);border:1.5px solid rgba(16,185,129,0.45);border-radius:18px;padding:18px 22px;box-shadow:0 10px 28px rgba(0,0,0,0.35);"></div>
 
-    <!-- ─── LUCIAN #423 PLAN SWITCH & ODOMETER COMPARISON ─── -->
-    <div class="u423-bar-wrap is-y" id="u423-billing-bar">
-        <div class="u423-seg-row">
-            <div class="u423-seg" role="radiogroup" aria-label="Chu kỳ so sánh học phí">
-                <span class="u423-th" aria-hidden="true"></span>
-                <button class="u423-opt" type="button" role="radio" aria-checked="false" tabindex="-1" data-cycle="monthly">Theo Tháng (50k)</button>
-                <button class="u423-opt" type="button" role="radio" aria-checked="true" tabindex="0" data-cycle="yearly">Trọn Năm XPS</button>
-            </div>
-            <span class="u423-bd"><i class="fa-solid fa-piggy-bank"></i> Tiết kiệm 201.000đ (35%)</span>
-        </div>
-        <div class="u423-odo-line">
-            <span>Mức quy đổi trung bình:</span>
-            <span class="u423-num" id="u423-odo-num" aria-hidden="true"></span>
-            <span style="font-weight:700;color:#e2e8f0;">/ tháng</span>
-            <span class="u423-sub-toggle">
-                <span>Thanh toán linh hoạt từng tháng (50.000đ)</span>
-                <span>Khi chọn Trọn Khóa Cả Năm (399.000đ)</span>
-            </span>
-            <span class="u423-sr" id="u423-odo-sr" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;"></span>
-        </div>
-    </div>
-
     <!-- ─── PRICING TIERS ─── -->
     <div class="pricing-grid">
 
         <!-- GÓI 1: THEO THÁNG (50K) -->
-        <div class="pricing-card" id="plan-card-THANG50K">
+        <div class="pricing-card featured" id="plan-card-THANG50K">
             <div id="current-tag-THANG50K" style="display:none;position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:#10b981;color:#022c22;font-size:11px;font-weight:900;padding:4px 14px;border-radius:100px;letter-spacing:0.04em;white-space:nowrap;">👑 GÓI HIỆN TẠI CỦA BẠN</div>
             <div class="plan-header">
                 <div class="plan-name">Gói Tháng Linh Hoạt</div>
@@ -788,7 +769,7 @@ svg.logo-atom-icon,
                 <li><i class="fa-solid fa-circle-check"></i> <span>Ôn tập không giới hạn trên cả Web và Điện thoại</span></li>
             </ul>
             <div id="action-wrap-THANG50K">
-                <button id="btn-plan-THANG50K" class="btn-select-plan secondary" onclick="openPayment('THANG50K', 'Gói Tháng Linh Hoạt', 50000, 'vietqr')">
+                <button id="btn-plan-THANG50K" class="btn-select-plan primary" onclick="openPayment('THANG50K', 'Gói Tháng Linh Hoạt', 50000, 'vietqr')">
                     <i class="fa-solid fa-qrcode"></i> Đăng Ký Gói 50k / Tháng
                 </button>
                 <button class="btn-vnpay-direct" onclick="openPayment('THANG50K', 'Gói Tháng Linh Hoạt', 50000, 'vnpay')">
@@ -800,38 +781,7 @@ svg.logo-atom-icon,
             </div>
         </div>
 
-        <!-- GÓI 2: THEO NĂM (TIẾT KIỆM) -->
-        <div class="pricing-card featured is-focus-plan" id="plan-card-NAM399K">
-            <div class="featured-tag" id="current-tag-NAM399K">ĐƯỢC CHỌN NHIỀU NHẤT ⭐</div>
-            <div class="plan-header">
-                <div class="plan-name">Trọn Khóa Cả Năm (XPS 2k9)</div>
-                <div class="plan-sub">Đồng hành trọn vẹn cả năm học cho đến ngày bước vào phòng thi tốt nghiệp.</div>
-            </div>
-            <div class="plan-price-wrap">
-                <div class="plan-price">399.000đ</div>
-                <div class="plan-cycle">/ cả năm (~33k/tháng)</div>
-            </div>
-            <ul class="features-list">
-                <li><i class="fa-solid fa-circle-check"></i> <span>Toàn bộ quyền lợi của <strong>Gói Tháng</strong> trọn năm học</span></li>
-                <li><i class="fa-solid fa-circle-check"></i> <span>Mở khóa toàn bộ <strong>Phòng Thi Thử CBT chuẩn cấu trúc Bộ</strong></span></li>
-                <li><i class="fa-solid fa-circle-check"></i> <span>Khóa học cấp tốc <strong>Tổng ôn &amp; Luyện đề về đích</strong></span></li>
-                <li><i class="fa-solid fa-circle-check"></i> <span>Huy hiệu <strong>VIP Member</strong> trên bảng xếp hạng Đấu Hạng</span></li>
-                <li><i class="fa-solid fa-circle-check"></i> <span>Tiết kiệm <strong>35% học phí</strong> so với đăng ký từng tháng</span></li>
-            </ul>
-            <div id="action-wrap-NAM399K">
-                <button id="btn-plan-NAM399K" class="btn-select-plan primary" onclick="openPayment('NAM399K', 'Gói Trọn Năm XPS 2k9', 399000, 'vietqr')">
-                    <i class="fa-solid fa-bolt"></i> Nhận Ưu Đãi Trọn Khóa (399k)
-                </button>
-                <button class="btn-vnpay-direct" onclick="openPayment('NAM399K', 'Gói Trọn Năm XPS 2k9', 399000, 'vnpay')">
-                    <span class="vnpay-badge-tag">VNPAY</span> Thanh Toán Qua Cổng VNPay (399k)
-                </button>
-                <button type="button" class="btn-select-plan secondary" style="margin-top:8px;background:#1e293b;border:1px solid #f59e0b;color:#fde68a;font-size:13px;padding:10px 12px" onclick="openReserveVipModal('NAM399K')">
-                    📌 Đăng Ký Giữ Suất Trọn Năm 399k
-                </button>
-            </div>
-        </div>
-
-        <!-- GÓI 3: LỚP ONLINE CÙNG THẦY -->
+        <!-- GÓI 2: LỚP ONLINE CÙNG THẦY -->
         <div class="pricing-card" id="plan-card-VIP850K">
             <div id="current-tag-VIP850K" style="display:none;position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:#8b5cf6;color:#fff;font-size:11px;font-weight:900;padding:4px 14px;border-radius:100px;letter-spacing:0.04em;white-space:nowrap;">💎 GÓI HIỆN TẠI CỦA BẠN</div>
             <div class="plan-header">
@@ -839,25 +789,22 @@ svg.logo-atom-icon,
                 <div class="plan-sub">Học tương tác trực tiếp hàng tuần cùng Thầy Xuân Trường và đội ngũ trợ giảng.</div>
             </div>
             <div class="plan-price-wrap">
-                <div class="plan-price">850.000đ</div>
-                <div class="plan-cycle">/ khóa học</div>
+                <div class="plan-price" style="font-size:30px;color:#38bdf8;">Liên hệ Zalo</div>
+                <div class="plan-cycle">/ tư vấn lịch học &amp; học phí</div>
             </div>
             <ul class="features-list">
-                <li><i class="fa-solid fa-circle-check"></i> <span>Bao gồm toàn bộ quyền lợi của <strong>Gói Trọn Năm</strong></span></li>
+                <li><i class="fa-solid fa-circle-check"></i> <span>Bao gồm toàn bộ quyền lợi của <strong>Gói Tháng</strong> trên website</span></li>
                 <li><i class="fa-solid fa-circle-check"></i> <span>Học trực tiếp qua <strong>Google Meet/Zoom 2-3 buổi/tuần</strong></span></li>
                 <li><i class="fa-solid fa-circle-check"></i> <span>Hỏi đáp bài tập <strong>1-1 với Thầy &amp; Trợ giảng</strong></span></li>
                 <li><i class="fa-solid fa-circle-check"></i> <span>Kiểm tra định kỳ và sửa bài cá nhân hóa chi tiết</span></li>
             </ul>
             <div id="action-wrap-VIP850K">
-                <button id="btn-plan-VIP850K" class="btn-select-plan secondary" onclick="openPayment('VIP850K', 'Lớp Online Cùng Thầy (VIP)', 850000, 'vietqr')">
-                    <i class="fa-solid fa-user-tie"></i> Đăng Ký Lớp Cùng Thầy
-                </button>
-                <button class="btn-vnpay-direct" onclick="openPayment('VIP850K', 'Lớp Online Cùng Thầy (VIP)', 850000, 'vnpay')">
-                    <span class="vnpay-badge-tag">VNPAY</span> Thanh Toán Qua Cổng VNPay (850k)
-                </button>
-                <button type="button" class="btn-select-plan secondary" style="margin-top:8px;background:transparent;border:1px solid #334155;color:#cbd5e1;font-size:13px;padding:10px 12px" onclick="openReserveVipModal('VIP850K')">
-                    📌 Đăng Ký Giữ Suất Lớp VIP 850k
-                </button>
+                <a id="btn-plan-VIP850K" href="https://zalo.me/0964885920" target="_blank" rel="noopener" class="btn-select-plan secondary" style="border-color:rgba(56,189,248,0.45);color:#38bdf8;" onclick="if(window.VLXT_TELEMETRY)VLXT_TELEMETRY.track('zalo_vip_class_click',{target:'goihoc_vip_card'});">
+                    <i class="fa-solid fa-comments"></i> Liên Hệ Zalo Thầy Để Đăng Ký
+                </a>
+                <div style="text-align:center;margin-top:10px;font-size:12.5px;color:#94a3b8;">
+                    Zalo Thầy Xuân Trường: <a href="https://zalo.me/0964885920" target="_blank" rel="noopener" style="color:#38bdf8;font-weight:800;text-decoration:none;">0964.885.920</a>
+                </div>
             </div>
         </div>
 
@@ -1118,9 +1065,8 @@ svg.logo-atom-icon,
             <div>
                 <label style="display:block;font-size:12px;font-weight:700;color:#94a3b8;margin-bottom:4px">Gói muốn giữ suất</label>
                 <select id="rsv-plan" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#f8fafc;font-size:14px">
-                    <option value="NAM399K">Gói Trọn Năm XPS 2k9 (399.000đ)</option>
-                    <option value="THANG50K">Gói Tháng Linh Hoạt (50.000đ/tháng)</option>
-                    <option value="VIP850K">Lớp Online Cùng Thầy VIP (850.000đ)</option>
+                    <option value="THANG50K" selected>Gói Tháng Linh Hoạt (50.000đ/tháng)</option>
+                    <option value="VIP850K">Lớp Online Cùng Thầy (Tư vấn qua Zalo)</option>
                 </select>
             </div>
             <div>
@@ -1147,7 +1093,7 @@ svg.logo-atom-icon,
                 <a href="https://zalo.me/0964885920" target="_blank" rel="noopener" style="padding:10px;border-radius:9px;background:#0ea5e9;color:#ffffff;font-size:13px;font-weight:700;text-align:center;text-decoration:none">💬 Nhắn Zalo Thầy (0964.885.920)</a>
                 <a href="https://zalo.me/g/str1pllhp4uxa3rtvnou" target="_blank" rel="noopener" style="padding:10px;border-radius:9px;background:#059669;color:#ffffff;font-size:13px;font-weight:700;text-align:center;text-decoration:none">👥 Vào Nhóm Zalo Web</a>
             </div>
-            <button type="button" onclick="var p=document.getElementById('rsv-plan').value;closeReserveVipModal();var meta=getPlanMetaByCode(p);openPayment(meta.code,meta.name,meta.amount,'vietqr');" style="width:100%;padding:9px 12px;border-radius:9px;border:1px solid #334155;background:#1e293b;color:#f8fafc;font-size:12.5px;font-weight:700;cursor:pointer">🔓 Hoặc thanh toán mở full luôn ngay bây giờ</button>
+            <button type="button" onclick="var p=document.getElementById('rsv-plan').value;closeReserveVipModal();if(p==='VIP850K'){window.open('https://zalo.me/0964885920','_blank','noopener');}else{var meta=getPlanMetaByCode('THANG50K');openPayment(meta.code,meta.name,meta.amount,'vietqr');}" style="width:100%;padding:9px 12px;border-radius:9px;border:1px solid #334155;background:#1e293b;color:#f8fafc;font-size:12.5px;font-weight:700;cursor:pointer">🔓 Hoặc thanh toán mở Gói Tháng / Nhắn Zalo Thầy</button>
         </div>
     </div>
 </div>
@@ -1396,10 +1342,6 @@ function renderCurrentPlanStateOnPricingCards() {
                 </button>
             `;
         }
-        const btnYear = document.getElementById('btn-plan-NAM399K');
-        if (btnYear) btnYear.innerHTML = '<i class="fa-solid fa-arrow-up-right-dots"></i> Nâng Cấp Lên Gói Cả Năm (399k)';
-        const btnVip = document.getElementById('btn-plan-VIP850K');
-        if (btnVip) btnVip.innerHTML = '<i class="fa-solid fa-arrow-up-right-dots"></i> Nâng Cấp Lên Lớp VIP Cùng Thầy (850k)';
     } else if (state.planCode === 'NAM399K') {
         if (cardYear) {
             cardYear.style.borderColor = '#10b981';
@@ -1423,8 +1365,6 @@ function renderCurrentPlanStateOnPricingCards() {
                 </button>
             `;
         }
-        const btnVip = document.getElementById('btn-plan-VIP850K');
-        if (btnVip) btnVip.innerHTML = '<i class="fa-solid fa-arrow-up-right-dots"></i> Nâng Cấp Lên Lớp VIP Cùng Thầy (850k)';
     } else if (state.planCode === 'VIP850K') {
         if (cardVip) {
             cardVip.style.borderColor = '#8b5cf6';
@@ -1496,7 +1436,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
         const sp = new URLSearchParams(window.location.search);
         if (sp.get('reserve') === '1') {
-            openReserveVipModal(sp.get('plan') || 'NAM399K');
+            openReserveVipModal(sp.get('plan') || 'THANG50K');
         }
     } catch(e) {}
 
@@ -1925,10 +1865,12 @@ function handlePayDone() {
             if (lp && u.lop && ['10','11','12'].indexOf(String(u.lop)) !== -1) lp.value = String(u.lop);
         }
         var planEl = document.getElementById('rsv-plan');
-        if (planEl && planCode) planEl.value = planCode;
+        var validPlans = ['THANG50K', 'VIP850K'];
+        var targetPlan = validPlans.indexOf(planCode) !== -1 ? planCode : 'THANG50K';
+        if (planEl) planEl.value = targetPlan;
         modal.style.display = 'flex';
         if (typeof VLXT_TELEMETRY !== 'undefined') {
-            VLXT_TELEMETRY.track('reserve_modal_open', { target: planCode || 'NAM399K', label: 'Mở form giữ suất ưu đãi' });
+            VLXT_TELEMETRY.track('reserve_modal_open', { target: targetPlan, label: 'Mở form giữ suất ưu đãi' });
         }
     }
 
@@ -1944,7 +1886,7 @@ function handlePayDone() {
         var hoten = (document.getElementById('rsv-hoten').value || '').trim();
         var sdt = (document.getElementById('rsv-sdt').value || '').replace(/\s+/g, '').trim();
         var lop = document.getElementById('rsv-lop').value || '12';
-        var planCode = document.getElementById('rsv-plan').value || 'NAM399K';
+        var planCode = document.getElementById('rsv-plan').value || 'THANG50K';
         var reasonSelected = document.getElementById('rsv-reason').value || '';
         var note = (document.getElementById('rsv-note').value || '').trim();
         if (!hoten || sdt.length < 9) {
@@ -1953,7 +1895,7 @@ function handlePayDone() {
         }
         if (errEl) errEl.style.display = 'none';
         if (btn) { btn.disabled = true; btn.textContent = 'Đang lưu giữ suất...'; }
-        var meta = (typeof getPlanMetaByCode === 'function') ? getPlanMetaByCode(planCode) : { code: planCode, name: planCode, amount: 399000 };
+        var meta = (typeof getPlanMetaByCode === 'function') ? getPlanMetaByCode(planCode) : { code: planCode, name: planCode, amount: 50000 };
         var p = (typeof VLXT_TELEMETRY !== 'undefined' && typeof VLXT_TELEMETRY.submitVipReservation === 'function')
             ? VLXT_TELEMETRY.submitVipReservation({ hoten: hoten, sdt: sdt, lop: lop, planCode: meta.code, planName: meta.name, amount: meta.amount, reasonSelected: reasonSelected, note: note })
             : Promise.reject(new Error('Telemetry offline'));
