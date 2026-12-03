@@ -859,39 +859,24 @@
     }
 
     getControlsContainer() {
-      // 1. Kiểm tra nếu trong Modal
-      const modalContent = this.container.closest('.sim-modal-content');
-      if (modalContent) {
-        const modalFooter = modalContent.querySelector('.sim-modal-footer');
-        if (modalFooter) {
-          let ctrlBox = modalFooter.querySelector('.sim-custom-controls');
-          if (!ctrlBox) {
-            ctrlBox = document.createElement('div');
-            ctrlBox.className = 'sim-custom-controls';
-            ctrlBox.style.cssText = 'max-width:680px; margin:0 auto; padding:4px 0; display:flex; flex-direction:column; gap:6px; align-items:center; width:100%;';
-            const fBox = modalFooter.querySelector('.sim-formula-box');
-            if (fBox) modalFooter.insertBefore(ctrlBox, fBox);
-            else modalFooter.appendChild(ctrlBox);
-          }
-          return ctrlBox;
-        }
+      if (!this.labDock || !this.labDock.parentElement) {
+        const dock = document.createElement('div');
+        dock.className = 'vlxt-ch1-dock';
+        const card = document.createElement('div');
+        card.className = 'vlxt-ch1-dock-card';
+        const title = document.createElement('div');
+        title.className = 'vlxt-ch1-dock-title';
+        title.textContent = 'Điều khiển mô phỏng';
+        const body = document.createElement('div');
+        body.className = 'vlxt-ch1-dock-body';
+        card.appendChild(title);
+        card.appendChild(body);
+        dock.appendChild(card);
+        this.container.appendChild(dock);
+        this.labDock = dock;
+        this.labDockBody = body;
       }
-
-      // 2. Nếu trong Sidebar card của bài học
-      const sidebarCard = this.container.closest('.sim-sidebar-card') || this.container.parentElement;
-      if (sidebarCard) {
-        let ctrlBox = sidebarCard.querySelector('.sim-custom-controls');
-        if (!ctrlBox) {
-          ctrlBox = document.createElement('div');
-          ctrlBox.className = 'sim-custom-controls';
-          ctrlBox.style.cssText = 'padding:6px 4px; display:flex; flex-direction:column; gap:6px; align-items:center; width:100%; box-sizing:border-box;';
-          const fBox = sidebarCard.querySelector('.sim-formula-box');
-          if (fBox) sidebarCard.insertBefore(ctrlBox, fBox);
-          else sidebarCard.appendChild(ctrlBox);
-        }
-        return ctrlBox;
-      }
-      return null;
+      return this.labDockBody;
     }
 
     hideDefaultToolbars() {
@@ -900,10 +885,11 @@
         scope.querySelectorAll('.sim-toolbar').forEach(tb => {
           tb.style.display = 'none';
         });
-        // Bỏ ô kiến thức công thức vật lý ở dưới theo yêu cầu của Thầy:
-        scope.querySelectorAll('.sim-formula-box').forEach(fb => {
-          fb.style.display = 'none';
-        });
+        if (!scope.hasAttribute('data-keep-formula')) {
+          scope.querySelectorAll('.sim-formula-box').forEach(fb => {
+            fb.style.display = 'none';
+          });
+        }
       }
     }
 
@@ -1549,6 +1535,9 @@
 
       this.restoreDefaultToolbars();
 
+      if (this.labDock && this.labDock.parentElement) {
+        this.labDock.parentElement.removeChild(this.labDock);
+      }
       if (this.legendOverlay && this.legendOverlay.parentElement) {
         this.legendOverlay.parentElement.removeChild(this.legendOverlay);
       }

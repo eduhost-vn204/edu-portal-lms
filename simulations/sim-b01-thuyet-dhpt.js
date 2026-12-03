@@ -644,14 +644,36 @@
     }
 
     // ════════════════════════════════════════════════════════════
-    // THANH TƯƠNG TÁC CHUYÊN BIỆT THEO ĐÚNG CHỈ ĐẠO CỦA THẦY
+    // DOCK ĐIỀU KHIỂN GÓC PHẢI TRONG KHUNG 3D (ĐỒNG BỘ VLXT LAB)
     // ════════════════════════════════════════════════════════════
+    getLabDockBody() {
+      if (!this.labDock || !this.labDock.parentNode) {
+        const dock = document.createElement('div');
+        dock.className = 'vlxt-ch1-dock';
+        const card = document.createElement('div');
+        card.className = 'vlxt-ch1-dock-card';
+        const title = document.createElement('div');
+        title.className = 'vlxt-ch1-dock-title';
+        title.textContent = 'Điều khiển mô phỏng';
+        const body = document.createElement('div');
+        body.className = 'vlxt-ch1-dock-body';
+        card.appendChild(title);
+        card.appendChild(body);
+        dock.appendChild(card);
+        this.container.appendChild(dock);
+        this.labDock = dock;
+        this.labDockBody = body;
+      }
+      return this.labDockBody;
+    }
+
     buildContextualControls() {
       const isModal = this.isModal;
-      const toolbar = isModal
-        ? document.querySelector('.sim-modal-footer .sim-toolbar')
-        : document.querySelector('.sim-sidebar-card .sim-toolbar');
-
+      const scope = this.container.closest('.sim-modal-content') || this.container.closest('.sim-sidebar-card') || this.container.parentElement;
+      if (scope) {
+        scope.querySelectorAll('.sim-toolbar').forEach(tb => { tb.style.display = 'none'; });
+      }
+      const toolbar = this.getLabDockBody();
       if (!toolbar) return;
       toolbar.innerHTML = '';
 
@@ -772,7 +794,7 @@
       btnReset.type = 'button';
       btnReset.className = 'sim-btn sim-btn-icon';
       btnReset.title = 'Đặt lại góc nhìn';
-      btnReset.innerHTML = '<span>🔄</span>';
+      btnReset.innerHTML = '🔄 Đặt lại góc nhìn';
       btnReset.onclick = () => this.resetCamera();
       toolbar.appendChild(btnReset);
     }
@@ -1107,6 +1129,18 @@
       const tempEl = document.getElementById(isModal ? 'sim-modal-hud-temp' : 'sim-hud-temp');
       const countEl = document.getElementById(isModal ? 'sim-modal-hud-count' : 'sim-hud-count');
       const formulaBox = isModal ? document.getElementById('sim-modal-formula-box') : document.querySelector('.sim-sidebar-card .sim-formula-box');
+      const setFormula = (tagText, descHtml) => {
+        if (!formulaBox) return;
+        const tEl = formulaBox.querySelector('#sim-formula-tag');
+        const dEl = formulaBox.querySelector('#sim-formula-desc');
+        if (tEl && dEl) {
+          tEl.textContent = tagText;
+          dEl.innerHTML = descHtml;
+        } else {
+          formulaBox.innerHTML = `<div class="sim-formula-tag">${tagText}</div><div class="sim-formula-desc">${descHtml}</div>`;
+        }
+        if (typeof renderMath === 'function') renderMath(formulaBox);
+      };
 
       if (this.currentSceneIdx === 0) {
         // MÔ HÌNH 1: CẤU TRÚC 3 THỂ & NHIỆT ĐỘ
@@ -1123,17 +1157,12 @@
         }
         if (countEl) countEl.textContent = (this.m1Temp > 350) ? 'Chuyển động NHANH & MẠNH' : 'Chuyển động bình thường';
 
-        if (formulaBox) {
-          formulaBox.innerHTML = `
-            <div class="sim-formula-tag">1. Thuyết Động học Phân tử Chất:</div>
-            <div class="sim-formula-desc">
-              • Các chất đều được cấu tạo từ các hạt riêng biệt gọi là <strong>phân tử</strong> (hoặc nguyên tử).<br>
-              • Các phân tử <strong>chuyển động không ngừng, hỗn loạn</strong> (gọi là chuyển động nhiệt).<br>
-              • <em>Quy luật nhiệt độ</em>: <strong>Nhiệt độ càng cao ⇒ các phân tử dao động càng mạnh (thể rắn) và chuyển động càng nhanh (thể lỏng, thể khí)!</strong> Hãy kéo thanh nhiệt độ để kiểm chứng trực tiếp.
-            </div>
-          `;
-          if (typeof renderMath === 'function') renderMath(formulaBox);
-        }
+        setFormula(
+          '1. Thuyết Động học Phân tử Chất:',
+          `• Các chất đều được cấu tạo từ các hạt riêng biệt gọi là <strong>phân tử</strong> (hoặc nguyên tử).<br>
+           • Các phân tử <strong>chuyển động không ngừng, hỗn loạn</strong> (gọi là chuyển động nhiệt).<br>
+           • <em>Quy luật nhiệt độ</em>: <strong>Nhiệt độ càng cao ⇒ các phân tử dao động càng mạnh (thể rắn) và chuyển động càng nhanh (thể lỏng, thể khí)!</strong> Hãy kéo thanh nhiệt độ để kiểm chứng trực tiếp.`
+        );
 
         if (this.legendOverlay) {
           const sName = (this.m1State === 'solid') ? 'Rắn' : ((this.m1State === 'liquid') ? 'Lỏng' : 'Khí');
@@ -1171,19 +1200,14 @@
         }
         if (countEl) countEl.textContent = (this.m2State === 'solid') ? 'Trật tự tinh thể khít' : ((this.m2State === 'liquid') ? 'Lỏng lẻo trượt qua nhau' : 'Phân tán toàn bộ bình');
 
-        if (formulaBox) {
-          formulaBox.innerHTML = `
-            <div class="sim-formula-tag">2. Cấu trúc của Chất ở Ba Thể & Lực Liên kết:</div>
-            <div class="sim-formula-desc">
-              * <strong>Khoảng cách giữa các phân tử càng lớn thì lực liên kết giữa chúng càng yếu</strong>.<br>
-              * <strong>Các phân tử sắp xếp có trật tự thì lực liên kết giữa chúng càng mạnh</strong>.<br>
-              • <strong>Thể rắn</strong>: Khoảng cách rất nhỏ, <em>lực liên kết rất mạnh</em> (màu đỏ rực rỡ), phân tử dao động quanh VTCB cố định ⇒ có hình dạng và thể tích riêng xác định.<br>
-              • <strong>Thể lỏng</strong>: Khoảng cách lớn hơn một chút, <em>lực liên kết yếu hơn rắn nhưng mạnh hơn khí</em> (màu vàng cam), VTCB có thể dịch chuyển ⇒ có thể tích riêng nhưng không có hình dạng riêng.<br>
-              • <strong>Thể khí</strong>: Khoảng cách rất lớn, <em>lực liên kết gần như không đáng kể</em>, phân tử chuyển động tự do hỗn loạn ⇒ không có hình dạng, không có thể tích riêng.
-            </div>
-          `;
-          if (typeof renderMath === 'function') renderMath(formulaBox);
-        }
+        setFormula(
+          '2. Cấu trúc của Chất ở Ba Thể & Lực Liên kết:',
+          `* <strong>Khoảng cách giữa các phân tử càng lớn thì lực liên kết giữa chúng càng yếu</strong>.<br>
+           * <strong>Các phân tử sắp xếp có trật tự thì lực liên kết giữa chúng càng mạnh</strong>.<br>
+           • <strong>Thể rắn</strong>: Khoảng cách rất nhỏ, <em>lực liên kết rất mạnh</em> (màu đỏ rực rỡ), phân tử dao động quanh VTCB cố định ⇒ có hình dạng và thể tích riêng xác định.<br>
+           • <strong>Thể lỏng</strong>: Khoảng cách lớn hơn một chút, <em>lực liên kết yếu hơn rắn nhưng mạnh hơn khí</em> (màu vàng cam), VTCB có thể dịch chuyển ⇒ có thể tích riêng nhưng không có hình dạng riêng.<br>
+           • <strong>Thể khí</strong>: Khoảng cách rất lớn, <em>lực liên kết gần như không đáng kể</em>, phân tử chuyển động tự do hỗn loạn ⇒ không có hình dạng, không có thể tích riêng.`
+        );
 
         if (this.legendOverlay) {
           const sName2 = (this.m2State === 'solid') ? 'Rắn' : ((this.m2State === 'liquid') ? 'Lỏng' : 'Khí');
@@ -1210,17 +1234,12 @@
         }
         if (countEl) countEl.textContent = `${particleName} (Màu to ở giữa)`;
 
-        if (formulaBox) {
-          formulaBox.innerHTML = `
-            <div class="sim-formula-tag">3. Bằng chứng Thực nghiệm — Chuyển động Brown:</div>
-            <div class="sim-formula-desc">
-              • Chuyển động hỗn loạn không ngừng của <strong>các hạt nhỏ/to hơn lơ lửng</strong> (như hạt phấn hoa trong nước, hạt bụi trong không khí) là <strong>bằng chứng gián tiếp</strong> về chuyển động hỗn loạn không ngừng của các phân tử chất lỏng và chất khí.<br>
-              • Hạt to ở giữa không tự bơi mà liên tục bị vô số phân tử môi trường nhỏ li ti chuyển động nhiệt đâm vào từ mọi phía không cân bằng làm nó bị xô đẩy đổi hướng ziczac liên tục.<br>
-              • <em>Ảnh hưởng nhiệt độ</em>: Khi tăng nhiệt độ, các phân tử môi trường chuyển động nhanh hơn ⇒ va đập mãnh liệt hơn ⇒ hạt to chuyển động hỗn loạn càng mạnh!
-            </div>
-          `;
-          if (typeof renderMath === 'function') renderMath(formulaBox);
-        }
+        setFormula(
+          '3. Bằng chứng Thực nghiệm — Chuyển động Brown:',
+          `• Chuyển động hỗn loạn không ngừng của <strong>các hạt nhỏ/to hơn lơ lửng</strong> (như hạt phấn hoa trong nước, hạt bụi trong không khí) là <strong>bằng chứng gián tiếp</strong> về chuyển động hỗn loạn không ngừng của các phân tử chất lỏng và chất khí.<br>
+           • Hạt to ở giữa không tự bơi mà liên tục bị vô số phân tử môi trường nhỏ li ti chuyển động nhiệt đâm vào từ mọi phía không cân bằng làm nó bị xô đẩy đổi hướng ziczac liên tục.<br>
+           • <em>Ảnh hưởng nhiệt độ</em>: Khi tăng nhiệt độ, các phân tử môi trường chuyển động nhanh hơn ⇒ va đập mãnh liệt hơn ⇒ hạt to chuyển động hỗn loạn càng mạnh!`
+        );
 
         if (this.legendOverlay) {
           if (isLiquid) {
@@ -1277,6 +1296,13 @@
         }
       });
 
+      if (this.labDock && this.labDock.parentNode) {
+        this.labDock.parentNode.removeChild(this.labDock);
+      }
+      const scope = this.container && (this.container.closest('.sim-modal-content') || this.container.closest('.sim-sidebar-card') || this.container.parentElement);
+      if (scope) {
+        scope.querySelectorAll('.sim-toolbar').forEach(tb => { tb.style.display = ''; });
+      }
       if (this.subtabsBar && this.subtabsBar.parentNode) {
         this.subtabsBar.parentNode.removeChild(this.subtabsBar);
       }

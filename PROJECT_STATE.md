@@ -1,3 +1,14 @@
+## Bàn giao gần nhất (03/12/2026 08:42) — Phát Hành `main`: Đưa Điều Khiển Chương 1 (`B01`–`B06`) Vào Hộp Dock Nổi Góc Phải Trong Khung 3D
+
+- **Commit**: `(vừa tạo trong đợt bàn giao này)` trên `origin/main` & `upstream/main`.
+- **Files đã sửa**:
+  - `mo-hinh.html`, `baihoc.html`, `simulations/sim-registry.js`: bổ sung CSS `.vlxt-ch1-dock` / `.vlxt-ch1-dock-card` / `.vlxt-ch1-dock-body` đồng bộ kiểu thẻ nổi góc phải với `vlxt-lab-dock` (Chương 2–4), giữ nút nền tối sắc nét không AI glow và nâng cache-bust `?v=20261203a` -> `?v=20261203b`.
+  - `simulations/sim-b01-thuyet-dhpt.js`: bổ sung `getLabDockBody()` đưa điều khiển vào dock nổi góc phải trong `this.container`, ẩn thanh `.sim-toolbar` ngoài, cập nhật `#sim-formula-tag` / `#sim-formula-desc` không ghi đè mất DOM công thức của `mo-hinh.html` khi chuyển sang bài khác.
+  - `simulations/sim-b02-chuyenthe.js`, `sim-b03-nhietdo.js`, `sim-b04-nhietdung.js`, `sim-b05-noinang.js`, `sim-b06-dongconhiet.js`: chuyển `getControlsContainer()` trả về `.vlxt-ch1-dock-body` nổi góc phải trong khung 3D, giữ nguyên 100% mô hình 3D & vật lý, bảo toàn khung công thức dưới `data-keep-formula`, dọn `this.labDock` trong `destroy()`, và chuyển `graphCanvas` của `B06` sang góc dưới trái (`left: 10px; bottom: 54px;`) tránh dock phải.
+- **Kiểm tra**: `node --check` đạt `100%` trên `sim-registry.js` + `sim-b01..b06`, `</html>` hợp lệ; Playwright `1440×900` đạt `0` lỗi console/pageerror và duyệt trực quan đủ 8 ảnh (`dock_b01_s1.png`..`dock_b06_s3.png`).
+- **Điều phải giữ nguyên**: Không dùng AI glow, không sửa phần vật lý/3D Chương 1, giữ `phong-thi-thu.html` CBT sáng chuẩn Bộ GD&ĐT và menu điện thoại chuyên biệt các trang chính.
+- **Việc còn lại**: Hoàn tất push `main` và xác minh live HTTP `200`.
+
 ## Bàn giao gần nhất (03/12/2026 08:00) — Phát Hành `main`: Chuẩn Hóa Kiến Thức Chương 2 (`B09`, `B10`, `B11`, `B15`) & Đồng Bộ Giao Diện Chương 1 (`B01`–`B06`)
 
 - **Commit**: `(vừa tạo trong đợt bàn giao này)` trên `origin/main` & `upstream/main`.

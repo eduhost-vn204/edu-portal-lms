@@ -86,10 +86,10 @@
       this.container.style.position = 'relative';
       this.container.appendChild(this.renderer.domElement);
 
-      // 4. Overlay Canvas 2D để vẽ đồ thị (đặt dưới bên phải, trên thanh tab)
+      // 4. Overlay Canvas 2D để vẽ đồ thị (đặt dưới bên trái, trên thanh tab, tránh dock phải)
       this.graphCanvas = document.createElement('canvas');
       this.graphCanvas.className = 'sim-graph-canvas';
-      this.graphCanvas.style.cssText = 'position:absolute;right:12px;bottom:54px;width:220px;height:205px;background:rgba(10,16,32,0.92);border:1px solid rgba(56,189,248,0.28);border-radius:8px;pointer-events:none;z-index:20;display:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);';
+      this.graphCanvas.style.cssText = 'position:absolute;left:10px;bottom:54px;width:220px;height:205px;background:rgba(10,16,32,0.92);border:1px solid rgba(56,189,248,0.28);border-radius:8px;pointer-events:none;z-index:20;display:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);';
       this.graphCanvas.width = 340;
       this.graphCanvas.height = 320;
       this.container.appendChild(this.graphCanvas);
@@ -429,40 +429,33 @@
     // UI BUILDER
     // ══════════════════════════════════════════════════════════════════
     getControlsContainer() {
-      const modalContent = this.container.closest('.sim-modal-content');
-      if (modalContent) {
-        const modalFooter = modalContent.querySelector('.sim-modal-footer');
-        if (modalFooter) {
-          let ctrlBox = modalFooter.querySelector('.sim-custom-controls');
-          if (!ctrlBox) {
-            ctrlBox = document.createElement('div');
-            ctrlBox.className = 'sim-custom-controls';
-            ctrlBox.style.cssText = 'max-width:680px; margin:0 auto; padding:4px 0; display:flex; flex-direction:column; gap:6px; align-items:center; width:100%;';
-            modalFooter.appendChild(ctrlBox);
-          }
-          return ctrlBox;
-        }
+      if (!this.labDock || !this.labDock.parentElement) {
+        const dock = document.createElement('div');
+        dock.className = 'vlxt-ch1-dock';
+        const card = document.createElement('div');
+        card.className = 'vlxt-ch1-dock-card';
+        const title = document.createElement('div');
+        title.className = 'vlxt-ch1-dock-title';
+        title.textContent = 'Điều khiển mô phỏng';
+        const body = document.createElement('div');
+        body.className = 'vlxt-ch1-dock-body';
+        card.appendChild(title);
+        card.appendChild(body);
+        dock.appendChild(card);
+        this.container.appendChild(dock);
+        this.labDock = dock;
+        this.labDockBody = body;
       }
-
-      const sidebarCard = this.container.closest('.sim-sidebar-card') || this.container.parentElement;
-      if (sidebarCard) {
-        let ctrlBox = sidebarCard.querySelector('.sim-custom-controls');
-        if (!ctrlBox) {
-          ctrlBox = document.createElement('div');
-          ctrlBox.className = 'sim-custom-controls';
-          ctrlBox.style.cssText = 'padding:6px 4px; display:flex; flex-direction:column; gap:6px; align-items:center; width:100%; box-sizing:border-box;';
-          sidebarCard.appendChild(ctrlBox);
-        }
-        return ctrlBox;
-      }
-      return this.controlBar;
+      return this.labDockBody;
     }
 
     hideDefaultToolbars() {
       const scope = this.container.closest('.sim-modal-content') || this.container.closest('.sim-sidebar-card') || this.container.parentElement;
       if (scope) {
         scope.querySelectorAll('.sim-toolbar').forEach(tb => tb.style.display = 'none');
-        scope.querySelectorAll('.sim-formula-box').forEach(fb => fb.style.display = 'none');
+        if (!scope.hasAttribute('data-keep-formula')) {
+          scope.querySelectorAll('.sim-formula-box').forEach(fb => fb.style.display = 'none');
+        }
       }
     }
 
@@ -1035,6 +1028,9 @@
       if (this.animId) cancelAnimationFrame(this.animId);
       window.removeEventListener('resize', this.onResize);
       this.restoreDefaultToolbars();
+      if (this.labDock && this.labDock.parentElement) {
+        this.labDock.parentElement.removeChild(this.labDock);
+      }
       if (this.renderer && this.renderer.domElement) {
         this.renderer.domElement.remove();
       }

@@ -888,6 +888,38 @@
             border: 1px solid rgba(56, 189, 248, 0.28);
             box-shadow: 0 2px 8px rgba(0,0,0,0.32);
         }
+        .vlxt-ch1-dock {
+            position: absolute; top: 10px; right: 10px; width: 248px;
+            max-height: calc(100% - 66px); overflow-y: auto;
+            display: flex; flex-direction: column; gap: 8px; z-index: 26;
+        }
+        .vlxt-ch1-dock-card {
+            background: rgba(15, 23, 42, 0.90); border: 1px solid rgba(56, 189, 248, 0.30);
+            border-radius: 10px; padding: 10px 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.32);
+            display: flex; flex-direction: column; gap: 8px;
+        }
+        .vlxt-ch1-dock-title {
+            font-size: 14px; font-weight: 800; color: #38bdf8;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.22); padding-bottom: 6px;
+        }
+        .vlxt-ch1-dock-body { display: flex; flex-direction: column; gap: 7px; width: 100%; }
+        .vlxt-ch1-dock-body > div { width: 100% !important; box-sizing: border-box !important; }
+        .vlxt-ch1-dock-body > div:not(:has(input[type="range"])) { display: flex !important; flex-wrap: wrap !important; gap: 6px !important; }
+        .vlxt-ch1-dock-body > div[style*="grid"] { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 6px !important; }
+        .vlxt-ch1-dock-body > div:has(input[type="range"]) {
+            display: flex !important; flex-wrap: wrap !important; align-items: center !important;
+            justify-content: space-between !important; gap: 6px !important;
+            background: rgba(9, 16, 32, 0.85) !important; border: 1px solid rgba(56, 189, 248, 0.28) !important;
+            padding: 8px 9px !important; border-radius: 8px !important;
+        }
+        .vlxt-ch1-dock-body > div:has(input[type="range"]) input[type="range"] { flex: 1 1 130px !important; min-width: 100px !important; accent-color: #0ea5e9 !important; }
+        .vlxt-ch1-dock-body button {
+            font-size: 13px !important; font-weight: 700 !important; padding: 7px 9px !important;
+            border-radius: 7px !important; box-shadow: none !important; white-space: normal !important;
+            line-height: 1.25 !important; flex: 1 1 auto !important; min-width: 96px !important;
+            background: #1e293b; color: #e2e8f0; border: 1px solid rgba(56, 189, 248, 0.30);
+        }
+        .vlxt-ch1-dock-body span, .vlxt-ch1-dock-body label { font-size: 13px !important; font-weight: 600 !important; white-space: normal !important; }
         .sim-hud-hint {
             position: absolute;
             top: 10px;
@@ -3280,7 +3312,7 @@
   </script>
   <script src="cache.js?v=5"></script>
   <!-- <script src="nhiem-vu.js?v=20261109p"></script> -->
-  <script src="simulations/sim-registry.js?v=20261203a"></script>
+  <script src="simulations/sim-registry.js?v=20261203b"></script>
 <style>
 /* ─── NAVBAR ĐỒNG NHẤT TOÀN HỆ THỐNG ─── */
 .top-bar, nav.navbar, header.hud-header, .top-bar-phongthi {
