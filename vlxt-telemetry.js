@@ -1445,7 +1445,7 @@
       sessionId: getOrCreateSessionId(),
       logged: logged,
       sdt: sdt,
-      hoten: logged ? String(user.hoten || user.name || sdt) : 'Khách',
+      hoten: logged ? String(user.hoten || user.ten || user.name || sdt) : 'Khách',
       lop: logged ? String(user.lop || '') : '',
       tier: tier,
       isPaidFull: logged ? isPaidFullUser(user) : false
@@ -1497,11 +1497,12 @@
       };
       _queue.push(evt);
       updateLocalJourneySummary(actor, evt);
-      if (!(data && data._fromLegacy) && actor.logged && actor.sdt) {
+      if (!(data && (data._fromLegacy || data._skipLegacyAuto)) && actor.logged && actor.sdt) {
         var LEGACY_MILESTONES = {
           auth_register_success: 'Đăng ký tài khoản',
           auth_login_success: 'Đăng nhập',
           exam_submit: 'Nộp bài thi',
+          practice_submit: 'Nộp luyện tập',
           lesson_open: 'Xem bài học'
         };
         if (LEGACY_MILESTONES[evt.type]) {
@@ -1742,7 +1743,7 @@
   }
 
   // Tuong thich nguoc voi window.vlxtLog cu + ghi du phong len GAS Sheet HoatDong
-  function postLegacyGasLog(hanhdong, chitiet, explicitSdt) {
+  function postLegacyGasLog(hanhdong, chitiet, explicitSdt, extraPayload) {
     try {
       var u = getUser();
       var rawSdt = explicitSdt || (u && u.sdt) || '';
@@ -1754,13 +1755,108 @@
       var nowTs = Date.now();
       if (_legacyLastSentMap[dedupKey] && (nowTs - _legacyLastSentMap[dedupKey] < 5000)) return false;
       _legacyLastSentMap[dedupKey] = nowTs;
+      var bodyObj = { action: 'loghoatdong', sdt: sdt, hanhdong: actStr, chitiet: detStr };
+      if (extraPayload && typeof extraPayload === 'object') {
+        if (extraPayload.ten) bodyObj.ten = String(extraPayload.ten).slice(0, 100);
+        if (extraPayload.lop) bodyObj.lop = String(extraPayload.lop).slice(0, 40);
+        if (extraPayload.teleDetail) bodyObj.teleDetail = String(extraPayload.teleDetail).slice(0, 1800);
+      }
       fetch(LEGACY_GAS_URL, {
         method: 'POST',
         mode: 'cors',
         keepalive: true,
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'loghoatdong', sdt: sdt, hanhdong: actStr, chitiet: detStr })
+        body: JSON.stringify(bodyObj)
       }).catch(function () {});
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function formatWrongQuestionSummary(wrongNums, maxItems) {
+    var list = Array.isArray(wrongNums) ? wrongNums.filter(function (n) { return Number(n) > 0; }) : [];
+    if (!list.length) return 'Không sai câu nào';
+    var limit = (typeof maxItems === 'number' && maxItems > 0) ? maxItems : 20;
+    if (list.length <= limit) return 'Câu ' + list.join(', ');
+    return 'Câu ' + list.slice(0, limit).join(', ') + ' ... (+' + (list.length - limit) + ' câu)';
+  }
+
+  function logPracticeSubmit(info) {
+    try {
+      var u = getUser();
+      var actor = getActorInfo();
+      var rawSdt = (info && info.sdt) || actor.sdt || (u && u.sdt) || '';
+      var sdt = normSdt(rawSdt) || String(rawSdt || '').trim();
+      var up = sdt.toUpperCase();
+      if (!sdt || up === 'FREE' || up === 'GUEST' || up === 'KHACH_WEB') return false;
+
+      var ten = String((info && info.ten) || actor.hoten || (u && u.ten) || 'Học sinh').trim();
+      var lop = String((info && info.lop) || actor.lop || (u && u.lop) || '').trim();
+      var lessonKey = String((info && info.lessonKey) || '').trim();
+      var safeLessonKey = String((info && info.safeLessonKey) || lessonKey.replace(/[.#$\[\]\/]+/g, '_')).trim();
+      var lessonName = String((info && info.lessonName) || lessonKey || 'Bài luyện tập').trim();
+      var courseName = String((info && info.courseName) || '').trim();
+      var source = String((info && info.source) || 'baihoc').trim();
+      var totalQ = Number((info && info.totalQuestions) || 0);
+      var correctCnt = Number((info && info.correctCount) || 0);
+      var answeredCnt = Number((info && info.answeredCount) || 0);
+      var wrongNums = Array.isArray(info && info.wrongQuestionNumbers) ? info.wrongQuestionNumbers.slice() : [];
+      var wrongCnt = (info && info.wrongCount !== undefined) ? Number(info.wrongCount) : Math.max(0, totalQ - correctCnt);
+      var score10 = (info && info.score10 !== undefined) ? Number(info.score10) : (totalQ > 0 ? Number(((correctCnt / totalQ) * 10).toFixed(2)) : 0);
+      var passed = Boolean(info && info.passed);
+      var attemptNo = Number((info && info.attemptNo) || 1);
+
+      var wrongText = formatWrongQuestionSummary(wrongNums, 20);
+      var scoreStr = isNaN(score10) ? '0' : String(Number(score10.toFixed(1)));
+      var statusLabel = passed ? 'Đạt (≥90%)' : 'Chưa đạt (<90%)';
+
+      var conciseDetail = [
+        lessonName,
+        correctCnt + '/' + totalQ + ' câu (' + scoreStr + '/10)',
+        passed ? 'Đạt' : ('Sai ' + wrongCnt + ' câu: ' + wrongText)
+      ].join(' · ').slice(0, 300);
+
+      var teleLines = [
+        '📘 NỘP LUYỆN TẬP BÀI HỌC',
+        'Học sinh: ' + ten + (lop ? (' · Lớp ' + lop) : ''),
+        'Tài khoản: ' + sdt,
+        'Bài học: ' + lessonName + (courseName ? (' (' + courseName + ')') : ''),
+        'Kết quả: ' + correctCnt + '/' + totalQ + ' câu đúng (' + scoreStr + '/10) · ' + statusLabel + ' · Lần ' + attemptNo,
+        'Câu làm sai: ' + (wrongNums.length ? wrongText : 'Không sai câu nào 🎉')
+      ];
+      var teleDetail = teleLines.join('\n').slice(0, 1800);
+
+      track('practice_submit', {
+        target: lessonKey || lessonName,
+        label: lessonName,
+        courseName: courseName,
+        lessonKey: lessonKey,
+        lessonName: lessonName,
+        _skipLegacyAuto: true,
+        meta: {
+          lessonKey: lessonKey,
+          safeLessonKey: safeLessonKey,
+          lessonName: lessonName,
+          courseName: courseName,
+          source: source,
+          answeredCount: answeredCnt,
+          correctCount: correctCnt,
+          wrongCount: wrongCnt,
+          totalQuestions: totalQ,
+          score10: score10,
+          passed: passed,
+          attemptNo: attemptNo,
+          wrongQuestionNumbers: wrongNums.slice(0, 60)
+        }
+      });
+      flush(false);
+
+      postLegacyGasLog('Nộp luyện tập', conciseDetail, sdt, {
+        ten: ten,
+        lop: lop,
+        teleDetail: teleDetail
+      });
       return true;
     } catch (e) {
       return false;
@@ -1951,7 +2047,8 @@
     getActiveSeconds: function () { return _activeSeconds; },
     getActorInfo: getActorInfo,
     submitVipReservation: submitVipReservation,
-    submitFeedbackReport: submitFeedbackReport
+    submitFeedbackReport: submitFeedbackReport,
+    logPracticeSubmit: logPracticeSubmit
   };
 
   global.VLXT_CAMPAIGN = VLXT_CAMPAIGN;

@@ -17,6 +17,7 @@
     <script src="data/bundle_quizzes.js"></script>
     <script src="data/mo-hinh-thuc-te-models.js"></script>
     <script src="wrong-bank.js?v=20261118a"></script>
+    <script src="practice-progress-store.js?v=20261203a"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
@@ -611,6 +612,9 @@
         .quiz-score { font-size:14px; font-weight:700; padding:10px 16px; border-radius:50px; background:var(--card2); border:1.5px solid var(--line); }
         .quiz-score.great { background:#d1f4e0; border-color:var(--green); color:#15803d; }
         .quiz-score.pass { background:linear-gradient(135deg,#d1f4e0,#dbeafe); border-color:var(--green); color:#15803d; font-size:14px; }
+        .quiz-sync-status { font-size:12.5px; font-weight:600; color:var(--sub); display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:50px; background:var(--card2); border:1px solid var(--line); }
+        .quiz-sync-status.is-saved { color:#0284c7; border-color:rgba(14,165,233,.35); background:rgba(14,165,233,.08); }
+        .quiz-sync-status.is-submitted { color:var(--green); border-color:rgba(22,163,74,.35); background:rgba(22,163,74,.08); }
         .btn-nav.locked { opacity:.35; cursor:not-allowed !important; }
         .btn-nav.unlocked { border-color:var(--green); color:var(--green); font-weight:800; }
         .quiz-warn { margin-top:14px; display:flex; align-items:center; gap:10px; background:#fff5f5; border:1.5px solid var(--red); border-radius:12px; padding:12px 16px; font-weight:600; font-size:14px; color:#b91c1c; }
@@ -3277,7 +3281,7 @@
   }
 }
 </style>
-  <script src="vlxt-telemetry.js?v=20261128b"></script>
+  <script src="vlxt-telemetry.js?v=20261203a"></script>
   <script src="auth.js?v=20261127"></script>
   <script src="trial-manager.js?v=20261109p"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
@@ -6206,6 +6210,7 @@ function renderLesson(key){
                     <i class="fa-solid fa-rotate-left"></i> Làm lại
                 </button>
                 <span class="quiz-score" id="quiz-score" style="display:none"></span>
+                <span class="quiz-sync-status" id="quiz-sync-status" style="display:none"></span>
             </div>`;
         const _timerHtml=(lesson.thoigian>0 && !done)?`<div id="quiz-timer" class="quiz-timer" style="margin-bottom:14px"><i class="fa-solid fa-stopwatch"></i> ${String(lesson.thoigian).padStart(2,'0')}:00</div>`:'';
         _lessonTabs.push({ key:'quiz', label:'Luyện tập trắc nghiệm ('+lesson.baitap.length+')', icon:'fa-pen-to-square', html: _timerHtml + _qz, isQuiz:true });
@@ -6373,7 +6378,7 @@ function renderLesson(key){
     _quizPassed90 = WATCHED.has(key) || !_lessonHasQuiz || hsMienLuyenTap(); // không có quiz, hoặc HS được miễn ĐK luyện tập = coi như đạt sẵn
     loadVideoQuiz(key, vtype); // câu hỏi trong video (chỉ YouTube)
     // Đếm ngược thời gian làm bài (nếu thầy đặt giới hạn phút cho bài này)
-    if(_lessonHasQuiz && _lessonQuizMinutes > 0 && !done) startQuizTimer(key, _lessonQuizMinutes);
+    if(_lessonHasQuiz && _lessonQuizMinutes > 0 && !done && !_quizRestoredAsSubmitted) startQuizTimer(key, _lessonQuizMinutes);
     else clearQuizTimer();
     // Khởi động player theo loại video
     if(vtype==='youtube') initYTPlayer(vid, key);
@@ -6778,6 +6783,7 @@ async function renderLiveLesson(){
                     <i class="fa-solid fa-rotate-left"></i> Làm lại
                 </button>
                 <span class="quiz-score" id="quiz-score" style="display:none"></span>
+                <span class="quiz-sync-status" id="quiz-sync-status" style="display:none"></span>
             </div>`;
         const _timerHtml=(lesson.thoigian>0 && !done)?`<div id="quiz-timer" class="quiz-timer" style="margin-bottom:14px"><i class="fa-solid fa-stopwatch"></i> ${String(lesson.thoigian).padStart(2,'0')}:00</div>`:'';
         _lessonTabs.push({ key:'quiz', label:'Luyện tập trắc nghiệm ('+lesson.baitap.length+')', icon:'fa-pen-to-square', html: _timerHtml + _qz, isQuiz:true });
@@ -6913,7 +6919,7 @@ async function renderLiveLesson(){
     setupQuizAutosave(key, lesson);
     _videoWatched90 = WATCHED.has(key) || hsMienVideo();
     _quizPassed90 = WATCHED.has(key) || !_lessonHasQuiz || hsMienLuyenTap();
-    if(_lessonHasQuiz && _lessonQuizMinutes > 0 && !done) startQuizTimer(key, _lessonQuizMinutes);
+    if(_lessonHasQuiz && _lessonQuizMinutes > 0 && !done && !_quizRestoredAsSubmitted) startQuizTimer(key, _lessonQuizMinutes);
     else clearQuizTimer();
 
     lvInitNameUI();
@@ -7103,18 +7109,47 @@ let _lessonCurrentKey = null;
 let _lessonHasQuiz = false;
 let _lessonQuizMinutes = 0;
 
-/* ── FIX 14/8: tự lưu tạm câu đang làm dở trong "Luyện tập trắc nghiệm" khi bài
-   KHÔNG đặt giới hạn thời gian VÀ có > 20 câu (đề dài) — học sinh out/thoát giữa
-   chừng, quay lại làm tiếp thay vì phải làm lại từ đầu. Chỉ lưu trong máy học
-   sinh (localStorage), không đụng tới điểm/dữ liệu trên Google Sheets. Xoá khi
-   bấm "Kiểm tra đáp án" (đã nộp xong) hoặc "Làm lại". ──*/
+/* ── Lưu nháp & kết quả phần "Luyện tập trắc nghiệm" cho MỌI bài (kể cả ≤ 20 câu)
+   + đồng bộ đa thiết bị qua Firebase RTDB (VlxtPracticeProgressStore) ── */
+let _quizUserInteracted = false;
+let _quizRestoredAsSubmitted = false;
 function _quizProgressKey(key){ return 'vlxt_quiz_progress_' + key; }
-function shouldAutosaveQuiz(lesson){
-    return !(Number(lesson && lesson.thoigian) > 0) && !!(lesson && lesson.baitap && lesson.baitap.length > 20);
+function _practiceAccountKey(){
+    if (typeof HS !== 'undefined' && HS && HS.sdt) return String(HS.sdt);
+    if (typeof VlxtPracticeProgressStore !== 'undefined') return VlxtPracticeProgressStore.getCurrentAccountKey ? VlxtPracticeProgressStore.getCurrentAccountKey() : 'guest';
+    return 'guest';
 }
-function saveQuizProgressNow(key, qs){
+function _buildPracticeLessonMeta(key, lesson, course){
+    const decKey = decodeURIComponent(String(key || ''));
+    const info = (lesson && course) ? { lesson, course } : findLesson(decKey);
+    const l = lesson || (info && info.lesson) || {};
+    const c = course || (info && info.course) || {};
+    return {
+        lessonKey: decKey,
+        lessonName: String(l.name || decKey || 'Bài tập luyện tập'),
+        courseName: String(c.name || ''),
+        source: 'baihoc'
+    };
+}
+function shouldAutosaveQuiz(lesson){
+    return !!(lesson && Array.isArray(lesson.baitap) && lesson.baitap.length > 0);
+}
+function updateQuizSyncStatus(text, stateClass){
+    const el = document.getElementById('quiz-sync-status');
+    if(!el) return;
+    if(!text){
+        el.style.display = 'none';
+        el.textContent = '';
+        el.className = 'quiz-sync-status';
+        return;
+    }
+    el.style.display = 'inline-flex';
+    el.className = 'quiz-sync-status' + (stateClass ? (' ' + stateClass) : '');
+    el.innerHTML = text;
+}
+function collectPracticeAnswers(qs){
     const answers = {};
-    qs.forEach((q,qi)=>{
+    (qs || []).forEach((q,qi)=>{
         const qType=(q.type==='tf'||q.type==='short')?q.type:'mc';
         if(qType==='tf'){
             const val={};
@@ -7125,36 +7160,126 @@ function saveQuizProgressNow(key, qs){
             if(Object.keys(val).length) answers[qi]=val;
         } else if(qType==='short'){
             const inp=document.getElementById(`pq-${qi}-input`);
-            if(inp && inp.value.trim()) answers[qi]=inp.value;
+            if(inp && inp.value.trim()) answers[qi]=inp.value.trim();
         } else {
             const sel=document.querySelector(`input[name="pq${qi}"]:checked`);
             if(sel) answers[qi]=sel.value;
         }
     });
-    try{ localStorage.setItem(_quizProgressKey(key), JSON.stringify({ t: Date.now(), answers: answers })); }catch(e){}
+    return answers;
 }
-function restoreQuizProgress(key, qs){
-    let saved=null;
-    try{ saved=JSON.parse(localStorage.getItem(_quizProgressKey(key))||'null'); }catch(e){}
-    if(!saved || !saved.answers) return;
-    let restoredCount=0;
-    qs.forEach((q,qi)=>{
-        const a=saved.answers[qi];
-        if(a===undefined || a===null) return;
+function clearPracticeDomVisuals(){
+    document.querySelectorAll('.pq-opt').forEach(o=>{ o.classList.remove('result-correct','result-wrong'); o.querySelector('.pq-tag')?.remove(); });
+    document.querySelectorAll('.pq-opt input[type=radio]').forEach(r=>r.checked=false);
+    document.querySelectorAll('.pq-tf-row').forEach(o=>o.classList.remove('result-correct','result-wrong'));
+    document.querySelectorAll('.pq-tf-row input[type=radio]').forEach(r=>r.checked=false);
+    document.querySelectorAll('.pq-short-input').forEach(i=>{ i.value=''; i.classList.remove('result-correct','result-wrong'); });
+    document.querySelectorAll('.pq-short-answer-hint').forEach(h=>h.remove());
+    document.querySelectorAll('.pq-explanation').forEach(ex=>ex.remove());
+    const s=document.getElementById('quiz-score'); if(s) s.style.display='none';
+    const b=document.getElementById('quiz-unlock-banner'); if(b) b.remove();
+    const w=document.getElementById('quiz-warn'); if(w) w.remove();
+}
+function applyAnswersToQuizDom(qs, answersObj){
+    if(!answersObj || typeof answersObj !== 'object') return 0;
+    let restoredCount = 0;
+    (qs || []).forEach((q,qi)=>{
+        const a = answersObj[qi] !== undefined ? answersObj[qi] : answersObj[String(qi)];
+        if(a === undefined || a === null) return;
         const qType=(q.type==='tf'||q.type==='short')?q.type:'mc';
-        if(qType==='tf'){
+        if(qType==='tf' && typeof a === 'object'){
             Object.keys(a).forEach(L=>{
                 const r=document.querySelector(`input[name="pq${qi}_${L}"][value="${a[L]}"]`);
                 if(r){ r.checked=true; restoredCount++; }
             });
         } else if(qType==='short'){
             const inp=document.getElementById(`pq-${qi}-input`);
-            if(inp){ inp.value=a; restoredCount++; }
+            if(inp){ inp.value=String(a); if(String(a).trim()) restoredCount++; }
         } else {
             const r=document.querySelector(`input[name="pq${qi}"][value="${a}"]`);
             if(r){ r.checked=true; restoredCount++; }
         }
     });
+    return restoredCount;
+}
+function saveQuizProgressNow(key, lessonOrQs){
+    const decKey = decodeURIComponent(String(key || ''));
+    const info = findLesson(decKey);
+    const lesson = (lessonOrQs && !Array.isArray(lessonOrQs) && lessonOrQs.baitap) ? lessonOrQs : (info && info.lesson);
+    const qs = Array.isArray(lessonOrQs) ? lessonOrQs : (lesson && lesson.baitap) || [];
+    if(!qs.length) return;
+    const answers = collectPracticeAnswers(qs);
+    if(typeof VlxtPracticeProgressStore !== 'undefined'){
+        const meta = _buildPracticeLessonMeta(decKey, lesson, info && info.course);
+        const entry = VlxtPracticeProgressStore.saveDraft(meta, qs, answers, _practiceAccountKey());
+        const ansCnt = entry && entry.draft ? entry.draft.answeredCount : Object.keys(answers).length;
+        if(ansCnt > 0){
+            const syncLabel = VlxtPracticeProgressStore.isCloudSyncAllowed(_practiceAccountKey()) ? 'Đồng bộ tự động' : 'Lưu cục bộ';
+            updateQuizSyncStatus(`<i class="fa-solid fa-cloud-arrow-up"></i> Đã lưu ${ansCnt}/${qs.length} câu · ${syncLabel}`, 'is-saved');
+        } else {
+            updateQuizSyncStatus('', '');
+        }
+    } else {
+        try{ localStorage.setItem(_quizProgressKey(decKey), JSON.stringify({ t: Date.now(), answers: answers })); }catch(e){}
+    }
+}
+function _applyQuizStateToDom(decKey, lesson, state, opts){
+    const qs = (lesson && lesson.baitap) || [];
+    const silent = Boolean(opts && opts.silent);
+    if(!qs.length || !state) return;
+    if(state.mode === 'submitted' && state.latestSubmission){
+        _quizRestoredAsSubmitted = true;
+        clearPracticeDomVisuals();
+        applyAnswersToQuizDom(qs, state.latestSubmission.answers);
+        applyGradedPracticeUI(decKey, lesson, state.latestSubmission, { isRestore: true, silent });
+        clearQuizTimer();
+        return;
+    }
+    if(state.mode === 'draft' && state.draft && state.draft.answers){
+        clearPracticeDomVisuals();
+        const cnt = applyAnswersToQuizDom(qs, state.draft.answers);
+        const ansCnt = Number(state.draft.answeredCount || cnt || 0);
+        if(ansCnt > 0){
+            const syncLabel = (typeof VlxtPracticeProgressStore !== 'undefined' && VlxtPracticeProgressStore.isCloudSyncAllowed(_practiceAccountKey())) ? 'Đồng bộ tự động' : 'Lưu cục bộ';
+            updateQuizSyncStatus(`<i class="fa-solid fa-cloud-check"></i> Đã khôi phục ${ansCnt}/${qs.length} câu · ${syncLabel}`, 'is-saved');
+            if(!silent && typeof toast === 'function'){
+                toast(`<i class="fa-solid fa-clock-rotate-left"></i> Đã khôi phục ${ansCnt}/${qs.length} câu đang làm dở lần trước!`, 'ok');
+            }
+        }
+    }
+}
+function restoreQuizProgress(key, lessonOrQs){
+    const decKey = decodeURIComponent(String(key || ''));
+    const info = findLesson(decKey);
+    const lesson = (lessonOrQs && !Array.isArray(lessonOrQs) && lessonOrQs.baitap) ? lessonOrQs : (info && info.lesson);
+    const qs = Array.isArray(lessonOrQs) ? lessonOrQs : (lesson && lesson.baitap) || [];
+    if(!qs.length) return;
+    const acc = _practiceAccountKey();
+
+    if(typeof VlxtPracticeProgressStore !== 'undefined'){
+        const meta = _buildPracticeLessonMeta(decKey, lesson, info && info.course);
+        const localState = VlxtPracticeProgressStore.getLessonState(meta, qs, acc);
+        _applyQuizStateToDom(decKey, lesson, localState, { silent: false });
+
+        if(VlxtPracticeProgressStore.isCloudSyncAllowed(acc)){
+            VlxtPracticeProgressStore.syncFromCloud(acc).then(function(res){
+                if(!res || !res.changed || _quizUserInteracted || _lessonCurrentKey !== decKey) return;
+                const cloudState = VlxtPracticeProgressStore.getLessonState(meta, qs, acc);
+                if(cloudState.mode === 'none'){
+                    clearPracticeDomVisuals();
+                    updateQuizSyncStatus('', '');
+                } else {
+                    _applyQuizStateToDom(decKey, lesson, cloudState, { silent: true });
+                }
+            }).catch(function(){});
+        }
+        return;
+    }
+
+    let saved=null;
+    try{ saved=JSON.parse(localStorage.getItem(_quizProgressKey(decKey))||'null'); }catch(e){}
+    if(!saved || !saved.answers) return;
+    const restoredCount = applyAnswersToQuizDom(qs, saved.answers);
     if(restoredCount>0 && typeof toast==='function'){
         toast('<i class="fa-solid fa-clock-rotate-left"></i> Đã khôi phục bài làm dở lần trước, em làm tiếp nhé!','ok');
     }
@@ -7165,19 +7290,20 @@ function clearQuizProgress(key){
 }
 let _quizAutosaveHandler = null;
 function setupQuizAutosave(key, lesson){
-    // Gỡ listener của bài trước (nếu có) tránh chồng nhiều listener khi chuyển bài
     if(_quizAutosaveHandler){
         document.removeEventListener('change', _quizAutosaveHandler);
         document.removeEventListener('input', _quizAutosaveHandler);
         _quizAutosaveHandler = null;
     }
+    _quizUserInteracted = false;
+    _quizRestoredAsSubmitted = false;
     if(!shouldAutosaveQuiz(lesson)) return;
-    const qs = lesson.baitap;
-    restoreQuizProgress(key, qs);
+    restoreQuizProgress(key, lesson);
     _quizAutosaveHandler = function(e){
         if(!e.target || !e.target.matches) return;
         if(!e.target.matches('.pq-opt input[type=radio], .pq-tf-row input[type=radio], .pq-short-input')) return;
-        saveQuizProgressNow(key, qs);
+        _quizUserInteracted = true;
+        saveQuizProgressNow(key, lesson);
     };
     document.addEventListener('change', _quizAutosaveHandler);
     document.addEventListener('input', _quizAutosaveHandler);
@@ -8243,14 +8369,7 @@ function _renderPracticeExplanation(blockEl, q){
     renderMath(box);
 }
 
-function checkPractice(key,force){
-    clearQuizTimer();
-    if(typeof window._triggerTrialStart === 'function'){
-        window._triggerTrialStart();
-    }
-    const info=findLesson(decodeURIComponent(key));
-    if(!info) return;
-    const qs=info.lesson.baitap;
+function evaluateAndPaintPractice(qs, force){
     let correct=0, answered=0;
     const wrongThisAttempt=[];
     const wbPracticeEntries=[];
@@ -8328,7 +8447,6 @@ function checkPractice(key,force){
         } else if(force){
             wbPracticeEntries.push({ question: q, isCorrect: false, userAnswer: '' });
         }
-        // Luôn hiển thị đáp án đúng
         if(ans){
             const correctOpt=document.querySelector(`#pq-${qi}-${ans}`);
             if(correctOpt && sel && sel.value.toUpperCase()!==ans){
@@ -8340,13 +8458,96 @@ function checkPractice(key,force){
             }
         }
     });
-    // Ghi nhớ câu đã từng trả lời sai trong bài này (giữ nguyên qua các lần làm lại)
-    // để nhắc ôn trước khi sang bài tiếp — xem goNextLessonWithReview().
+    return { correct, answered, wrongThisAttempt, wbPracticeEntries };
+}
+
+function applyGradedPracticeUI(key, lesson, submission, opts){
+    const decKey = decodeURIComponent(String(key || ''));
+    const qs = (lesson && lesson.baitap) || [];
+    if(!qs.length) return;
+    const isRestore = Boolean(opts && opts.isRestore);
+    const silent = Boolean(opts && opts.silent);
+    const evalRes = (opts && opts.evalRes) ? opts.evalRes : evaluateAndPaintPractice(qs, true);
+    const correct = evalRes.correct;
+    const wrongThisAttempt = evalRes.wrongThisAttempt;
+
+    qs.forEach((q,qi)=>_renderPracticeExplanation(document.getElementById(`pq-${qi}`),q));
+    markQuizChecked(decKey);
+    unlockSolutionVideoUI(lesson);
+
+    const _hasSolutionVideoNow = !!document.getElementById('video-tabs-block');
+    let _vgReminder = '';
+    if(_hasSolutionVideoNow){
+        if(!isRestore && wrongThisAttempt.length){
+            switchVideoTab('chuabai');
+            _vgReminder = ` Xem <strong>Video chữa bài</strong> ở trên (câu ${wrongThisAttempt.map(i=>i+1).join(', ')}) để hiểu rõ hơn nhé!`;
+        } else {
+            _vgReminder = ' Video chữa bài đã mở khoá, xem lại nếu muốn!';
+        }
+    }
+
+    const scoreEl=document.getElementById('quiz-score');
+    const pct10 = qs.length > 0 ? (correct / qs.length * 10) : 0;
+    const neededCount = Math.ceil(qs.length * 0.9);
+    const passed = correct >= neededCount;
+    if(scoreEl){
+        scoreEl.style.display='inline-flex';
+        scoreEl.className='quiz-score'+(passed?' pass':(correct===qs.length?' great':''));
+        scoreEl.innerHTML=`<i class="fa-solid fa-star"></i> ${correct}/${qs.length} câu đúng (${pct10.toFixed(1)}/10)`;
+    }
+
+    const attemptNo = Number((submission && submission.attemptNo) || 1);
+    updateQuizSyncStatus(`<i class="fa-solid fa-circle-check"></i> Đã lưu kết quả lần ${attemptNo} · ${correct}/${qs.length} câu`, 'is-submitted');
+
+    let warnEl = document.getElementById('quiz-warn');
+    let bannerEl = document.getElementById('quiz-unlock-banner');
+    const vtypeNow = videoType(lesson.video);
+    if(passed){
+        _quizPassed90 = true;
+        if(warnEl) warnEl.remove();
+        if(!bannerEl){
+            bannerEl = document.createElement('div');
+            bannerEl.id = 'quiz-unlock-banner';
+            bannerEl.className = 'quiz-unlock-banner';
+            document.querySelector('.quiz-actions')?.after(bannerEl);
+        }
+        if(_videoWatched90){
+            if(!WATCHED.has(decKey)) markWatchedUI(decKey);
+            bannerEl.innerHTML = `<i class="fa-solid fa-trophy"></i><span>Xuất sắc! ${correct}/${qs.length} câu: Bài tiếp đã mở khoá!</span>`;
+            if(!isRestore && !silent) toast('<i class="fa-solid fa-trophy"></i> Đạt ≥90%: hoàn thành bài!' + _vgReminder,'ok');
+        } else {
+            bannerEl.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>Bài tập đã đạt ≥90%! ${(vtypeNow==='youtube'||vtypeNow==='drive')?'Xem đủ ≥90% thời lượng video':'Chờ hệ thống ghi nhận'} để hoàn thành bài.</span>`;
+            if(!isRestore && !silent) toast('<i class="fa-solid fa-circle-check"></i> Bài tập đạt yêu cầu! Xem đủ video để hoàn thành bài.' + _vgReminder,'ok');
+        }
+    } else {
+        if(bannerEl) bannerEl.remove();
+        if(!warnEl){
+            warnEl = document.createElement('div');
+            warnEl.id = 'quiz-warn';
+            warnEl.className = 'quiz-warn';
+            document.querySelector('.quiz-actions')?.after(warnEl);
+        }
+        warnEl.innerHTML = `<i class="fa-solid fa-rotate-left"></i><span>Chưa đủ điểm (cần ≥90%, tức từ ${neededCount}/${qs.length} câu trở lên). Thử lại nhé!</span>`;
+        if(!isRestore && !silent) toast('<i class="fa-solid fa-triangle-exclamation"></i> Cần đúng ≥90% để đạt phần này. Cố lên!' + _vgReminder,'err');
+    }
+}
+
+function checkPractice(key,force){
+    clearQuizTimer();
+    if(typeof window._triggerTrialStart === 'function'){
+        window._triggerTrialStart();
+    }
+    const decKey = decodeURIComponent(key);
+    const info=findLesson(decKey);
+    if(!info) return;
+    const qs=info.lesson.baitap;
+    const evalRes = evaluateAndPaintPractice(qs, force);
+    const { correct, answered, wrongThisAttempt, wbPracticeEntries } = evalRes;
+
     if(wrongThisAttempt.length) addWrongQIndices(_lessonCurrentKey, wrongThisAttempt);
     if(answered<qs.length && !force){ toast('<i class="fa-solid fa-triangle-exclamation"></i> Hãy trả lời đủ các câu nhé!','err'); return; }
     if (typeof VlxtWrongBank !== 'undefined' && wbPracticeEntries.length) {
         try {
-            const decKey = decodeURIComponent(key);
             const wbAcc = VlxtWrongBank.normalizeAccountKey((HS && HS.sdt) ? HS.sdt : VlxtWrongBank.getCurrentAccountKey());
             VlxtWrongBank.recordBatch(wbPracticeEntries, {
                 accountKey: wbAcc,
@@ -8358,71 +8559,74 @@ function checkPractice(key,force){
             });
         } catch(e){}
     }
-    qs.forEach((q,qi)=>_renderPracticeExplanation(document.getElementById(`pq-${qi}`),q));
+
     clearQuizProgress(_lessonCurrentKey);
-    // Đã kiểm tra xong (dù đúng hay sai) → mở khoá Video chữa bài luyện tập cho bài này.
-    // (Không gọi toast() ở đây — dồn hết thông báo vào 1 toast cuối cùng bên dưới vì
-    // toast() dùng chung 1 khối UI, gọi nhiều lần liên tiếp thì chỉ lần cuối hiện ra.)
-    markQuizChecked(_lessonCurrentKey);
-    unlockSolutionVideoUI(info.lesson);
-    const _hasSolutionVideoNow = !!document.getElementById('video-tabs-block');
-    let _vgReminder = '';
-    if(_hasSolutionVideoNow){
-        if(wrongThisAttempt.length){
-            switchVideoTab('chuabai');
-            _vgReminder = ` Xem <strong>Video chữa bài</strong> ở trên (câu ${wrongThisAttempt.map(i=>i+1).join(', ')}) để hiểu rõ hơn nhé!`;
-        } else {
-            _vgReminder = ' Video chữa bài đã mở khoá, xem lại nếu muốn!';
-        }
-    }
-    const scoreEl=document.getElementById('quiz-score');
-    const pct10 = qs.length > 0 ? (correct / qs.length * 10) : 0;
-    // Ngưỡng cố định: luôn cần đúng ≥90% số câu (không còn phụ thuộc đã xem video hay chưa)
+
     const neededCount = Math.ceil(qs.length * 0.9);
     const passed = correct >= neededCount;
-    if(scoreEl){
-        scoreEl.style.display='inline-flex';
-        scoreEl.className='quiz-score'+(passed?' pass':(correct===qs.length?' great':''));
-        scoreEl.innerHTML=`<i class="fa-solid fa-star"></i> ${correct}/${qs.length} câu đúng (${pct10.toFixed(1)}/10)`;
+    const wrongNumbers = wrongThisAttempt.map(i => i + 1);
+    const answersMap = collectPracticeAnswers(qs);
+    const meta = _buildPracticeLessonMeta(decKey, info.lesson, info.course);
+    let subRes = { submission: { attemptNo: 1, correctCount: correct, totalQuestions: qs.length, wrongQuestionNumbers: wrongNumbers, passed }, isDuplicate: false };
+
+    if (typeof VlxtPracticeProgressStore !== 'undefined') {
+        subRes = VlxtPracticeProgressStore.recordSubmission(
+            meta,
+            qs,
+            answersMap,
+            { correct, answered, total: qs.length, passed, wrongNumbers },
+            _practiceAccountKey()
+        );
     }
-    // Đạt ≥90% quiz → còn tuỳ đã xem đủ ≥90% video chưa mới thực sự mở khoá; chưa đạt → nhắc lại
-    let warnEl = document.getElementById('quiz-warn');
-    let bannerEl = document.getElementById('quiz-unlock-banner');
-    const vtypeNow = videoType(info.lesson.video);
-    if(passed){
-        _quizPassed90 = true;
-        if(warnEl) warnEl.remove();
-        if(!bannerEl){
-            bannerEl = document.createElement('div');
-            bannerEl.id = 'quiz-unlock-banner';
-            bannerEl.className = 'quiz-unlock-banner';
-            document.querySelector('.quiz-actions')?.after(bannerEl);
+
+    if (!subRes.isDuplicate && HS && HS.sdt && String(HS.sdt).toUpperCase() !== 'FREE') {
+        const subObj = subRes.submission || {};
+        const score10 = qs.length > 0 ? Number(((correct / qs.length) * 10).toFixed(2)) : 0;
+        const submitInfo = {
+            sdt: HS.sdt,
+            ten: HS.ten || '',
+            lop: HS.lop || '',
+            lessonKey: decKey,
+            safeLessonKey: (subRes.entry && subRes.entry.safeKey) || decKey.replace(/[.#$\[\]\/]+/g, '_'),
+            lessonName: meta.lessonName,
+            courseName: meta.courseName,
+            source: 'baihoc',
+            answeredCount: answered,
+            correctCount: correct,
+            wrongCount: Math.max(0, qs.length - correct),
+            totalQuestions: qs.length,
+            score10: score10,
+            passed: passed,
+            attemptNo: subObj.attemptNo || 1,
+            wrongQuestionNumbers: wrongNumbers
+        };
+        if (typeof VLXT_TELEMETRY !== 'undefined' && typeof VLXT_TELEMETRY.logPracticeSubmit === 'function') {
+            VLXT_TELEMETRY.logPracticeSubmit(submitInfo);
+        } else if (typeof fetch === 'function' && typeof APPS_SCRIPT_URL !== 'undefined') {
+            fetch(APPS_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'cors',
+                keepalive: true,
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    action: 'loghoatdong',
+                    sdt: HS.sdt,
+                    ten: HS.ten || '',
+                    lop: HS.lop || '',
+                    hanhdong: 'Nộp luyện tập',
+                    chitiet: `${meta.lessonName} · ${correct}/${qs.length} câu (${score10.toFixed(1)}/10)`
+                })
+            }).catch(()=>{});
         }
-        if(_videoWatched90){
-            markWatchedUI(decodeURIComponent(key)); // markWatchedUI gọi unlockNextBtn
-            bannerEl.innerHTML = `<i class="fa-solid fa-trophy"></i><span>Xuất sắc! ${correct}/${qs.length} câu: Bài tiếp đã mở khoá!</span>`;
-            toast('<i class="fa-solid fa-trophy"></i> Đạt ≥90%: hoàn thành bài!' + _vgReminder,'ok');
-        } else {
-            bannerEl.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>Bài tập đã đạt ≥90%! ${(vtypeNow==='youtube'||vtypeNow==='drive')?'Xem đủ ≥90% thời lượng video':'Chờ hệ thống ghi nhận'} để hoàn thành bài.</span>`;
-            toast('<i class="fa-solid fa-circle-check"></i> Bài tập đạt yêu cầu! Xem đủ video để hoàn thành bài.' + _vgReminder,'ok');
-        }
-    } else {
-        if(bannerEl) bannerEl.remove();
-        if(!warnEl){
-            warnEl = document.createElement('div');
-            warnEl.id = 'quiz-warn';
-            warnEl.className = 'quiz-warn';
-            document.querySelector('.quiz-actions')?.after(warnEl);
-        }
-        warnEl.innerHTML = `<i class="fa-solid fa-rotate-left"></i><span>Chưa đủ điểm (cần ≥90%, tức từ ${neededCount}/${qs.length} câu trở lên). Thử lại nhé!</span>`;
-        toast('<i class="fa-solid fa-triangle-exclamation"></i> Cần đúng ≥90% để đạt phần này. Cố lên!' + _vgReminder,'err');
     }
+
+    applyGradedPracticeUI(decKey, info.lesson, subRes.submission, { isRestore: false, evalRes });
 
     // ── KÍCH HOẠT SOFT UPSELL TRIGGER: CARD ĐÁNH GIÁ NĂNG LỰC HỌC TẬP (BƯỚC 4 CRO) ──
     if (typeof FreemiumFlow !== 'undefined') {
-        const _order = FreemiumFlow.getQuizPacketOrder(currentCourse, decodeURIComponent(key));
+        const _order = FreemiumFlow.getQuizPacketOrder((typeof currentCourse !== 'undefined' ? currentCourse : (info && info.course)), decKey);
         FreemiumFlow.saveZeroFrictionProgress({
-            lessonKey: decodeURIComponent(key),
+            lessonKey: decKey,
             title: info.lesson.name || 'Bài tập trắc nghiệm',
             packetOrder: _order,
             questions: qs,
@@ -8441,17 +8645,14 @@ function scrollToQuiz(){
 }
 
 function resetPractice(){
+    _quizUserInteracted = true;
+    _quizRestoredAsSubmitted = false;
     clearQuizProgress(_lessonCurrentKey);
-    document.querySelectorAll('.pq-opt').forEach(o=>{ o.classList.remove('result-correct','result-wrong'); o.querySelector('.pq-tag')?.remove(); });
-    document.querySelectorAll('.pq-opt input[type=radio]').forEach(r=>r.checked=false);
-    document.querySelectorAll('.pq-tf-row').forEach(o=>o.classList.remove('result-correct','result-wrong'));
-    document.querySelectorAll('.pq-tf-row input[type=radio]').forEach(r=>r.checked=false);
-    document.querySelectorAll('.pq-short-input').forEach(i=>{ i.value=''; i.classList.remove('result-correct','result-wrong'); });
-    document.querySelectorAll('.pq-short-answer-hint').forEach(h=>h.remove());
-    document.querySelectorAll('.pq-explanation').forEach(ex=>ex.remove());
-    const s=document.getElementById('quiz-score'); if(s) s.style.display='none';
-    const b=document.getElementById('quiz-unlock-banner'); if(b) b.remove();
-    const w=document.getElementById('quiz-warn'); if(w) w.remove();
+    if (typeof VlxtPracticeProgressStore !== 'undefined' && _lessonCurrentKey) {
+        VlxtPracticeProgressStore.markRetryReset(_lessonCurrentKey, _practiceAccountKey());
+    }
+    clearPracticeDomVisuals();
+    updateQuizSyncStatus('<i class="fa-solid fa-rotate-left"></i> Bắt đầu lượt mới · Tự động lưu', '');
     // Làm lại → cấp lại toàn bộ thời gian làm bài (nếu bài có giới hạn phút)
     if(_lessonCurrentKey && _lessonQuizMinutes > 0 && !WATCHED.has(_lessonCurrentKey)){
         try{ localStorage.removeItem('vlxt_quiz_deadline_'+_lessonCurrentKey); }catch(e){}

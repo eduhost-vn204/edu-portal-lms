@@ -1,3 +1,25 @@
+## Bàn giao gần nhất (03/12/2026 09:43) — Chờ Thầy Duyệt: Đồng Bộ Tiến Độ Luyện Tập Đa Thiết Bị, Thông Báo Telegram 24/7 & Soi Chi Tiết Câu Sai Trên Admin
+
+- **Nhánh tính năng (Chưa merge `main`, chưa deploy GAS)**:
+  - Student LMS (`eduhost-vn204/edu-portal-lms`): `antigravity/20261203-practice-progress-sync` (từ `cc6f48b`, worktree `00-BRAIN-VLXT/_wt_lms_practice_progress`).
+  - Admin Console (`vatly-admin-private`): `antigravity/20261203-practice-progress-admin` (từ `be15ca9`, worktree `00-BRAIN-VLXT/_wt_admin_practice_progress`).
+- **Hành vi mới**:
+  - **Student LMS (`practice-progress-store.js`, `vlxt-telemetry.js`, `baihoc.html`, `live-record.html`)**:
+    - Tự động lưu nháp & đồng bộ đa thiết bị (`profiles/<acc>/practiceProgress` trên Firebase RTDB) cho **mọi bài luyện tập** (`baitap.length > 0`, kể cả `<= 20` câu và có giới hạn phút), hỗ trợ cả MC / Đúng-Sai / Trả lời ngắn, cắt sạch `<img src="data:image/...">` base64 trước khi lưu, chuẩn hóa SĐT 9/10 số và cô lập tài khoản.
+    - Sau khi bấm "Kiểm tra đáp án", lưu `latestSubmission` + tối đa 10 lượt `history`; khi reload hoặc đổi máy tự khôi phục nguyên đáp án & kết quả đã chấm (chỉ hiển thị UI, tuyệt đối không bắn lại Telegram/GAS); bấm "Làm lại" xóa giao diện để làm lượt mới nhưng giữ nguyên `latestSubmission` & `history` cho Admin.
+    - Chỉ bắn Telegram 24/7 khi học sinh nộp bài (`logPracticeSubmit` -> `practice_submit` trên RTDB `events` + `loghoatdong` `Nộp luyện tập` lên GAS kèm số câu sai và link Zalo). Giữ 100% Guest Fail-Closed trên `live-record.html` (`0` cloud calls khi chưa đăng nhập).
+    - Vá thêm lỗi tham chiếu `currentCourse is not defined` trong `checkPractice` của `baihoc.html` và nhận `user.ten` trong `getActorInfo()` của `vlxt-telemetry.js`.
+  - **Google Apps Script & Admin Console (`src/Mã.js`, `assets/admin-practice-inspector.js`, `tai-khoan-hoc-sinh.html`, `index.html`)**:
+    - `src/Mã.js`: Mở rộng `logHoatDong()` nhận `'nộp luyện tập'` để bắn Telegram 24/7 (tên HS, lớp, SĐT, bài học, điểm, danh sách câu sai, link Zalo); hành động thường/nháp không bắn Telegram.
+    - `tai-khoan-hoc-sinh.html`: Thêm mục **Tiến độ & Luyện tập bài học (`#tkd-practice`)** liệt kê bài đang làm dở & bài đã nộp, Modal `#vlxt-admin-practice-modal` soi từng câu (lọc `Tất cả / Chỉ câu sai / Chỉ câu đúng / Chưa làm`, chọn bản làm dở hoặc lịch sử các lần nộp, render KaTeX), nhận diện `practice_submit` trong `tkdLoadAct`, và hỗ trợ deep-link `?sdt=...&practiceLesson=...`.
+    - `index.html`: Thêm tab lọc **`Luyện tập`** vào `#feed-filter-tabs`, hiển thị hoạt động `practice_submit` kèm câu sai trên `#feed-list`, bấm vào mở ngay `#vlxt-admin-practice-modal` kèm nút `Mở hồ sơ HS →`.
+- **Kiểm tra đã chạy**:
+  - Student: `node --check` PASS, AST `baihoc.html` (`4/4`) & `live-record.html` (`3/3`) PASS, `test_practice_progress_sync.mjs` (`6/6`), `scripts/test-live-record-guest.mjs` (`11/11`), `test_dgnl_progress_sync.mjs` (`4/4`), `test_early_access_and_telemetry.mjs` (`5/5`), `test_wrong_bank.mjs` (`8/8`), `test_cro_funnel.mjs` (`8/8`), `scripts/test-quiz-merge.mjs` (`6/6`), `scripts/test-quiz-publish.mjs` (`12/12`) PASS.
+  - Admin: `node --check assets/admin-practice-inspector.js` PASS, AST `tai-khoan-hoc-sinh.html` (`5/5`) & `index.html` (`1/1`) PASS, `test-apps-script-logic.mjs` (`14/14`), `test-sidebar-consistency.mjs` (`14/14`), `test-postAdminWrite.mjs` (`19/19`) PASS.
+  - Diff & an toàn: `git diff --check` sạch, `0` AI Glow, `0` secret leak; Playwright E2E cục bộ (mock RTDB/GAS) PASS 100% cả Student (`baihoc.html` Desktop `1440×900` & Mobile `390×844`, `live-record.html` Guest `0` cloud requests) và Admin (`tai-khoan-hoc-sinh.html`, `index.html` Desktop `1440×900` & Mobile `375×812`, `0` lỗi KaTeX, `0` `pageerror`).
+- **Điều phải giữ nguyên**: Guest Fail-Closed trên `live-record.html`, Zero AI Glow, thứ tự 14 mục sidebar Admin, `phong-thi-thu.html` CBT sáng chuẩn Bộ GD&ĐT.
+- **Việc còn lại**: Chờ Thầy nghiệm thu và cho phép trước khi `clasp deploy` Google Apps Script mới và merge/push lên `main` cả 2 repo.
+
 ## Bàn giao gần nhất (03/12/2026 09:18) — Phát Hành `main`: Sửa Chuẩn Vật Lý & Trực Quan 3D Chương 1 (`B04`, `B03`, `B02`)
 
 - **Commit**: `(vừa tạo trong đợt bàn giao này)` trên `origin/main` & `upstream/main`.
