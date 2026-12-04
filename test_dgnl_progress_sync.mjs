@@ -160,6 +160,30 @@ console.log('══════════════════════�
   console.log('✓ 4. Multi-device Cloud Sync (push, pull on new phone, and stale session cleanup)');
 }
 
+// 5. 200-exam support across 4 tracks (1-50, 51-100, 101-150, 151-200)
+{
+  const ls = createLocalStorageMock();
+  const { store, sandbox } = loadModule(ls);
+  sandbox.__VLXT_DISABLE_CLOUD_SYNC__ = true;
+  ls.setItem('vlxt_user_v2', JSON.stringify({ sdt: '0896487515', hoten: 'HS 200' }));
+
+  store.saveHistoryEntry('DE_51', { examNumber: 51, score10: '7.50', bestScore: '7.50', attempts: 1, ts: 5000 });
+  store.saveHistoryEntry('DE_101', { examNumber: 101, score10: '8.00', bestScore: '8.00', attempts: 1, ts: 6000 });
+  store.saveHistoryEntry('DE_151', { examNumber: 151, score10: '9.00', bestScore: '9.00', attempts: 1, ts: 7000 });
+  store.saveHistoryEntry('DE_200', { examNumber: 200, score10: '9.50', bestScore: '9.50', attempts: 1, ts: 8000 });
+  store.setSession(151, { examNumber: 151, status: 'in_progress', answeredCount: 4, remainingSeconds: 2800, updatedAt: 9000 });
+
+  const h = store.getHistory();
+  assert.equal(h.DE_51.bestScore, '7.50');
+  assert.equal(h.DE_101.bestScore, '8.00');
+  assert.equal(h.DE_151.bestScore, '9.00');
+  assert.equal(h.DE_200.bestScore, '9.50');
+  assert.equal(store.getInProgressList().length, 1);
+  assert.equal(store.getInProgressList()[0].examNumber, 151);
+  assert.equal(store.setSession(201, { examNumber: 201, status: 'in_progress' }), null);
+  console.log('✓ 5. 200-exam history & session bounds (51, 101, 151, 200)');
+}
+
 console.log('═══════════════════════════════════════════════════════════════');
-console.log('ALL 4 DGNL PROGRESS ISOLATION & CLOUD SYNC TESTS PASSED (100%)!');
+console.log('ALL 5 DGNL PROGRESS ISOLATION & CLOUD SYNC TESTS PASSED (100%)!');
 console.log('═══════════════════════════════════════════════════════════════');

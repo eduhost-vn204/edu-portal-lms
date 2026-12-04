@@ -87,19 +87,24 @@
     } catch (e) {}
   }
 
+  var MAX_EXAM_NUM = 200;
+
   function pad2(n) {
     var num = Number(n);
     return num < 10 ? '0' + num : String(num);
   }
 
   function extractExamNumber(key, obj) {
-    if (obj && Number.isFinite(Number(obj.examNumber)) && Number(obj.examNumber) >= 1 && Number(obj.examNumber) <= 50) {
+    if (obj && Number.isFinite(Number(obj.examNumber)) && Number(obj.examNumber) >= 1 && Number(obj.examNumber) <= MAX_EXAM_NUM) {
       return Number(obj.examNumber);
     }
-    var m = String(key || '').match(/DE[_-]?0*(\d{1,2})$/i);
-    if (m) return Number(m[1]);
+    var m = String(key || '').match(/DE[_-]?0*(\d{1,3})$/i);
+    if (m) {
+      var parsed = Number(m[1]);
+      if (Number.isFinite(parsed) && parsed >= 1 && parsed <= MAX_EXAM_NUM) return parsed;
+    }
     var n = parseInt(String(key || ''), 10);
-    if (Number.isFinite(n) && n >= 1 && n <= 50) return n;
+    if (Number.isFinite(n) && n >= 1 && n <= MAX_EXAM_NUM) return n;
     return null;
   }
 
@@ -229,7 +234,7 @@
 
   function setSession(examNum, sessObj, accountKey) {
     var num = Number(examNum);
-    if (!Number.isFinite(num) || num < 1 || num > 50 || !sessObj) return null;
+    if (!Number.isFinite(num) || num < 1 || num > MAX_EXAM_NUM || !sessObj) return null;
     var normalized = Object.assign({}, sessObj, { examNumber: num });
     var next = {};
     if (normalized.status === 'in_progress') {
@@ -256,7 +261,7 @@
   function getInProgressList(accountKey) {
     var all = getSessions(accountKey);
     return Object.keys(all).map(function (k) { return all[k]; })
-      .filter(function (s) { return s && s.status === 'in_progress' && Number(s.examNumber) >= 1 && Number(s.examNumber) <= 50; })
+      .filter(function (s) { return s && s.status === 'in_progress' && Number(s.examNumber) >= 1 && Number(s.examNumber) <= MAX_EXAM_NUM; })
       .sort(function (a, b) { return Number(b.updatedAt || 0) - Number(a.updatedAt || 0); });
   }
 

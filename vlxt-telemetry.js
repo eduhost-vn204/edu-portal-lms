@@ -1048,12 +1048,14 @@
   function canAccessDgnlExam(examNumber, u) {
     if (hasFullAccess(u)) return true;
     var n = Number(examNumber);
-    if (n >= 1 && n <= 5) return true;
-    if (n < 1 || n > 10) return false; // Đề 11-50 khóa tuyệt đối cho Paid Pro
+    if (!Number.isFinite(n) || n < 1 || n > 200) return false;
+    var localIdx = ((Math.floor(n) - 1) % 50) + 1;
+    if (localIdx >= 1 && localIdx <= 5) return true; // 5 đề đầu mỗi phần miễn phí (1-5, 51-55, 101-105, 151-155)
+    if (localIdx > 10) return false; // 11-50 mỗi phần khóa tuyệt đối cho Paid Pro
     var st = getUserEarlyAccessState(u);
     if (!st.active) return false;
     var gp = getGrowthProfile(u);
-    return n <= Number((gp && gp.unlockedMaxDgnlExam) || 5);
+    return localIdx <= Number((gp && gp.unlockedMaxDgnlExam) || 5);
   }
 
   function canAccessPhongThiThu(u) {
@@ -1379,8 +1381,10 @@
         '.vlxt-ov-sub{font-size:13.5px;color:#cbd5e1;line-height:1.5;margin:0 0 12px;}',
         '.vlxt-ov-close{width:34px;height:34px;border-radius:9px;border:1px solid rgba(148,163,184,0.28);background:#1e293b;color:#cbd5e1;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}',
         '.vlxt-ov-close:hover{background:#ef4444;border-color:#ef4444;color:#ffffff;}',
-        '.vlxt-ov-frame{width:100%;aspect-ratio:4/3;background:#04070f;border:1px solid rgba(56,189,248,0.24);border-radius:12px;overflow:hidden;margin-bottom:14px;}',
+        '.vlxt-ov-frame{position:relative;width:100%;aspect-ratio:4/3;background:#04070f;border:1px solid rgba(56,189,248,0.24);border-radius:12px;overflow:hidden;margin-bottom:14px;}',
         '.vlxt-ov-frame video{width:100%;height:100%;display:block;object-fit:contain;background:#04070f;}',
+        '.vlxt-ov-unmute-btn{position:absolute;top:12px;left:12px;z-index:4;display:none;align-items:center;gap:8px;padding:9px 14px;border-radius:10px;border:1px solid #38bdf8;background:rgba(15,23,42,0.92);color:#ffffff;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.45);}',
+        '.vlxt-ov-unmute-btn:hover{background:#0284c7;}',
         '.vlxt-ov-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;}',
         '.vlxt-ov-btn-primary{flex:1;min-width:210px;padding:11px 18px;border-radius:11px;border:none;background:#10b981;color:#022c22;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;}',
         '.vlxt-ov-btn-primary:hover{background:#34d399;}',
@@ -1410,9 +1414,10 @@
       +   '</div>'
       +   '<p class="vlxt-ov-sub">Chào mừng <strong>' + nameDisplay + '</strong>! Xem nhanh video 4:3 siêu nét này để nắm trọn cách Test điểm thi, học Khóa học, xoay Mô hình 3D, Vật lý thực tế, Phòng thi CBT và Hồ sơ bạn bè — hoàn toàn miễn phí.</p>'
       +   '<div class="vlxt-ov-frame">'
-      +     '<video id="vlxt-onboarding-video-el" controls playsinline preload="metadata" poster="' + ONBOARDING_VIDEO_POSTER + '">'
+      +     '<video id="vlxt-onboarding-video-el" controls autoplay playsinline preload="auto" poster="' + ONBOARDING_VIDEO_POSTER + '">'
       +       '<source src="' + ONBOARDING_VIDEO_SRC + '" type="video/mp4">'
       +     '</video>'
+      +     '<button type="button" class="vlxt-ov-unmute-btn" id="vlxt-ov-unmute-btn">🔇 Đang tắt tiếng — Bấm bật âm thanh</button>'
       +   '</div>'
       +   '<div class="vlxt-ov-foot">'
       +     '<button type="button" class="vlxt-ov-btn-primary" id="vlxt-ov-ok-btn">Đã hiểu, bắt đầu trải nghiệm ngay →</button>'
@@ -1425,11 +1430,18 @@
       if (vEl && typeof vEl.pause === 'function') { try { vEl.pause(); } catch (e) {} }
       if (bd && bd.parentNode) bd.remove();
       document.removeEventListener('keydown', onEscClose);
+      try { global.__vlxtOnboardingVideoPending = false; } catch (e) {}
+      try {
+        if (typeof global.CustomEvent === 'function' && typeof global.dispatchEvent === 'function') {
+          global.dispatchEvent(new global.CustomEvent('vlxt:onboarding-video-closed'));
+        }
+      } catch (e) {}
     }
     function onEscClose(e) {
       if (e && e.key === 'Escape') closeVideoModal();
     }
 
+    try { global.__vlxtOnboardingVideoPending = false; } catch (e) {}
     document.body.appendChild(bd);
     var closeBtn = document.getElementById('vlxt-ov-close-btn');
     var okBtn = document.getElementById('vlxt-ov-ok-btn');
@@ -1437,6 +1449,54 @@
     if (okBtn) okBtn.onclick = closeVideoModal;
     bd.addEventListener('click', function (e) { if (e && e.target === bd) closeVideoModal(); });
     document.addEventListener('keydown', onEscClose);
+
+    var videoEl = document.getElementById('vlxt-onboarding-video-el');
+    var unmuteBtn = document.getElementById('vlxt-ov-unmute-btn');
+    if (unmuteBtn && videoEl) {
+      unmuteBtn.onclick = function () {
+        try {
+          videoEl.muted = false;
+          videoEl.volume = 1;
+          if (typeof videoEl.play === 'function') {
+            var rp = videoEl.play();
+            if (rp && typeof rp.catch === 'function') rp.catch(function () {});
+          }
+        } catch (e) {}
+        unmuteBtn.style.display = 'none';
+      };
+    }
+    if (videoEl) {
+      videoEl.addEventListener('volumechange', function () {
+        if (unmuteBtn && !videoEl.muted && videoEl.volume > 0) {
+          unmuteBtn.style.display = 'none';
+        }
+      });
+      try {
+        videoEl.muted = false;
+        var p = (typeof videoEl.play === 'function') ? videoEl.play() : null;
+        if (p && typeof p.then === 'function') {
+          p.then(function () {
+            if (unmuteBtn) unmuteBtn.style.display = 'none';
+          }).catch(function () {
+            try {
+              videoEl.muted = true;
+              if (unmuteBtn) unmuteBtn.style.display = 'inline-flex';
+              var mp = videoEl.play();
+              if (mp && typeof mp.catch === 'function') mp.catch(function () {});
+            } catch (e2) {}
+          });
+        }
+      } catch (e3) {
+        try {
+          videoEl.muted = true;
+          if (unmuteBtn) unmuteBtn.style.display = 'inline-flex';
+          if (typeof videoEl.play === 'function') {
+            var mp2 = videoEl.play();
+            if (mp2 && typeof mp2.catch === 'function') mp2.catch(function () {});
+          }
+        } catch (e4) {}
+      }
+    }
 
     track('onboarding_video_modal_open', { page: getPageFile() });
   }
@@ -1461,6 +1521,7 @@
       safeStorageSet(global.localStorage, flagKey, '1');
       if (sdt) safeStorageSet(global.localStorage, videoSeenKey, '1');
       safeStorageSet(global.sessionStorage, 'vlxt_onboarding_video_shown', '1');
+      try { global.__vlxtOnboardingVideoPending = true; } catch (e) {}
       setTimeout(function () {
         openNewAccountVideoGuideModal(user);
       }, 450);

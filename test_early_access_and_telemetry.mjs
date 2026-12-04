@@ -251,3 +251,40 @@ function loadIntoSandbox(filePath, extraGlobals = {}) {
 
   console.log('✓ Test 5: 9-digit phone norm, GAS loghoatdong without vlxt_logok, & page_leave dedup passed.');
 }
+
+// ─── Test 6: 200-Exam Access Matrix (4 tracks x 50) & Autoplay Onboarding Video ───
+{
+  const { win } = loadIntoSandbox('vlxt-telemetry.js');
+  const C = win.VLXT_CAMPAIGN;
+  const eaFreeUser = {
+    sdt: '0988776655',
+    hoten: 'Hoc Sinh Moi',
+    lop: '12',
+    loaiTK: 'vip',
+    trialExpiry: Date.now() + 7 * 86400000,
+    earlyAccessStartedAt: Date.now()
+  };
+  const paidProUser = {
+    sdt: '0911222333',
+    hoten: 'Pro User',
+    lop: '12',
+    loaiTK: 'pro',
+    isPaid: true,
+    proExpiry: Date.now() + 30 * 86400000
+  };
+
+  [1, 5, 51, 55, 101, 105, 151, 155].forEach((n) => {
+    assert.strictEqual(C.canAccessDgnlExam(n, eaFreeUser), true, `Track exam ${n} unlocked for free`);
+  });
+  [6, 50, 56, 100, 106, 150, 156, 200, 201].forEach((n) => {
+    assert.strictEqual(C.canAccessDgnlExam(n, eaFreeUser), false, `Exam ${n} locked for EA free`);
+  });
+  assert.strictEqual(C.canAccessDgnlExam(200, paidProUser), true, 'Paid Pro unlocks exam 200');
+  assert.strictEqual(C.canAccessDgnlExam(201, paidProUser), true, 'Paid Pro passes hasFullAccess');
+
+  const vtSrc = fs.readFileSync('vlxt-telemetry.js', 'utf8');
+  assert(vtSrc.includes('id="vlxt-onboarding-video-el" controls autoplay playsinline preload="auto"'), 'Onboarding video has autoplay & preload=auto');
+  assert(vtSrc.includes('id="vlxt-ov-unmute-btn"'), 'Onboarding video includes fallback unmute button');
+  assert(vtSrc.includes('vlxt:onboarding-video-closed'), 'Onboarding video dispatches close event');
+  console.log('✓ Test 6: 200-exam unlock matrix & onboarding video autoplay contract passed.');
+}

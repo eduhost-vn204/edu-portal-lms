@@ -2959,18 +2959,77 @@
         .dgnl-badge-done { background: rgba(5, 150, 105, 0.18); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.36); font-family: var(--font-mono); }
         .dgnl-badge-lock { background: rgba(245, 158, 11, 0.12); color: #fbbf24; border-color: rgba(245, 158, 11, 0.32); }
 
-        /* Smart Recommendation Pop-up đồng bộ baihoc.html */
+        /* Smart Recommendation Pop-up tối giản & đồng bộ EdTech phẳng (Zero AI Glow) */
         .dgnl-smart-modal-card {
-            max-width: 520px;
-            width: 100%;
+            max-width: 680px;
+            width: 94%;
             background: #0c162c;
             border: 1px solid rgba(56, 189, 248, 0.28);
-            border-radius: 18px;
-            padding: 24px 24px 22px;
+            border-radius: 20px;
+            padding: 30px 28px 26px;
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
             text-align: left;
-            max-height: 90vh;
+            max-height: 92vh;
             overflow-y: auto;
+            position: relative;
+        }
+        .dgnl-chap-pick-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            width: 100%;
+        }
+        .dgnl-chap-pick-card {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 6px;
+            padding: 20px 18px;
+            border-radius: 16px;
+            background: #0b152a;
+            border: 1.5px solid rgba(56, 189, 248, 0.28);
+            color: #f8fafc;
+            cursor: pointer;
+            text-align: left;
+            font-family: inherit;
+            transition: border-color 0.16s ease, background 0.16s ease, transform 0.14s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+        }
+        .dgnl-chap-pick-card:hover {
+            border-color: #38bdf8;
+            background: #10203d;
+            transform: translateY(-2px);
+        }
+        .dgnl-chap-pick-card.is-full {
+            border-color: rgba(16, 185, 129, 0.38);
+            background: #091d24;
+        }
+        .dgnl-chap-pick-card.is-full:hover {
+            border-color: #34d399;
+            background: #0d2730;
+        }
+        .dgnl-chap-pick-title {
+            font-size: 19px;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1.25;
+        }
+        .dgnl-chap-pick-sub {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #94a3b8;
+            line-height: 1.35;
+        }
+        .dgnl-chap-pick-meta {
+            margin-top: 4px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #38bdf8;
+            font-family: var(--font-mono);
+        }
+        .dgnl-chap-pick-card.is-full .dgnl-chap-pick-meta {
+            color: #34d399;
         }
         .dgnl-smart-top {
             display: flex;
@@ -3037,6 +3096,10 @@
             .dgnl-rule-item { white-space: normal; }
         }
         @media (max-width: 640px) {
+            .dgnl-smart-modal-card { padding: 20px 16px; border-radius: 16px; }
+            .dgnl-chap-pick-grid { grid-template-columns: 1fr; gap: 10px; }
+            .dgnl-chap-pick-card { padding: 16px; }
+            .dgnl-chap-pick-title { font-size: 17px; }
             .dgnl-metric-tile { flex: 1 1 44%; min-width: 0; min-height: 74px; padding: 12px 14px; }
             .dgnl-metric-tile.wide-resume { flex: 1 1 100%; min-width: 0; max-width: none; }
             .dgnl-metric-value { font-size: 20px; }
@@ -3051,6 +3114,7 @@
         }
 
         /* ─── LUCIAN UX/UI PHASE 3 (#046, #092, #416, #426) · LOBBY ONLY · ZERO AI GLOW ─── */
+        #lobby-track-tabs.u416-tl,
         #lobby-stage-tabs.u416-tl,
         #lobby-status-pills.u416-tl {
             position: relative;
@@ -3067,8 +3131,10 @@
             border: 1px solid rgba(56, 189, 248, 0.22);
             box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28);
         }
+        #lobby-track-tabs::-webkit-scrollbar,
         #lobby-stage-tabs::-webkit-scrollbar,
         #lobby-status-pills::-webkit-scrollbar { display: none; }
+        #lobby-track-tabs .u416-th,
         #lobby-stage-tabs .u416-th,
         #lobby-status-pills .u416-th {
             position: absolute;
@@ -3083,9 +3149,13 @@
             pointer-events: none;
             z-index: 0;
         }
+        #lobby-track-tabs .u416-th {
+            background: #10b981;
+        }
         #lobby-status-pills .u416-th {
             background: #e2e8f0;
         }
+        #lobby-track-tabs .dgnl-stage-tab,
         #lobby-stage-tabs .dgnl-stage-tab,
         #lobby-status-pills .dgnl-status-pill {
             position: relative;
@@ -3097,6 +3167,7 @@
             box-shadow: none !important;
             transition: color .18s ease;
         }
+        #lobby-track-tabs .dgnl-stage-tab.active { color: #022c22 !important; font-weight: 800; }
         #lobby-stage-tabs .dgnl-stage-tab.active { color: #ffffff !important; }
         #lobby-status-pills .dgnl-status-pill.active { color: #0f172a !important; }
 
@@ -3926,8 +3997,8 @@
     </script>
 
     <!-- SẢNH / TRANG CHỦ ĐÁNH GIÁ NĂNG LỰC (MẶC ĐỊNH KHI VÀO TRANG) -->
-    <section id="dgnl-lobby-screen" class="dgnl-lobby-screen" aria-label="Sảnh Đánh Giá Năng Lực 50 Đề">
-        <!-- HỒ SƠ NĂNG LỰC TÀI KHOẢN + THÔNG TIN CHUNG 50 PHÚT -->
+    <section id="dgnl-lobby-screen" class="dgnl-lobby-screen" aria-label="Sảnh Đánh Giá Năng Lực 200 Đề">
+        <!-- HỒ SƠ NĂNG LỰC TÀI KHOẢN + THÔNG TIN CHUNG -->
         <section class="dgnl-ability-card" id="lobby-ability-dashboard">
             <div class="dgnl-ability-top">
                 <div class="dgnl-account-box">
@@ -3937,13 +4008,13 @@
                             <span class="dgnl-account-name" id="lobby-user-name">Khách trải nghiệm</span>
                             <span class="dgnl-level-badge level-none" id="lobby-ability-badge">Chưa xếp loại · Cần khảo sát</span>
                         </div>
-                        <div class="dgnl-account-sub" id="lobby-user-sub">Luyện Test Điểm Thi THPTQG 2026 · Tự động lưu theo từng đề</div>
+                        <div class="dgnl-account-sub" id="lobby-user-sub">Kho 200 Đề Test Năng Lực (4 phần × 50 đề) · Tự động lưu theo từng đề</div>
                     </div>
                 </div>
                 <div class="dgnl-metrics-grid">
                     <div class="dgnl-metric-tile metric-done">
                         <span class="dgnl-metric-label">Đề đã làm</span>
-                        <span class="dgnl-metric-value" id="lobby-stat-done" style="color:#34d399;">0 / 50</span>
+                        <span class="dgnl-metric-value" id="lobby-stat-done" style="color:#34d399;">0 / 200</span>
                     </div>
                     <div class="dgnl-metric-tile metric-avg">
                         <span class="dgnl-metric-label">Điểm trung bình</span>
@@ -3963,13 +4034,13 @@
             </div>
             <div class="dgnl-rules-strip">
                 <div class="dgnl-rules-items">
-                    <span class="dgnl-rule-item"><i class="fa-regular fa-clock"></i> <strong>50 phút</strong> / đề (bấm Bắt đầu mới tính giờ)</span>
-                    <span class="dgnl-rule-item"><i class="fa-solid fa-list-check"></i> <strong>28 câu</strong> (18 TN · 4 Đ/S · 6 TLN)</span>
+                    <span class="dgnl-rule-item"><i class="fa-regular fa-clock"></i> <strong>25 phút · 20 câu TN</strong> (theo chương)</span>
+                    <span class="dgnl-rule-item"><i class="fa-solid fa-list-check"></i> <strong>50 phút · 28 câu</strong> (Full 4 chương)</span>
                     <span class="dgnl-rule-item"><i class="fa-solid fa-chart-line"></i> Thang 10 chuẩn Bộ GD&amp;ĐT</span>
-                    <span class="dgnl-rule-item"><i class="fa-solid fa-floppy-disk"></i> Tự lưu từng giây · Làm xong đề mới mở đề khác</span>
+                    <span class="dgnl-rule-item"><i class="fa-solid fa-floppy-disk"></i> Tự lưu từng giây · 200 đề phân 4 phần</span>
                 </div>
                 <button type="button" class="dgnl-btn-pill suggest dgnl-btn-sheen" id="btn-open-smart-suggest" onclick="openSmartRecommendationModal(true)">
-                    <i class="fa-solid fa-wand-magic-sparkles dgnl-spark-icon"></i> Gợi ý đề cho em →
+                    <i class="fa-solid fa-compass dgnl-spark-icon"></i> Chọn chương đã học →
                 </button>
             </div>
         </section>
@@ -3982,10 +4053,17 @@
 
             <div class="dgnl-catalog-panel">
                 <div class="dgnl-filter-bar">
+                    <div class="dgnl-stage-tabs u416-tl" id="lobby-track-tabs" role="tablist" aria-label="Chọn 4 phần kiến thức (200 đề)">
+                        <span class="u416-th" id="dgnl-track-thumb" aria-hidden="true"></span>
+                        <button type="button" class="dgnl-stage-tab" role="tab" aria-selected="false" tabindex="-1" data-track="1" onclick="setLobbyTrackFilter(1)">Chương 1 (Đề 1–50)</button>
+                        <button type="button" class="dgnl-stage-tab active" role="tab" aria-selected="true" tabindex="0" data-track="2" onclick="setLobbyTrackFilter(2)">Chương 1–2 (Đề 51–100)</button>
+                        <button type="button" class="dgnl-stage-tab" role="tab" aria-selected="false" tabindex="-1" data-track="3" onclick="setLobbyTrackFilter(3)">Chương 1–2–3 (Đề 101–150)</button>
+                        <button type="button" class="dgnl-stage-tab" role="tab" aria-selected="false" tabindex="-1" data-track="4" onclick="setLobbyTrackFilter(4)">Full 4 Chương (Đề 151–200)</button>
+                    </div>
                     <div class="dgnl-stage-tabs u416-tl" id="lobby-stage-tabs" role="tablist" aria-label="Phân nhóm giai đoạn đề">
                         <span class="u416-th" id="dgnl-stage-thumb" aria-hidden="true"></span>
                         <button type="button" class="dgnl-stage-tab active" role="tab" aria-selected="true" tabindex="0" data-stage="ALL" onclick="setLobbyStageFilter('ALL')">Tất cả (50)</button>
-                        <button type="button" class="dgnl-stage-tab" role="tab" aria-selected="false" tabindex="-1" data-stage="KHAO_SAT_FREE" onclick="setLobbyStageFilter('KHAO_SAT_FREE')">Khảo sát Free (1–5)</button>
+                        <button type="button" class="dgnl-stage-tab" role="tab" aria-selected="false" tabindex="-1" data-stage="KHAO_SAT_FREE" onclick="setLobbyStageFilter('KHAO_SAT_FREE')">Khảo sát Free (5 đề đầu)</button>
                         <button type="button" class="dgnl-stage-tab" role="tab" aria-selected="false" tabindex="-1" data-stage="THUC_CHIEN_8PLUS" onclick="setLobbyStageFilter('THUC_CHIEN_8PLUS')">Thực chiến 8+ (6–20)</button>
                         <button type="button" class="dgnl-stage-tab" role="tab" aria-selected="false" tabindex="-1" data-stage="VE_DICH_9PLUS" onclick="setLobbyStageFilter('VE_DICH_9PLUS')">Về đích 9+ (21–40)</button>
                         <button type="button" class="dgnl-stage-tab" role="tab" aria-selected="false" tabindex="-1" data-stage="TONG_DUYET_2026" onclick="setLobbyStageFilter('TONG_DUYET_2026')">Tổng duyệt (41–50)</button>
@@ -3999,8 +4077,8 @@
                             <button type="button" class="dgnl-status-pill" role="tab" aria-selected="false" tabindex="-1" data-status="done" onclick="setLobbyStatusFilter('done')">Đã thi</button>
                         </div>
                         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                            <button type="button" class="u046-trigger" onclick="if(typeof vlxtOpenDgnlPalette==='function') vlxtOpenDgnlPalette()" aria-label="Tìm nhanh trong 50 đề (Ctrl+K)">
-                                <i class="fa-solid fa-bolt"></i><span>Chọn nhanh 50 đề</span><kbd class="u046-kbd-badge">Ctrl K</kbd>
+                            <button type="button" class="u046-trigger" onclick="if(typeof vlxtOpenDgnlPalette==='function') vlxtOpenDgnlPalette()" aria-label="Tìm nhanh trong 200 đề (Ctrl+K)">
+                                <i class="fa-solid fa-bolt"></i><span>Chọn nhanh 200 đề</span><kbd class="u046-kbd-badge">Ctrl K</kbd>
                             </button>
                             <div class="dgnl-search-box">
                                 <i class="fa-solid fa-magnifying-glass"></i>
@@ -4081,7 +4159,7 @@
                 <div class="wow-mhud-timer"><i class="fa-regular fa-clock"></i> <span id="timer-display-mobile">50:00</span></div>
                 <div class="wow-mhud-actions">
                     <button type="button" class="wow-mhud-btn" id="btn-back-to-lobby-mobile" onclick="pauseAndReturnToLobby()"><i class="fa-solid fa-arrow-left"></i> Sảnh</button>
-                    <button type="button" class="wow-mhud-btn" onclick="openCampaign50Drawer()"><i class="fa-solid fa-layer-group"></i> 50 Đề</button>
+                    <button type="button" class="wow-mhud-btn" onclick="openCampaign50Drawer()"><i class="fa-solid fa-layer-group"></i> 200 Đề</button>
                     <button type="button" class="wow-mhud-btn" onclick="toggleMobilePaletteDrawer(true)"><i class="fa-solid fa-table-cells"></i> <span id="pal-mobile-count">0/28</span></button>
                     <button type="button" class="wow-mhud-btn" id="btn-mobile-main-action" style="background:#059669;border-color:#10b981;color:#fff" onclick="handleSidebarMainAction()">Nộp</button>
                 </div>
@@ -4090,7 +4168,7 @@
             <!-- THANH TIÊU ĐỀ & CHỌN ĐỀ 1 DÒNG SIÊU GỌN -->
             <div class="wow-top-command-bar" id="wow-top-command-bar">
                 <div class="wow-cmd-left">
-                    <button type="button" class="btn-struct-drawer-toggle" id="btn-back-to-lobby" onclick="pauseAndReturnToLobby()" title="Tạm dừng, lưu tiến độ &amp; về Sảnh 50 Đề">
+                    <button type="button" class="btn-struct-drawer-toggle" id="btn-back-to-lobby" onclick="pauseAndReturnToLobby()" title="Tạm dừng, lưu tiến độ &amp; về Sảnh 200 Đề">
                         <i class="fa-solid fa-arrow-left"></i>
                         <span>Sảnh đề</span>
                     </button>
@@ -4109,23 +4187,27 @@
                             <i class="fa-solid fa-chevron-down" style="font-size:10px;margin-left:4px;color:#94a3b8"></i>
                         </button>
                         <div class="wow-exam-dropdown-panel" id="wow-exam-dropdown-panel">
-                            <div class="wow-dropdown-header">CHỌN ĐỀ THI TRỌNG TÂM</div>
+                            <div class="wow-dropdown-header">CHỌN NHANH THEO CHƯƠNG</div>
                             <button type="button" class="wow-dropdown-item active" id="btn-choice-exam1" onclick="switchExamFromDropdown(1)">
                                 <span class="de-chip">ĐỀ 01</span>
-                                <span class="de-desc">Khảo sát năng lực (Free)</span>
+                                <span class="de-desc">Chương 1 (20 câu · 25p)</span>
                             </button>
-                            <button type="button" class="wow-dropdown-item" id="btn-choice-exam2" onclick="switchExamFromDropdown(2)">
-                                <span class="de-chip">ĐỀ 02</span>
-                                <span class="de-desc">Kiểm chứng tiến bộ (Free)</span>
+                            <button type="button" class="wow-dropdown-item" id="btn-choice-exam2" onclick="switchExamFromDropdown(51)">
+                                <span class="de-chip">ĐỀ 51</span>
+                                <span class="de-desc">Chương 1–2 (20 câu · 25p)</span>
                             </button>
-                            <button type="button" class="wow-dropdown-item" id="btn-choice-exam3" onclick="switchExamFromDropdown(3)">
-                                <span class="de-chip">ĐỀ 03</span>
-                                <span class="de-desc">Rèn luyện nâng cao (Free)</span>
+                            <button type="button" class="wow-dropdown-item" id="btn-choice-exam3" onclick="switchExamFromDropdown(101)">
+                                <span class="de-chip">ĐỀ 101</span>
+                                <span class="de-desc">Chương 1–2–3 (20 câu · 25p)</span>
+                            </button>
+                            <button type="button" class="wow-dropdown-item" id="btn-choice-exam4" onclick="switchExamFromDropdown(151)">
+                                <span class="de-chip">ĐỀ 151</span>
+                                <span class="de-desc">Full 4 Chương (28 câu · 50p)</span>
                             </button>
                             <div class="wow-dropdown-divider"></div>
                             <button type="button" class="wow-dropdown-item btn-open-all-50" id="btn-open-50exams-drawer" onclick="open50FromDropdown()">
                                 <i class="fa-solid fa-book-open" style="color:#10b981"></i>
-                                <span id="drawer50-btn-label">Mở Kho 50 Đề THPTQG 2026...</span>
+                                <span id="drawer50-btn-label">Mở Kho 200 Đề (4 Phần × 50)...</span>
                             </button>
                         </div>
                     </div>
@@ -4296,7 +4378,7 @@
                                 <span class="vstep-meta-badge" id="rep-time-spent"><i class="fa-regular fa-clock"></i> Thời gian: --</span>
                                 <span class="vstep-meta-badge" id="rep-pred-score" style="color:var(--emerald);border-color:rgba(16,185,129,0.3);"><i class="fa-solid fa-chart-line"></i> Điểm thi THPT dự kiến: --</span>
                                 <button type="button" class="btn-open-50-drawer" style="padding:5px 12px;font-size:12.5px" onclick="openCampaign50Drawer()">
-                                    <i class="fa-solid fa-layer-group"></i> Làm Đề Khác (Kho 50 Đề)
+                                    <i class="fa-solid fa-layer-group"></i> Làm Đề Khác (Kho 200 Đề)
                                 </button>
                                 <button type="button" class="btn-open-50-drawer" id="btn-report-top-retake" style="padding:5px 12px;font-size:12.5px;background:rgba(245,158,11,0.12);border-color:rgba(245,158,11,0.42);color:#fbbf24" onclick="retakeCurrentExam()">
                                     <i class="fa-solid fa-rotate-left"></i> Làm lại đề này
@@ -4331,7 +4413,7 @@
                             <i class="fa-solid fa-rotate-left"></i> Làm lại đề này
                         </button>
                         <button type="button" class="dgnl-btn-pill sm" id="btn-report-bottom-lobby" onclick="returnToLobbyFromReport()">
-                            <i class="fa-solid fa-layer-group"></i> Về Sảnh 50 Đề
+                            <i class="fa-solid fa-layer-group"></i> Về Sảnh 200 Đề
                         </button>
                         <button type="button" class="dgnl-btn-pill primary sm" id="btn-report-bottom-next" onclick="startNextExamFromReport()">
                             <i class="fa-solid fa-arrow-right"></i> <span id="report-bottom-next-label">Làm đề tiếp theo</span>
@@ -4384,25 +4466,34 @@
 
     </div>
 
-    <!-- MODAL KHO 50 ĐỀ CHIẾN DỊCH THPTQG 2026 -->
+    <!-- MODAL KHO 200 ĐỀ CHIẾN DỊCH THPTQG 2026 -->
     <div class="modal-overlay" id="campaign-50-drawer-modal" onclick="if(event.target===this) closeCampaign50Drawer()">
         <div class="drawer50-card">
             <div class="drawer50-head">
                 <div>
-                    <h3 style="font-size:18px;font-weight:800;color:#fff"><i class="fa-solid fa-layer-group" style="color:#38bdf8"></i> Kho 50 Đề Chuẩn Bộ GD&amp;ĐT 2026 (1.400 Câu Độc Lập)</h3>
-                    <p style="font-size:12.5px;color:#94a3b8;margin-top:2px">Mỗi đề gồm 28 câu (Phần I: 18 · Phần II: 4 Đ/S 100% Canvas 60 FPS · Phần III: 6 TLN) — không trùng câu nào giữa 50 đề</p>
+                    <h3 style="font-size:18px;font-weight:800;color:#fff"><i class="fa-solid fa-layer-group" style="color:#38bdf8"></i> Kho 200 Đề ĐGNL Vật Lý 12 (4 Phần × 50 Đề)</h3>
+                    <p style="font-size:12.5px;color:#94a3b8;margin-top:2px">Đề 1–50: Chương 1 (20 câu TN) · Đề 51–100: C1–2 (20 câu TN) · Đề 101–150: C1–2–3 (20 câu TN) · Đề 151–200: Full 4 Chương (28 câu chuẩn Bộ)</p>
                 </div>
                 <button type="button" class="wow-ctrl-btn" onclick="closeCampaign50Drawer()"><i class="fa-solid fa-xmark"></i> Đóng</button>
             </div>
-            <div class="drawer50-controls">
-                <div class="drawer50-tabs" id="drawer50-tabs">
-                    <button type="button" class="drawer50-tab active" data-purp="ALL" onclick="setDrawer50Filter('ALL')">Tất cả (50)</button>
-                    <button type="button" class="drawer50-tab" data-purp="KHAO_SAT_FREE" onclick="setDrawer50Filter('KHAO_SAT_FREE')">🎯 Khảo sát Free (1–5)</button>
-                    <button type="button" class="drawer50-tab" data-purp="THUC_CHIEN_8PLUS" onclick="setDrawer50Filter('THUC_CHIEN_8PLUS')">⚡ Thực chiến 8+ (6–20)</button>
-                    <button type="button" class="drawer50-tab" data-purp="VE_DICH_9PLUS" onclick="setDrawer50Filter('VE_DICH_9PLUS')">🚀 Về đích 9+ (21–40)</button>
-                    <button type="button" class="drawer50-tab" data-purp="TONG_DUYET_2026" onclick="setDrawer50Filter('TONG_DUYET_2026')">🔥 Tổng duyệt (41–50)</button>
+            <div class="drawer50-controls" style="flex-direction:column;align-items:stretch;gap:8px;">
+                <div class="drawer50-tabs" id="drawer50-track-tabs">
+                    <button type="button" class="drawer50-tab active" data-track="ALL" onclick="setDrawer50TrackFilter('ALL')">Tất cả 200 đề</button>
+                    <button type="button" class="drawer50-tab" data-track="1" onclick="setDrawer50TrackFilter('1')">Chương 1 (1–50)</button>
+                    <button type="button" class="drawer50-tab" data-track="2" onclick="setDrawer50TrackFilter('2')">C1–2 (51–100)</button>
+                    <button type="button" class="drawer50-tab" data-track="3" onclick="setDrawer50TrackFilter('3')">C1–2–3 (101–150)</button>
+                    <button type="button" class="drawer50-tab" data-track="4" onclick="setDrawer50TrackFilter('4')">Full 4C (151–200)</button>
                 </div>
-                <input type="text" id="drawer50-search" placeholder="Tìm đề (VD: 25, khảo sát...)" oninput="renderCampaign50Grid()" style="background:#131d35;border:1px solid #334155;color:#fff;padding:6px 12px;border-radius:8px;font-size:12.5px;outline:none;min-width:210px">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                    <div class="drawer50-tabs" id="drawer50-tabs">
+                        <button type="button" class="drawer50-tab active" data-purp="ALL" onclick="setDrawer50Filter('ALL')">Tất cả</button>
+                        <button type="button" class="drawer50-tab" data-purp="KHAO_SAT_FREE" onclick="setDrawer50Filter('KHAO_SAT_FREE')">🎯 Khảo sát Free</button>
+                        <button type="button" class="drawer50-tab" data-purp="THUC_CHIEN_8PLUS" onclick="setDrawer50Filter('THUC_CHIEN_8PLUS')">⚡ Thực chiến 8+</button>
+                        <button type="button" class="drawer50-tab" data-purp="VE_DICH_9PLUS" onclick="setDrawer50Filter('VE_DICH_9PLUS')">🚀 Về đích 9+</button>
+                        <button type="button" class="drawer50-tab" data-purp="TONG_DUYET_2026" onclick="setDrawer50Filter('TONG_DUYET_2026')">🔥 Tổng duyệt</button>
+                    </div>
+                    <input type="text" id="drawer50-search" placeholder="Tìm đề (VD: 51, 151, khảo sát...)" oninput="renderCampaign50Grid()" style="background:#131d35;border:1px solid #334155;color:#fff;padding:6px 12px;border-radius:8px;font-size:12.5px;outline:none;min-width:210px">
+                </div>
             </div>
             <div class="drawer50-grid" id="drawer50-grid"></div>
         </div>
@@ -4437,41 +4528,32 @@
         </div>
     </div>
 
-    <!-- MODAL ĐỀ XUẤT THÔNG MINH KHI VÀO SẢNH ĐÁNH GIÁ NĂNG LỰC -->
+    <!-- MODAL CHỌN CHƯƠNG TỐI GIẢN / TIẾP TỤC BÀI ĐANG LÀM -->
     <div class="modal-overlay" id="start-exam-modal" style="display:none;" onclick="if(event.target===this) closeSmartPopupToLobby()">
         <div class="modal-card dgnl-smart-modal-card">
-            <div class="dgnl-smart-top">
-                <span class="dgnl-badge dgnl-badge-std" id="start-modal-badge">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i> Đề xuất luyện tập hôm nay
+            <div class="dgnl-smart-top" id="start-modal-top-bar" style="margin-bottom:8px;">
+                <span class="dgnl-badge dgnl-badge-std" id="start-modal-badge" style="display:none;">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Đề xuất luyện tập
                 </span>
-                <button type="button" class="dgnl-smart-close" onclick="closeSmartPopupToLobby()" title="Đóng để xem Sảnh 50 Đề">
-                    <i class="fa-solid fa-xmark"></i>
+                <button type="button" class="dgnl-smart-close" style="margin-left:auto;" onclick="closeSmartPopupToLobby()" title="Đóng để xem Sảnh 200 Đề" aria-label="Đóng">
+                    ✕
                 </button>
             </div>
-            <h3 id="start-modal-heading" style="font-size:20px;font-weight:800;color:#fff;margin-bottom:8px;line-height:1.35;">
-                Đề số 01 · Khảo sát năng lực chuẩn Bộ GD&amp;ĐT
+            <h3 id="start-modal-heading" style="font-size:25px;font-weight:800;color:#fff;margin-bottom:20px;line-height:1.3;text-align:center;">
+                Em đã học đến chương mấy?
             </h3>
-            <p id="start-modal-desc" style="font-size:13.5px;color:#cbd5e1;line-height:1.6;margin-bottom:14px;">
-                Bài thi chuẩn cấu trúc Bộ GD&amp;ĐT gồm <strong>28 câu</strong> (18 TN · 4 Đ/S · 6 TLN) trong <strong>50 phút</strong>, tích hợp mô phỏng Vật Lý 60 FPS tương tác trực tiếp.
+            <p id="start-modal-desc" style="display:none;font-size:13.5px;color:#cbd5e1;line-height:1.6;margin-bottom:14px;">
             </p>
 
-            <div class="dgnl-smart-panel" id="start-modal-smart-body">
-                <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
-                    <span style="color:#94a3b8;font-weight:600;">Thời gian làm bài:</span>
-                    <strong id="start-modal-time" style="color:#ffffff;font-family:var(--font-mono);">50 phút</strong>
-                </div>
-                <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
-                    <span style="color:#94a3b8;font-weight:600;">Mô hình 60 FPS:</span>
-                    <strong id="start-modal-models" style="color:#38bdf8;">8 mô hình Vật Lý 60 FPS</strong>
-                </div>
+            <div class="dgnl-smart-panel" id="start-modal-smart-body" style="background:transparent;border:none;padding:0;margin-bottom:0;">
             </div>
 
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <div id="start-modal-actions" style="display:none;gap:10px;flex-wrap:wrap;margin-top:16px;">
                 <button type="button" class="dgnl-btn-pill" id="start-modal-secondary-btn" onclick="closeSmartPopupToLobby()" style="flex:1;padding:11px 14px;">
-                    <i class="fa-solid fa-layer-group"></i> Xem Sảnh 50 Đề
+                    <i class="fa-solid fa-layer-group"></i> Xem Sảnh 200 Đề
                 </button>
                 <button type="button" class="dgnl-btn-pill primary dgnl-btn-sheen" id="start-modal-primary-btn" onclick="startRecommendedExam()" style="flex:1.45;padding:12px 20px;font-size:14.5px;">
-                    <i class="fa-solid fa-play"></i> Bắt đầu ngay →
+                    <i class="fa-solid fa-play"></i> Tiếp tục làm ngay →
                 </button>
             </div>
         </div>
@@ -4529,10 +4611,10 @@
     </div>
 
     <!-- SCRIPTS HỆ THỐNG -->
-    <script src="vlxt-telemetry.js?v=20261203v"></script>
+    <script src="vlxt-telemetry.js?v=20261204a"></script>
     <script src="auth.js?v=20261127"></script>
     <script src="wrong-bank.js?v=20261118a"></script>
-    <script src="dgnl-progress-store.js?v=20261125a"></script>
+    <script src="dgnl-progress-store.js?v=20261204a"></script>
     <script src="vnpay-service.js"></script>
     <script src="freemium-flow.js"></script>
     <script defer src="vlxt-feedback-hub.js?v=20261127"></script>
@@ -4544,7 +4626,7 @@
     <script src="assets/staging-tn50-models.js?v=20261118-50de"></script>
     <script src="assets/staging-tn220-models.js?v=20261118-50de"></script>
     <script src="assets/tln-thuc-te-models.js?v=20261118-50de"></script>
-    <script src="data/thptqg-50-manifest.js?v=20261118-50de"></script>
+    <script src="data/thptqg-50-manifest.js?v=20261204a"></script>
 
     <!-- SCRIPT ĐIỀU HƯỚNG MOBILE DRAWER -->
     <script>
@@ -4581,11 +4663,13 @@
         var allLessons = [];
         var _loadedExamsCache = {};
         var _drawer50Filter = 'ALL';
+        var _drawer50TrackFilter = 'ALL';
         var HISTORY_50_KEY = 'vlxt_thptqg50_history_v1';
         var DGNL_SESSIONS_KEY = 'vlxt_dgnl_sessions_v2';
         var isViewingReport = false;
         var hasExamStarted = false;
         var selectedLobbyExam = 1;
+        var lobbyTrackFilter = 2;
         var lobbyStageFilter = 'ALL';
         var lobbyStatusFilter = 'ALL';
         var lobbySearchQuery = '';
@@ -4624,19 +4708,62 @@
         function getManifestList() {
             return Array.isArray(window.VLXT_THPTQG_50_MANIFEST) ? window.VLXT_THPTQG_50_MANIFEST : [];
         }
+        function getExamScopeByNumber(num) {
+            var n = Number(num) || 1;
+            if (n >= 1 && n <= 50) return 1;
+            if (n >= 51 && n <= 100) return 2;
+            if (n >= 101 && n <= 150) return 3;
+            return 4;
+        }
+        function getTrackFirstExam(scope) {
+            return (normalizeChapterScope(scope) - 1) * 50 + 1;
+        }
+        function getExamJsonFile(examNum) {
+            var n = Number(examNum) || 1;
+            var m = findExamManifest(n);
+            if (m && m.jsonFile) return m.jsonFile;
+            if (n <= 50) return 'data/thptqg-exams/c1/de-' + pad2(n) + '.json';
+            if (n <= 100) return 'data/thptqg-exams/c12/de-' + pad2(n) + '.json';
+            if (n <= 150) return 'data/thptqg-exams/c123/de-' + pad2(n) + '.json';
+            return 'data/thptqg-exams/de-' + pad2(n - 150) + '.json';
+        }
+        function getExamStats(examNum) {
+            var n = Number(examNum) || 1;
+            var m = findExamManifest(n);
+            if (m && m.stats) return m.stats;
+            var localIdx = ((n - 1) % 50) + 1;
+            if (n > 150 && PRECOMPUTED_50_STATS[String(localIdx)]) return PRECOMPUTED_50_STATS[String(localIdx)];
+            var sc = getExamScopeByNumber(n);
+            if (sc === 1) return { nb: 9, th: 8, vd: 3, c1: 20, c2: 0, c3: 0, c4: 0, total: 20 };
+            if (sc === 2) return { nb: 9, th: 8, vd: 3, c1: 10, c2: 10, c3: 0, c4: 0, total: 20 };
+            if (sc === 3) return { nb: 9, th: 8, vd: 3, c1: 7, c2: 7, c3: 6, c4: 0, total: 20 };
+            return PRECOMPUTED_50_STATS[String(n)] || { nb: 12, th: 6, vd: 10, c1: 7, c2: 7, c3: 7, c4: 7, total: 28 };
+        }
         function findExamManifest(num) {
-            return getManifestList().find(function(x) { return Number(x.examNumber) === Number(num); }) || {
-                examNumber: Number(num),
-                examId: 'THPTQG-2026-DE' + pad2(num),
-                tenDe: 'Đề Thi Thử THPTQG 2026 – Đề số ' + pad2(num),
-                purpose: Number(num) <= 5 ? 'KHAO_SAT_FREE' : (Number(num) <= 20 ? 'THUC_CHIEN_8PLUS' : (Number(num) <= 40 ? 'VE_DICH_9PLUS' : 'TONG_DUYET_2026')),
-                accessTier: Number(num) <= 5 ? 'free' : 'vip',
-                thoiGian: 50,
-                soCau: 28,
-                modelCount: 3,
-                p1ModelCount: 1,
-                p2ModelCount: 2,
-                p3ModelCount: 0
+            var n = Number(num) || 1;
+            var found = getManifestList().find(function(x) { return Number(x.examNumber) === n; });
+            if (found) return found;
+            var sc = getExamScopeByNumber(n);
+            var localIdx = ((n - 1) % 50) + 1;
+            var isFull = (sc === 4);
+            return {
+                examNumber: n,
+                trackIndex: localIdx,
+                scope: sc,
+                examId: isFull ? ('THPTQG-2026-DE' + pad2(n)) : ('DGNL-C' + sc + '-DE' + pad2(n)),
+                tenDe: isFull ? ('Đề Thi Thử THPTQG 2026 – Đề số ' + pad2(n)) : ('Đề ' + getChapterScopeMeta(sc).shortLabel + ' – Đề số ' + pad2(n)),
+                purpose: localIdx <= 5 ? 'KHAO_SAT_FREE' : (localIdx <= 20 ? 'THUC_CHIEN_8PLUS' : (localIdx <= 40 ? 'VE_DICH_9PLUS' : 'TONG_DUYET_2026')),
+                accessTier: localIdx <= 5 ? 'free' : 'vip',
+                thoiGian: isFull ? 50 : 25,
+                soCau: isFull ? 28 : 20,
+                p1Count: isFull ? 18 : 20,
+                p2Count: isFull ? 4 : 0,
+                p3Count: isFull ? 6 : 0,
+                modelCount: isFull ? 3 : 0,
+                p1ModelCount: isFull ? 1 : 0,
+                p2ModelCount: isFull ? 2 : 0,
+                p3ModelCount: 0,
+                jsonFile: (n <= 50 ? 'data/thptqg-exams/c1/de-' + pad2(n) + '.json' : (n <= 100 ? 'data/thptqg-exams/c12/de-' + pad2(n) + '.json' : (n <= 150 ? 'data/thptqg-exams/c123/de-' + pad2(n) + '.json' : 'data/thptqg-exams/de-' + pad2(localIdx) + '.json')))
             };
         }
         function escHtml(s) {
@@ -4657,10 +4784,10 @@
         }
         function getChapterScopeMeta(scope) {
             var s = normalizeChapterScope(scope);
-            if (s === 1) return { scope: 1, shortLabel: 'Chỉ Chương 1', desc: 'Vật lí nhiệt', btnLabel: 'Chỉ C1', btnSub: 'Nhiệt' };
-            if (s === 2) return { scope: 2, shortLabel: 'Chương 1 + 2', desc: 'Nhiệt + Khí (Phổ biến)', btnLabel: 'C1 + C2 ★', btnSub: 'Phổ biến' };
-            if (s === 3) return { scope: 3, shortLabel: 'Chương 1 + 2 + 3', desc: '+ Từ trường', btnLabel: 'C1 + 2 + 3', btnSub: '+ Từ trường' };
-            return { scope: 4, shortLabel: 'Đủ 4 Chương', desc: 'Full THPTQG 2026', btnLabel: '4 Chương', btnSub: 'Full đề' };
+            if (s === 1) return { scope: 1, shortLabel: 'Chương 1', desc: 'Vật lí nhiệt (20 câu · 25p)', btnLabel: 'Chương 1', btnSub: '20 câu · 25p', range: 'Đề 1–50' };
+            if (s === 2) return { scope: 2, shortLabel: 'Chương 1–2', desc: 'Nhiệt + Khí lí tưởng (20 câu · 25p)', btnLabel: 'Chương 1–2', btnSub: '20 câu · 25p', range: 'Đề 51–100' };
+            if (s === 3) return { scope: 3, shortLabel: 'Chương 1–2–3', desc: 'Nhiệt + Khí + Từ trường (20 câu · 25p)', btnLabel: 'Chương 1–2–3', btnSub: '20 câu · 25p', range: 'Đề 101–150' };
+            return { scope: 4, shortLabel: 'Cả 4 Chương (Full)', desc: 'Chuẩn Bộ GD&ĐT (28 câu · 50p)', btnLabel: 'Full 4 Chương', btnSub: '28 câu · 50p', range: 'Đề 151–200' };
         }
         function getQuestionChapterIdx(q) {
             if (!q) return 0;
@@ -4776,7 +4903,7 @@
                 if (typeof VlxtDgnlProgress !== 'undefined') return VlxtDgnlProgress.getInProgressList();
                 var all = this.readAll();
                 return Object.keys(all).map(function(k) { return all[k]; })
-                    .filter(function(s) { return s && s.status === 'in_progress' && Number(s.examNumber) >= 1 && Number(s.examNumber) <= 50; })
+                    .filter(function(s) { return s && s.status === 'in_progress' && Number(s.examNumber) >= 1 && Number(s.examNumber) <= 200; })
                     .sort(function(a, b) { return Number(b.updatedAt || 0) - Number(a.updatedAt || 0); });
             }
         };
@@ -4811,7 +4938,7 @@
                 var exNum = Number(parsed && parsed.examNumber || oldTimeExam || 1);
                 var ansCount = countAnsweredInMap(parsed && parsed.answers);
                 var hasTimeUsed = (oldTimeExam === exNum && oldTime > 0 && oldTime < 3000);
-                if (exNum >= 1 && exNum <= 50 && (ansCount > 0 || hasTimeUsed)) {
+                if (exNum >= 1 && exNum <= 200 && (ansCount > 0 || hasTimeUsed)) {
                     DgnlSessionStore.set(exNum, {
                         examNumber: exNum,
                         status: 'in_progress',
@@ -4930,10 +5057,10 @@
         function parseRequestedExam(paramVal) {
             if (!paramVal) return null;
             var s = String(paramVal).trim().toUpperCase();
-            var m = s.match(/DE0*(\d{1,2})$/);
-            if (m) return Math.min(50, Math.max(1, Number(m[1])));
+            var m = s.match(/DE0*(\d{1,3})$/);
+            if (m) return Math.min(200, Math.max(1, Number(m[1])));
             var n = parseInt(s, 10);
-            if (Number.isFinite(n) && n >= 1 && n <= 50) return n;
+            if (Number.isFinite(n) && n >= 1 && n <= 200) return n;
             return null;
         }
 
@@ -4952,9 +5079,10 @@
         } else if (bootLockSess) {
             currentExamNumber = Number(bootLockSess.examNumber);
         } else {
-            currentExamNumber = reqExam || 1;
+            currentExamNumber = reqExam || getTrackFirstExam(getSelectedChapterScope());
         }
         selectedLobbyExam = currentExamNumber;
+        lobbyTrackFilter = getExamScopeByNumber(selectedLobbyExam);
 
         function applyLoadedExamPayload(payload, examNum, opts) {
             opts = opts || {};
@@ -4965,23 +5093,19 @@
             var baseMins;
             if (payload && Array.isArray(payload.questions) && payload.questions.length) {
                 fullList = normalizeLoadedQuestions(payload.questions);
-                currentExamTitle = payload.title || (meta ? meta.tenDe : ('Đề Thi Thử THPTQG 2026 – Đề số ' + pad2(examNum)));
-                baseMins = Number(payload.durationMinutes || (meta ? meta.thoiGian : 50));
+                currentExamTitle = (examNum > 150 && meta && meta.tenDe)
+                    ? meta.tenDe
+                    : (payload.title || (meta ? meta.tenDe : ('Đề ĐGNL Vật Lý 12 – Đề số ' + pad2(examNum))));
+                baseMins = Number(payload.durationMinutes || (meta ? meta.thoiGian : (fullList.length >= 28 ? 50 : 25)));
             } else {
-                fullList = (examNum === 2 && questionsDe2.length) ? questionsDe2 : questionsDe1;
-                currentExamTitle = (examNum === 2 ? 'Đề Thi Thử THPTQG 2026 – Đề số 02' : 'Đề Thi Thử THPTQG 2026 – Đề số 01');
-                baseMins = fullList.length >= 28 ? 50 : 30;
+                fullList = (examNum === 152 && questionsDe2.length) ? questionsDe2 : questionsDe1;
+                currentExamTitle = meta ? meta.tenDe : ('Đề Thi Thử THPTQG 2026 – Đề số ' + pad2(examNum));
+                baseMins = fullList.length >= 28 ? 50 : 25;
             }
             rawFullQuestions = fullList.slice();
-            var scope = (opts.chapterScope != null) ? normalizeChapterScope(opts.chapterScope) : getSelectedChapterScope();
-            activeChapterScope = scope;
-            questions = filterQuestionsByScope(rawFullQuestions, scope);
-            if (scope >= 4 || questions.length >= rawFullQuestions.length) {
-                currentExamDurationSec = baseMins * 60;
-            } else {
-                var scaledMins = Math.max(10, Math.round(baseMins * (questions.length / Math.max(1, rawFullQuestions.length))));
-                currentExamDurationSec = scaledMins * 60;
-            }
+            activeChapterScope = getExamScopeByNumber(examNum);
+            questions = rawFullQuestions.slice();
+            currentExamDurationSec = baseMins * 60;
             timerSeconds = currentExamDurationSec;
         }
 
@@ -4995,7 +5119,8 @@
             if (typeof FreemiumFlow !== 'undefined' && typeof FreemiumFlow.isPaidUser === 'function' && FreemiumFlow.isPaidUser(u)) {
                 return true;
             }
-            return n <= 5;
+            var localIdx = ((Math.floor(n) - 1) % 50) + 1;
+            return localIdx <= 5;
         }
 
         function ensureDgnlLoggedIn(trigger, examNum) {
@@ -5022,30 +5147,30 @@
 
         function openDgnlUpgradeCta(examNum) {
             if (typeof VLXT_TELEMETRY !== 'undefined') {
-                VLXT_TELEMETRY.setConversionTrigger('locked_dgnl_' + pad2(examNum || 6), 'Mở khóa Đề số ' + pad2(examNum || 6) + ' — 50 Đề ĐGNL');
+                VLXT_TELEMETRY.setConversionTrigger('locked_dgnl_' + pad2(examNum || 6), 'Mở khóa Đề số ' + pad2(examNum || 6) + ' — 200 Đề ĐGNL');
                 VLXT_TELEMETRY.track('paywall_hit', { target: 'de-' + pad2(examNum || 6), reason: 'dgnl_preview_cta', examNumber: Number(examNum) || 6 });
             }
             if (typeof FreemiumFlow !== 'undefined' && typeof FreemiumFlow.openUpgradeValueModal === 'function') {
-                FreemiumFlow.openUpgradeValueModal('Đề 06–50 THPTQG 2026: Mở Khóa Full Ngân Hàng ĐGNL');
+                FreemiumFlow.openUpgradeValueModal('Kho 200 Đề THPTQG 2026: Mở Khóa Full 4 Phần × 50 Đề');
             } else {
                 window.location.href = 'goi-hoc.html';
             }
         }
 
-        // Nạp đề đồng bộ ngay lúc boot nếu có trong cache (Đề 01/02 = 0ms) & khôi phục session nếu có
+        // Nạp đề đồng bộ ngay lúc boot nếu có trong cache (0ms) & khôi phục session nếu có
         var _bootSess = DgnlSessionStore.get(currentExamNumber);
         var _bootScopeOpt = (_bootSess && _bootSess.status === 'in_progress' && _bootSess.chapterScope) ? { chapterScope: _bootSess.chapterScope } : null;
         if (_loadedExamsCache[currentExamNumber]) {
             applyLoadedExamPayload(_loadedExamsCache[currentExamNumber], currentExamNumber, _bootScopeOpt);
             restoreExamSession(currentExamNumber);
         } else {
-            applyLoadedExamPayload(null, currentExamNumber === 2 ? 2 : 1, _bootScopeOpt);
-            if (currentExamNumber === 1 || currentExamNumber === 2) {
+            applyLoadedExamPayload(null, currentExamNumber, _bootScopeOpt);
+            if (_loadedExamsCache[currentExamNumber]) {
                 restoreExamSession(currentExamNumber);
             }
-            if (currentExamNumber > 2 && isAutoStartBoot && isExamUnlockedForUser(currentExamNumber)) {
+            if (isAutoStartBoot && isExamUnlockedForUser(currentExamNumber)) {
                 var bootNum = currentExamNumber;
-                fetch('data/thptqg-exams/de-' + pad2(bootNum) + '.json')
+                fetch(getExamJsonFile(bootNum))
                     .then(function(r) { return r.ok ? r.json() : null; })
                     .then(function(data) {
                         if (data && Array.isArray(data.questions)) {
@@ -5241,6 +5366,13 @@
             var modal = document.getElementById('campaign-50-drawer-modal');
             if (modal) modal.style.display = 'none';
         };
+        window.setDrawer50TrackFilter = function(tr) {
+            _drawer50TrackFilter = tr || 'ALL';
+            document.querySelectorAll('#drawer50-track-tabs .drawer50-tab').forEach(function(btn) {
+                btn.classList.toggle('active', btn.getAttribute('data-track') === String(_drawer50TrackFilter));
+            });
+            renderCampaign50Grid();
+        };
         window.setDrawer50Filter = function(purp) {
             _drawer50Filter = purp || 'ALL';
             document.querySelectorAll('#drawer50-tabs .drawer50-tab').forEach(function(btn) {
@@ -5255,6 +5387,7 @@
             var qSearch = (document.getElementById('drawer50-search')?.value || '').trim().toLowerCase();
             var hist = read50History();
             var filtered = list.filter(function(item) {
+                if (_drawer50TrackFilter !== 'ALL' && Number(item.scope || getExamScopeByNumber(item.examNumber)) !== Number(_drawer50TrackFilter)) return false;
                 if (_drawer50Filter !== 'ALL' && item.purpose !== _drawer50Filter) return false;
                 if (qSearch) {
                     var hay = ('đề ' + item.examNumber + ' de ' + pad2(item.examNumber) + ' ' + (item.examId || '') + ' ' + (item.tenDe || '') + ' ' + (item.purposeLabel || '')).toLowerCase();
@@ -5271,7 +5404,7 @@
             grid.innerHTML = filtered.map(function(item) {
                 var isAct = Number(item.examNumber) === Number(currentExamNumber);
                 var isLocked = lockNum > 0 && Number(item.examNumber) !== lockNum;
-                var h = hist[item.examId] || hist['DE_' + item.examNumber];
+                var h = hist[item.examId] || hist['DE_' + pad2(item.examNumber)] || hist['DE_' + item.examNumber];
                 var scorePill = isLocked
                     ? '<span style="font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:rgba(245,158,11,0.14);color:#fbbf24"><i class="fa-solid fa-lock"></i> Hoàn thành Đề ' + pad2(lockNum) + ' trước</span>'
                     : (h
@@ -5281,6 +5414,9 @@
                 var tierTag = isUnlocked
                     ? '<span style="font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:5px;background:rgba(16,185,129,0.15);color:#34d399">' + (item.accessTier === 'free' ? 'MỞ SỚM' : 'VIP OK') + '</span>'
                     : '<span style="font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:5px;background:rgba(245,158,11,0.16);color:#fbbf24"><i class="fa-solid fa-lock"></i> VIP</span>';
+                var metaRight = (item.p2Count === 0 && item.p3Count === 0)
+                    ? ('<span><i class="fa-solid fa-list-check" style="color:#38bdf8"></i> 20 câu TN · 25p</span>')
+                    : ('<span><i class="fa-solid fa-cubes" style="color:#38bdf8"></i> ' + (item.modelCount || 0) + ' MH 60 FPS</span><span>· ' + (item.soCau || 28) + ' câu · ' + (item.thoiGian || 50) + 'p</span>');
                 return '<button type="button" class="drawer50-item ' + (isAct ? 'active' : '') + '" style="' + (isLocked ? 'opacity:0.65;' : '') + '" onclick="switchExam(' + item.examNumber + ')">' +
                     '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px">' +
                         '<span style="font-family:var(--font-mono);font-size:12px;font-weight:800;color:#38bdf8">ĐỀ ' + pad2(item.examNumber) + '</span>' +
@@ -5288,8 +5424,7 @@
                     '</div>' +
                     '<div style="font-size:13.5px;font-weight:700;color:#f8fafc;line-height:1.4">' + escHtml(item.tenDe) + '</div>' +
                     '<div style="display:flex;gap:8px;flex-wrap:wrap;font-size:11.5px;color:#94a3b8;margin-top:auto">' +
-                        '<span><i class="fa-solid fa-cubes" style="color:#38bdf8"></i> ' + (item.modelCount || 0) + ' Mô hình 60 FPS</span>' +
-                        '<span>· ' + (item.soCau || 28) + ' câu · ' + (item.thoiGian || 50) + 'p</span>' +
+                        metaRight +
                     '</div>' +
                 '</button>';
             }).join('');
@@ -5314,21 +5449,23 @@
             var btn1 = document.getElementById('btn-choice-exam1');
             var btn2 = document.getElementById('btn-choice-exam2');
             var btn3 = document.getElementById('btn-choice-exam3');
-            if (btn1) btn1.classList.toggle('active', currentExamNumber === 1);
-            if (btn2) btn2.classList.toggle('active', currentExamNumber === 2);
-            if (btn3) btn3.classList.toggle('active', currentExamNumber === 3);
+            var btn4 = document.getElementById('btn-choice-exam4');
+            if (btn1) btn1.classList.toggle('active', currentExamNumber >= 1 && currentExamNumber <= 50);
+            if (btn2) btn2.classList.toggle('active', currentExamNumber >= 51 && currentExamNumber <= 100);
+            if (btn3) btn3.classList.toggle('active', currentExamNumber >= 101 && currentExamNumber <= 150);
+            if (btn4) btn4.classList.toggle('active', currentExamNumber >= 151 && currentExamNumber <= 200);
 
             var drawerLbl = document.getElementById('drawer50-btn-label');
-            if (drawerLbl) drawerLbl.textContent = 'Kho 50 Đề (Đề ' + pad2(currentExamNumber) + ')';
+            if (drawerLbl) drawerLbl.textContent = 'Kho 200 Đề (Đề ' + pad2(currentExamNumber) + ')';
 
-                        var ddActiveLbl = document.getElementById('dropdown-active-exam-label');
+            var ddActiveLbl = document.getElementById('dropdown-active-exam-label');
             if (ddActiveLbl) {
                 ddActiveLbl.textContent = 'Đề ' + pad2(currentExamNumber);
             }
 
             var heading = document.getElementById('dgnl-main-heading');
             if (heading) {
-                var rawTitle = currentExamTitle || ('Đề Thi Thử THPTQG 2026 – Đề số ' + pad2(currentExamNumber));
+                var rawTitle = currentExamTitle || ('Đề ĐGNL Vật Lý 12 – Đề số ' + pad2(currentExamNumber));
                 heading.textContent = rawTitle.replace(/\s*\([^)]*\)\s*$/g, '').trim();
             }
 
@@ -5340,6 +5477,7 @@
                 var p = Number(q.part || 1);
                 if (pCounts[p] !== undefined) pCounts[p]++;
             });
+            var hasMulti = pCounts[2] > 0 || pCounts[3] > 0;
             [1, 2, 3].forEach(function(p) {
                 var tabEl = document.getElementById('wow-part-tab-' + p);
                 if (!tabEl) return;
@@ -5352,7 +5490,7 @@
                     nmEl.textContent = cntP > 0 ? (baseNm + ' (1–' + cntP + ')') : baseNm;
                 }
                 if (subEl) {
-                    var maxP = p === 2 ? (cntP * 1.0) : (cntP * 0.25);
+                    var maxP = !hasMulti ? 10 : (p === 2 ? (cntP * 1.0) : (cntP * 0.25));
                     subEl.textContent = '· ' + maxP.toFixed(1).replace('.', ',') + 'đ';
                 }
             });
@@ -5366,16 +5504,14 @@
             var rHead = document.getElementById('review-section-heading');
             var mTime = document.getElementById('start-modal-time');
             var mMods = document.getElementById('start-modal-models');
-            var mHead = document.getElementById('start-modal-heading');
 
             if (bTime) bTime.innerHTML = '<i class="fa-regular fa-clock"></i> ' + mins + ' phút';
             if (bQ) bQ.innerHTML = '<i class="fa-solid fa-list-check"></i> ' + questions.length + ' câu · ' + escHtml(scopeInfo.shortLabel);
             if (bMod) bMod.innerHTML = '<i class="fa-solid fa-cubes"></i> ' + modCnt + ' Mô hình Vật Lý 60 FPS';
             if (sTitle) sTitle.textContent = 'CẤU TRÚC ĐỀ ' + pad2(currentExamNumber) + ' (' + questions.length + ' CÂU)';
-            if (rHead) rHead.textContent = 'Đáp Án & Lời Giải Chi Tiết Của Thầy (' + questions.length + ' Câu · Kèm Mô Phỏng)';
+            if (rHead) rHead.textContent = 'Đáp Án & Lời Giải Chi Tiết Của Thầy (' + questions.length + ' Câu' + (modCnt > 0 ? ' · Kèm Mô Phỏng' : '') + ')';
             if (mTime) mTime.textContent = mins + ' phút';
             if (mMods) mMods.textContent = modCnt + ' mô hình Vật Lý 60 FPS';
-            if (mHead) mHead.textContent = '🎯 ĐỀ SỐ ' + pad2(currentExamNumber) + ' / 50 — MÔ PHỎNG VẬT LÝ 60 FPS';
 
             var m = Math.floor(timerSeconds / 60), s = timerSeconds % 60;
             var tStr = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
@@ -5495,9 +5631,9 @@
             }
 
             var data = _loadedExamsCache[examNum] || null;
-            if (!data && examNum >= 1 && examNum <= 50) {
+            if (!data && examNum >= 1 && examNum <= 200) {
                 try {
-                    var res = await fetch('data/thptqg-exams/de-' + pad2(examNum) + '.json');
+                    var res = await fetch(getExamJsonFile(examNum));
                     if (res.ok) {
                         var parsed = await res.json();
                         if (parsed && Array.isArray(parsed.questions) && parsed.questions.length) {
@@ -5508,8 +5644,8 @@
                 } catch(e) {}
             }
 
-            if (!data && examNum > 2) {
-                showExamAutoNoticeToast('Đề 01 & Đề 02 mở được trực tiếp offline; Đề 03–50 cần chạy qua máy chủ web cục bộ hoặc website chính thức!');
+            if (!data) {
+                showExamAutoNoticeToast('Đề chưa tải được offline; vui lòng mở qua website chính thức hoặc máy chủ cục bộ!');
                 return false;
             }
 
@@ -5640,13 +5776,16 @@
            SẢNH ĐÁNH GIÁ NĂNG LỰC (INDEX 50 ĐỀ) & SMART RECOMMENDATION POP-UP
         ═══════════════════════════════════════════ */
         function extractExamNumFromHistoryKey(key, obj) {
-            if (obj && Number.isFinite(Number(obj.examNumber)) && Number(obj.examNumber) >= 1 && Number(obj.examNumber) <= 50) {
+            if (obj && Number.isFinite(Number(obj.examNumber)) && Number(obj.examNumber) >= 1 && Number(obj.examNumber) <= 200) {
                 return Number(obj.examNumber);
             }
-            var m = String(key || '').match(/DE[_-]?0*(\d{1,2})$/i);
-            if (m) return Number(m[1]);
+            var m = String(key || '').match(/DE[_-]?0*(\d{1,3})$/i);
+            if (m) {
+                var pm = Number(m[1]);
+                if (Number.isFinite(pm) && pm >= 1 && pm <= 200) return pm;
+            }
             var n = parseInt(String(key || ''), 10);
-            if (Number.isFinite(n) && n >= 1 && n <= 50) return n;
+            if (Number.isFinite(n) && n >= 1 && n <= 200) return n;
             return null;
         }
 
@@ -5779,7 +5918,7 @@
                 badgeEl.textContent = lvl.text;
             }
             if (doneEl) {
-                var doneTxt = doneCount + ' / 50';
+                var doneTxt = doneCount + ' / 200';
                 doneEl.textContent = doneTxt;
                 if (typeof vlxtDgnlEnhanceOdo === 'function') vlxtDgnlEnhanceOdo(doneEl, doneTxt);
             }
@@ -5812,27 +5951,31 @@
             var selNum = Number(selectedLobbyExam || 1);
             var meta = findExamManifest(selNum);
             var stage = STAGE_META_DGNL[meta.purpose] || STAGE_META_DGNL.ALL;
-            var stats = PRECOMPUTED_50_STATS[String(selNum)] || { nb: 12, th: 6, vd: 10, c1: 7, c2: 7, c3: 7, c4: 7, total: 28 };
+            var stats = getExamStats(selNum);
             var activeLock = getActiveInProgressExam();
             var isLockedByOther = !!(activeLock && Number(activeLock.examNumber) !== selNum);
             var isThisInProgress = !!(activeLock && Number(activeLock.examNumber) === selNum);
             var hist = getNormalizedHistoryMap()[selNum];
 
-            var modelParts = 'P1: ' + (meta.p1ModelCount || 0) + ' · P2: ' + (meta.p2ModelCount || 0) + ' · P3: ' + (meta.p3ModelCount || 0);
-            var t = stats.total || 28;
+            var examScope = getExamScopeByNumber(selNum);
+            var scopeMeta = getChapterScopeMeta(examScope);
+            var isFullExam = (examScope === 4) || (Number(meta.p2Count || 0) > 0 || Number(meta.p3Count || 0) > 0);
+            var qTotal = Number(meta.soCau || stats.total || (isFullExam ? 28 : 20));
+            var qMins = Number(meta.thoiGian || (isFullExam ? 50 : 25));
+            var modelParts = isFullExam
+                ? ('P1: ' + (meta.p1ModelCount || 0) + ' · P2: ' + (meta.p2ModelCount || 0) + ' · P3: ' + (meta.p3ModelCount || 0))
+                : '20 câu trắc nghiệm · Thang 10';
+            var t = stats.total || qTotal || 20;
             var nb = stats.nb || 0, th = stats.th || 0, vd = stats.vd || 0;
 
-            var curScope = getSelectedChapterScope();
-            var scopeMeta = getChapterScopeMeta(curScope);
-            var scopePreview = getScopePreviewCounts(stats, curScope, meta.thoiGian || 50);
-            var lockTotalQ = (activeLock && activeLock.totalQuestions) ? activeLock.totalQuestions : 28;
+            var lockTotalQ = (activeLock && activeLock.totalQuestions) ? activeLock.totalQuestions : qTotal;
             var isVipLocked = !isExamUnlockedForUser(selNum);
             var statusActionHtml = '';
             if (isVipLocked) {
                 statusActionHtml =
                     '<div class="dgnl-lock-box" style="border-color:rgba(245,158,11,0.45);background:rgba(245,158,11,0.08)">' +
                         '<div style="font-weight:800;color:#fbbf24;display:flex;align-items:center;gap:6px;"><i class="fa-solid fa-crown"></i> Đề số ' + pad2(selNum) + ' thuộc lộ trình VIP</div>' +
-                        '<div>Đợt Trải Nghiệm Sớm đang mở miễn phí Đề 01 – 05 (mở thêm tới Đề 10 khi làm nhiệm vụ). Em có thể nâng cấp VIP mở full 50 đề ngay hoặc giữ suất ưu đãi!</div>' +
+                        '<div>Đợt Trải Nghiệm Sớm đang mở miễn phí 5 đề đầu mỗi phần (mở thêm tới đề thứ 10 khi làm nhiệm vụ). Em có thể nâng cấp VIP mở full 200 đề ngay hoặc giữ suất ưu đãi!</div>' +
                     '</div>' +
                     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
                         '<button type="button" class="dgnl-btn-pill primary" id="lobby-btn-unlock-vip" style="width:100%;padding:12px 10px;font-size:13.5px;" onclick="openDgnlUpgradeCta(' + selNum + ')"><i class="fa-solid fa-unlock-keyhole"></i> Mua VIP Mở Full</button>' +
@@ -5852,7 +5995,7 @@
                     (hist ? '<div class="dgnl-done-box"><span><i class="fa-solid fa-circle-check"></i> Đã thi trước đó (' + (hist.attempts || 1) + ' lượt)</span><strong>Cao nhất: ' + formatScoreComma(hist.bestScore) + 'đ</strong></div>' : '') +
                     '<div class="dgnl-resume-box">' +
                         '<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#7dd3fc;">' +
-                            '<span><i class="fa-solid fa-clock-rotate-left"></i> Đang làm dở (' + escHtml(getChapterScopeMeta(activeLock.chapterScope || curScope).shortLabel) + ')</span>' +
+                            '<span><i class="fa-solid fa-clock-rotate-left"></i> Đang làm dở (' + escHtml(scopeMeta.shortLabel) + ')</span>' +
                             '<span style="font-family:var(--font-mono);color:#fbbf24;">Còn ' + formatMMSS(activeLock.remainingSeconds) + '</span>' +
                         '</div>' +
                         '<div style="font-size:12.5px;color:#e2e8f0;">Đã làm <strong>' + (activeLock.answeredCount || 0) + '/' + lockTotalQ + ' câu</strong> · Dừng tại <strong>Câu ' + stopQ + '</strong></div>' +
@@ -5862,17 +6005,18 @@
             } else {
                 statusActionHtml =
                     (hist ? '<div class="dgnl-done-box"><span><i class="fa-solid fa-circle-check"></i> Đã thi (' + (hist.attempts || 1) + ' lượt)</span><strong>Cao nhất: ' + formatScoreComma(hist.bestScore) + 'đ</strong></div>' : '') +
-                    '<button type="button" class="dgnl-btn-pill primary dgnl-btn-sheen" id="lobby-btn-start-selected" style="width:100%;padding:12px 14px;font-size:14.5px;" onclick="enterExamFromLobby(' + selNum + ', {reset:true})"><i class="fa-solid fa-play"></i> ' + (hist ? ('Thi lại Đề ' + pad2(selNum)) : ('Bắt đầu Đề ' + pad2(selNum))) + ' (' + scopePreview.count + ' câu · ' + scopePreview.mins + 'p)</button>';
+                    '<button type="button" class="dgnl-btn-pill primary dgnl-btn-sheen" id="lobby-btn-start-selected" style="width:100%;padding:12px 14px;font-size:14.5px;" onclick="enterExamFromLobby(' + selNum + ', {reset:true})"><i class="fa-solid fa-play"></i> ' + (hist ? ('Thi lại Đề ' + pad2(selNum)) : ('Bắt đầu Đề ' + pad2(selNum))) + ' (' + qTotal + ' câu · ' + qMins + 'p)</button>';
             }
 
             panel.innerHTML =
                 '<div class="dgnl-panel-head">' +
-                    '<span class="dgnl-badge dgnl-badge-num">ĐỀ ' + pad2(selNum) + ' / 50</span>' +
+                    '<span class="dgnl-badge dgnl-badge-num">ĐỀ ' + pad2(selNum) + ' / 200</span>' +
                     '<span class="dgnl-badge ' + stage.badgeClass + '">' + stage.badge + '</span>' +
                 '</div>' +
-                '<h2 class="dgnl-exam-title" id="lobby-selected-title">Đề số ' + pad2(selNum) + ' · ' + escHtml(getShortLobbySubtitle(meta)) + '</h2>' +
+                '<h2 class="dgnl-exam-title" id="lobby-selected-title">' + escHtml(meta.tenDe || ('Đề số ' + pad2(selNum))) + '</h2>' +
                 '<div class="dgnl-char-box">' +
-                    '<div class="dgnl-char-row"><span class="dgnl-char-k">Mô hình 60 FPS</span><span class="dgnl-char-v" style="color:#38bdf8;">' + (meta.modelCount || 0) + ' mô hình (' + modelParts + ')</span></div>' +
+                    '<div class="dgnl-char-row"><span class="dgnl-char-k">Phạm vi</span><span class="dgnl-char-v" style="color:#38bdf8;">' + escHtml(scopeMeta.shortLabel) + ' · ' + qTotal + ' câu · ' + qMins + 'p</span></div>' +
+                    '<div class="dgnl-char-row"><span class="dgnl-char-k">' + (isFullExam ? 'Mô hình 60 FPS' : 'Cấu trúc') + '</span><span class="dgnl-char-v" style="color:#cbd5e1;">' + (isFullExam ? ((meta.modelCount || 0) + ' mô hình (' + modelParts + ')') : modelParts) + '</span></div>' +
                     '<div>' +
                         '<div class="dgnl-char-row"><span class="dgnl-char-k">Phân bổ mức độ</span><span class="dgnl-char-v" style="font-family:var(--font-mono);font-size:12px;">NB ' + nb + ' · TH ' + th + ' · VD ' + vd + '</span></div>' +
                         '<div class="dgnl-diff-bar"><div class="dgnl-diff-nb" style="width:' + Math.round((nb / t) * 100) + '%"></div><div class="dgnl-diff-th" style="width:' + Math.round((th / t) * 100) + '%"></div><div class="dgnl-diff-vd" style="width:' + Math.round((vd / t) * 100) + '%"></div></div>' +
@@ -5881,31 +6025,50 @@
                     '<div>' +
                         '<div class="dgnl-char-k" style="font-size:11.5px;">Phân bổ 4 Chương Vật Lý 12</div>' +
                         '<div class="dgnl-chapter-chips">' +
-                            '<div class="dgnl-ch-chip' + (curScope < 1 ? ' is-dimmed' : '') + '"><strong>' + stats.c1 + '</strong>Nhiệt</div>' +
-                            '<div class="dgnl-ch-chip' + (curScope < 2 ? ' is-dimmed' : '') + '"><strong>' + stats.c2 + '</strong>Khí</div>' +
-                            '<div class="dgnl-ch-chip' + (curScope < 3 ? ' is-dimmed' : '') + '"><strong>' + stats.c3 + '</strong>Từ</div>' +
-                            '<div class="dgnl-ch-chip' + (curScope < 4 ? ' is-dimmed' : '') + '"><strong>' + stats.c4 + '</strong>Hạt nhân</div>' +
+                            '<div class="dgnl-ch-chip' + (examScope < 1 ? ' is-dimmed' : '') + '"><strong>' + (stats.c1 || 0) + '</strong>Nhiệt</div>' +
+                            '<div class="dgnl-ch-chip' + (examScope < 2 ? ' is-dimmed' : '') + '"><strong>' + (stats.c2 || 0) + '</strong>Khí</div>' +
+                            '<div class="dgnl-ch-chip' + (examScope < 3 ? ' is-dimmed' : '') + '"><strong>' + (stats.c3 || 0) + '</strong>Từ</div>' +
+                            '<div class="dgnl-ch-chip' + (examScope < 4 ? ' is-dimmed' : '') + '"><strong>' + (stats.c4 || 0) + '</strong>Hạt nhân</div>' +
                         '</div>' +
                     '</div>' +
-                    (isVipLocked || isLockedByOther || isThisInProgress ? '' : (
-                        '<div class="dgnl-scope-wrap">' +
-                            '<div class="dgnl-scope-head"><span>Em đã học đến Chương nào?</span><strong id="lobby-scope-summary">' + scopePreview.count + ' câu · ' + scopePreview.mins + 'p · Thang 10</strong></div>' +
-                            renderScopePickerHtml(curScope, 'lobby') +
-                        '</div>'
-                    )) +
                 '</div>' +
                 statusActionHtml;
         }
 
+        function syncLobbyFilterTabLabels() {
+            var trackScope = normalizeChapterScope(lobbyTrackFilter || 2);
+            var base = (trackScope - 1) * 50;
+            document.querySelectorAll('#lobby-track-tabs .dgnl-stage-tab').forEach(function(btn) {
+                var on = Number(btn.getAttribute('data-track')) === trackScope;
+                btn.classList.toggle('active', on);
+                btn.setAttribute('aria-selected', String(on));
+                btn.tabIndex = on ? 0 : -1;
+            });
+            var stageLabels = {
+                'ALL': 'Tất cả (50)',
+                'KHAO_SAT_FREE': 'Free (' + (base + 1) + '–' + (base + 5) + ')',
+                'THUC_CHIEN_8PLUS': 'Thực chiến 8+ (' + (base + 6) + '–' + (base + 20) + ')',
+                'VE_DICH_9PLUS': 'Về đích 9+ (' + (base + 21) + '–' + (base + 40) + ')',
+                'TONG_DUYET_2026': 'Tổng duyệt (' + (base + 41) + '–' + (base + 50) + ')'
+            };
+            document.querySelectorAll('#lobby-stage-tabs .dgnl-stage-tab').forEach(function(btn) {
+                var stKey = btn.getAttribute('data-stage');
+                if (stageLabels[stKey]) btn.textContent = stageLabels[stKey];
+            });
+        }
+
         function renderLobbyCatalogGrid() {
+            syncLobbyFilterTabLabels();
             var grid = document.getElementById('lobby-exam-grid');
             if (!grid) return;
             var list = getManifestList();
             var histMap = getNormalizedHistoryMap();
             var activeLock = getActiveInProgressExam();
             var q = lobbySearchQuery.trim().toLowerCase();
+            var activeTrack = normalizeChapterScope(lobbyTrackFilter || 2);
 
             var filtered = list.filter(function(item) {
+                if (Number(item.scope || getExamScopeByNumber(item.examNumber)) !== activeTrack) return false;
                 if (lobbyStageFilter !== 'ALL' && item.purpose !== lobbyStageFilter) return false;
                 if (!matchesLobbyStatusFilter(item.examNumber, lobbyStatusFilter, histMap)) return false;
                 if (q) {
@@ -5921,6 +6084,7 @@
                 function countIf(stF, statusF, queryStr) {
                     var qCheck = String(queryStr || '').trim().toLowerCase();
                     return list.filter(function(item) {
+                        if (Number(item.scope || getExamScopeByNumber(item.examNumber)) !== activeTrack) return false;
                         if (stF !== 'ALL' && item.purpose !== stF) return false;
                         if (!matchesLobbyStatusFilter(item.examNumber, statusF, histMap)) return false;
                         if (qCheck) {
@@ -5942,7 +6106,7 @@
                     var cntNoStage = countIf('ALL', lobbyStatusFilter, lobbySearchQuery);
                     sgsHtml += '<button type="button" class="u092-sg" onclick="loosenLobbyFilter(\'stage\')"><span>Tất cả 50 đề (mọi giai đoạn)</span><b>→ ' + cntNoStage + ' đề</b></button>';
                 }
-                sgsHtml += '<button type="button" class="u092-sg" onclick="loosenLobbyFilter(\'all\')"><span>Đặt lại toàn bộ bộ lọc</span><b>' + list.length + ' đề</b></button>';
+                sgsHtml += '<button type="button" class="u092-sg" onclick="loosenLobbyFilter(\'all\')"><span>Đặt lại bộ lọc phần này</span><b>50 đề</b></button>';
 
                 grid.innerHTML =
                     '<div class="u092-none">' +
@@ -5972,6 +6136,8 @@
                 var isSel = Number(selectedLobbyExam) === Number(num);
                 var isFree = isExamUnlockedForUser(num);
                 var isLockedOther = !!(activeLock && Number(activeLock.examNumber) !== Number(num));
+                var itemTotalQ = Number((s && s.totalQuestions) || item.soCau || (Number(item.scope || getExamScopeByNumber(num)) === 4 ? 28 : 20));
+                var itemMins = Number(item.thoiGian || (itemTotalQ >= 28 ? 50 : 25));
 
                 var isDoneView = (lobbyStatusFilter === 'done' && !!h);
                 var rightBadge = isDoneView
@@ -5984,9 +6150,11 @@
 
                 var footLeft = st === 'in_progress'
                     ? (isDoneView
-                        ? '<span style="color:#38bdf8;font-weight:700;">Đang thi lại · ' + (s.answeredCount || 0) + '/28</span>'
-                        : '<span style="color:#38bdf8;font-weight:700;">' + (s.answeredCount || 0) + '/28' + (h ? (' · Cao nhất ' + formatScoreComma(h.bestScore) + 'đ') : (' · Câu ' + ((s.currentIndex || 0) + 1))) + '</span>')
-                    : '<span>' + (item.modelCount || 0) + ' MH 60 FPS</span>';
+                        ? '<span style="color:#38bdf8;font-weight:700;">Đang thi lại · ' + (s.answeredCount || 0) + '/' + itemTotalQ + '</span>'
+                        : '<span style="color:#38bdf8;font-weight:700;">' + (s.answeredCount || 0) + '/' + itemTotalQ + (h ? (' · Cao nhất ' + formatScoreComma(h.bestScore) + 'đ') : (' · Câu ' + ((s.currentIndex || 0) + 1))) + '</span>')
+                    : (Number(item.p2Count || 0) > 0
+                        ? ('<span>28 câu · 50p · ' + (item.modelCount || 0) + ' MH</span>')
+                        : ('<span>' + itemTotalQ + ' câu TN · ' + itemMins + 'p</span>'));
 
                 var footRight = isLockedOther
                     ? '<span style="color:#fbbf24;font-weight:700;"><i class="fa-solid fa-lock"></i> Đang khóa</span>'
@@ -5997,8 +6165,8 @@
                         '<span class="dgnl-badge dgnl-badge-num">ĐỀ ' + pad2(num) + '</span>' +
                         rightBadge +
                     '</div>' +
-                    '<div class="dgnl-mini-sub">' + escHtml(getShortLobbySubtitle(item)) + '</div>' +
-                    (st === 'in_progress' ? '<div class="dgnl-mini-track"><div class="dgnl-mini-fill" style="width:' + Math.min(100, Math.round(((s.answeredCount || 0) / 28) * 100)) + '%"></div></div>' : '') +
+                    '<div class="dgnl-mini-sub">' + escHtml(getChapterScopeMeta(item.scope || getExamScopeByNumber(num)).shortLabel + ' · ' + getShortLobbySubtitle(item)) + '</div>' +
+                    (st === 'in_progress' ? '<div class="dgnl-mini-track"><div class="dgnl-mini-fill" style="width:' + Math.min(100, Math.round(((s.answeredCount || 0) / itemTotalQ) * 100)) + '%"></div></div>' : '') +
                     '<div class="dgnl-mini-foot">' +
                         footLeft +
                         footRight +
@@ -6038,7 +6206,7 @@
         };
 
         window.showAllLobbyExams = function() {
-            lobbyVisibleLimit = 100;
+            lobbyVisibleLimit = 250;
             renderLobbyCatalogGrid();
         };
 
@@ -6063,6 +6231,22 @@
             selectedLobbyExam = Number(examNum) || 1;
             renderLobbyPreviewPanel();
             renderLobbyCatalogGrid();
+        };
+
+        window.setLobbyTrackFilter = function(trackScope) {
+            _dgnlSmartModalUserHandled = true;
+            if (_dgnlSmartModalBootTimer) { clearTimeout(_dgnlSmartModalBootTimer); _dgnlSmartModalBootTimer = null; }
+            var sc = normalizeChapterScope(trackScope);
+            lobbyTrackFilter = sc;
+            activeChapterScope = sc;
+            try { localStorage.setItem(DGNL_SCOPE_KEY, String(sc)); } catch(e) {}
+            lobbyVisibleLimit = 8;
+            if (getExamScopeByNumber(selectedLobbyExam) !== sc) {
+                selectedLobbyExam = getTrackFirstExam(sc);
+            }
+            renderLobbyPreviewPanel();
+            renderLobbyCatalogGrid();
+            if (typeof vlxtSyncDgnlTabs === 'function') vlxtSyncDgnlTabs(false, 'track');
         };
 
         window.setLobbyStageFilter = function(stage) {
@@ -6283,6 +6467,26 @@
             };
         }
 
+        function isOnboardingVideoActiveOrPending() {
+            try {
+                if (document.getElementById('vlxt-onboarding-video-bd')) return true;
+                if (window.__vlxtOnboardingVideoPending) return true;
+                if (localStorage.getItem('vlxt_just_registered') === '1') return true;
+            } catch (e) {}
+            return false;
+        }
+
+        window.pickChapterAndStart = function(scope) {
+            var sc = normalizeChapterScope(scope);
+            activeChapterScope = sc;
+            lobbyTrackFilter = sc;
+            try { localStorage.setItem(DGNL_SCOPE_KEY, String(sc)); } catch(e) {}
+            var targetExam = getTrackFirstExam(sc);
+            selectedLobbyExam = targetExam;
+            closeSmartPopupToLobby();
+            enterExamFromLobby(targetExam, { reset: true });
+        };
+
         function renderSmartRecommendationModal() {
             var rec = computeSmartRecommendation();
             _recommendedExamNum = rec.examNumber;
@@ -6292,20 +6496,35 @@
             var headingEl = document.getElementById('start-modal-heading');
             var descEl = document.getElementById('start-modal-desc');
             var bodyEl = document.getElementById('start-modal-smart-body');
+            var actionsEl = document.getElementById('start-modal-actions');
+            var secondaryBtn = document.getElementById('start-modal-secondary-btn');
             var primaryBtn = document.getElementById('start-modal-primary-btn');
             var meta = rec.meta;
 
             if (rec.mode === 'resume') {
                 var s = rec.session;
-                var sTotalQ = s.totalQuestions || meta.soCau || 28;
+                var sTotalQ = s.totalQuestions || meta.soCau || (getExamScopeByNumber(rec.examNumber) === 4 ? 28 : 20);
                 var pct = Math.min(100, Math.round(((s.answeredCount || 0) / sTotalQ) * 100));
                 if (badgeEl) {
+                    badgeEl.style.display = 'inline-flex';
                     badgeEl.className = 'dgnl-badge dgnl-badge-prog';
                     badgeEl.innerHTML = '<i class="fa-solid fa-clock-rotate-left"></i> Đang có bài làm dở';
                 }
-                if (headingEl) headingEl.textContent = 'Tiếp tục làm Đề số ' + pad2(rec.examNumber) + ' · ' + getShortLobbySubtitle(meta);
-                if (descEl) descEl.innerHTML = 'Em đang làm dở <strong>Đề số ' + pad2(rec.examNumber) + '</strong> tại <strong>Câu ' + rec.stopQ + '</strong> (còn <strong>' + formatMMSS(s.remainingSeconds) + '</strong>). Theo quy tắc hoàn thành từng đề, em cần nộp xong <strong>Đề số ' + pad2(rec.examNumber) + '</strong> trước khi mở đề khác.';
+                if (headingEl) {
+                    headingEl.style.textAlign = 'left';
+                    headingEl.style.fontSize = '21px';
+                    headingEl.style.marginBottom = '8px';
+                    headingEl.textContent = 'Tiếp tục làm Đề số ' + pad2(rec.examNumber);
+                }
+                if (descEl) {
+                    descEl.style.display = 'block';
+                    descEl.innerHTML = 'Em đang làm dở <strong>Đề số ' + pad2(rec.examNumber) + '</strong> tại <strong>Câu ' + rec.stopQ + '</strong> (còn <strong>' + formatMMSS(s.remainingSeconds) + '</strong>). Hãy hoàn thành &amp; nộp bài trước khi chuyển sang đề khác.';
+                }
                 if (bodyEl) {
+                    bodyEl.style.background = 'rgba(6, 12, 26, 0.72)';
+                    bodyEl.style.border = '1px solid rgba(56, 189, 248, 0.20)';
+                    bodyEl.style.padding = '14px 16px';
+                    bodyEl.style.marginBottom = '0';
                     bodyEl.innerHTML =
                         '<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">' +
                             '<span style="color:#94a3b8;font-weight:600;">Tiến độ đã làm:</span>' +
@@ -6313,92 +6532,53 @@
                         '</div>' +
                         '<div class="dgnl-mini-track"><div class="dgnl-mini-fill" style="width:' + pct + '%"></div></div>' +
                         '<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">' +
-                            '<span style="color:#94a3b8;font-weight:600;">Vị trí đang dừng:</span>' +
-                            '<strong style="color:#38bdf8;">Câu ' + rec.stopQ + '</strong>' +
-                        '</div>' +
-                        '<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">' +
                             '<span style="color:#94a3b8;font-weight:600;">Thời gian còn lại:</span>' +
                             '<strong id="start-modal-time" style="color:#fbbf24;font-family:var(--font-mono);">' + formatMMSS(s.remainingSeconds) + '</strong>' +
                         '</div>' +
                         '<span id="start-modal-models" style="display:none;">' + (meta.modelCount || 0) + ' mô hình Vật Lý 60 FPS</span>';
                 }
+                if (actionsEl) actionsEl.style.display = 'flex';
+                if (secondaryBtn) secondaryBtn.style.display = 'none';
                 if (primaryBtn) primaryBtn.innerHTML = '<i class="fa-solid fa-play"></i> Tiếp tục làm Đề ' + pad2(rec.examNumber) + ' →';
-            } else if (rec.mode === 'weakness') {
-                var w = rec.weakData.weakest;
-                var mScopeW = getSelectedChapterScope();
-                var mStatsW = PRECOMPUTED_50_STATS[String(rec.examNumber)] || { c1: 7, c2: 7, c3: 7, c4: 7, total: 28 };
-                var mPrevW = getScopePreviewCounts(mStatsW, mScopeW, meta.thoiGian || 50);
-                var wSummary = w.total > 0
-                    ? ('đúng <strong>' + w.correct + '/' + w.total + ' câu (' + w.pct + '%)</strong>')
-                    : ('còn <strong>' + w.wrongBank + ' câu sai</strong> chưa khắc phục');
-                var barsHtml = rec.weakData.rows.filter(function(r) { return r.total > 0 || r.wrongBank > 0; }).map(function(r) {
-                    var barPct = r.total > 0 ? r.pct : 0;
-                    var fillCol = barPct < 55 ? '#ef4444' : (barPct < 80 ? '#f59e0b' : '#10b981');
-                    var rightLbl = r.total > 0 ? (barPct + '%') : (r.wrongBank + ' sai');
-                    return '<div class="dgnl-smart-weak-row">' +
-                        '<span style="color:' + (r.idx === w.idx ? '#fca5a5' : '#cbd5e1') + ';font-weight:' + (r.idx === w.idx ? '700' : '600') + ';">' + r.short + '</span>' +
-                        '<div class="dgnl-smart-weak-bar"><div class="dgnl-smart-weak-fill" style="width:' + Math.max(8, barPct) + '%;background:' + fillCol + ';"></div></div>' +
-                        '<span style="text-align:right;font-family:var(--font-mono);color:' + (r.idx === w.idx ? '#fca5a5' : '#94a3b8') + ';font-weight:700;">' + rightLbl + '</span>' +
-                    '</div>';
-                }).join('');
-
-                if (badgeEl) {
-                    badgeEl.className = 'dgnl-badge dgnl-badge-vip';
-                    badgeEl.innerHTML = '<i class="fa-solid fa-bullseye"></i> Đề xuất cải thiện điểm yếu';
-                }
-                if (headingEl) headingEl.textContent = 'Nên luyện Đề số ' + pad2(rec.examNumber) + ' · Trọng tâm ' + w.short;
-                if (descEl) descEl.innerHTML = 'Dữ liệu luyện tập cho thấy em đang yếu nhất phần <strong>' + escHtml(w.name) + '</strong> (' + wSummary + '). Đề số <strong>' + pad2(rec.examNumber) + '</strong> có tới <strong>' + rec.weakChapterCount + ' câu</strong> thuộc chương này để em khắc phục ngay.';
-                if (bodyEl) {
-                    bodyEl.innerHTML =
-                        '<div style="font-size:11.5px;font-weight:700;color:#94a3b8;text-transform:uppercase;">Thống kê năng lực các chương đã thi</div>' +
-                        barsHtml +
-                        '<div class="dgnl-scope-wrap" style="padding-top:6px;border-top:1px solid rgba(148,163,184,0.16);">' +
-                            '<div class="dgnl-scope-head"><span>Phạm vi chương muốn thi:</span><strong>' + mPrevW.count + ' câu · ' + mPrevW.mins + 'p</strong></div>' +
-                            renderScopePickerHtml(mScopeW, 'modal') +
-                        '</div>' +
-                        '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;padding-top:6px;border-top:1px solid rgba(148,163,184,0.16);">' +
-                            '<span style="color:#94a3b8;">Đề xuất: <strong style="color:#ffffff;">Đề ' + pad2(rec.examNumber) + '</strong> · <span id="start-modal-time">' + mPrevW.mins + ' phút</span></span>' +
-                            '<strong id="start-modal-models" style="color:#38bdf8;">' + (meta.modelCount || 0) + ' mô hình 60 FPS</strong>' +
-                        '</div>';
-                }
-                if (primaryBtn) primaryBtn.innerHTML = '<i class="fa-solid fa-play"></i> Luyện ngay Đề ' + pad2(rec.examNumber) + ' (' + mPrevW.count + ' câu) →';
             } else {
-                var isAdv = rec.mode === 'advance';
-                var mScopeF = getSelectedChapterScope();
-                var mStatsF = PRECOMPUTED_50_STATS[String(rec.examNumber)] || { c1: 7, c2: 7, c3: 7, c4: 7, total: 28 };
-                var mPrevF = getScopePreviewCounts(mStatsF, mScopeF, meta.thoiGian || 50);
-                if (badgeEl) {
-                    badgeEl.className = 'dgnl-badge ' + (isAdv ? 'dgnl-badge-done' : 'dgnl-badge-free');
-                    badgeEl.innerHTML = isAdv
-                        ? '<i class="fa-solid fa-trophy"></i> Giữ vững phong độ 9+'
-                        : '<i class="fa-solid fa-compass"></i> Chọn chương đã học để test chuẩn';
+                if (badgeEl) badgeEl.style.display = 'none';
+                if (descEl) descEl.style.display = 'none';
+                if (actionsEl) actionsEl.style.display = 'none';
+                if (headingEl) {
+                    headingEl.style.textAlign = 'center';
+                    headingEl.style.fontSize = '25px';
+                    headingEl.style.marginBottom = '20px';
+                    headingEl.textContent = 'Em đã học đến chương mấy?';
                 }
-                if (headingEl) headingEl.textContent = isAdv
-                    ? ('Thử sức Đề số ' + pad2(rec.examNumber) + ' · ' + getShortLobbySubtitle(meta))
-                    : ('Đề số ' + pad2(rec.examNumber) + ' · Khảo sát năng lực theo chương đã học');
-                if (descEl) descEl.innerHTML = isAdv
-                    ? ('Em đang làm rất tốt các chương đã thi! Hệ thống đề xuất em chinh phục tiếp <strong>Đề số ' + pad2(rec.examNumber) + '</strong> để mở rộng điểm chuẩn.')
-                    : 'Chọn đúng các chương em đã học bên dưới — hệ thống tự lọc đề gọn <strong>' + mPrevF.count + ' câu · ' + mPrevF.mins + ' phút</strong> và quy đổi thang điểm 10 chuẩn xác.';
                 if (bodyEl) {
+                    bodyEl.style.background = 'transparent';
+                    bodyEl.style.border = 'none';
+                    bodyEl.style.padding = '0';
+                    bodyEl.style.marginBottom = '0';
                     bodyEl.innerHTML =
-                        '<div class="dgnl-scope-wrap">' +
-                            '<div class="dgnl-scope-head"><span>Em đã học đến Chương mấy?</span><strong>' + mPrevF.count + ' câu · ' + mPrevF.mins + 'p · Thang 10</strong></div>' +
-                            renderScopePickerHtml(mScopeF, 'modal') +
-                        '</div>' +
-                        '<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding-top:6px;border-top:1px solid rgba(148,163,184,0.16);">' +
-                            '<span style="color:#94a3b8;font-weight:600;">Thời gian làm bài:</span>' +
-                            '<strong id="start-modal-time" style="color:#ffffff;font-family:var(--font-mono);">' + mPrevF.mins + ' phút</strong>' +
-                        '</div>' +
-                        '<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">' +
-                            '<span style="color:#94a3b8;font-weight:600;">Mô hình trực quan:</span>' +
-                            '<strong id="start-modal-models" style="color:#38bdf8;">' + (meta.modelCount || 0) + ' mô hình Vật Lý 60 FPS</strong>' +
-                        '</div>' +
-                        '<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">' +
-                            '<span style="color:#94a3b8;font-weight:600;">Tự động lưu:</span>' +
-                            '<strong style="color:#34d399;">Từng câu &amp; từng giây riêng mỗi đề</strong>' +
+                        '<div class="dgnl-chap-pick-grid">' +
+                            '<button type="button" class="dgnl-chap-pick-card" data-pick-scope="1" onclick="pickChapterAndStart(1)">' +
+                                '<div class="dgnl-chap-pick-title">Chương 1</div>' +
+                                '<div class="dgnl-chap-pick-sub">Vật lí nhiệt</div>' +
+                                '<div class="dgnl-chap-pick-meta">Đề 01 · 20 câu TN · 25 phút</div>' +
+                            '</button>' +
+                            '<button type="button" class="dgnl-chap-pick-card" data-pick-scope="2" onclick="pickChapterAndStart(2)">' +
+                                '<div class="dgnl-chap-pick-title">Chương 1 – 2</div>' +
+                                '<div class="dgnl-chap-pick-sub">Nhiệt + Khí lí tưởng</div>' +
+                                '<div class="dgnl-chap-pick-meta">Đề 51 · 20 câu TN · 25 phút</div>' +
+                            '</button>' +
+                            '<button type="button" class="dgnl-chap-pick-card" data-pick-scope="3" onclick="pickChapterAndStart(3)">' +
+                                '<div class="dgnl-chap-pick-title">Chương 1 – 2 – 3</div>' +
+                                '<div class="dgnl-chap-pick-sub">Nhiệt + Khí + Từ trường</div>' +
+                                '<div class="dgnl-chap-pick-meta">Đề 101 · 20 câu TN · 25 phút</div>' +
+                            '</button>' +
+                            '<button type="button" class="dgnl-chap-pick-card is-full" data-pick-scope="4" onclick="pickChapterAndStart(4)">' +
+                                '<div class="dgnl-chap-pick-title">Cả 4 Chương (Full)</div>' +
+                                '<div class="dgnl-chap-pick-sub">Chuẩn cấu trúc Bộ GD&amp;ĐT</div>' +
+                                '<div class="dgnl-chap-pick-meta">Đề 151 · 28 câu · 50 phút</div>' +
+                            '</button>' +
                         '</div>';
                 }
-                if (primaryBtn) primaryBtn.innerHTML = '<i class="fa-solid fa-play"></i> ' + (isAdv ? ('Bắt đầu Đề ' + pad2(rec.examNumber)) : ('Bắt đầu Đề ' + pad2(rec.examNumber) + ' (' + mPrevF.count + ' câu)')) + ' →';
             }
         }
 
@@ -6413,13 +6593,14 @@
             _dgnlSmartModalGraceTimer = null;
         }, 10000);
 
-        window.openSmartRecommendationModal = function(isManual) {
+        window.openSmartRecommendationModal = function(isManual, skipBootDelay) {
             var manual = (isManual === true);
             if (!manual) {
                 if (_dgnlSmartModalUserHandled) return;
                 if (!document.body || !document.body.classList.contains('dgnl-lobby-active')) return;
+                if (isOnboardingVideoActiveOrPending()) return;
                 var elapsed = Date.now() - _dgnlBootTs;
-                if (elapsed < 9850) {
+                if (!skipBootDelay && elapsed < 9850) {
                     if (_dgnlSmartModalBootTimer) clearTimeout(_dgnlSmartModalBootTimer);
                     _dgnlSmartModalBootTimer = setTimeout(function() {
                         _dgnlSmartModalBootTimer = null;
@@ -6444,6 +6625,16 @@
                 m.style.display = 'flex';
             }
         };
+
+        window.addEventListener('vlxt:onboarding-video-closed', function() {
+            if (_dgnlSmartModalUserHandled) return;
+            if (!document.body || !document.body.classList.contains('dgnl-lobby-active')) return;
+            setTimeout(function() {
+                if (!_dgnlSmartModalUserHandled && document.body && document.body.classList.contains('dgnl-lobby-active') && !isOnboardingVideoActiveOrPending()) {
+                    openSmartRecommendationModal(false, true);
+                }
+            }, 350);
+        });
 
         window.closeSmartPopupToLobby = function() {
             _dgnlSmartModalUserHandled = true;
@@ -6487,11 +6678,12 @@
             }
 
             selectedLobbyExam = targetNum;
+            lobbyTrackFilter = getExamScopeByNumber(targetNum);
 
-            // Kiểm tra trước việc tải đề > 2 trước khi ẩn Sảnh (tránh nhấp nháy nếu mở file:// cục bộ)
-            if (!_loadedExamsCache[targetNum] && targetNum > 2) {
+            // Kiểm tra trước việc tải đề chưa cache trước khi ẩn Sảnh (tránh nhấp nháy nếu mở file:// cục bộ)
+            if (!_loadedExamsCache[targetNum]) {
                 try {
-                    var preRes = await fetch('data/thptqg-exams/de-' + pad2(targetNum) + '.json');
+                    var preRes = await fetch(getExamJsonFile(targetNum));
                     if (preRes.ok) {
                         var preJson = await preRes.json();
                         if (preJson && Array.isArray(preJson.questions) && preJson.questions.length) {
@@ -6500,7 +6692,7 @@
                     }
                 } catch(e) {}
                 if (!_loadedExamsCache[targetNum]) {
-                    showExamAutoNoticeToast('Đề 01 & Đề 02 chạy trực tiếp offline; Đề 03–50 cần mở qua máy chủ web cục bộ hoặc website chính thức!');
+                    showExamAutoNoticeToast('Đề chưa tải được offline; vui lòng mở qua website chính thức hoặc máy chủ cục bộ!');
                     return;
                 }
             }
@@ -6569,15 +6761,19 @@
 
         function getNextRecommendedExamNumber() {
             var cur = Number(currentExamNumber) || 1;
+            var sc = getExamScopeByNumber(cur);
+            var trackMin = (sc - 1) * 50 + 1;
+            var trackMax = sc * 50;
             try {
-                if (typeof computeSmartRecommendation === 'function') {
-                    var rec = computeSmartRecommendation();
-                    if (rec && Number(rec.examNumber) > 0 && Number(rec.examNumber) !== cur) {
-                        return Number(rec.examNumber);
-                    }
+                var histMap = getNormalizedHistoryMap();
+                for (var n = cur + 1; n <= trackMax; n++) {
+                    if (!histMap[n]) return n;
+                }
+                for (var m = trackMin; m < cur; m++) {
+                    if (!histMap[m]) return m;
                 }
             } catch(e) {}
-            return (cur >= 50) ? 1 : (cur + 1);
+            return (cur >= trackMax) ? trackMin : (cur + 1);
         }
 
         function syncExamActionButtonsMode(isReportMode) {
@@ -6902,7 +7098,11 @@
 
             counts.forEach(function(cnt, i) {
                 var cEl = document.getElementById('side-cnt-' + (i + 1));
-                if (cEl) cEl.textContent = cnt + ' câu';
+                if (cEl) {
+                    cEl.textContent = cnt + ' câu';
+                    var grp = cEl.closest ? cEl.closest('.vstep-chap-group') : null;
+                    if (grp) grp.style.display = cnt > 0 ? '' : 'none';
+                }
             });
         }
 
@@ -7821,9 +8021,11 @@
                 } else {
                     mindsetMsg = '⭐ <strong>Nền tảng cực chắc!</strong> Thử nâng phạm vi thêm chương mới hoặc sang Đề tiếp theo để giữ phong độ <strong>8.5+</strong> nhé!';
                 }
-                var scopeNote = g.isScaledScope
-                    ? ('Phạm vi: <strong>' + escHtml(scopeMetaR.shortLabel) + '</strong> (' + questions.length + ' câu · Quy đổi thang 10 từ <strong>' + g.rawEarned + '/' + g.rawMax + 'đ</strong> phần đã học).')
-                    : ('Hệ thống đã chấm điểm chính xác đủ 4 chương chuẩn Bộ GD&amp;ĐT 2026 (' + questions.length + ' câu).');
+                var scopeNote = !g.hasMultiPart
+                    ? ('Phạm vi: <strong>' + escHtml(scopeMetaR.shortLabel) + '</strong> (' + questions.length + ' câu trắc nghiệm · ' + (10 / Math.max(1, questions.length)).toFixed(2).replace('.', ',') + ' điểm/câu · Thang 10).')
+                    : (g.isScaledScope
+                        ? ('Phạm vi: <strong>' + escHtml(scopeMetaR.shortLabel) + '</strong> (' + questions.length + ' câu · Quy đổi thang 10 từ <strong>' + g.rawEarned + '/' + g.rawMax + 'đ</strong> phần đã học).')
+                        : ('Hệ thống đã chấm điểm chính xác đủ 4 chương chuẩn Bộ GD&amp;ĐT 2026 (' + questions.length + ' câu).'));
                 summaryEl.innerHTML = scopeNote + '<div class="rep-mindset-banner ' + mindsetCls + '">' + mindsetMsg + '</div>';
             }
 
@@ -8276,6 +8478,9 @@
   }
 
   window.vlxtSyncDgnlTabs = function (instant, onlyWhich) {
+    if (!onlyWhich || onlyWhich === 'track') {
+      _syncOneTabBar('lobby-track-tabs', 'dgnl-track-thumb', '.dgnl-stage-tab', 'track', instant);
+    }
     if (!onlyWhich || onlyWhich === 'stage') {
       _syncOneTabBar('lobby-stage-tabs', 'dgnl-stage-thumb', '.dgnl-stage-tab', 'stage', instant);
     }
@@ -8375,13 +8580,16 @@
       var lock = typeof getActiveInProgressExam === 'function' ? getActiveInProgressExam() : null;
       list.forEach(function (ex) {
         var num = ex.examNumber;
+        var sc = Number(ex.scope || (typeof getExamScopeByNumber === 'function' ? getExamScopeByNumber(num) : 4));
+        var grpName = sc === 1 ? 'Chương 1 (Đề 1–50)' : (sc === 2 ? 'Chương 1–2 (Đề 51–100)' : (sc === 3 ? 'Chương 1–2–3 (Đề 101–150)' : 'Full 4 Chương (Đề 151–200)'));
+        var localIdx = ((num - 1) % 50) + 1;
         var label = 'Đề ' + (num < 10 ? '0' + num : num) + ' · ' + (typeof getShortLobbySubtitle === 'function' ? getShortLobbySubtitle(ex) : (ex.tenDe || ''));
-        var st = hist[num] ? ('Đã thi · ' + hist[num].bestScore + 'đ') : ((lock && Number(lock.examNumber) === Number(num)) ? 'Đang làm dở' : ((ex.modelCount || 0) + ' MH 60 FPS'));
+        var st = hist[num] ? ('Đã thi · ' + hist[num].bestScore + 'đ') : ((lock && Number(lock.examNumber) === Number(num)) ? 'Đang làm dở' : (sc === 4 ? ((ex.modelCount || 0) + ' MH 60 FPS') : '20 câu TN · 25p'));
         items.push({
-          group: 'Kho 50 Đề THPTQG 2026',
+          group: grpName,
           title: label,
           sub: st,
-          icon: hist[num] ? 'fa-solid fa-circle-check' : (num <= 5 ? 'fa-solid fa-bolt' : 'fa-solid fa-file-lines'),
+          icon: hist[num] ? 'fa-solid fa-circle-check' : (localIdx <= 5 ? 'fa-solid fa-bolt' : 'fa-solid fa-file-lines'),
           examNum: num
         });
       });
@@ -8394,11 +8602,11 @@
     _cmdBd.id = 'dgnl-cmd-backdrop';
     _cmdBd.setAttribute('aria-hidden', 'true');
     _cmdBd.innerHTML =
-      '<div class="ux u046" role="dialog" aria-modal="true" aria-label="Chọn nhanh 50 đề THPTQG">' +
+      '<div class="ux u046" role="dialog" aria-modal="true" aria-label="Chọn nhanh 200 đề ĐGNL">' +
         '<div class="u046-pal">' +
           '<label class="u046-field">' +
             '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>' +
-            '<input class="u046-in" type="text" role="combobox" aria-expanded="true" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Gõ số đề hoặc chủ đề (VD: 01, Thực chiến, Về đích)...">' +
+            '<input class="u046-in" type="text" role="combobox" aria-expanded="true" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Gõ số đề (1–200) hoặc Chương 1, 2, 3, Full...">' +
             '<kbd class="u046-kbd-badge">esc</kbd>' +
           '</label>' +
           '<div class="u046-body"><span class="u046-hl" aria-hidden="true"></span><ul class="u046-list" role="listbox"></ul></div>' +
@@ -8434,8 +8642,12 @@
     var it = _cmdItems[i];
     if (!it) return;
     window.vlxtCloseDgnlPalette();
+    if (typeof window.setLobbyTrackFilter === 'function' && typeof getExamScopeByNumber === 'function') {
+      lobbyTrackFilter = getExamScopeByNumber(it.examNum);
+    }
     if (typeof window.selectLobbyExam === 'function') {
       window.selectLobbyExam(it.examNum);
+      if (typeof window.vlxtSyncDgnlTabs === 'function') window.vlxtSyncDgnlTabs(false, 'track');
       var pv = document.getElementById('lobby-preview-panel');
       if (pv && typeof pv.scrollIntoView === 'function') {
         try { pv.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (err) {}
@@ -8448,8 +8660,8 @@
   function _renderCmd() {
     var rawQ = _cmdIn.value.trim(), qF = _foldVi(rawQ), all = _buildDgnlItems();
     var found = all.filter(function (it) {
-      return !qF || _foldVi(it.title).indexOf(qF) >= 0 || _foldVi(it.sub).indexOf(qF) >= 0;
-    }).slice(0, 24);
+      return !qF || _foldVi(it.title).indexOf(qF) >= 0 || _foldVi(it.sub).indexOf(qF) >= 0 || _foldVi(it.group).indexOf(qF) >= 0;
+    }).slice(0, 40);
     _cmdItems = found;
     var html = '', lg = '';
     found.forEach(function (it, idx) {
