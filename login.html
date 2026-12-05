@@ -710,6 +710,13 @@ function decodeJWT(token) {
   } catch(e) { return null; }
 }
 
+function normalizeSetupPhone(raw) {
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (digits.length === 9 && /^[1-9]/.test(digits)) return '0' + digits;
+  if (digits.length >= 9 && digits.length <= 11) return digits;
+  return '';
+}
+
 async function handleGoogleCredential(response) {
   if (!response || !response.credential) {
     return showMsg('login-msg','error','Lỗi xác thực Google: Không tìm thấy credential.');
@@ -722,9 +729,16 @@ async function handleGoogleCredential(response) {
       body: JSON.stringify({ action:'logingoogle', credential: response.credential, deviceId: deviceId }) });
     const d = await r.json();
     if (d.ok) {
-      const user = d.user;
-      // Nếu lần đầu đăng nhập Google, yêu cầu xác nhận tên + lớp
-      if (!user.lop || user.lop === 'Google') {
+      const user = d.user || {};
+      const hasValidLop = !!(user.lop && String(user.lop).trim() && String(user.lop).trim() !== 'Google');
+      const cleanPhone = normalizeSetupPhone(user.soDienThoai || user.phone || '');
+      const hasValidPhone = !!cleanPhone;
+      if (cleanPhone) {
+        user.soDienThoai = cleanPhone;
+        user.phone = cleanPhone;
+      }
+      // Nếu thiếu lớp hoặc thiếu số điện thoại liên hệ -> mở modal bổ sung
+      if (!hasValidLop || !hasValidPhone) {
         showSetupModal(user, user.hoten);
       } else {
         localStorage.setItem('vlxt_user_v2', JSON.stringify(user));
@@ -754,6 +768,10 @@ function showSetupModal(user, suggestedName) {
   const modal = document.getElementById('setup-modal');
   document.getElementById('setup-name').value = suggestedName || user.hoten || '';
   document.getElementById('setup-lop').value = (user.lop && user.lop !== 'Google') ? user.lop : '';
+  const sdtEl = document.getElementById('setup-sdt');
+  if (sdtEl) sdtEl.value = normalizeSetupPhone(user.soDienThoai || user.phone || '');
+  const msgEl = document.getElementById('setup-msg');
+  if (msgEl) msgEl.textContent = '';
   modal.style.display = 'flex';
   window._pendingUser = user;
 }
@@ -762,39 +780,83 @@ async function confirmSetup() {
   if (window._vlxtConfirmSetupBusy) return;
   const hoten = document.getElementById('setup-name').value.trim();
   const lop   = document.getElementById('setup-lop').value.trim();
+  const rawSdt = document.getElementById('setup-sdt') ? document.getElementById('setup-sdt').value.trim() : '';
+  const cleanPhone = normalizeSetupPhone(rawSdt);
   const msgEl = document.getElementById('setup-msg');
   const btn   = document.getElementById('setup-submit-btn') || document.querySelector('#setup-modal .setup-btn');
-  if (!hoten) { if (msgEl) msgEl.textContent = 'Vui lòng nhập tên!'; return; }
-  if (!lop)   { if (msgEl) msgEl.textContent = 'Vui lòng nhập lớp!'; return; }
+  if (msgEl) msgEl.textContent = '';
+  if (!hoten) { if (msgEl) msgEl.textContent = 'Vui lòng nhập họ và tên!'; return; }
+  if (!lop)   { if (msgEl) msgEl.textContent = 'Vui lòng nhập lớp / trường!'; return; }
+  if (!cleanPhone) { if (msgEl) msgEl.textContent = 'Vui lòng nhập số điện thoại hợp lệ (9–11 số, vd: 0912345678)!'; return; }
+
+  const pending = window._pendingUser || {};
+  const wasExistingProfile = !!(pending.lop && String(pending.lop).trim() && String(pending.lop).trim() !== 'Google');
+
   window._vlxtConfirmSetupBusy = true;
   if (btn) {
     btn.disabled = true;
     btn.textContent = 'Đang lưu thông tin...';
   }
-  const user = { ...window._pendingUser, hoten, lop };
-  localStorage.setItem('vlxt_user_v2', JSON.stringify(user));
-  try{
-    localStorage.setItem('vlxt_just_registered', '1');
-    if (window.VLXT_GROWTH && typeof window.VLXT_GROWTH.bindReferralOnRegister === 'function') {
-      await window.VLXT_GROWTH.bindReferralOnRegister(user, '');
+
+  let upd = null;
+  try {
+    const res = await fetch(GAS, {
+      method: 'POST',
+      mode: 'cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'updateaccount',
+        sdt: pending.sdt,
+        hoten: hoten,
+        lop: lop,
+        soDienThoai: cleanPhone,
+        token: pending.token
+      })
+    });
+    upd = await res.json();
+  } catch (e) {
+    upd = null;
+  }
+
+  if (!upd || !upd.ok) {
+    if (msgEl) msgEl.textContent = (upd && upd.msg) ? upd.msg : 'Không lưu được thông tin lên máy chủ. Vui lòng thử lại!';
+    window._vlxtConfirmSetupBusy = false;
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Xác nhận & Vào học →';
     }
-    if(typeof vlxtLog==='function') vlxtLog('Đăng nhập','Bằng Google (lần đầu, lớp '+lop+')');
-    if(window.VLXT_TELEMETRY){
-      window.VLXT_TELEMETRY.track('auth_register_success',{target:'google_first',label:hoten+' ('+lop+')',meta:{lop:lop}});
+    return;
+  }
+
+  const srvUser = upd.user || {};
+  const finalHoten = srvUser.hoten || hoten;
+  const finalLop = srvUser.lop || lop;
+  const finalPhone = normalizeSetupPhone(srvUser.soDienThoai || srvUser.phone || cleanPhone) || cleanPhone;
+  const user = { ...pending, hoten: finalHoten, lop: finalLop, soDienThoai: finalPhone, phone: finalPhone };
+  localStorage.setItem('vlxt_user_v2', JSON.stringify(user));
+
+  try {
+    if (!wasExistingProfile) {
+      localStorage.setItem('vlxt_just_registered', '1');
+      if (window.VLXT_GROWTH && typeof window.VLXT_GROWTH.bindReferralOnRegister === 'function') {
+        await window.VLXT_GROWTH.bindReferralOnRegister(user, '');
+      }
+    }
+    if (typeof vlxtLog === 'function') {
+      vlxtLog('Đăng nhập', 'Bằng Google (' + (wasExistingProfile ? 'bổ sung SĐT, ' : 'lần đầu, ') + 'lớp ' + finalLop + ')');
+    }
+    if (window.VLXT_TELEMETRY) {
+      window.VLXT_TELEMETRY.track(wasExistingProfile ? 'auth_login_success' : 'auth_register_success', {
+        target: wasExistingProfile ? 'google_profile_completed' : 'google_first',
+        label: finalHoten + ' (' + finalLop + ')',
+        meta: { lop: finalLop, hasPhone: true }
+      });
       await window.VLXT_TELEMETRY.flush(true);
     }
-  }catch(e){
-    window._vlxtConfirmSetupBusy = false;
-    if (btn) { btn.disabled = false; btn.textContent = 'Xác nhận & Vào học →'; }
-  }
-  // Cập nhật lên Sheets
-  try {
-    await fetch(GAS, { method:'POST', mode:'cors',
-      headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body: JSON.stringify({ action:'updateaccount', sdt: user.sdt, hoten: hoten, lop: lop, token: user.token }) });
-  } catch(e) {}
+  } catch (e) {}
+
   const nextUrl = getRedirect();
-  window.location.href = (nextUrl && nextUrl !== 'index.html') ? nextUrl : 'index.html?welcome=1';
+  window.location.href = (nextUrl && nextUrl !== 'index.html') ? nextUrl : (!wasExistingProfile ? 'index.html?welcome=1' : 'index.html');
 }
 
 function switchGoogleAccount(e) {
@@ -887,10 +949,12 @@ if (typeof google !== 'undefined' && google.accounts) {
   <div class="setup-box">
     <h3>🎉 Chào mừng!</h3>
     <p>Xác nhận thông tin để hệ thống ghi nhận tiến độ và điểm thi của em.</p>
-    <label>Họ và tên</label>
+    <label for="setup-name">Họ và tên</label>
     <input id="setup-name" type="text" placeholder="Nguyễn Văn A">
-    <label>Lớp / Trường</label>
+    <label for="setup-lop">Lớp / Trường</label>
     <input id="setup-lop" type="text" placeholder="12A1 - THPT XYZ">
+    <label for="setup-sdt">Số điện thoại (Zalo)</label>
+    <input id="setup-sdt" type="tel" placeholder="0912345678" autocomplete="tel">
     <button id="setup-submit-btn" class="setup-btn" onclick="confirmSetup()">Xác nhận &amp; Vào học →</button>
     <div id="setup-msg"></div>
   </div>
