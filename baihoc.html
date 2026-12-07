@@ -4321,7 +4321,16 @@ async function fetchQuizIndex(){
     }
     try{
         const fetched = await fetchJsonTimeout('data/quiz-index.json',3000,{cache:'no-cache'});
-        if(fetched && fetched.lessons) QUIZ_INDEX = fetched;
+        if(fetched && fetched.lessons){
+            const fetchedCount = Object.keys(fetched.lessons).length;
+            const bundleLessons = window._QUIZ_INDEX_BUNDLE && window._QUIZ_INDEX_BUNDLE.lessons;
+            const bundleCount = bundleLessons ? Object.keys(bundleLessons).length : 0;
+            if(fetchedCount <= 2 && bundleCount >= 5){
+                QUIZ_INDEX = { ...fetched, lessons: { ...bundleLessons, ...fetched.lessons } };
+            } else {
+                QUIZ_INDEX = fetched;
+            }
+        }
     }catch(e){
         if(!QUIZ_INDEX || !QUIZ_INDEX.lessons) QUIZ_INDEX={lessons:{}};
         console.warn('Chưa tải được chỉ mục bài tập trực tiếp:',e);
@@ -4353,9 +4362,10 @@ async function loadLessonQuiz(key,lesson){
         }catch(e){ console.warn('Chưa tải được bài tập của bài '+key+':',e); }
     } else if(!(lesson.baitap && lesson.baitap.length)){
         try{
-            const res=await fetchJsonTimeout(`${APPS_SCRIPT_URL}?type=baitaptracnghiem&bai=${encodeURIComponent(key)}`,4000,{cache:'no-cache'});
-            const rows=res&&(res.data||(Array.isArray(res)?res:[]));
-            if(Array.isArray(rows)&&rows.length>0){
+            const res=await fetchJsonTimeout(`${APPS_SCRIPT_URL}?type=baitaptracnghiem&bai=${encodeURIComponent(key)}`,8000,{cache:'no-cache'});
+            const rawRows=res&&(res.data||(Array.isArray(res)?res:[]));
+            const rows=Array.isArray(rawRows)?rawRows.filter(r=>!r||!r.baiKey||normLessonKey(r.baiKey)===normLessonKey(key)):[];
+            if(rows.length>0){
                 lesson.baitap=mapQuizRows(rows);
             }
         }catch(e){ console.warn('Chưa tải được bài tập từ GAS bài '+key+':',e); }
@@ -6003,7 +6013,7 @@ function buildUnifiedVstepCourse(course, chapter, lesson, key, opts){
         <div class="vstep-sim-wrap">${simCardHtml}</div>`;
     }
 
-    // Mục IV: Luyện tập trắc nghiệm (nếu có)
+    // Mục IV: Luyện tập trắc nghiệm (nếu có; nếu chưa có sẵn trong index tĩnh thì đặt slot chờ tải nền)
     if(_hasQuiz){
         const nextIdx = (lesson.video ? 1 : 0) + (_hasTheorySection ? 1 : 0) + (_hasSim ? 1 : 0);
         secNumRoman = ['I', 'II', 'III', 'IV', 'V'][nextIdx] || 'IV';
@@ -6013,6 +6023,10 @@ function buildUnifiedVstepCourse(course, chapter, lesson, key, opts){
         <div class="vstep-quiz-wrap">
             <div id="vstep-quiz-mount"></div>
         </div>`;
+    } else {
+        const nextIdx = (lesson.video ? 1 : 0) + (_hasTheorySection ? 1 : 0) + (_hasSim ? 1 : 0);
+        const lazyRoman = ['I', 'II', 'III', 'IV', 'V'][nextIdx] || 'IV';
+        stream += `<div id="vstep-quiz-lazy-slot" data-roman="${lazyRoman}"></div>`;
     }
 
     // Slot Đề B kiểm chứng tiến bộ (Bước 6)
@@ -6102,6 +6116,65 @@ window.scrollToSection = function(id){
         behavior: 'smooth'
     });
 };
+
+function buildLessonQuizInnerHtml(lesson, key, done){
+    if(!lesson || !lesson.baitap || !lesson.baitap.length) return '';
+    const _needCnt = Math.ceil(lesson.baitap.length*0.9);
+    let _qz = `<p class="quiz-threshold-hint" id="quiz-threshold-hint">Cần làm đúng ≥90% số câu (từ ${_needCnt}/${lesson.baitap.length} câu trở lên) để đạt phần này.</p>`;
+    lesson.baitap.forEach((q,qi)=>{
+        const _qType=(q.type==='tf'||q.type==='short')?q.type:'mc';
+        const _qText=pqSafe(fixLatexQuirks(q.q||q.question||''));
+        if(_qType==='tf'){
+            _qz += `<div class="pq-block pq-tf" id="pq-${qi}" data-type="tf">
+                <div class="pq-text">Câu ${qi+1}: ${_qText}</div>
+                <div class="pq-tf-instruction" style="font-size:12.5px;color:var(--gray2);margin:4px 0 8px">Chọn Đúng hoặc Sai cho mỗi ý:</div>`;
+            ['A','B','C','D'].forEach(L=>{
+                if(!q[L]&&!q[L.toLowerCase()]) return;
+                const txt=fixLatexQuirks(q[L]||q[L.toLowerCase()]||'');
+                _qz += `<div class="pq-tf-row" id="pq-${qi}-${L}">
+                    <span class="pq-letter">${({A:'a)',B:'b)',C:'c)',D:'d)'})[L]}</span>
+                    <span class="pq-tf-stmt">${pqSafe(txt)}</span>
+                    <div class="pq-tf-choice">
+                        <label class="pq-tf-btn"><input type="radio" name="pq${qi}_${L}" value="Đ"> Đúng</label>
+                        <label class="pq-tf-btn"><input type="radio" name="pq${qi}_${L}" value="S"> Sai</label>
+                    </div>
+                </div>`;
+            });
+            _qz += `</div>`;
+        } else if(_qType==='short'){
+            _qz += `<div class="pq-block pq-short" id="pq-${qi}" data-type="short">
+                <div class="pq-text">Câu ${qi+1}: ${_qText}</div>
+                <div class="pq-short-wrap"><i class="fa-solid fa-keyboard" style="color:var(--blue)"></i> Đáp án của em: <input type="text" class="pq-short-input" id="pq-${qi}-input" placeholder="Nhập số..."></div>
+            </div>`;
+        } else {
+            _qz += `<div class="pq-block" id="pq-${qi}" data-type="mc">
+                <div class="pq-text">Câu ${qi+1}: ${_qText}</div>
+                <div class="pq-opts">`;
+            ['A','B','C','D'].forEach(L=>{
+                if(!q[L]&&!q[L.toLowerCase()]) return;
+                const txt=fixLatexQuirks(q[L]||q[L.toLowerCase()]||'');
+                _qz += `<label class="pq-opt" id="pq-${qi}-${L}">
+                    <input type="radio" name="pq${qi}" value="${L}">
+                    <span class="pq-letter">${L}.</span>
+                    <span>${pqSafe(txt)}</span>
+                </label>`;
+            });
+            _qz += `</div></div>`;
+        }
+    });
+    _qz += `<div class="quiz-actions">
+            <button type="button" class="btn-check" onclick="checkPractice('${encodeURIComponent(key)}',false)">
+                <i class="fa-solid fa-check-circle"></i> Kiểm tra đáp án
+            </button>
+            <button type="button" class="btn-reset" onclick="resetPractice()">
+                <i class="fa-solid fa-rotate-left"></i> Làm lại
+            </button>
+            <span class="quiz-score" id="quiz-score" style="display:none"></span>
+            <span class="quiz-sync-status" id="quiz-sync-status" style="display:none"></span>
+        </div>`;
+    const _timerHtml=(lesson.thoigian>0 && !done)?`<div id="quiz-timer" class="quiz-timer" style="margin-bottom:14px"><i class="fa-solid fa-stopwatch"></i> ${String(lesson.thoigian).padStart(2,'0')}:00</div>`:'';
+    return _timerHtml + _qz;
+}
 
 /* ═══════════════════════════════════════════
    VIEW: BÀI HỌC (CHUẨN VSTEP OWL 3 CỘT ĐỒNG NHẤT)
@@ -6206,7 +6279,8 @@ function renderLesson(key){
         lesson._quizLoaded = true;
     }
     const _quizMeta=QUIZ_INDEX&&QUIZ_INDEX.lessons&&QUIZ_INDEX.lessons[key];
-    if(!_quizMeta) lesson._quizLoaded = true;
+    const _needsBgGasQuiz = !_quizMeta && !(lesson.baitap && lesson.baitap.length) && !lesson._quizBgTried;
+    if(!_quizMeta && !lesson._quizBgTried) lesson._quizLoaded = true;
     const _needsQuizLoad = !lesson._quizLoaded && !lesson._quizLoading && !!_quizMeta;
     if(_needsQuizLoad){
         lesson._quizLoading=true;
@@ -6255,61 +6329,7 @@ function renderLesson(key){
             <a class="pdf-embed-dl" href="${lesson.pdfluyentap}" target="_blank" rel="noopener" style="background:rgba(124,58,237,.1);color:var(--purple)"><i class="fa-solid fa-arrow-up-right-from-square"></i> Mở/tải file PDF luyện tập thêm</a>` });
     }
     if(lesson.baitap && lesson.baitap.length>0){
-        const _needCnt = Math.ceil(lesson.baitap.length*0.9);
-        let _qz = `<p class="quiz-threshold-hint" id="quiz-threshold-hint">Cần làm đúng ≥90% số câu (từ ${_needCnt}/${lesson.baitap.length} câu trở lên) để đạt phần này.</p>`;
-        lesson.baitap.forEach((q,qi)=>{
-            const _qType=(q.type==='tf'||q.type==='short')?q.type:'mc';
-            const _qText=pqSafe(fixLatexQuirks(q.q||q.question||''));
-            if(_qType==='tf'){
-                _qz += `<div class="pq-block pq-tf" id="pq-${qi}" data-type="tf">
-                    <div class="pq-text">Câu ${qi+1}: ${_qText}</div>
-                    <div class="pq-tf-instruction" style="font-size:12.5px;color:var(--gray2);margin:4px 0 8px">Chọn Đúng hoặc Sai cho mỗi ý:</div>`;
-                ['A','B','C','D'].forEach(L=>{
-                    if(!q[L]&&!q[L.toLowerCase()]) return;
-                    const txt=fixLatexQuirks(q[L]||q[L.toLowerCase()]||'');
-                    _qz += `<div class="pq-tf-row" id="pq-${qi}-${L}">
-                        <span class="pq-letter">${({A:'a)',B:'b)',C:'c)',D:'d)'})[L]}</span>
-                        <span class="pq-tf-stmt">${pqSafe(txt)}</span>
-                        <div class="pq-tf-choice">
-                            <label class="pq-tf-btn"><input type="radio" name="pq${qi}_${L}" value="Đ"> Đúng</label>
-                            <label class="pq-tf-btn"><input type="radio" name="pq${qi}_${L}" value="S"> Sai</label>
-                        </div>
-                    </div>`;
-                });
-                _qz += `</div>`;
-            } else if(_qType==='short'){
-                _qz += `<div class="pq-block pq-short" id="pq-${qi}" data-type="short">
-                    <div class="pq-text">Câu ${qi+1}: ${_qText}</div>
-                    <div class="pq-short-wrap"><i class="fa-solid fa-keyboard" style="color:var(--blue)"></i> Đáp án của em: <input type="text" class="pq-short-input" id="pq-${qi}-input" placeholder="Nhập số..."></div>
-                </div>`;
-            } else {
-                _qz += `<div class="pq-block" id="pq-${qi}" data-type="mc">
-                    <div class="pq-text">Câu ${qi+1}: ${_qText}</div>
-                    <div class="pq-opts">`;
-                ['A','B','C','D'].forEach(L=>{
-                    if(!q[L]&&!q[L.toLowerCase()]) return;
-                    const txt=fixLatexQuirks(q[L]||q[L.toLowerCase()]||'');
-                    _qz += `<label class="pq-opt" id="pq-${qi}-${L}">
-                        <input type="radio" name="pq${qi}" value="${L}">
-                        <span class="pq-letter">${L}.</span>
-                        <span>${pqSafe(txt)}</span>
-                    </label>`;
-                });
-                _qz += `</div></div>`;
-            }
-        });
-        _qz += `<div class="quiz-actions">
-                <button type="button" class="btn-check" onclick="checkPractice('${encodeURIComponent(key)}',false)">
-                    <i class="fa-solid fa-check-circle"></i> Kiểm tra đáp án
-                </button>
-                <button type="button" class="btn-reset" onclick="resetPractice()">
-                    <i class="fa-solid fa-rotate-left"></i> Làm lại
-                </button>
-                <span class="quiz-score" id="quiz-score" style="display:none"></span>
-                <span class="quiz-sync-status" id="quiz-sync-status" style="display:none"></span>
-            </div>`;
-        const _timerHtml=(lesson.thoigian>0 && !done)?`<div id="quiz-timer" class="quiz-timer" style="margin-bottom:14px"><i class="fa-solid fa-stopwatch"></i> ${String(lesson.thoigian).padStart(2,'0')}:00</div>`:'';
-        _lessonTabs.push({ key:'quiz', label:'Luyện tập trắc nghiệm ('+lesson.baitap.length+')', icon:'fa-pen-to-square', html: _timerHtml + _qz, isQuiz:true });
+        _lessonTabs.push({ key:'quiz', label:'Luyện tập trắc nghiệm ('+lesson.baitap.length+')', icon:'fa-pen-to-square', html: buildLessonQuizInnerHtml(lesson, key, done), isQuiz:true });
     }
     let tabsBlockHtml = '';
     if(_lessonTabs.length){
@@ -6480,6 +6500,48 @@ function renderLesson(key){
     if(vtype==='youtube') initYTPlayer(vid, key);
     else if(vtype==='drive') initDrivePlayer(did, key);
     else initNonePlayer(key, lesson); // Slide/PDF/text: auto-mark sau 30s (chỉ khi đã có nội dung)
+
+    // Nếu index tĩnh chưa có quiz của bài này, âm thầm kiểm tra GAS ở nền (không chặn video / không reload khung)
+    if(_needsBgGasQuiz){
+        lesson._quizBgTried = true;
+        lesson._quizLoaded = false;
+        loadLessonQuiz(key, lesson).finally(()=>{
+            const _curHash = safeDecodeKey(location.hash || '');
+            const _stillSame = normLessonKey(_lessonCurrentKey) === normLessonKey(key) &&
+                _curHash.startsWith('#lesson/') && normLessonKey(_curHash.slice(8)) === normLessonKey(key);
+            if(!_stillSame || !(lesson.baitap && lesson.baitap.length > 0)) return;
+            if(document.getElementById('quiz-block')) return;
+            const lazySlot = document.getElementById('vstep-quiz-lazy-slot');
+            if(!lazySlot) return;
+            const roman = lazySlot.getAttribute('data-roman') || 'IV';
+            const innerHtml = buildLessonQuizInnerHtml(lesson, key, WATCHED.has(key));
+            lazySlot.outerHTML = `
+                <h2 id="sec-quiz"><span class="vstep-h2-badge">${esc(roman)}</span> Luyện Tập Trắc Nghiệm Củng Cố</h2>
+                <div class="vstep-quiz-wrap">
+                    <div id="vstep-quiz-mount"><div class="lt-tab-pane active" data-pane="quiz" id="quiz-block">${innerHtml}</div></div>
+                </div>`;
+            const tocList = document.getElementById('vstepTocList');
+            if(tocList && !tocList.querySelector('[data-target="sec-quiz"]')){
+                const li = document.createElement('li');
+                li.className = 'vstep-toc-item';
+                li.setAttribute('data-target', 'sec-quiz');
+                li.setAttribute('onclick', "scrollToSection('sec-quiz')");
+                li.innerHTML = `<a href="javascript:void(0)" onclick="event.preventDefault(); event.stopPropagation(); scrollToSection('sec-quiz')">${esc(roman)}. Luyện Tập Trắc Nghiệm</a>`;
+                const retestItem = tocList.querySelector('[data-target="sec-retest"]');
+                if(retestItem) tocList.insertBefore(li, retestItem);
+                else tocList.appendChild(li);
+            }
+            const mounted = document.getElementById('vstep-quiz-mount');
+            if(mounted) renderMath(mounted);
+            initVstepScrollSpy();
+            _lessonHasQuiz = true;
+            _quizPassed90 = WATCHED.has(key) || hsMienLuyenTap();
+            setupQuizAutosave(key, lesson);
+            if(_lessonQuizMinutes > 0 && !WATCHED.has(key) && !_quizRestoredAsSubmitted){
+                startQuizTimer(key, _lessonQuizMinutes);
+            }
+        });
+    }
 }
 
 /* ═══════════════════════════════════════════
@@ -6828,61 +6890,7 @@ async function renderLiveLesson(){
             <a class="pdf-embed-dl" href="${lesson.pdfluyentap}" target="_blank" rel="noopener" style="background:rgba(124,58,237,.1);color:var(--purple)"><i class="fa-solid fa-arrow-up-right-from-square"></i> Mở/tải file PDF luyện tập thêm</a>` });
     }
     if(lesson.baitap && lesson.baitap.length>0){
-        const _needCnt = Math.ceil(lesson.baitap.length*0.9);
-        let _qz = `<p class="quiz-threshold-hint" id="quiz-threshold-hint">Cần làm đúng ≥90% số câu (từ ${_needCnt}/${lesson.baitap.length} câu trở lên) để đạt phần này.</p>`;
-        lesson.baitap.forEach((q,qi)=>{
-            const _qType=(q.type==='tf'||q.type==='short')?q.type:'mc';
-            const _qText=pqSafe(fixLatexQuirks(q.q||q.question||''));
-            if(_qType==='tf'){
-                _qz += `<div class="pq-block pq-tf" id="pq-${qi}" data-type="tf">
-                    <div class="pq-text">Câu ${qi+1}: ${_qText}</div>
-                    <div class="pq-tf-instruction" style="font-size:12.5px;color:var(--gray2);margin:4px 0 8px">Chọn Đúng hoặc Sai cho mỗi ý:</div>`;
-                ['A','B','C','D'].forEach(L=>{
-                    if(!q[L]&&!q[L.toLowerCase()]) return;
-                    const txt=fixLatexQuirks(q[L]||q[L.toLowerCase()]||'');
-                    _qz += `<div class="pq-tf-row" id="pq-${qi}-${L}">
-                        <span class="pq-letter">${({A:'a)',B:'b)',C:'c)',D:'d)'})[L]}</span>
-                        <span class="pq-tf-stmt">${pqSafe(txt)}</span>
-                        <div class="pq-tf-choice">
-                            <label class="pq-tf-btn"><input type="radio" name="pq${qi}_${L}" value="Đ"> Đúng</label>
-                            <label class="pq-tf-btn"><input type="radio" name="pq${qi}_${L}" value="S"> Sai</label>
-                        </div>
-                    </div>`;
-                });
-                _qz += `</div>`;
-            } else if(_qType==='short'){
-                _qz += `<div class="pq-block pq-short" id="pq-${qi}" data-type="short">
-                    <div class="pq-text">Câu ${qi+1}: ${_qText}</div>
-                    <div class="pq-short-wrap"><i class="fa-solid fa-keyboard" style="color:var(--blue)"></i> Đáp án của em: <input type="text" class="pq-short-input" id="pq-${qi}-input" placeholder="Nhập số..."></div>
-                </div>`;
-            } else {
-                _qz += `<div class="pq-block" id="pq-${qi}" data-type="mc">
-                    <div class="pq-text">Câu ${qi+1}: ${_qText}</div>
-                    <div class="pq-opts">`;
-                ['A','B','C','D'].forEach(L=>{
-                    if(!q[L]&&!q[L.toLowerCase()]) return;
-                    const txt=fixLatexQuirks(q[L]||q[L.toLowerCase()]||'');
-                    _qz += `<label class="pq-opt" id="pq-${qi}-${L}">
-                        <input type="radio" name="pq${qi}" value="${L}">
-                        <span class="pq-letter">${L}.</span>
-                        <span>${pqSafe(txt)}</span>
-                    </label>`;
-                });
-                _qz += `</div></div>`;
-            }
-        });
-        _qz += `<div class="quiz-actions">
-                <button type="button" class="btn-check" onclick="checkPractice('${encodeURIComponent(key)}',false)">
-                    <i class="fa-solid fa-check-circle"></i> Kiểm tra đáp án
-                </button>
-                <button type="button" class="btn-reset" onclick="resetPractice()">
-                    <i class="fa-solid fa-rotate-left"></i> Làm lại
-                </button>
-                <span class="quiz-score" id="quiz-score" style="display:none"></span>
-                <span class="quiz-sync-status" id="quiz-sync-status" style="display:none"></span>
-            </div>`;
-        const _timerHtml=(lesson.thoigian>0 && !done)?`<div id="quiz-timer" class="quiz-timer" style="margin-bottom:14px"><i class="fa-solid fa-stopwatch"></i> ${String(lesson.thoigian).padStart(2,'0')}:00</div>`:'';
-        _lessonTabs.push({ key:'quiz', label:'Luyện tập trắc nghiệm ('+lesson.baitap.length+')', icon:'fa-pen-to-square', html: _timerHtml + _qz, isQuiz:true });
+        _lessonTabs.push({ key:'quiz', label:'Luyện tập trắc nghiệm ('+lesson.baitap.length+')', icon:'fa-pen-to-square', html: buildLessonQuizInnerHtml(lesson, key, done), isQuiz:true });
     }
     let tabsBlockHtml = '';
     if(_lessonTabs.length){

@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { planQuizPublish, applyQuizPublishPlan } from './quiz-publish.mjs';
+import { planQuizPublish, applyQuizPublishPlan, readJsonSafe, evaluateQuizPublishSafety } from './quiz-publish.mjs';
 
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbwF8whuCRmJtodfusehx6CWYS04yRlsVvQWNp0X2dBTCfZF-AmqmJ_KR0MIVLekVFqW/exec';
 const root = path.resolve(import.meta.dirname, '..');
@@ -49,7 +49,7 @@ async function writeJson(file, value) {
 const [lessonData, configData, quizData, liveData, examData, settingsData, guideData, teachingScopeData, liveRecordData] = await Promise.all([
   fetchJson('baihoc'),
   fetchJson('khoaconfig'),
-  fetchOptional('baitaptracnghiem', 1, {}, 150_000),
+  fetchOptional('baitaptracnghiem', 2, {}, 150_000),
   fetchJson('lichlive'),
   fetchJson('danhsachde'),
   fetchOptional('settings'),
@@ -70,6 +70,11 @@ const liveRecords = rawLiveRecords.filter(l => {
   return st === 'published';
 });
 const configs = rowsOf(configData, ['khoaconfig', 'data']);
+const sheetQuizOk = quizData !== null && (
+  Array.isArray(quizData) ||
+  Array.isArray(quizData?.baitaptracnghiem) ||
+  Array.isArray(quizData?.data)
+);
 const quizRows = rowsOf(quizData, ['baitaptracnghiem', 'data']);
 const liveRows = rowsOf(liveData, ['lichlive', 'data']);
 const examsRaw = Array.isArray(examData) ? examData : examData;
@@ -149,17 +154,27 @@ for (const lesson of lessons) {
   }
 }
 
-if (quizRows.length > 0) {
+const quizIndexFile = path.join(dataDir, 'quiz-index.json');
+const quizWarningsFile = path.join(dataDir, 'quiz-warnings.json');
+
+if (!sheetQuizOk) {
+  console.warn('⚠️  Không lấy được dữ liệu sheet BaiTapTracNghiem (timeout/lỗi) — GIỮ NGUYÊN toàn bộ quiz-*.json và quiz-index.json cũ.');
+} else if (quizRows.length > 0) {
   const buildVersion = Date.now().toString(36);
   const plan = planQuizPublish(lessons, quizRows, { buildVersion });
-  if (plan.action === 'blocked') {
+  const previousIndex = await readJsonSafe(quizIndexFile);
+  const allowShrink = process.argv.includes('--allow-shrink');
+  const safety = evaluateQuizPublishSafety({ sheetQuizOk, previousIndex, plan, allowShrink });
+  if (!safety.allowed) {
+    console.warn(`⚠️  Chặn cập nhật quiz (${safety.reason}: cũ ${safety.prevCount} bài -> mới ${safety.nextCount} bài) — GIỮ NGUYÊN toàn bộ quiz-*.json và quiz-index.json cũ.`);
+  } else if (plan.action === 'blocked') {
     console.warn(`⚠️  Phát hiện ${plan.warnings.length} cảnh báo khi gộp câu hỏi luyện tập — KHÔNG xuất bản dữ liệu mới, GIỮ NGUYÊN toàn bộ quiz-*.json và quiz-index.json cũ:`);
     for (const w of plan.warnings) console.warn('   -', JSON.stringify(w));
   } else {
     await applyQuizPublishPlan(plan, {
       quizDir,
-      quizIndexFile: path.join(dataDir, 'quiz-index.json'),
-      quizWarningsFile: path.join(dataDir, 'quiz-warnings.json')
+      quizIndexFile,
+      quizWarningsFile
     });
   }
 } else {

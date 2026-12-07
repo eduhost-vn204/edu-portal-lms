@@ -258,3 +258,25 @@ export async function readJsonSafe(file) {
     return null;
   }
 }
+
+/**
+ * Kiểm tra an toàn trước khi cho phép ghi đè data/quiz-index.json:
+ *   1) Nếu không lấy được dữ liệu từ sheet BaiTapTracNghiem (timeout/lỗi),
+ *      TUYỆT ĐỐI KHÔNG publish chỉ dựa vào fallback inline (tránh xóa nhầm toàn bộ các bài khác).
+ *   2) Nếu snapshot cũ có >= 5 bài mà bản mới tụt >= 50% số bài (và không bật allowShrink),
+ *      chặn ghi đè để tránh mất bài hàng loạt khi dữ liệu nguồn bị thiếu.
+ */
+export function evaluateQuizPublishSafety({ sheetQuizOk, previousIndex, plan, allowShrink = false }) {
+  if (!sheetQuizOk) {
+    return { allowed: false, reason: 'sheet_fetch_failed' };
+  }
+  if (!plan || plan.action !== 'publish') {
+    return { allowed: true, reason: plan ? plan.action : 'no_plan' };
+  }
+  const prevCount = Object.keys(previousIndex?.lessons || {}).length;
+  const nextCount = Object.keys(plan.index?.lessons || {}).length;
+  if (!allowShrink && prevCount >= 5 && nextCount <= Math.floor(prevCount * 0.5)) {
+    return { allowed: false, reason: 'unexpected_shrink', prevCount, nextCount };
+  }
+  return { allowed: true, prevCount, nextCount };
+}

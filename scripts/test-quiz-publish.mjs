@@ -24,7 +24,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, readFile, writeFile, readdir, writeFile as writeFileReal } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { planQuizPublish, applyQuizPublishPlan, fileNameForEntry } from './quiz-publish.mjs';
+import { planQuizPublish, applyQuizPublishPlan, fileNameForEntry, evaluateQuizPublishSafety } from './quiz-publish.mjs';
 
 const lesson = (mabai, khoa, chuong, ten) => ({ MaBai: mabai, KhoaHoc: khoa, Chuong: chuong, TenBai: ten });
 const stableRow = (mabai, id) => ({ baiKey: mabai, id, question: 'q' + id });
@@ -427,6 +427,37 @@ await check('fileNameForEntry: cùng khoá + cùng nội dung -> cùng tên; đ�
   assert.equal(fileNameForEntry('MB01', rowsA), fileNameForEntry('MB01', rowsA));
   assert.notEqual(fileNameForEntry('MB01', rowsA), fileNameForEntry('MB01', rowsB));
   assert.notEqual(fileNameForEntry('MB01', rowsA), fileNameForEntry('MB02', rowsA));
+});
+
+await check('evaluateQuizPublishSafety: GAS timeout (sheetQuizOk=false) dù có 1 bài inline fallback -> CHẶN publish để không xoá bài cũ', () => {
+  const prevIdx = { lessons: Object.fromEntries(Array.from({ length: 13 }, (_, i) => [`B${i}`, { file: `f${i}.json`, count: 20 }])) };
+  const fakePlan = planQuizPublish([lesson('B0', 'K', 'C', 'B0')], [stableRow('B0', '1')]);
+  const res = evaluateQuizPublishSafety({ sheetQuizOk: false, previousIndex: prevIdx, plan: fakePlan });
+  assert.equal(res.allowed, false);
+  assert.equal(res.reason, 'sheet_fetch_failed');
+});
+
+await check('evaluateQuizPublishSafety: số bài tụt >= 50% (13 -> 1) -> CHẶN publish khi không bật allowShrink', () => {
+  const prevIdx = { lessons: Object.fromEntries(Array.from({ length: 13 }, (_, i) => [`B${i}`, { file: `f${i}.json`, count: 20 }])) };
+  const fakePlan = planQuizPublish([lesson('B0', 'K', 'C', 'B0')], [stableRow('B0', '1')]);
+  const res = evaluateQuizPublishSafety({ sheetQuizOk: true, previousIndex: prevIdx, plan: fakePlan });
+  assert.equal(res.allowed, false);
+  assert.equal(res.reason, 'unexpected_shrink');
+  assert.equal(res.prevCount, 13);
+  assert.equal(res.nextCount, 1);
+
+  const forced = evaluateQuizPublishSafety({ sheetQuizOk: true, previousIndex: prevIdx, plan: fakePlan, allowShrink: true });
+  assert.equal(forced.allowed, true);
+});
+
+await check('evaluateQuizPublishSafety: sheetQuizOk=true và số bài tăng/giữ ổn định -> CHO PHÉP publish', () => {
+  const prevIdx = { lessons: Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`B${i}`, { file: `f${i}.json`, count: 20 }])) };
+  const lessons = Array.from({ length: 14 }, (_, i) => lesson(`B${i}`, 'K', 'C', `B${i}`));
+  const rows = lessons.map((l, i) => stableRow(l.MaBai, 'q' + i));
+  const plan = planQuizPublish(lessons, rows);
+  const res = evaluateQuizPublishSafety({ sheetQuizOk: true, previousIndex: prevIdx, plan });
+  assert.equal(res.allowed, true);
+  assert.equal(res.nextCount, 14);
 });
 
 console.log(`\n${passed} test đã qua.`);
