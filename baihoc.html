@@ -14,7 +14,7 @@
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
     <script src="data/bundle_theories.js"></script>
-    <script src="data/bundle_quizzes.js"></script>
+    <script src="data/bundle_quizzes.js?v=20261207a"></script>
     <script src="data/mo-hinh-thuc-te-models.js"></script>
     <script src="wrong-bank.js?v=20261118a"></script>
     <script src="practice-progress-store.js?v=20261203a"></script>
@@ -9176,8 +9176,9 @@ async function boot(){
         if(Array.isArray(fastRows) && fastRows.length){
             COURSES = buildCourses(fastRows.filter(isPublicLesson));
             COURSES.forEach(c=>c.chapters.forEach(ch=>ch.lessons.forEach(l=>{
+                const _bArr = window._QUIZZES_BUNDLE && window._QUIZZES_BUNDLE[l.key];
                 const meta=QUIZ_INDEX&&QUIZ_INDEX.lessons&&QUIZ_INDEX.lessons[l.key];
-                l._quizCount=meta?Number(meta.count)||0:0;
+                l._quizCount=(Array.isArray(_bArr)&&_bArr.length)?_bArr.length:(meta?Number(meta.count)||0:0);
             })));
             _coursesReady = true;
             _hadFastRender = true;
@@ -9200,8 +9201,9 @@ async function boot(){
             l.baitap = prevQ.baitap;
             l._quizLoaded = prevQ._quizLoaded;
         }
+        const _bArr = window._QUIZZES_BUNDLE && window._QUIZZES_BUNDLE[l.key];
         const meta=QUIZ_INDEX&&QUIZ_INDEX.lessons&&QUIZ_INDEX.lessons[l.key];
-        l._quizCount=meta?Number(meta.count)||0:0;
+        l._quizCount=(Array.isArray(_bArr)&&_bArr.length)?_bArr.length:(meta?Number(meta.count)||0:0);
     })));
     GROUPS=new Map();
     COURSES.forEach(c=>{ if(c.group){ if(!GROUPS.has(c.group))GROUPS.set(c.group,[]); GROUPS.get(c.group).push(c); }});
