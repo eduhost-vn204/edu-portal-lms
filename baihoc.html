@@ -141,6 +141,19 @@
         .cc-status-badge.started { background:rgba(22,163,74,.1); color:#16a34a; border:1px solid rgba(22,163,74,.25); }
         .cc-status-badge.new-course { background:rgba(11,132,243,.1); color:var(--blue); border:1px solid rgba(11,132,243,.25); }
         .cc-status-badge.coming { background:rgba(245,158,11,.1); color:#d97706; border:1px solid rgba(245,158,11,.25); }
+        .cc-badges-row { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
+        .cc-badges-row .cc-status-badge { margin-bottom:0; }
+        .cc-type-pill { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:20px; font-size:11.5px; font-weight:800; letter-spacing:0.01em; }
+        .cc-type-pill.meet { background:rgba(2,132,199,.14); color:#38bdf8; border:1px solid rgba(56,189,248,.35); }
+        .cc-type-pill.video { background:rgba(148,163,184,.12); color:#94a3b8; border:1px solid rgba(148,163,184,.28); }
+        .cc-type-pill.converted { background:rgba(16,185,129,.12); color:#34d399; border:1px solid rgba(16,185,129,.3); }
+        .cc-schedule-note { font-size:12px; font-weight:700; color:#38bdf8; margin-bottom:6px; display:flex; align-items:center; gap:6px; }
+        .cc-price-note { font-size:12px; font-weight:800; color:#fbbf24; margin-bottom:8px; }
+        .vstep-action-links { display:flex; flex-wrap:wrap; gap:10px; margin:12px 0 18px; }
+        .vstep-action-btn { display:inline-flex; align-items:center; gap:8px; padding:10px 16px; border-radius:10px; background:#0b84f3; color:#ffffff; font-size:13.5px; font-weight:800; text-decoration:none; border:1px solid rgba(56,189,248,.4); box-shadow:0 2px 8px rgba(0,0,0,.22); transition:background .15s, transform .15s; }
+        .vstep-action-btn:hover { background:#1d90fa; transform:translateY(-1px); color:#ffffff; }
+        .vstep-action-btn.secondary { background:#162238; color:#38bdf8; border-color:rgba(56,189,248,.35); }
+        .vstep-action-btn.secondary:hover { background:#1e2f4d; }
         .lesson-session-num { display:inline-flex; align-items:center; justify-content:center; background:rgba(11,132,243,.1); color:var(--blue); border:1px solid rgba(11,132,243,.2); border-radius:6px; font-size:11px; font-weight:800; min-width:46px; height:22px; padding:0 7px; flex-shrink:0; white-space:nowrap; }
         .cc-lock-badge.vip { background:rgba(217,119,6,.1); color:#d97706; border-color:rgba(217,119,6,.3); }
         .cc-lock-badge.premium { background:rgba(124,58,237,.1); color:#7c3aed; border-color:rgba(124,58,237,.3); }
@@ -2618,6 +2631,8 @@
         .galaxy-thumb-art.gt-gold { background: radial-gradient(circle at 50% 45%, rgba(120, 53, 15, 0.6) 0%, #080c18 100%); }
         .galaxy-thumb-art.gt-emerald { background: radial-gradient(circle at 50% 45%, rgba(6, 78, 59, 0.65) 0%, #060d1a 100%); }
         .galaxy-thumb-art.gt-crimson { background: radial-gradient(circle at 50% 45%, rgba(136, 19, 55, 0.6) 0%, #080b16 100%); }
+        .galaxy-thumb-art.gt-meet { background: linear-gradient(135deg, #0b2545 0%, #091326 60%, #102a43 100%); }
+        .galaxy-thumb-art.gt-free-lg { background: linear-gradient(135deg, #0c3b2e 0%, #071923 65%, #0f293a 100%); }
         .gt-svg {
             width: 100%;
             height: 100%;
@@ -3291,7 +3306,9 @@
   .u046-kbd-badge { display: none; }
   .u450-top { right: 14px; bottom: 16px; }
   .toolbar .grow { display: none !important; }
-  .toolbar .u416-tl { order: 1; }
+  .toolbar .u416-tl { order: 1; max-width: 100%; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .toolbar .u416-tl::-webkit-scrollbar { display: none; }
+  #bh-home-tabs .tab-btn { padding: 6px 11px; font-size: 12.5px; }
   .toolbar .u046-trigger { order: 2; margin-left: auto; }
   .toolbar .search-box { order: 3 !important; width: 100% !important; flex: 1 1 100% !important; min-width: 0 !important; }
   .toolbar select.sort { order: 4; width: 100%; flex: 1 1 100%; }
@@ -4291,25 +4308,144 @@ async function _fetchFromSheets(){
     const rows=Array.isArray(data)?data:(data.baihoc||data.data||[]);
     return rows.filter(x=>field(x,['khoahoc','khoa','course','mon']).toString().trim() && isPublicLesson(x));
 }
+let ECOSYSTEM_COURSE_META = {};
+let _ecosystemCatalogPromise = null;
+const LAY_GOC_C12_QUIZ_ALIAS = {
+    'BLGC12_D01': 'B1036d251af19',
+    'BLGC12_D02': 'Bfc4552a2a3b2',
+    'BLGC12_D03': 'Be5b72ccf1261',
+    'BLGC12_D04': 'B4ca24b64572f',
+    'BLGC12_D05': 'Bfbfa62b6cbf1',
+    'BLGC12_D06': 'B557b8fccbc72'
+};
+
+async function fetchEcosystemCatalogs(){
+    if(_ecosystemCatalogPromise) return _ecosystemCatalogPromise;
+    _ecosystemCatalogPromise = Promise.all([
+        fetchJsonTimeout('data/gd34_2k8_catalog.json', 3500, {cache:'no-cache'}).catch(()=>[]),
+        fetchJsonTimeout('data/course_ecosystem_catalog.json', 3500, {cache:'no-cache'}).catch(()=>({}))
+    ]).then(([gd34Rows, ecoData]) => {
+        const meta = (ecoData && ecoData.courseMeta && typeof ecoData.courseMeta === 'object') ? ecoData.courseMeta : {};
+        ECOSYSTEM_COURSE_META = meta;
+        mergeEcosystemCourseConfigs(meta);
+        return {
+            gd34Rows: Array.isArray(gd34Rows) ? gd34Rows : [],
+            meetLessons: (ecoData && Array.isArray(ecoData.meetLessons)) ? ecoData.meetLessons : [],
+            courseMeta: meta
+        };
+    }).catch(() => ({ gd34Rows: [], meetLessons: [], courseMeta: {} }));
+    return _ecosystemCatalogPromise;
+}
+
+function getEcosystemCourseMeta(courseName){
+    if(!courseName || !ECOSYSTEM_COURSE_META) return null;
+    if(ECOSYSTEM_COURSE_META[courseName]) return ECOSYSTEM_COURSE_META[courseName];
+    const norm = String(courseName).trim().toLowerCase();
+    for(const [k, v] of Object.entries(ECOSYSTEM_COURSE_META)){
+        if(k.trim().toLowerCase() === norm) return v;
+        const di = k.lastIndexOf(' - ');
+        const kd = (di > 0 ? k.slice(0, di) : k).trim().toLowerCase();
+        const cdi = courseName.lastIndexOf(' - ');
+        const cd = (cdi > 0 ? courseName.slice(0, cdi) : courseName).trim().toLowerCase();
+        if(kd && kd === cd) return v;
+    }
+    return null;
+}
+
+function isFreeCampaignCourse(courseName){
+    const meta = getEcosystemCourseMeta(courseName);
+    return !!(meta && meta.isFreeCampaign === true);
+}
+
+function resolveCourseCategory(courseName){
+    const meta = getEcosystemCourseMeta(courseName);
+    if(meta && meta.category === 'meet'){
+        let ended = Boolean(meta.daKetThuc);
+        if(!ended && meta.autoConvertToVideo && meta.endDate){
+            const endMs = new Date(String(meta.endDate) + 'T23:59:59+07:00').getTime();
+            if(!isNaN(endMs) && Date.now() > endMs) ended = true;
+        }
+        if(ended) return { category: 'video', convertedFromMeet: true, meta };
+        return { category: 'meet', convertedFromMeet: false, meta };
+    }
+    return { category: 'video', convertedFromMeet: false, meta };
+}
+
+function mergeEcosystemCourseConfigs(metaMap){
+    if(!metaMap || typeof metaMap !== 'object') return;
+    Object.entries(metaMap).forEach(([courseName, m]) => {
+        if(!courseName || !m) return;
+        const prev = KHOACONFIG[courseName] || {};
+        KHOACONFIG[courseName] = {
+            trangThai: m.trangThai || prev.trangThai || 'open',
+            loaiTK: (m.loaiTK || prev.loaiTK || 'free,vip,premium').toLowerCase(),
+            hienThi: m.hienThi !== undefined ? Boolean(m.hienThi) : (prev.hienThi !== undefined ? prev.hienThi : true),
+            thuTu: (m.thuTu !== undefined && m.thuTu !== null) ? Number(m.thuTu) : (prev.thuTu !== undefined ? prev.thuTu : 999),
+            daKhaiGiang: m.daKhaiGiang !== undefined ? Boolean(m.daKhaiGiang) : Boolean(prev.daKhaiGiang)
+        };
+    });
+}
+
+function mergeEcosystemIntoLessons(baseRows, eco){
+    const rows = Array.isArray(baseRows) ? baseRows.slice() : [];
+    const gd34 = (eco && Array.isArray(eco.gd34Rows)) ? eco.gd34Rows : [];
+    const meetRows = (eco && Array.isArray(eco.meetLessons)) ? eco.meetLessons : [];
+    const metaMap = (eco && eco.courseMeta) ? eco.courseMeta : ECOSYSTEM_COURSE_META;
+
+    const placeholderIds = new Set();
+    if(gd34.length > 0 && metaMap){
+        Object.values(metaMap).forEach(m => {
+            if(m && Array.isArray(m.replacePlaceholderIds)){
+                m.replacePlaceholderIds.forEach(id => placeholderIds.add(String(id).trim()));
+            }
+        });
+    }
+
+    const filtered = rows.filter(r => {
+        const mb = String(field(r, ['mabai']) || '').trim();
+        return !mb || !placeholderIds.has(mb);
+    });
+    const seenIds = new Set(filtered.map(r => String(field(r, ['mabai']) || '').trim()).filter(Boolean));
+    [...meetRows, ...gd34].forEach(item => {
+        if(!item || !isPublicLesson(item)) return;
+        const mb = String(item.MaBai || item.mabai || '').trim();
+        if(mb && seenIds.has(mb)) return;
+        if(mb) seenIds.add(mb);
+        filtered.push(item);
+    });
+    return filtered;
+}
+
 async function fetchLessons(){
     const cached=_lcLoad();
+    const ecoPromise = fetchEcosystemCatalogs();
     try{
-        const data=await fetchJsonTimeout('data/baihoc.json',3000,{cache:'no-cache'});
+        const [data, eco] = await Promise.all([
+            fetchJsonTimeout('data/baihoc.json',3000,{cache:'no-cache'}),
+            ecoPromise
+        ]);
         if(Array.isArray(data) || (data && (data.baihoc || data.data))){
             const raw = Array.isArray(data) ? data : (data.baihoc || data.data || []);
-            const valid = raw.filter(x=>field(x,['khoahoc','khoa','course','mon']).toString().trim() && isPublicLesson(x));
+            const valid = mergeEcosystemIntoLessons(
+                raw.filter(x=>field(x,['khoahoc','khoa','course','mon']).toString().trim() && isPublicLesson(x)),
+                eco
+            );
             USING_DEMO=false; _lcSave(valid); return valid;
         }
     }catch(e){ console.warn('Chưa tải được JSON bài học:',e); }
+    const eco = await ecoPromise;
     if(cached){
         const publicCached=(Array.isArray(cached)?cached:[]).filter(isPublicLesson);
-        if(publicCached.length){ USING_DEMO=false; return publicCached; }
+        if(publicCached.length){ USING_DEMO=false; return mergeEcosystemIntoLessons(publicCached, eco); }
     }
     try{
         const valid=await _fetchFromSheets();
-        if(Array.isArray(valid)){ USING_DEMO=false; _lcSave(valid); return valid; }
+        if(Array.isArray(valid)){
+            const merged = mergeEcosystemIntoLessons(valid, eco);
+            USING_DEMO=false; _lcSave(merged); return merged;
+        }
     }catch(e){ console.warn('GAS bài học không phản hồi:',e); }
-    USING_DEMO=true; return DEMO_ROWS.filter(isPublicLesson);
+    USING_DEMO=true; return mergeEcosystemIntoLessons(DEMO_ROWS.filter(isPublicLesson), eco);
 }
 
 // Chỉ tải câu hỏi của đúng bài đang mở. Danh sách khóa học không còn phải chờ
@@ -4349,12 +4485,13 @@ function mapQuizRows(rows){
 }
 async function loadLessonQuiz(key,lesson){
     if(lesson._quizLoaded) return;
-    if(window._QUIZZES_BUNDLE && window._QUIZZES_BUNDLE[key]){
-        lesson.baitap = mapQuizRows(window._QUIZZES_BUNDLE[key]);
+    const quizKey = LAY_GOC_C12_QUIZ_ALIAS[key] || key;
+    if(window._QUIZZES_BUNDLE && window._QUIZZES_BUNDLE[quizKey]){
+        lesson.baitap = mapQuizRows(window._QUIZZES_BUNDLE[quizKey]);
         lesson._quizLoaded = true;
         return;
     }
-    const meta=QUIZ_INDEX&&QUIZ_INDEX.lessons&&QUIZ_INDEX.lessons[key];
+    const meta=QUIZ_INDEX&&QUIZ_INDEX.lessons&&QUIZ_INDEX.lessons[quizKey];
     if(meta){
         try{
             const rows=await fetchJsonTimeout(meta.file,4000,{cache:'no-cache'});
@@ -4362,9 +4499,9 @@ async function loadLessonQuiz(key,lesson){
         }catch(e){ console.warn('Chưa tải được bài tập của bài '+key+':',e); }
     } else if(!(lesson.baitap && lesson.baitap.length)){
         try{
-            const res=await fetchJsonTimeout(`${APPS_SCRIPT_URL}?type=baitaptracnghiem&bai=${encodeURIComponent(key)}`,8000,{cache:'no-cache'});
+            const res=await fetchJsonTimeout(`${APPS_SCRIPT_URL}?type=baitaptracnghiem&bai=${encodeURIComponent(quizKey)}`,8000,{cache:'no-cache'});
             const rawRows=res&&(res.data||(Array.isArray(res)?res:[]));
-            const rows=Array.isArray(rawRows)?rawRows.filter(r=>!r||!r.baiKey||normLessonKey(r.baiKey)===normLessonKey(key)):[];
+            const rows=Array.isArray(rawRows)?rawRows.filter(r=>!r||!r.baiKey||normLessonKey(r.baiKey)===normLessonKey(quizKey)):[];
             if(rows.length>0){
                 lesson.baitap=mapQuizRows(rows);
             }
@@ -4548,9 +4685,10 @@ function findLesson(key){
 }
 
 // Bài "trống" = chưa có video VÀ chưa có bất kỳ nội dung nào khác (PDF lý thuyết/bài tập/
-// luyện tập, video chữa bài, quiz) — tức thầy chưa kịp soạn/dạy, không phải chỉ thiếu video.
+// luyện tập, video chữa bài, quiz, hoặc link thực hành trong mô tả) — tức thầy chưa kịp soạn/dạy.
 function lessonHasContent(l){
-    return !!(l && (l.video || l.pdf || l.pdflt || l.pdfluyentap || l.videogiai || (l.baitap && l.baitap.length > 0) || Number(l._quizCount)>0));
+    const hasLinkInDesc = !!(l && l.desc && /https?:\/\//i.test(l.desc));
+    return !!(l && (l.video || l.pdf || l.pdflt || l.pdfluyentap || l.videogiai || hasLinkInDesc || (l.baitap && l.baitap.length > 0) || Number(l._quizCount)>0));
 }
 
 // Chặn "học vượt":
@@ -4643,6 +4781,11 @@ function isLessonBlocked(course, key){
 
     const user = (typeof vlxtGetUser === 'function' ? vlxtGetUser() : (JSON.parse(localStorage.getItem('vlxt_user_v2') || 'null')));
     const isPaid = isUserPaidProOrPremium(user);
+
+    // Khóa phễu chiến dịch miễn phí (7 Ngày Lấy Gốc C1 & C2): mở toàn bộ 7 ngày cho học sinh đã đăng nhập
+    if(course && isFreeCampaignCourse(course.name)){
+        return { blocked: false };
+    }
 
     const targetLesson = flat[idx];
     const chapterName = targetLesson.chapter || targetLesson.Chuong || '';
@@ -4833,8 +4976,13 @@ function renderHome(){
     // Chỉ đếm/hiển thị các khoá đang hienThi=true (đồng bộ với lưới thẻ khoá học bên dưới,
     // tránh đếm pill "Tất cả" lớn hơn số thẻ thực sự hiển thị)
     const visibleCourses=COURSES.filter(c=>isVisible(c.name));
+    const meetCourses=visibleCourses.filter(c=>resolveCourseCategory(c.name).category==='meet');
+    const videoCourses=visibleCourses.filter(c=>resolveCourseCategory(c.name).category!=='meet');
     const mine=visibleCourses.filter(c=>courseWatched(c)>0);
-    let list=homeState.tab==='mine'?mine.slice():visibleCourses.slice();
+    let list=visibleCourses.slice();
+    if(homeState.tab==='meet') list=meetCourses.slice();
+    else if(homeState.tab==='video') list=videoCourses.slice();
+    else if(homeState.tab==='mine') list=mine.slice();
     if(homeState.q){ const q=norm(homeState.q); list=list.filter(c=>norm(c.name).includes(q)||norm(c.desc).includes(q)); }
     if(homeState.sort==='name') list.sort((a,b)=>a.name.localeCompare(b.name,'vi'));
     else if(homeState.sort==='progress') list.sort((a,b)=>coursePct(b)-coursePct(a));
@@ -4851,6 +4999,32 @@ function getGalaxyCourseBanner(c, idx){
         return `<img src="${esc(c.img)}" alt="">`;
     }
     const nm = String((c && (c.dname || c.name)) || '').toLowerCase();
+    // 0A. Lớp Google Meet 6 Tháng (475k)
+    if(nm.includes('google meet') || nm.includes('từ số 0')){
+        return `<div class="galaxy-thumb-art gt-meet">
+            <svg viewBox="0 0 320 156" class="gt-svg" fill="none">
+                <circle cx="160" cy="78" r="54" stroke="#38bdf8" stroke-width="1.4" opacity="0.45"/>
+                <circle cx="160" cy="78" r="36" stroke="#0b84f3" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.75"/>
+                <rect x="128" y="54" width="44" height="44" rx="10" fill="#0b84f3" fill-opacity="0.24" stroke="#38bdf8" stroke-width="1.8"/>
+                <polygon points="172,68 194,56 194,96 172,84" fill="#38bdf8" fill-opacity="0.35" stroke="#7dd3fc" stroke-width="1.6"/>
+                <circle cx="139" cy="65" r="4" fill="#ef4444"/>
+            </svg>
+            <div class="gt-tag">LIVE GOOGLE MEET</div>
+            <div class="gt-code">475K · 04/01/2027</div>
+        </div>`;
+    }
+    // 0B. Khóa Phễu 7 Ngày Lấy Gốc Chương 1 & 2 (Miễn Phí)
+    if(nm.includes('7 ngày lấy gốc') || nm.includes('chương 1 & 2')){
+        return `<div class="galaxy-thumb-art gt-free-lg">
+            <svg viewBox="0 0 320 156" class="gt-svg" fill="none">
+                <circle cx="160" cy="78" r="52" stroke="#10b981" stroke-width="1.4" opacity="0.45"/>
+                <circle cx="160" cy="78" r="34" stroke="#34d399" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.7"/>
+                <path d="M164 40 L140 82 H158 L150 118 L182 72 H163 Z" fill="#a7f3d0" stroke="#10b981" stroke-width="1.6"/>
+            </svg>
+            <div class="gt-tag">KHÓA PHỄU MIỄN PHÍ</div>
+            <div class="gt-code">C1–C2 · 21/12 – 27/12</div>
+        </div>`;
+    }
     // 1. Chuyên đề Lý thuyết GĐ1 (Sadalsuud Cyan / Quantum Atom)
     if(nm.includes('gđ1') || nm.includes('lý thuyết') || nm.includes('li thuyet') || idx === 0){
         return `<div class="galaxy-thumb-art gt-cyan">
@@ -4975,6 +5149,8 @@ function getGalaxyCourseBanner(c, idx){
             <div class="tabs u416-tl" id="bh-home-tabs" role="tablist" aria-label="Bộ lọc khóa học">
                 <span class="u416-th" id="bh-home-tab-thumb" aria-hidden="true"></span>
                 <button class="tab-btn ${homeState.tab==='all'?'active':''}" type="button" role="tab" aria-selected="${homeState.tab==='all'}" tabindex="${homeState.tab==='all'?'0':'-1'}" onclick="setTab('all')"><i class="fa-solid fa-layer-group"></i> Tất cả <span class="pill">${visibleCourses.length}</span></button>
+                <button class="tab-btn ${homeState.tab==='meet'?'active':''}" type="button" role="tab" aria-selected="${homeState.tab==='meet'}" tabindex="${homeState.tab==='meet'?'0':'-1'}" onclick="setTab('meet')"><i class="fa-solid fa-video"></i> Google Meet <span class="pill">${meetCourses.length}</span></button>
+                <button class="tab-btn ${homeState.tab==='video'?'active':''}" type="button" role="tab" aria-selected="${homeState.tab==='video'}" tabindex="${homeState.tab==='video'?'0':'-1'}" onclick="setTab('video')"><i class="fa-solid fa-circle-play"></i> Video Tự Học <span class="pill">${videoCourses.length}</span></button>
                 <button class="tab-btn ${homeState.tab==='mine'?'active':''}" type="button" role="tab" aria-selected="${homeState.tab==='mine'}" tabindex="${homeState.tab==='mine'?'0':'-1'}" onclick="setTab('mine')"><i class="fa-solid fa-bookmark"></i> Đang học <span class="pill">${mine.length}</span></button>
             </div>
             <div class="grow"></div>
@@ -4988,7 +5164,7 @@ function getGalaxyCourseBanner(c, idx){
                 <option value="progress" ${homeState.sort==='progress'?'selected':''}>Tiến độ cao nhất</option>
             </select>
         </div>`;
-    if(!list.length){ h+=`<div class="empty"><i class="fa-solid fa-box-open"></i><p>${homeState.tab==='mine'?'Em chưa bắt đầu khóa nào. Hãy chọn một khóa để học!':'Chưa có khóa học nào.'}</p></div>`; }
+    if(!list.length){ h+=`<div class="empty"><i class="fa-solid fa-box-open"></i><p>${homeState.tab==='mine'?'Em chưa bắt đầu khóa nào. Hãy chọn một khóa để học!':(homeState.tab==='meet'?'Hiện chưa có khóa Google Meet nào.':'Chưa có khóa học nào.')}</p></div>`; }
     else{
         const ccHTML=(c,cIdx)=>{
             const pct=coursePct(c),w=courseWatched(c),nw=courseNew(c);
@@ -4997,6 +5173,13 @@ function getGalaxyCourseBanner(c, idx){
             const _access = canAccess(c.name);
             const _lockMsg = _access ? '' : tierLabel(c.name);
             const _lockCls = _access ? '' : ' locked';
+            const _catInfo = resolveCourseCategory(c.name);
+            const _ecoMeta = _catInfo.meta || {};
+            const _typeBadge = _catInfo.convertedFromMeet
+                ? '<span class="cc-type-pill converted"><i class="fa-solid fa-film"></i> Record Meet → Video</span>'
+                : (_catInfo.category === 'meet'
+                    ? '<span class="cc-type-pill meet"><i class="fa-solid fa-video"></i> Khóa Google Meet</span>'
+                    : '<span class="cc-type-pill video"><i class="fa-solid fa-circle-play"></i> Video Tự Học</span>');
             // Badge trạng thái khoá học
             const _statusBadge = _started
                 ? (w > 0 ? '<span class="cc-status-badge started"><i class="fa-solid fa-circle-play"></i> Đang khai giảng</span>' : '<span class="cc-status-badge new-course"><i class="fa-solid fa-star"></i> Đang khai giảng</span>')
@@ -5004,25 +5187,45 @@ function getGalaxyCourseBanner(c, idx){
             // Chỉ hiện status badge nếu có config (tránh hiện nhầm cho khoá không cần quản lý)
             const _showStatus = !!getCourseConfig(c.name);
             const _lockBadge = _lockMsg ? `<div class="cc-lock-badge">${_lockMsg}</div>` : '';
+            const _schedHtml = _ecoMeta.scheduleLabel ? `<div class="cc-schedule-note"><i class="fa-regular fa-calendar-check"></i> ${esc(_ecoMeta.scheduleLabel)}</div>` : '';
+            const _priceHtml = _ecoMeta.priceLabel ? `<div class="cc-price-note">${esc(_ecoMeta.priceLabel)}</div>` : '';
+            const _descText = _ecoMeta.targetAudience || c.desc || 'Khóa học Vật lý: học cùng thầy Trường.';
             const _onclick = _access ? `go('#course/${encodeURIComponent(c.name)}')` : `showUpgrade('${c.name.replace(/'/g,"\\'")}')`;
             return `<div class="course-card${_lockCls}" onclick="${_onclick}">
                 <div class="cc-thumb">${thumb}${nw&&_access?'<span class="cc-new">'+nw+' bài mới</span>':''}${_showStatus&&!_access?_statusBadge:''}</div>
                 <div class="cc-body">
                     <div class="cc-title">${esc(c.dname||c.name)}</div>
-                    ${_showStatus&&_access?_statusBadge:''}
-                    <div class="cc-desc">${esc(c.desc||'Khóa học Vật lý: học cùng thầy Trường.')}</div>
+                    <div class="cc-badges-row">${_typeBadge}${_showStatus&&_access?_statusBadge:''}</div>
+                    ${_schedHtml}
+                    ${_priceHtml}
+                    <div class="cc-desc">${esc(_descText)}</div>
                     ${_lockBadge}
                     ${_access?`<div class="cc-meta"><span>${c.chapters.length} chương · ${c.total} bài giảng</span><b>${pct}%</b></div><div class="bar"><i style="width:${pct}%"></i></div><div class="cc-btn"><i class="fa-solid fa-play"></i> ${w>0?'Tiếp tục học':'Bắt đầu học'}</div>`:`<div class="cc-meta"><span>${c.chapters.length} chương · ${c.total} bài giảng</span></div>`}
                 </div></div>`;
         };
-        const grpMap=new Map(); const solo=[];
-        list.filter(c=>isVisible(c.name)).forEach(c=>{ if(c.group){if(!grpMap.has(c.group))grpMap.set(c.group,[]);grpMap.get(c.group).push(c);}else solo.push(c); });
-        grpMap.forEach((cs,gn)=>{
-            h+='<div class="subject-section"><div class="subject-label"><h2>📚 '+esc(gn)+'</h2><span class="subj-pill">'+cs.length+' khóa học</span></div><div class="grid">';
-            cs.forEach((c,ci)=>{ h+=ccHTML(c,ci); });
-            h+='</div></div>';
-        });
-        if(solo.length){ h+='<div class="grid">'; solo.forEach((c,ci)=>{ h+=ccHTML(c,ci); }); h+='</div>'; }
+        if(homeState.tab==='all' && !homeState.q){
+            const meetList = list.filter(c=>resolveCourseCategory(c.name).category==='meet');
+            const videoList = list.filter(c=>resolveCourseCategory(c.name).category!=='meet');
+            if(meetList.length){
+                h+='<div class="subject-section"><div class="subject-label"><h2>🎥 Khóa Google Meet Cùng Thầy</h2><span class="subj-pill">'+meetList.length+' khóa · Có Record &amp; Nhiệm Vụ Web</span></div><div class="grid">';
+                meetList.forEach((c,ci)=>{ h+=ccHTML(c,ci); });
+                h+='</div></div>';
+            }
+            if(videoList.length){
+                h+='<div class="subject-section"><div class="subject-label"><h2>🎬 Khóa Video Tự Học Có Hướng Dẫn</h2><span class="subj-pill">'+videoList.length+' khóa · Bổ trợ &amp; Gói 50k/tháng</span></div><div class="grid">';
+                videoList.forEach((c,ci)=>{ h+=ccHTML(c,ci); });
+                h+='</div></div>';
+            }
+        } else {
+            const grpMap=new Map(); const solo=[];
+            list.filter(c=>isVisible(c.name)).forEach(c=>{ if(c.group){if(!grpMap.has(c.group))grpMap.set(c.group,[]);grpMap.get(c.group).push(c);}else solo.push(c); });
+            grpMap.forEach((cs,gn)=>{
+                h+='<div class="subject-section"><div class="subject-label"><h2>📚 '+esc(gn)+'</h2><span class="subj-pill">'+cs.length+' khóa học</span></div><div class="grid">';
+                cs.forEach((c,ci)=>{ h+=ccHTML(c,ci); });
+                h+='</div></div>';
+            });
+            if(solo.length){ h+='<div class="grid">'; solo.forEach((c,ci)=>{ h+=ccHTML(c,ci); }); h+='</div>'; }
+        }
     }
     // Virtual diffing: Nếu nội dung HTML sinh ra giống hệt giao diện đang hiển thị -> Bỏ qua, không chạm DOM
     if(app().__lastRenderedHomeHtml === h && app().firstElementChild){
@@ -5383,7 +5586,8 @@ function renderCourse(name){
             <div class="lesson-list">`;
         ch.lessons.forEach(l=>{
             const done=WATCHED.has(l.key); const isNew=daysAgo(l.date)<=NEW_DAYS;
-            const noVideo = !l.video;
+            const noVideo = !l.video && !lessonHasContent(l);
+            const pdfOnly = !l.video && lessonHasContent(l);
             const sn = _sessionMap.get(l.key);
             const _blk = isLessonBlocked(c, l.key);
             const _locked = _blk.blocked;
@@ -5391,11 +5595,11 @@ function renderCourse(name){
             const _isEmpty = _locked && _blk.reason === 'empty';
             const _clickAttr = `handleOpenLesson('${c.name.replace(/'/g,"\\'")}', '${l.key.replace(/'/g,"\\'")}')`;
             const _statusText = done ? '✓ Đã xem' : _locked ? (_isEmpty ? 'Chưa cập nhật' : (_isLimit ? '⏳ Hết lượt hôm nay' : '🔒 Khoá')) : 'Chưa xem';
-            const _iconClass = done ? 'fa-circle-check' : _locked ? (_isEmpty ? 'fa-clock' : (_isLimit ? 'fa-hourglass-half' : 'fa-lock')) : (noVideo ? 'fa-clock' : 'fa-play');
+            const _iconClass = done ? 'fa-circle-check' : _locked ? (_isEmpty ? 'fa-clock' : (_isLimit ? 'fa-hourglass-half' : 'fa-lock')) : (pdfOnly ? 'fa-file-lines' : (noVideo ? 'fa-clock' : 'fa-play'));
             h+=`<div class="lesson-row ${done?'watched':''} ${_locked?'is-locked':''}" onclick="${_clickAttr}">
                 <div class="lesson-ic"><i class="fa-solid ${_iconClass}"></i></div>
                 <div class="lesson-info">
-                    <div class="lesson-name"><span class="lesson-session-num">Buổi ${sn}</span> ${esc(l.name)}${isNew?'<span class="badge-new">MỚI</span>':''}${noVideo?'<span class="badge-soon"><i class="fa-solid fa-clock" style="font-size:9px"></i> Sắp có</span>':''}${(l.baitap&&l.baitap.length)||Number(l._quizCount)>0?'<span style="margin-left:6px;font-size:10.5px;background:rgba(11,132,243,.1);color:var(--blue);border-radius:10px;padding:2px 7px;font-weight:700"><i class="fa-solid fa-pen-to-square" style="font-size:9px"></i> Quiz</span>':''}</div>
+                    <div class="lesson-name"><span class="lesson-session-num">Buổi ${sn}</span> ${esc(l.name)}${isNew?'<span class="badge-new">MỚI</span>':''}${noVideo?'<span class="badge-soon"><i class="fa-solid fa-clock" style="font-size:9px"></i> Sắp có</span>':''}${pdfOnly?'<span style="margin-left:6px;font-size:10.5px;background:rgba(16,185,129,.12);color:#34d399;border-radius:10px;padding:2px 7px;font-weight:700"><i class="fa-solid fa-file-pdf" style="font-size:9px"></i> Đề &amp; Tài liệu</span>':''}${(l.baitap&&l.baitap.length)||Number(l._quizCount)>0?'<span style="margin-left:6px;font-size:10.5px;background:rgba(11,132,243,.1);color:var(--blue);border-radius:10px;padding:2px 7px;font-weight:700"><i class="fa-solid fa-pen-to-square" style="font-size:9px"></i> Quiz</span>':''}</div>
                     ${l.date?`<div class="lesson-date"><i class="fa-regular fa-calendar"></i> ${esc(l.date)}</div>`:''}
                 </div>
                 <div class="lesson-status">${_statusText}</div>
@@ -5613,7 +5817,7 @@ function isGd1TheoryCourse(course, lesson){
     const lname = (lesson && lesson.name ? lesson.name : '').trim();
     if(/^\s*NGÀY\s+\d+/i.test(lname)) return false;
     if(cname){
-        if(cname.includes('LẤY GỐC') || cname.includes('GĐ2') || cname.includes('GĐ3') || cname.includes('GĐ4')) return false;
+        if(cname.includes('GOOGLE MEET') || cname.includes('LẤY GỐC') || cname.includes('GĐ2') || cname.includes('GĐ3') || cname.includes('GĐ4')) return false;
         if(cname.includes('GĐ1') || cname.includes('LÝ THUYẾT')) return true;
     }
     return /^\s*B(?:ài)?\s*\d{1,2}\s*[.:\-–]/i.test(lname);
@@ -5645,6 +5849,8 @@ function formatSmartTitleCase(name){
 
 function getCourseSidebarHeading(course){
     const cname = (course && course.name ? course.name : '').toUpperCase();
+    if(cname.includes('GOOGLE MEET')) return '🎥 LỘ TRÌNH LỚP GOOGLE MEET 6 THÁNG';
+    if(cname.includes('7 NGÀY LẤY GỐC')) return '⚡ LỘ TRÌNH 7 NGÀY LẤY GỐC C1–C2';
     if(cname.includes('LẤY GỐC')) return '📚 LỘ TRÌNH 5 NGÀY LẤY GỐC VẬT LÍ';
     if(cname.includes('GĐ2')) return '📚 LỘ TRÌNH VẬT LÝ 12 — GĐ2';
     if(cname.includes('GĐ3')) return '📚 LỘ TRÌNH VẬT LÝ 12 — GĐ3';
@@ -5873,6 +6079,31 @@ function buildUnifiedVstepCourse(course, chapter, lesson, key, opts){
         stream += `<p class="vstep-lead">${esc(leadText)}</p>`;
     }
 
+    // Tự động chuyển các URL thực hành (Azota, ĐGNL, Thư mục Drive, Zalo) trong mô tả thành nút bấm gọn
+    if(lesson.desc){
+        const urls = String(lesson.desc).match(/https?:\/\/[^\s"'<>]+/g) || [];
+        if(urls.length){
+            const seenUrls = new Set();
+            const btns = urls.filter(u => {
+                const cleanU = u.replace(/[.,;)]+$/, '');
+                if(seenUrls.has(cleanU)) return false;
+                seenUrls.add(cleanU);
+                return true;
+            }).map(u => {
+                const cleanU = u.replace(/[.,;)]+$/, '');
+                let lbl = 'Mở liên kết thực hành';
+                let ico = 'fa-arrow-up-right-from-square';
+                let cls = 'vstep-action-btn';
+                if(/azota\.vn/i.test(cleanU)){ lbl = 'Làm Đề Thi Bấm Giờ Trên Azota'; ico = 'fa-stopwatch'; }
+                else if(/danh-gia-nang-luc/i.test(cleanU)){ lbl = 'Mở Đề Kiểm Chứng Trên Web (Canvas 60 FPS)'; ico = 'fa-bullseye'; }
+                else if(/zalo\.me\/g\//i.test(cleanU)){ lbl = 'Vào Nhóm Zalo Nhận Lịch & Link Meet'; ico = 'fa-users'; cls += ' secondary'; }
+                else if(/drive\.google\.com\/drive\/folders/i.test(cleanU)){ lbl = 'Mở Thư Mục Tài Liệu Google Drive'; ico = 'fa-folder-open'; }
+                return `<a class="${cls}" href="${esc(cleanU)}" target="_blank" rel="noopener"><i class="fa-solid ${ico}"></i> <span>${lbl}</span></a>`;
+            }).join('');
+            if(btns) stream += `<div class="vstep-action-links">${btns}</div>`;
+        }
+    }
+
     // Goals (Card Mục tiêu bài học — Lucian #014 Interactive Checklist + Ring)
     const goalsList = (thData && thData.goals && thData.goals.length) ? thData.goals : (lesson.desc ? [lesson.desc] : []);
     if(goalsList.length){
@@ -5915,21 +6146,27 @@ function buildUnifiedVstepCourse(course, chapter, lesson, key, opts){
         <div id="vq-holder-anchor"></div>
         <div id="vq-holder">${opts.liveChatHtml || ''}</div>
         ${opts.isLive ? '<div id="cungthay-holder"></div>' : ''}`;
+    }
 
-        // Khối tải nhanh PDF tài liệu bài học (Lý thuyết / Bài tập / Luyện tập thêm)
-        if(lesson.pdflt || lesson.pdf || lesson.pdfluyentap){
-            stream += `
-            <div class="vstep-pdf-card">
-                <div class="vstep-pdf-card-title">
-                    <i class="fa-solid fa-folder-arrow-down" style="color:#10b981;font-size:16px"></i>
-                    <span>Tài liệu PDF bài học (In ấn & Ôn tập):</span>
-                </div>
-                <div class="vstep-pdf-card-links">
-                    ${lesson.pdflt ? `<a class="vstep-pdf-link lt" href="${lesson.pdflt}" target="_blank" rel="noopener"><i class="fa-solid fa-file-lines"></i> <span>Tải PDF Lý Thuyết</span> <i class="fa-solid fa-arrow-down" style="font-size:11px"></i></a>` : ''}
-                    ${lesson.pdf ? `<a class="vstep-pdf-link bt" href="${lesson.pdf}" target="_blank" rel="noopener"><i class="fa-solid fa-pen-ruler"></i> <span>Tải PDF Bài Tập Áp Dụng</span> <i class="fa-solid fa-arrow-down" style="font-size:11px"></i></a>` : ''}
-                    ${lesson.pdfluyentap ? `<a class="vstep-pdf-link ltt" href="${lesson.pdfluyentap}" target="_blank" rel="noopener"><i class="fa-solid fa-graduation-cap"></i> <span>Tải PDF Luyện Tập Thêm</span> <i class="fa-solid fa-arrow-down" style="font-size:11px"></i></a>` : ''}
-                </div>
-            </div>`;
+    // Khối tải nhanh PDF tài liệu bài học (hiển thị cả khi bài không có video như Đề thi thử / Kho tài liệu)
+    if(lesson.pdflt || lesson.pdf || lesson.pdfluyentap){
+        stream += `
+        <div class="vstep-pdf-card">
+            <div class="vstep-pdf-card-title">
+                <i class="fa-solid fa-folder-arrow-down" style="color:#10b981;font-size:16px"></i>
+                <span>Tài liệu PDF bài học (In ấn &amp; Ôn tập):</span>
+            </div>
+            <div class="vstep-pdf-card-links">
+                ${lesson.pdflt ? `<a class="vstep-pdf-link lt" href="${lesson.pdflt}" target="_blank" rel="noopener"><i class="fa-solid fa-file-lines"></i> <span>Tải PDF Lý Thuyết</span> <i class="fa-solid fa-arrow-down" style="font-size:11px"></i></a>` : ''}
+                ${lesson.pdf ? `<a class="vstep-pdf-link bt" href="${lesson.pdf}" target="_blank" rel="noopener"><i class="fa-solid fa-pen-ruler"></i> <span>Tải PDF Đề / Bài Tập</span> <i class="fa-solid fa-arrow-down" style="font-size:11px"></i></a>` : ''}
+                ${lesson.pdfluyentap ? `<a class="vstep-pdf-link ltt" href="${lesson.pdfluyentap}" target="_blank" rel="noopener"><i class="fa-solid fa-graduation-cap"></i> <span>Tải PDF Lời Giải / Luyện Tập</span> <i class="fa-solid fa-arrow-down" style="font-size:11px"></i></a>` : ''}
+            </div>
+        </div>`;
+        if(!lesson.video && !lesson.pdflt && (lesson.pdf || lesson.pdfluyentap)){
+            const _embedDoc = driveId(lesson.pdf) || driveId(lesson.pdfluyentap);
+            if(_embedDoc){
+                stream += `<div class="pdf-embed-box" style="margin:16px 0 22px"><iframe src="https://drive.google.com/file/d/${_embedDoc}/preview" allow="autoplay"></iframe></div>`;
+            }
         }
     }
 
@@ -6236,6 +6473,7 @@ function renderLesson(key){
     const _isRemedialBypass = (typeof getRemedialContext === 'function' && getRemedialContext(key).active) ||
       (typeof window !== 'undefined' && (new URLSearchParams(window.location.search).get('remedial') === '1' || sessionStorage.getItem('vlxt_remedial_active') === '1'));
     const _isFreeChapter = course && (
+      isFreeCampaignCourse(course.name) ||
       (course.name && (course.name.includes('Chương 1') || course.name.includes('Chương 2') || course.name.includes('Vật Lý Nhiệt') || course.name.includes('Khí Lí Tưởng'))) ||
       (typeof VLXT_CAMPAIGN !== 'undefined' && VLXT_CAMPAIGN.isLayGocCourseName(course.name) && VLXT_CAMPAIGN.canAccessLayGocLesson(course.name, typeof flatLessons === 'function' ? flatLessons(course).findIndex(l => l.key === key) : 0, lesson, _curUser)) ||
       (typeof flatLessons === 'function' && flatLessons(course).findIndex(l => l.key === key) < 14)
@@ -6274,11 +6512,12 @@ function renderLesson(key){
         return;
     }
 
-    if(window._QUIZZES_BUNDLE && window._QUIZZES_BUNDLE[key] && (!lesson.baitap || !lesson.baitap.length)){
-        lesson.baitap = mapQuizRows(window._QUIZZES_BUNDLE[key]);
+    const _qKeyAlias = LAY_GOC_C12_QUIZ_ALIAS[key] || key;
+    if(window._QUIZZES_BUNDLE && window._QUIZZES_BUNDLE[_qKeyAlias] && (!lesson.baitap || !lesson.baitap.length)){
+        lesson.baitap = mapQuizRows(window._QUIZZES_BUNDLE[_qKeyAlias]);
         lesson._quizLoaded = true;
     }
-    const _quizMeta=QUIZ_INDEX&&QUIZ_INDEX.lessons&&QUIZ_INDEX.lessons[key];
+    const _quizMeta=QUIZ_INDEX&&QUIZ_INDEX.lessons&&QUIZ_INDEX.lessons[_qKeyAlias];
     const _needsBgGasQuiz = !_quizMeta && !(lesson.baitap && lesson.baitap.length) && !lesson._quizBgTried;
     if(!_quizMeta && !lesson._quizBgTried) lesson._quizLoaded = true;
     const _needsQuizLoad = !lesson._quizLoaded && !lesson._quizLoading && !!_quizMeta;
@@ -8948,6 +9187,9 @@ function applyKhoaConfig(arr){
             changed = true;
         }
     });
+    if(typeof ECOSYSTEM_COURSE_META !== 'undefined' && ECOSYSTEM_COURSE_META){
+        mergeEcosystemCourseConfigs(ECOSYSTEM_COURSE_META);
+    }
     return changed;
 }
 
@@ -9041,6 +9283,10 @@ function hasCourseTierAccess(cfg, u){
 }
 
 function canAccess(courseName){
+    if(isFreeCampaignCourse(courseName)){
+        const cfgFree = getCourseConfig(courseName);
+        if(!cfgFree || (cfgFree.trangThai !== 'closed' && cfgFree.daKhaiGiang !== false)) return true;
+    }
     if(!isTestAccount() && !isUserPaidProOrPremium() && typeof VLXT_CAMPAIGN !== 'undefined'){
         const _user = (typeof vlxtGetUser === 'function' ? vlxtGetUser() : null);
         const _ea = typeof VLXT_CAMPAIGN.getUserEarlyAccessState === 'function' ? VLXT_CAMPAIGN.getUserEarlyAccessState(_user) : null;
@@ -9060,13 +9306,14 @@ function canAccess(courseName){
 }
 
 function tierLabel(courseName){
+    if(isFreeCampaignCourse(courseName)) return '';
     const cfg = getCourseConfig(courseName);
     if(!cfg || cfg.trangThai === 'closed') return '🔒 Khoá học chưa mở';
     if(!isTestAccount() && !isUserPaidProOrPremium() && typeof VLXT_CAMPAIGN !== 'undefined'){
         const _user = (typeof vlxtGetUser === 'function' ? vlxtGetUser() : null);
         const _ea = typeof VLXT_CAMPAIGN.getUserEarlyAccessState === 'function' ? VLXT_CAMPAIGN.getUserEarlyAccessState(_user) : null;
         if(VLXT_CAMPAIGN.isAdvancedStageCourseName(courseName)){
-            return '🔒 Khóa VIP · Chưa mở ở đợt Sớm';
+            return '🔒 Cần Gói Meet 475k hoặc Web 50k';
         }
         if(_ea && _ea.active && cfg.daKhaiGiang !== false && (VLXT_CAMPAIGN.isLayGocCourseName(courseName) || VLXT_CAMPAIGN.isGd1CourseName(courseName))){
             return '';
@@ -9076,7 +9323,8 @@ function tierLabel(courseName){
 
     // 1) Ưu tiên kiểm tra điều kiện phân hạng tài khoản trước
     if(!hasCourseTierAccess(cfg)){
-        if(allowed.every(t=>t==='premium'||t==='pro')) return '💎 Cần tài khoản Premium';
+        if(resolveCourseCategory(courseName).category === 'meet') return '🎥 Lớp Google Meet 475k (Tặng Web 1 năm)';
+        if(allowed.every(t=>t==='premium'||t==='pro')) return '💎 Cần Gói Meet 475k / Web 50k';
         if(allowed.some(t=>t==='vip'||t==='premium'||t==='pro') && !allowed.includes('free')) return '⭐ Cần tài khoản VIP trở lên';
         return '🔒 Không có quyền truy cập';
     }
@@ -9091,22 +9339,33 @@ function tierLabel(courseName){
 function showUpgrade(courseName){
     const msg = tierLabel(courseName);
     const cfg = getCourseConfig(courseName);
+    const isMeetPaid = resolveCourseCategory(courseName).category === 'meet' && !isFreeCampaignCourse(courseName);
     const isAdvLocked = !isTestAccount() && !isUserPaidProOrPremium() && typeof VLXT_CAMPAIGN !== 'undefined' && VLXT_CAMPAIGN.isAdvancedStageCourseName(courseName);
 
     if(typeof VLXT_TELEMETRY !== 'undefined'){
         VLXT_TELEMETRY.setConversionTrigger('locked_course', 'Mở khóa ' + (courseName || 'khóa học VIP'));
-        VLXT_TELEMETRY.track('paywall_hit', { target: courseName || 'course', label: courseName || 'Khóa học VIP', reason: isAdvLocked ? 'advanced_stage_locked' : 'course_tier_locked' });
+        VLXT_TELEMETRY.track('paywall_hit', { target: courseName || 'course', label: courseName || 'Khóa học VIP', reason: isMeetPaid ? 'meet_475k_locked' : (isAdvLocked ? 'advanced_stage_locked' : 'course_tier_locked') });
     }
 
-    // Nếu chưa đủ phân hạng tài khoản hoặc bị khóa giai đoạn trong đợt trải nghiệm sớm -> luôn hiện thông báo nâng hạng
-    if(isAdvLocked || !hasCourseTierAccess(cfg)){
+    // Nếu chưa đủ phân hạng tài khoản hoặc bị khóa giai đoạn -> hiện CTA đăng ký Lớp Meet 475k + Web 50k
+    if(isMeetPaid || isAdvLocked || !hasCourseTierAccess(cfg)){
+        const headline = isMeetPaid
+            ? '🎥 Lớp Google Meet 6 Tháng (Khai Giảng 04/01/2027)'
+            : (isAdvLocked ? '🔒 Khóa Học Chuyên Sâu GĐ2 / GĐ3 / GĐ4' : (msg || '💎 Cần tài khoản VIP / Pro'));
+        const bodyCopy = isMeetPaid
+            ? 'Lịch học cố định Thứ 2 – Thứ 4 – Thứ 6 (19:30–21:00) dạy lại từ đầu 4 chương cho 2k9 mất gốc hoặc đổi nguyện vọng muộn. Học phí trọn khóa <b>475.000đ</b> đã <b>tặng kèm Full Tài Khoản Web Pro 1 Năm</b>!'
+            : 'Em có thể đăng ký <b>Lớp Google Meet 6 Tháng (475.000đ)</b> để được Thầy dạy trực tiếp &amp; tặng Full Web 1 năm, hoặc mở nhanh <b>Gói Tự Học Web 50.000đ/tháng</b> (được trừ thẳng 50k nếu nâng lên Lớp Meet trong 7 ngày).';
         app().innerHTML=`<div class="empty">
             <i class="fa-solid fa-crown" style="font-size:40px;color:#d97706;margin-bottom:16px"></i>
-            <p style="font-size:18px;font-weight:700">${isAdvLocked ? '🔒 Khóa học VIP (Chưa mở trong đợt Trải Nghiệm Sớm)' : (msg || '💎 Cần tài khoản VIP / Pro')}</p>
-            <p style="color:var(--muted);max-width:540px;margin:8px auto 0">Đợt Trải Nghiệm Sớm (25/11 – 05/12) đang mở miễn phí Chương 1 &amp; 2 Giai đoạn 1 và Bài 1 khóa Lấy Gốc. Em hãy tham gia nhóm Zalo để nhận thông báo lịch học &amp; tài liệu miễn phí hoặc nhắn Thầy khi cần hỗ trợ.</p>
-            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0">
-                <a href="https://zalo.me/g/str1pllhp4uxa3rtvnou" target="_blank" rel="noopener" style="padding:10px 16px;border-radius:10px;background:#0068ff;color:#ffffff;font-weight:700;text-decoration:none">👥 Tham gia nhóm Zalo nhận tài liệu</a>
-                <a href="https://zalo.me/0964885920" target="_blank" rel="noopener" style="padding:10px 16px;border-radius:10px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);color:#38bdf8;font-weight:700;text-decoration:none">💬 Zalo Thầy (0964.885.920)</a>
+            <p style="font-size:18px;font-weight:700">${headline}</p>
+            <p style="color:var(--muted);max-width:560px;margin:8px auto 0;line-height:1.55">${bodyCopy}</p>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0 12px">
+                <a href="goi-hoc.html?plan=MEET475K" style="padding:11px 18px;border-radius:10px;background:#0b84f3;color:#ffffff;font-weight:800;text-decoration:none">🔥 Đăng Ký Lớp Meet 475k (Tặng Web 1 Năm)</a>
+                ${isMeetPaid ? '' : `<a href="goi-hoc.html?plan=THANG50K" style="padding:11px 16px;border-radius:10px;background:#1e293b;border:1px solid #334155;color:#f8fafc;font-weight:700;text-decoration:none">🔓 Mở Gói Web 50k/tháng</a>`}
+            </div>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0 16px">
+                <a href="https://zalo.me/g/str1pllhp4uxa3rtvnou" target="_blank" rel="noopener" style="padding:9px 15px;border-radius:10px;background:#0068ff;color:#ffffff;font-weight:700;text-decoration:none">👥 Tham gia nhóm Zalo nhận tài liệu</a>
+                <a href="https://zalo.me/0964885920" target="_blank" rel="noopener" style="padding:9px 15px;border-radius:10px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);color:#38bdf8;font-weight:700;text-decoration:none">💬 Zalo Thầy (0964.885.920)</a>
             </div>
             <p><a href="baihoc.html#home" onclick="go('#home');return false;" style="cursor:pointer;color:var(--blue)">← Về danh sách khoá học</a></p>
         </div>`;
@@ -9176,8 +9435,9 @@ async function boot(){
         if(Array.isArray(fastRows) && fastRows.length){
             COURSES = buildCourses(fastRows.filter(isPublicLesson));
             COURSES.forEach(c=>c.chapters.forEach(ch=>ch.lessons.forEach(l=>{
-                const _bArr = window._QUIZZES_BUNDLE && window._QUIZZES_BUNDLE[l.key];
-                const meta=QUIZ_INDEX&&QUIZ_INDEX.lessons&&QUIZ_INDEX.lessons[l.key];
+                const _qKey = LAY_GOC_C12_QUIZ_ALIAS[l.key] || l.key;
+                const _bArr = window._QUIZZES_BUNDLE && window._QUIZZES_BUNDLE[_qKey];
+                const meta=QUIZ_INDEX&&QUIZ_INDEX.lessons&&QUIZ_INDEX.lessons[_qKey];
                 l._quizCount=(Array.isArray(_bArr)&&_bArr.length)?_bArr.length:(meta?Number(meta.count)||0:0);
             })));
             _coursesReady = true;
@@ -9201,8 +9461,9 @@ async function boot(){
             l.baitap = prevQ.baitap;
             l._quizLoaded = prevQ._quizLoaded;
         }
-        const _bArr = window._QUIZZES_BUNDLE && window._QUIZZES_BUNDLE[l.key];
-        const meta=QUIZ_INDEX&&QUIZ_INDEX.lessons&&QUIZ_INDEX.lessons[l.key];
+        const _qKey = LAY_GOC_C12_QUIZ_ALIAS[l.key] || l.key;
+        const _bArr = window._QUIZZES_BUNDLE && window._QUIZZES_BUNDLE[_qKey];
+        const meta=QUIZ_INDEX&&QUIZ_INDEX.lessons&&QUIZ_INDEX.lessons[_qKey];
         l._quizCount=(Array.isArray(_bArr)&&_bArr.length)?_bArr.length:(meta?Number(meta.count)||0:0);
     })));
     GROUPS=new Map();
