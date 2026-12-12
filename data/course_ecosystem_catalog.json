@@ -1,5 +1,13 @@
 {
-  "version": "2026-12-11",
+  "version": "2026-12-12",
+  "lessonPatches": {
+    "B10d7ae6a0fb6": {
+      "PDFLyThuyet": "https://drive.google.com/file/d/1SuvQsiybZGtMDFKzRReVad-6w4mdPEX2/view?usp=sharing"
+    },
+    "B9ed0f81f82f5": {
+      "PDFLyThuyet": "https://drive.google.com/file/d/1tK9-3OVt9ZpUaJdajxsSV2f5EQuiBff8/view?usp=sharing"
+    }
+  },
   "courseMeta": {
     "LỚP GOOGLE MEET 6 THÁNG (TỪ SỐ 0 → 8.5–9+) - Vật Lý 12": {
       "category": "meet",
@@ -195,7 +203,7 @@
       "PDFLyThuyet": "https://drive.google.com/file/d/1v24hH9OAcf11SfDQVVnovjU1vZIPIw2c/view?usp=sharing",
       "ThoiGianLamBai": 0,
       "ThuTuBai": 3,
-      "PDFLuyenTap": "",
+      "PDFLuyenTap": "https://drive.google.com/file/d/1cOeRhA0NeQMoIob6F1iOk6T_cVr9_AAO/view?usp=sharing",
       "MaBai": "BLGC12_D03",
       "TrangThai": "published",
       "BaiNenTang": ""
@@ -267,7 +275,7 @@
       "PDFLyThuyet": "",
       "ThoiGianLamBai": 25,
       "ThuTuBai": 7,
-      "PDFLuyenTap": "",
+      "PDFLuyenTap": "https://drive.google.com/file/d/1cOeRhA0NeQMoIob6F1iOk6T_cVr9_AAO/view?usp=sharing",
       "MaBai": "BLGC12_D07",
       "TrangThai": "published",
       "BaiNenTang": ""

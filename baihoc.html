@@ -4331,9 +4331,10 @@ async function fetchEcosystemCatalogs(){
         return {
             gd34Rows: Array.isArray(gd34Rows) ? gd34Rows : [],
             meetLessons: (ecoData && Array.isArray(ecoData.meetLessons)) ? ecoData.meetLessons : [],
-            courseMeta: meta
+            courseMeta: meta,
+            lessonPatches: (ecoData && ecoData.lessonPatches && typeof ecoData.lessonPatches === 'object') ? ecoData.lessonPatches : {}
         };
-    }).catch(() => ({ gd34Rows: [], meetLessons: [], courseMeta: {} }));
+    }).catch(() => ({ gd34Rows: [], meetLessons: [], courseMeta: {}, lessonPatches: {} }));
     return _ecosystemCatalogPromise;
 }
 
@@ -4391,6 +4392,7 @@ function mergeEcosystemIntoLessons(baseRows, eco){
     const gd34 = (eco && Array.isArray(eco.gd34Rows)) ? eco.gd34Rows : [];
     const meetRows = (eco && Array.isArray(eco.meetLessons)) ? eco.meetLessons : [];
     const metaMap = (eco && eco.courseMeta) ? eco.courseMeta : ECOSYSTEM_COURSE_META;
+    const patches = (eco && eco.lessonPatches && typeof eco.lessonPatches === 'object') ? eco.lessonPatches : {};
 
     const placeholderIds = new Set();
     if(gd34.length > 0 && metaMap){
@@ -4404,6 +4406,15 @@ function mergeEcosystemIntoLessons(baseRows, eco){
     const filtered = rows.filter(r => {
         const mb = String(field(r, ['mabai']) || '').trim();
         return !mb || !placeholderIds.has(mb);
+    }).map(r => {
+        const mb = String(field(r, ['mabai']) || '').trim();
+        const p = mb ? patches[mb] : null;
+        if(!p) return r;
+        const clone = Object.assign({}, r);
+        Object.entries(p).forEach(([k, v]) => {
+            if(!clone[k] && v) clone[k] = v;
+        });
+        return clone;
     });
     const seenIds = new Set(filtered.map(r => String(field(r, ['mabai']) || '').trim()).filter(Boolean));
     [...meetRows, ...gd34].forEach(item => {
