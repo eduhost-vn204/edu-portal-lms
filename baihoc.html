@@ -148,7 +148,10 @@
         .cc-type-pill.video { background:rgba(148,163,184,.12); color:#94a3b8; border:1px solid rgba(148,163,184,.28); }
         .cc-type-pill.converted { background:rgba(16,185,129,.12); color:#34d399; border:1px solid rgba(16,185,129,.3); }
         .cc-schedule-note { font-size:12px; font-weight:700; color:#38bdf8; margin-bottom:6px; display:flex; align-items:center; gap:6px; }
+        .cc-start-date-note { display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:8px; font-size:12.5px; font-weight:800; color:#e0f2fe; background:rgba(14,165,233,0.16); border:1px solid rgba(56,189,248,0.45); margin-bottom:7px; width:fit-content; }
         .cc-price-note { font-size:12px; font-weight:800; color:#fbbf24; margin-bottom:8px; }
+        .cc-price-note.free { color:#34d399; }
+        .cc-price-note.paid { color:#cbd5e1; font-weight:700; }
         .vstep-action-links { display:flex; flex-wrap:wrap; gap:10px; margin:12px 0 18px; }
         .vstep-action-btn { display:inline-flex; align-items:center; gap:8px; padding:10px 16px; border-radius:10px; background:#0b84f3; color:#ffffff; font-size:13.5px; font-weight:800; text-decoration:none; border:1px solid rgba(56,189,248,.4); box-shadow:0 2px 8px rgba(0,0,0,.22); transition:background .15s, transform .15s; }
         .vstep-action-btn:hover { background:#1d90fa; transform:translateY(-1px); color:#ffffff; }
@@ -2666,6 +2669,17 @@
             opacity: 0.8;
             letter-spacing: 0.08em;
         }
+        .gt-code.gt-code-date {
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #e0f2fe;
+            background: rgba(6, 11, 25, 0.82);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            padding: 3px 8px;
+            border-radius: 6px;
+            opacity: 1;
+            letter-spacing: 0.04em;
+        }
         .cc-thumb .cc-status-badge {
             position: absolute;
             top: 10px;
@@ -4965,6 +4979,11 @@ function route(options){
     }
     const isNavChange = (_lastRouteHash !== h);
     _lastRouteHash = h;
+    if(isNavChange && app()){
+        app().__lastRenderedView = '';
+        app().__lastRenderedHomeHtml = '';
+        app().__lastRenderedCourseHtml = '';
+    }
 
     const nh=$('#nav-home'); if(nh) nh.classList.toggle('active',h==='#home'||h==='');
     if(h.startsWith('#course/')) renderCourse(h.slice(8));
@@ -5021,7 +5040,7 @@ function getGalaxyCourseBanner(c, idx){
                 <circle cx="139" cy="65" r="4" fill="#ef4444"/>
             </svg>
             <div class="gt-tag">LIVE GOOGLE MEET</div>
-            <div class="gt-code">475K · 04/01/2027</div>
+            <div class="gt-code gt-code-date">KHAI GIẢNG 04/01/2027</div>
         </div>`;
     }
     // 0B. Khóa Phễu 7 Ngày Lấy Gốc Chương 1 & 2 (Miễn Phí)
@@ -5198,8 +5217,10 @@ function getGalaxyCourseBanner(c, idx){
             // Chỉ hiện status badge nếu có config (tránh hiện nhầm cho khoá không cần quản lý)
             const _showStatus = !!getCourseConfig(c.name);
             const _lockBadge = _lockMsg ? `<div class="cc-lock-badge">${_lockMsg}</div>` : '';
+            const _startDateHtml = _ecoMeta.startDateLabel ? `<div class="cc-start-date-note"><i class="fa-solid fa-calendar-day"></i> ${esc(_ecoMeta.startDateLabel)}</div>` : '';
             const _schedHtml = _ecoMeta.scheduleLabel ? `<div class="cc-schedule-note"><i class="fa-regular fa-calendar-check"></i> ${esc(_ecoMeta.scheduleLabel)}</div>` : '';
-            const _priceHtml = _ecoMeta.priceLabel ? `<div class="cc-price-note">${esc(_ecoMeta.priceLabel)}</div>` : '';
+            const _priceCls = _ecoMeta.isFreeCampaign ? 'cc-price-note free' : 'cc-price-note paid';
+            const _priceHtml = _ecoMeta.priceLabel ? `<div class="${_priceCls}">${esc(_ecoMeta.priceLabel)}</div>` : '';
             const _descText = _ecoMeta.targetAudience || c.desc || 'Khóa học Vật lý: học cùng thầy Trường.';
             const _onclick = _access ? `go('#course/${encodeURIComponent(c.name)}')` : `showUpgrade('${c.name.replace(/'/g,"\\'")}')`;
             return `<div class="course-card${_lockCls}" onclick="${_onclick}">
@@ -5207,6 +5228,7 @@ function getGalaxyCourseBanner(c, idx){
                 <div class="cc-body">
                     <div class="cc-title">${esc(c.dname||c.name)}</div>
                     <div class="cc-badges-row">${_typeBadge}${_showStatus&&_access?_statusBadge:''}</div>
+                    ${_startDateHtml}
                     ${_schedHtml}
                     ${_priceHtml}
                     <div class="cc-desc">${esc(_descText)}</div>
@@ -5239,10 +5261,12 @@ function getGalaxyCourseBanner(c, idx){
         }
     }
     // Virtual diffing: Nếu nội dung HTML sinh ra giống hệt giao diện đang hiển thị -> Bỏ qua, không chạm DOM
-    if(app().__lastRenderedHomeHtml === h && app().firstElementChild){
+    if(app().__lastRenderedView === 'home' && app().__lastRenderedHomeHtml === h && app().firstElementChild){
         return;
     }
+    app().__lastRenderedView = 'home';
     app().__lastRenderedHomeHtml = h;
+    app().__lastRenderedCourseHtml = '';
     app().innerHTML=h; renderMath(app());
     if(typeof vlxtSyncBhTabs === 'function') vlxtSyncBhTabs();
 }
@@ -5619,10 +5643,12 @@ function renderCourse(name){
         h+=`</div></div>`;
     });
     // Virtual diffing cho danh sách bài học: nếu HTML không đổi thì giữ nguyên DOM
-    if(app().__lastRenderedCourseHtml === h && app().firstElementChild){
+    if(app().__lastRenderedView === 'course' && app().__lastRenderedCourseHtml === h && app().firstElementChild){
         return;
     }
+    app().__lastRenderedView = 'course';
     app().__lastRenderedCourseHtml = h;
+    app().__lastRenderedHomeHtml = '';
     app().innerHTML=h; renderMath(app());
 }
 
@@ -6690,6 +6716,9 @@ function renderLesson(key){
         </div>`;
     }
 
+    app().__lastRenderedView = 'lesson';
+    app().__lastRenderedHomeHtml = '';
+    app().__lastRenderedCourseHtml = '';
     app().classList.add('wide-lesson'); // bài học hiển thị gần hết chiều ngang màn hình
     app().innerHTML = buildUnifiedVstepCourse(course, chapter, lesson, key, {
         videoHtml,
@@ -7218,6 +7247,9 @@ async function renderLiveLesson(){
     else if(_hasQuiz) _doneLabel='Làm đúng ≥90% bài tập luyện tập để hoàn thành';
     else _doneLabel='Tự động lưu sau 30 giây';
 
+    app().__lastRenderedView = 'live';
+    app().__lastRenderedHomeHtml = '';
+    app().__lastRenderedCourseHtml = '';
     app().classList.add('wide-lesson');
     app().innerHTML = buildUnifiedVstepCourse(course, chapter, lesson, key, {
         videoHtml: liveVideoHtml,
@@ -9348,6 +9380,11 @@ function tierLabel(courseName){
    KIỂM TRA QUYỀN TRUY CẬP
 ═══════════════════════════════════════════ */
 function showUpgrade(courseName){
+    if(app()){
+        app().__lastRenderedView = 'upgrade';
+        app().__lastRenderedHomeHtml = '';
+        app().__lastRenderedCourseHtml = '';
+    }
     const msg = tierLabel(courseName);
     const cfg = getCourseConfig(courseName);
     const isMeetPaid = resolveCourseCategory(courseName).category === 'meet' && !isFreeCampaignCourse(courseName);

@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-16",
+  "version": "2026-12-17",
   "lessonPatches": {
     "B10d7ae6a0fb6": {
       "PDFLyThuyet": "https://drive.google.com/file/d/1SuvQsiybZGtMDFKzRReVad-6w4mdPEX2/view?usp=sharing"
@@ -9,20 +9,6 @@
     }
   },
   "courseMeta": {
-    "LỚP GOOGLE MEET 6 THÁNG (TỪ SỐ 0 → 8.5–9+) - Vật Lý 12": {
-      "category": "meet",
-      "autoConvertToVideo": true,
-      "daKetThuc": false,
-      "startDate": "2027-01-04",
-      "endDate": "2027-06-28",
-      "scheduleLabel": "Thứ 2 – Thứ 4 – Thứ 6 · 19:30–21:00",
-      "priceLabel": "475.000đ (Tặng Full Web 1 năm)",
-      "targetAudience": "Dành cho 2k9 mất gốc, yếu kiến thức hoặc đổi nguyện vọng muộn — dạy lại từ đầu 4 chương",
-      "daKhaiGiang": true,
-      "hienThi": true,
-      "thuTu": 1,
-      "loaiTK": "premium,vip"
-    },
     "7 NGÀY LẤY GỐC CHƯƠNG 1 & 2 (MIỄN PHÍ) - Vật Lý 12": {
       "category": "meet",
       "autoConvertToVideo": true,
@@ -34,9 +20,24 @@
       "targetAudience": "Khóa phễu lấy gốc Chương 1 & 2 ôn HK1 + trải nghiệm thực chiến Google Meet cùng Thầy",
       "daKhaiGiang": true,
       "hienThi": true,
-      "thuTu": 2,
+      "thuTu": 1,
       "loaiTK": "free,vip,premium",
       "isFreeCampaign": true
+    },
+    "LỚP GOOGLE MEET 6 THÁNG (TỪ SỐ 0 → 8.5–9+) - Vật Lý 12": {
+      "category": "meet",
+      "autoConvertToVideo": true,
+      "daKetThuc": false,
+      "startDate": "2027-01-04",
+      "endDate": "2027-06-28",
+      "startDateLabel": "Bắt đầu học từ ngày 04/01/2027",
+      "scheduleLabel": "Thứ 2 – Thứ 4 – Thứ 6 · 19:30–21:00",
+      "priceLabel": "Khóa có phí · Đăng ký giữ suất sớm (Tặng Full Web 1 năm)",
+      "targetAudience": "Dành cho 2k9 mất gốc, yếu kiến thức hoặc đổi nguyện vọng muộn — dạy lại từ đầu 4 chương",
+      "daKhaiGiang": true,
+      "hienThi": true,
+      "thuTu": 2,
+      "loaiTK": "premium,vip"
     },
     "CHUYÊN ĐỀ LÝ THUYẾT GĐ1 - Vật Lý 12": {
       "category": "video",
