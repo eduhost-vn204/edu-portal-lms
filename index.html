@@ -6400,7 +6400,12 @@ function initScrollAnimations() {
     }).join('');
   }
   function renderAllSchedule(data){
-    var all = Array.isArray(data) ? data : [];
+    var all = (Array.isArray(data) ? data : []).filter(function(it){
+      if(!it) return false;
+      if(String(it.id||'') === 'live_1789735300789') return false;
+      if(/spoil\s+trước\s+các\s+dạng\s+bài\s+tập/i.test(String(it.title||''))) return false;
+      return true;
+    });
     renderInto(liveBox, weekOf(all, false), 'Tuần này thầy chưa lên lịch live TikTok.');
     renderInto(hocBox, weekOf(all, true), 'Tuần này thầy chưa lên lịch học.');
   }

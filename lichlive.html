@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Live &amp; Đề Live | Vật Lý Xuân Trường</title>
+    <title>Đề Live &amp; Xem Lại | Vật Lý Xuân Trường</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
@@ -93,169 +93,138 @@
         }
         .nav-drawer-links a:hover, .nav-drawer-links a.active { background: rgba(56, 189, 248, 0.14); color: #38bdf8; }
 
-        /* ── MAIN CONTAINER (SAFE TOP PADDING >= 94px DESKTOP / 82px MOBILE) ── */
-        .container { max-width: 1100px; margin: 0 auto; padding: 94px 18px 64px !important; }
+        /* ── MAIN CONTAINER (SAFE TOP PADDING >= 88px DESKTOP / 76px MOBILE) ── */
+        .container { max-width: 1120px; margin: 0 auto; padding: 88px 18px 64px !important; }
 
-        .page-head {
-            display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 14px;
-            margin-bottom: 18px;
+        .page-head { margin-bottom: 18px; }
+        .page-head h1 {
+            font-size: clamp(24px, 3vw, 30px);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #f8fafc;
+            line-height: 1.2;
         }
-        .live-eyebrow {
-            display: inline-flex; align-items: center; gap: 7px;
-            font-size: 11.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
-            color: #fca5a5; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35);
-            padding: 4px 10px; border-radius: 999px; margin-bottom: 8px;
-        }
-        .live-dot-flat { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; flex-shrink: 0; }
-        .page-head h1 { font-size: clamp(24px, 3.2vw, 31px); font-weight: 800; letter-spacing: -0.025em; color: #f8fafc; line-height: 1.2; }
-        .page-head p { font-size: 14.5px; color: var(--sub); margin-top: 6px; line-height: 1.5; }
 
-        /* ── QUICK FUNNEL BAR (ZERO LOGIN GATE) ── */
-        .funnel-bar {
-            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-            background: var(--card); border: 1px solid var(--line2); border-radius: var(--radius);
-            padding: 14px 18px; margin-bottom: 22px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+        /* ── 4 TABS: ĐANG LIVE / XEM LẠI / SẮP TỚI / TOÀN BỘ ── */
+        .tabs {
+            display: flex;
+            gap: 9px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
         }
-        .funnel-bar-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-        .btn-cta-free {
-            display: inline-flex; align-items: center; gap: 8px;
-            background: #0284c7; color: #ffffff; border: 1px solid #38bdf8;
-            padding: 9px 16px; border-radius: 9px; font-size: 13.5px; font-weight: 700;
-            transition: background .15s;
-        }
-        .btn-cta-free:hover { background: #0369a1; color: #fff; }
-        .btn-cta-zalo {
-            display: inline-flex; align-items: center; gap: 8px;
-            background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4);
-            padding: 9px 16px; border-radius: 9px; font-size: 13.5px; font-weight: 700;
-            transition: background .15s;
-        }
-        .btn-cta-zalo:hover { background: rgba(16, 185, 129, 0.24); color: #a7f3d0; }
-        .guest-hint { font-size: 12.5px; color: #cbd5e1; display: inline-flex; align-items: center; gap: 6px; }
-        .guest-hint a { color: #38bdf8; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
-
-        /* ── TABS ── */
-        .tabs { display: flex; gap: 10px; margin-bottom: 22px; flex-wrap: wrap; }
         .tab-btn {
-            border: 1px solid var(--line2); background: var(--card); color: var(--sub);
-            padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 700;
-            cursor: pointer; display: inline-flex; gap: 8px; align-items: center;
-            font-family: inherit; transition: all .15s;
+            border: 1px solid var(--line2);
+            background: var(--card);
+            color: var(--sub);
+            padding: 9px 16px;
+            border-radius: 999px;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            gap: 7px;
+            align-items: center;
+            font-family: inherit;
+            transition: color .15s, border-color .15s, background .15s;
         }
         .tab-btn:hover { color: #f8fafc; border-color: #38bdf8; }
         .tab-btn.active { background: #0284c7; color: #ffffff; border-color: #38bdf8; }
         .tab-count {
-            font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
-            background: rgba(255, 255, 255, 0.14); color: inherit;
+            font-size: 11.5px;
+            font-weight: 800;
+            padding: 1px 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            color: inherit;
         }
 
-        .section-title {
-            font-size: 17px; font-weight: 800; margin-bottom: 14px;
-            display: flex; align-items: center; gap: 10px; color: #f8fafc;
+        /* ── CARDS GRID ── */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
         }
-        .section-badge {
-            font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
-            background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.3);
-        }
-
-        /* ── SCHEDULE CARDS ── */
-        .schedule-list { display: flex; flex-direction: column; gap: 16px; margin-bottom: 36px; }
-        .schedule-card {
-            background: var(--card); border: 1px solid var(--line2); border-radius: var(--radius);
-            padding: 20px 22px; display: flex; gap: 20px; align-items: flex-start;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+        .exam-card {
+            background: var(--card);
+            border: 1px solid var(--line2);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
             transition: border-color .15s;
         }
-        .schedule-card.pinned {
+        .exam-card:hover { border-color: #38bdf8; }
+        .exam-card.featured {
             border-color: #38bdf8;
             background: #0d1a2f;
         }
-        .schedule-card:hover { border-color: #38bdf8; }
-        .sc-date {
-            min-width: 74px; text-align: center; flex-shrink: 0;
-            background: var(--card2); border: 1px solid var(--line2); border-radius: 11px;
-            padding: 11px 8px;
+        .card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
         }
-        .schedule-card.pinned .sc-date { border-color: rgba(56, 189, 248, 0.5); }
-        .sc-date .day { font-size: 28px; font-weight: 900; line-height: 1; color: #38bdf8; }
-        .sc-date .month { font-size: 11px; font-weight: 700; color: #cbd5e1; text-transform: uppercase; margin-top: 3px; }
-        .sc-date .weekday { font-size: 11px; color: var(--sub); margin-top: 1px; }
-        .sc-body { flex: 1; min-width: 0; }
-        .sc-tags { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 9px; align-items: center; }
-        .tag {
-            font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+        .card-badges { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .badge-num {
             display: inline-flex; align-items: center; gap: 5px;
+            font-size: 11.5px; font-weight: 800; color: #7dd3fc;
+            background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
+            padding: 3px 10px; border-radius: 999px;
         }
-        .tag-live { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
-        .tag-blue { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.3); }
-        .tag-green { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
-        .tag-gold { background: rgba(245, 158, 11, 0.16); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.4); }
-        .sc-title { font-size: 18px; font-weight: 800; color: #f8fafc; line-height: 1.35; margin-bottom: 7px; }
-        .sc-meta { font-size: 13px; color: var(--sub); display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 10px; }
-        .sc-meta i { margin-right: 5px; color: #7dd3fc; }
-        .sc-desc { font-size: 14px; color: #cbd5e1; margin-bottom: 15px; line-height: 1.6; }
-        .sc-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-        .btn-pdf-primary {
-            display: inline-flex; align-items: center; gap: 8px;
-            background: #10b981; color: #052e16; border: 1px solid #34d399;
-            padding: 11px 18px; border-radius: 10px; font-size: 14px; font-weight: 800;
-            cursor: pointer; transition: background .15s;
+        .badge-status {
+            display: inline-flex; align-items: center; gap: 5px;
+            font-size: 11px; font-weight: 800; padding: 2px 9px; border-radius: 999px;
         }
-        .btn-pdf-primary:hover { background: #34d399; color: #052e16; }
-        .btn-secondary {
+        .badge-status.live { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+        .badge-status.replay { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.38); }
+        .badge-status.upcoming { background: rgba(245, 158, 11, 0.16); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.4); }
+        .live-dot-flat { width: 7px; height: 7px; border-radius: 50%; background: #ef4444; flex-shrink: 0; }
+        .card-meta { font-size: 11.5px; color: var(--sub); font-weight: 600; }
+        .card-title { font-size: 15.5px; font-weight: 800; color: #f8fafc; line-height: 1.38; }
+        .card-desc { font-size: 13px; color: #cbd5e1; line-height: 1.5; flex: 1; }
+        .card-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 4px;
+        }
+        .btn-act {
             display: inline-flex; align-items: center; gap: 7px;
-            background: var(--card2); color: #e2e8f0; border: 1px solid var(--line2);
-            padding: 10px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 700;
-            transition: border-color .15s, color .15s;
+            padding: 8px 14px; border-radius: 9px;
+            font-size: 13px; font-weight: 700;
+            cursor: pointer; border: 1px solid transparent;
+            font-family: inherit; white-space: nowrap;
+            transition: background .15s, border-color .15s;
         }
-        .btn-secondary:hover { border-color: #38bdf8; color: #fff; }
-        .btn-disabled { opacity: 0.6; pointer-events: none; }
-
-        /* ── RECORD GRID ── */
-        .record-grid {
-            display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px;
+        .btn-pdf {
+            background: #0284c7; border-color: #38bdf8; color: #ffffff;
         }
-        .record-card {
-            background: var(--card); border: 1px solid var(--line2); border-radius: var(--radius);
-            overflow: hidden; display: flex; flex-direction: column;
-            transition: border-color .15s, transform .15s;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+        .btn-pdf:hover { background: #0369a1; color: #ffffff; }
+        .btn-sol {
+            background: #065f46; border-color: #10b981; color: #ecfdf5;
         }
-        .record-card:hover { border-color: #38bdf8; transform: translateY(-2px); }
-        .rc-thumb {
-            position: relative; aspect-ratio: 16 / 9; background: #162033;
-            display: flex; align-items: center; justify-content: center; overflow: hidden;
+        .btn-sol:hover { background: #047857; color: #ffffff; }
+        .btn-video {
+            background: #b91c1c; border-color: #f87171; color: #ffffff;
         }
-        .rc-thumb img { width: 100%; height: 100%; object-fit: cover; }
-        .play-btn {
-            position: absolute; width: 54px; height: 54px; border-radius: 50%;
-            background: rgba(2, 132, 199, 0.92); color: #fff; border: 2px solid #fff;
-            display: flex; align-items: center; justify-content: center; font-size: 20px;
-        }
-        .rc-body { padding: 16px; display: flex; flex-direction: column; flex: 1; }
-        .rc-date { font-size: 12px; color: var(--sub); margin-bottom: 6px; font-weight: 600; }
-        .rc-title { font-size: 15.5px; font-weight: 800; color: #f8fafc; line-height: 1.4; margin-bottom: 6px; }
-        .rc-desc { font-size: 13px; color: #cbd5e1; line-height: 1.5; flex: 1; margin-bottom: 12px; }
-        .rc-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-        .rc-dl {
-            display: inline-flex; align-items: center; gap: 6px;
-            background: var(--card2); border: 1px solid var(--line2); color: #e2e8f0;
-            padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
-        }
-        .rc-dl:hover { border-color: #38bdf8; color: #38bdf8; }
+        .btn-video:hover { background: #dc2626; color: #ffffff; }
 
         /* ── EMPTY STATE ── */
         .empty {
-            text-align: center; padding: 48px 22px; color: var(--sub);
+            grid-column: 1 / -1;
+            text-align: center; padding: 44px 20px; color: var(--sub);
             background: var(--card); border: 1px dashed var(--line2); border-radius: var(--radius);
         }
-        .empty i { font-size: 36px; margin-bottom: 12px; color: #38bdf8; opacity: 0.75; }
-        .empty p { font-size: 14.5px; color: #cbd5e1; line-height: 1.6; max-width: 560px; margin: 0 auto 16px; }
+        .empty i { font-size: 32px; margin-bottom: 10px; color: #38bdf8; opacity: 0.78; }
+        .empty p { font-size: 14px; color: #cbd5e1; line-height: 1.6; max-width: 540px; margin: 0 auto; }
 
         /* ── VIDEO MODAL ── */
         .modal-backdrop {
-            display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82);
+            display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.84);
             z-index: 4000; align-items: center; justify-content: center; padding: 18px;
         }
         .modal-backdrop.open { display: flex; }
@@ -263,48 +232,10 @@
         .modal-close {
             position: absolute; top: 10px; right: 10px; z-index: 2;
             width: 34px; height: 34px; border-radius: 50%; border: none;
-            background: rgba(15, 23, 42, 0.85); color: #fff; font-size: 16px; cursor: pointer;
+            background: rgba(15, 23, 42, 0.88); color: #fff; font-size: 16px; cursor: pointer;
         }
         .modal-ratio { position: relative; width: 100%; padding-top: 56.25%; }
         .modal-ratio iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-
-        /* ── 10 ĐỀ ĐỘC BẢN CK1 GRID ── */
-        .ck1-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 14px;
-            margin-bottom: 36px;
-        }
-        .ck1-card {
-            background: var(--card);
-            border: 1px solid var(--line2);
-            border-radius: var(--radius);
-            padding: 16px 18px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
-            transition: border-color .15s;
-        }
-        .ck1-card:hover { border-color: #38bdf8; }
-        .ck1-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-        .ck1-num {
-            display: inline-flex; align-items: center; gap: 6px;
-            font-size: 12px; font-weight: 800; color: #7dd3fc;
-            background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
-            padding: 3px 10px; border-radius: 999px;
-        }
-        .ck1-fmt { font-size: 11.5px; color: var(--sub); font-weight: 600; }
-        .ck1-title { font-size: 15.5px; font-weight: 800; color: #f8fafc; line-height: 1.35; }
-        .ck1-desc { font-size: 13px; color: #cbd5e1; line-height: 1.5; flex: 1; }
-        .ck1-actions { display: flex; gap: 8px; align-items: center; margin-top: 4px; flex-wrap: wrap; }
-        .btn-ck1-pdf {
-            display: inline-flex; align-items: center; gap: 7px;
-            background: #0284c7; color: #ffffff; border: 1px solid #38bdf8;
-            padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 700;
-            transition: background .15s;
-        }
-        .btn-ck1-pdf:hover { background: #0369a1; color: #ffffff; }
 
         @media (max-width: 1120px) {
             .nav-menu-links a { padding: 6px 8px; font-size: 12.5px; }
@@ -314,16 +245,11 @@
             .nav-hamburger { display: inline-flex; }
         }
         @media (max-width: 720px) {
-            .ck1-grid { grid-template-columns: 1fr; }
+            .cards-grid { grid-template-columns: 1fr; }
         }
         @media (max-width: 640px) {
-            .container { padding: 82px 14px 52px !important; }
-            .schedule-card { flex-direction: column; gap: 12px; padding: 16px; }
-            .sc-date { display: flex; align-items: center; gap: 12px; min-width: unset; padding: 8px 14px; }
-            .sc-date .day { font-size: 22px; }
-            .btn-pdf-primary, .btn-secondary { width: 100%; justify-content: center; }
-            .funnel-bar { flex-direction: column; align-items: stretch; }
-            .funnel-bar-actions .btn-cta-free, .funnel-bar-actions .btn-cta-zalo { flex: 1; justify-content: center; text-align: center; }
+            .container { padding: 76px 14px 52px !important; }
+            .btn-act { flex: 1 1 auto; justify-content: center; }
         }
     </style>
     <script src="cache.js?v=5"></script>
@@ -384,7 +310,7 @@
         <a href="index.html">🏠 Trang chủ</a>
         <a href="danh-gia-nang-luc.html?v=20261124c">🎯 Test Điểm Thi Khảo Sát Quốc Gia</a>
         <a href="baihoc.html">📚 Khóa Học (17 Buổi Free)</a>
-        <a href="lichlive.html" class="active">📡 Live &amp; Đề Live</a>
+        <a href="lichlive.html" class="active">📡 Đề Live &amp; Xem Lại</a>
         <a href="mo-hinh.html">🧊 Mô Hình 3D</a>
         <a href="vi-sao.html">💡 Vật Lý Thực Tế</a>
         <a href="phong-thi-thu.html">📝 Phòng Thi Thử</a>
@@ -395,73 +321,34 @@
 
 <main class="container">
     <div class="page-head">
-        <div>
-            <div class="live-eyebrow"><span class="live-dot-flat"></span> Trung Tâm Livestream TikTok</div>
-            <h1>📡 Đề Đang Live &amp; Video Xem Lại</h1>
-            <p>Tải file đề PDF miễn phí ngay lập tức để học cùng Thầy trên Live — không bắt đăng nhập. Sau mỗi buổi Live, video xem lại sẽ được đăng tại Tab 2.</p>
-        </div>
+        <h1>📡 Đề Live &amp; Xem Lại</h1>
     </div>
 
-    <!-- Dải hành động mềm -->
-    <div class="funnel-bar">
-        <div class="funnel-bar-actions">
-            <a href="baihoc.html" class="btn-cta-free" onclick="trackLiveEvent('live_hub_cta_click','free_c12','Học 17 buổi C1-C2 miễn phí')">
-                <i class="fa-solid fa-gift"></i> Học Miễn Phí 17 Buổi C1–C2
-            </a>
-            <a href="https://zalo.me/g/gvouiqoazlguvnvyoo22" target="_blank" rel="noopener" class="btn-cta-zalo" onclick="trackLiveEvent('zalo_group_click','lichlive_bar','Nhóm Zalo Tự Học C1-C2')">
-                <i class="fa-solid fa-comments"></i> Vào Nhóm Zalo Nhận Lịch &amp; Đề Live
-            </a>
-        </div>
-        <div class="guest-hint" id="live-guest-hint" style="display:none">
-            <i class="fa-solid fa-circle-info" style="color:#38bdf8"></i>
-            <span>Đăng nhập 1 chạm để lưu tiến độ &amp; mở khóa 17 buổi C1–C2 miễn phí: <a href="login.html?next=lichlive.html">Đăng nhập ngay</a></span>
-        </div>
-    </div>
-
-    <!-- TABS -->
-    <div class="tabs">
-        <button class="tab-btn active" id="tab-lich" type="button" onclick="switchTab('lich')">
-            <i class="fa-solid fa-tower-broadcast"></i> Đang Live &amp; Đề Chữa
-            <span class="tab-count" id="count-lich">0</span>
+    <div class="tabs" role="tablist" aria-label="Danh mục đề Live">
+        <button class="tab-btn active" id="tab-live" type="button" role="tab" aria-selected="true" onclick="switchTab('live')">
+            <span class="live-dot-flat" aria-hidden="true"></span> Đang live
+            <span class="tab-count" id="count-live">0</span>
         </button>
-        <button class="tab-btn" id="tab-record" type="button" onclick="switchTab('record')">
-            <i class="fa-solid fa-circle-play"></i> Xem Lại Các Buổi Live
-            <span class="tab-count" id="count-record">0</span>
+        <button class="tab-btn" id="tab-replay" type="button" role="tab" aria-selected="false" onclick="switchTab('replay')">
+            <i class="fa-solid fa-circle-play"></i> Xem lại
+            <span class="tab-count" id="count-replay">0</span>
+        </button>
+        <button class="tab-btn" id="tab-upcoming" type="button" role="tab" aria-selected="false" onclick="switchTab('upcoming')">
+            <i class="fa-regular fa-calendar"></i> Sắp tới
+            <span class="tab-count" id="count-upcoming">0</span>
+        </button>
+        <button class="tab-btn" id="tab-all" type="button" role="tab" aria-selected="false" onclick="switchTab('all')">
+            <i class="fa-solid fa-layer-group"></i> Toàn bộ
+            <span class="tab-count" id="count-all">0</span>
         </button>
     </div>
 
-    <!-- TAB 1: ĐANG LIVE & LỊCH SẮP TỚI -->
-    <section id="view-lich">
-        <div class="section-title">
-            Đề Đang Live &amp; Lịch Sắp Tới
-            <span class="section-badge" id="badge-lich">Cập nhật liên tục</span>
-        </div>
-        <div class="schedule-list" id="list-lich">
-            <div class="empty"><i class="fa-solid fa-spinner fa-spin"></i><p>Đang tải danh sách buổi Live...</p></div>
-        </div>
-
-        <div class="section-title" style="margin-top:8px">
-            📚 Trọn Bộ 10 Đề Độc Bản Ôn Cuối Kì 1 (Live Chữa Hằng Tối)
-            <span class="section-badge" id="badge-ck1">10 đề · Mã 209–218</span>
-        </div>
-        <div class="ck1-grid" id="list-ck1-10de">
-            <div class="empty" style="grid-column:1/-1"><i class="fa-solid fa-spinner fa-spin"></i><p>Đang tải trọn bộ 10 đề độc bản...</p></div>
-        </div>
-    </section>
-
-    <!-- TAB 2: VIDEO XEM LẠI -->
-    <section id="view-record" style="display:none">
-        <div class="section-title">
-            Video Xem Lại Các Buổi Live
-            <span class="section-badge" id="badge-record">Lưu trữ trọn đời</span>
-        </div>
-        <div class="record-grid" id="list-record">
-            <div class="empty" style="grid-column:1/-1"><i class="fa-solid fa-video"></i><p>Đang tải video xem lại...</p></div>
-        </div>
+    <section class="cards-grid" id="cards-grid">
+        <div class="empty"><i class="fa-solid fa-spinner fa-spin"></i><p>Đang tải danh sách đề Live...</p></div>
     </section>
 </main>
 
-<!-- MODAL XEM VIDEO -->
+<!-- MODAL XEM VIDEO CHỮA ĐỀ CHI TIẾT -->
 <div class="modal-backdrop" id="modal" onclick="closeModal(event)">
     <div class="modal-box">
         <button class="modal-close" type="button" onclick="closeModal()" aria-label="Đóng video"><i class="fa-solid fa-xmark"></i></button>
@@ -473,10 +360,13 @@
 
 <script>
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbwF8whuCRmJtodfusehx6CWYS04yRlsVvQWNp0X2dBTCfZF-AmqmJ_KR0MIVLekVFqW/exec';
-const STATIC_JSON_URL = 'data/lichlive.json?v=20261219d';
-const CK1_10DE_JSON_URL = 'data/live_10_de_ck1.json?v=20261219d';
-const MONTHS_VI = ['Th1','Th2','Th3','Th4','Th5','Th6','Th7','Th8','Th9','Th10','Th11','Th12'];
-const WEEKDAYS = ['CN','Th2','Th3','Th4','Th5','Th6','Th7'];
+const EXAMS_JSON_URL = 'data/live_10_de_ck1.json?v=20261219e';
+const SCHEDULE_JSON_URL = 'data/lichlive.json?v=20261219e';
+
+let currentTab = 'live';
+let examItems = [];
+let scheduleStaticItems = [];
+let scheduleGasItems = [];
 
 function toggleNavDrawer(open) {
     var d = document.getElementById('navDrawer');
@@ -499,21 +389,17 @@ function escHtml(s) {
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-function parseDate(str) {
-    const parts = String(str || '').split('/').map(Number);
-    if (parts.length !== 3 || parts.some(isNaN)) return new Date(2026, 0, 1);
-    return new Date(parts[2], parts[1] - 1, parts[0]);
+function jsSafe(s) {
+    return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 }
 
-function formatDate(str) {
-    const dt = parseDate(str);
-    return WEEKDAYS[dt.getDay()] + ', ' + str;
-}
-
-function driveThumb(url) {
-    if (!url) return '';
-    const m = String(url).match(/\/d\/([^/]+)/);
-    return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w600` : url;
+function isHiddenLegacySession(item) {
+    if (!item || typeof item !== 'object') return true;
+    const id = String(item.id || '').trim();
+    const title = String(item.title || '');
+    if (id === 'live_1789735300789') return true;
+    if (/spoil\s+trước\s+các\s+dạng\s+bài\s+tập/i.test(title)) return true;
+    return false;
 }
 
 function ytEmbed(url) {
@@ -522,20 +408,77 @@ function ytEmbed(url) {
     return m ? `https://www.youtube.com/embed/${m[1]}?autoplay=1` : url;
 }
 
-function ytThumb(url) {
-    const m = String(url || '').match(/(?:v=|\/embed\/|youtu\.be\/)([A-Za-z0-9_-]{11})/);
-    return m ? `https://img.youtube.com/vi/${m[1]}/hqdefault.jpg` : '';
+function parseDate(str) {
+    const parts = String(str || '').split('/').map(Number);
+    if (parts.length !== 3 || parts.some(isNaN)) return null;
+    return new Date(parts[2], parts[1] - 1, parts[0]);
 }
 
-function switchTab(tab) {
-    document.getElementById('view-lich').style.display = tab === 'lich' ? '' : 'none';
-    document.getElementById('view-record').style.display = tab === 'record' ? '' : 'none';
-    document.getElementById('tab-lich').classList.toggle('active', tab === 'lich');
-    document.getElementById('tab-record').classList.toggle('active', tab === 'record');
-    if (tab === 'record') trackLiveEvent('live_tab_switch', 'record', 'Tab Xem Lại Live');
+function normalizeExamItem(ex) {
+    const status = (ex.status === 'replay' || ex.status === 'upcoming' || ex.status === 'live') ? ex.status : 'live';
+    return {
+        id: String(ex.id || ''),
+        badge: ex.num === '100 Câu' ? '100 Câu · C1–C2' : ('Đề ' + (ex.num || '') + ' · Mã ' + (ex.code || '')),
+        title: String(ex.title || ''),
+        desc: String(ex.highlights || ''),
+        meta: String(ex.format || ''),
+        pdfUrl: String(ex.pdfUrl || ''),
+        solutionUrl: String(ex.solutionUrl || ''),
+        ytUrl: String(ex.ytUrl || ''),
+        status: status,
+        orderGroup: ex.num === '100 Câu' ? 2 : 1
+    };
 }
 
-function openRecordModal(id, title, embedUrl) {
+function normalizeScheduleItem(it) {
+    const isDone = Boolean(it.done) || Boolean(it.ytUrl);
+    const dt = parseDate(it.date);
+    // Ẩn buổi quá khứ > 7 ngày không có video
+    if (!isDone && dt) {
+        const daysAgo = (Date.now() - dt.getTime()) / 86400000;
+        if (daysAgo > 7) return null;
+    }
+    return {
+        id: String(it.id || ''),
+        badge: (it.grade || 'Vật Lý 12') + (it.date ? (' · ' + it.date) : ''),
+        title: String(it.title || ''),
+        desc: String(it.desc || ''),
+        meta: [it.time, it.date].filter(Boolean).join(' · '),
+        pdfUrl: String(it.docUrl || it.pdfUrl || ''),
+        solutionUrl: String(it.solutionUrl || ''),
+        ytUrl: String(it.ytUrl || ''),
+        status: isDone ? 'replay' : 'upcoming',
+        orderGroup: 3
+    };
+}
+
+function buildUnifiedList() {
+    const seen = new Set();
+    const out = [];
+
+    examItems.forEach(ex => {
+        if (!ex || !ex.id || isHiddenLegacySession(ex) || seen.has(ex.id)) return;
+        seen.add(ex.id);
+        out.push(normalizeExamItem(ex));
+    });
+
+    const schedMap = new Map();
+    scheduleStaticItems.concat(scheduleGasItems).forEach(it => {
+        if (!it || !it.id || isHiddenLegacySession(it)) return;
+        schedMap.set(String(it.id), Object.assign({}, schedMap.get(String(it.id)) || {}, it));
+    });
+    schedMap.forEach(it => {
+        if (seen.has(String(it.id))) return;
+        const norm = normalizeScheduleItem(it);
+        if (!norm) return;
+        seen.add(norm.id);
+        out.push(norm);
+    });
+
+    return out;
+}
+
+function openVideoModal(id, title, embedUrl) {
     trackLiveEvent('live_record_watch', id, title);
     document.getElementById('modal-frame').src = embedUrl;
     document.getElementById('modal').classList.add('open');
@@ -552,210 +495,143 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { closeModal(); toggleNavDrawer(false); }
 });
 
-function mergeSessions(staticList, gasList) {
-    const map = new Map();
-    (Array.isArray(staticList) ? staticList : []).forEach(item => {
-        if (item && item.id) map.set(String(item.id), item);
+function switchTab(tab) {
+    currentTab = tab;
+    ['live', 'replay', 'upcoming', 'all'].forEach(t => {
+        const btn = document.getElementById('tab-' + t);
+        if (!btn) return;
+        const active = (t === tab);
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
     });
-    (Array.isArray(gasList) ? gasList : []).forEach(item => {
-        if (item && item.id) map.set(String(item.id), Object.assign({}, map.get(String(item.id)) || {}, item));
-    });
-    return Array.from(map.values());
+    if (tab === 'replay') trackLiveEvent('live_tab_switch', 'replay', 'Tab Xem lại');
+    renderAll();
 }
 
-function isTodayVn(dateStr) {
-    const now = new Date();
-    const vn = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh' }).format(now);
-    return vn === String(dateStr || '').trim();
-}
+function renderCardHtml(item, showStatusBadge) {
+    const safeId = jsSafe(item.id);
+    const safeTitle = jsSafe(item.title);
+    const statusLabel = item.status === 'live' ? 'Đang live' : (item.status === 'replay' ? 'Xem lại' : 'Sắp tới');
+    const statusDot = item.status === 'live' ? '<span class="live-dot-flat" aria-hidden="true"></span>' : '';
+    const statusHtml = showStatusBadge
+        ? `<span class="badge-status ${item.status}">${statusDot}${statusLabel}</span>`
+        : '';
 
-function renderLich(data) {
-    const upcoming = data.filter(d => !d.done).sort((a, b) => {
-        if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
-        return parseDate(b.date) - parseDate(a.date);
-    });
-    document.getElementById('count-lich').textContent = upcoming.length;
-    const el = document.getElementById('list-lich');
-    if (!upcoming.length) {
-        el.innerHTML = '<div class="empty"><i class="fa-solid fa-satellite-dish"></i><p>Chưa có lịch Live sắp tới. Em vào học miễn phí 17 buổi Chương 1 &amp; 2 trong lúc chờ Thầy thông báo nhé!</p><a class="btn-cta-free" href="baihoc.html"><i class="fa-solid fa-gift"></i> Học Miễn Phí 17 Buổi C1–C2</a></div>';
-        return;
+    const actions = [];
+    if (item.ytUrl && item.status === 'replay') {
+        const embed = jsSafe(ytEmbed(item.ytUrl));
+        actions.push(`<button type="button" class="btn-act btn-video" onclick="openVideoModal('${safeId}','${safeTitle}','${embed}')"><i class="fa-solid fa-play"></i> Xem Video Chữa Đề Chi Tiết</button>`);
     }
-    el.innerHTML = upcoming.map(d => {
-        const dt = parseDate(d.date);
-        const todayFlag = isTodayVn(d.date);
-        const cdBadge = todayFlag
-            ? `<span class="tag tag-gold"><i class="fa-solid fa-bolt"></i> Hôm nay · ${escHtml(d.time || '20:00')}</span>`
-            : (d.pinned ? `<span class="tag tag-green"><i class="fa-solid fa-thumbtack"></i> Buổi nổi bật</span>` : '');
-        const docBtn = d.docUrl
-            ? `<a href="${escHtml(d.docUrl)}" target="_blank" rel="noopener" class="btn-pdf-primary" onclick="trackLiveEvent('live_doc_download','${escHtml(d.id)}','${escHtml(d.title).replace(/'/g, '')}')"><i class="fa-solid fa-file-arrow-down"></i> Tải Đề PDF Đang Live</a>`
-            : `<span class="btn-secondary btn-disabled"><i class="fa-solid fa-clock"></i> File đề sắp cập nhật</span>`;
-        const zBtn = `<a href="https://zalo.me/g/gvouiqoazlguvnvyoo22" target="_blank" rel="noopener" class="btn-secondary" onclick="trackLiveEvent('zalo_group_click','${escHtml(d.id)}','Nhóm Zalo từ thẻ Live')"><i class="fa-solid fa-comments"></i> Nhận nhắc lịch qua Zalo</a>`;
-
-        return `
-        <article class="schedule-card${d.pinned ? ' pinned' : ''}">
-            <div class="sc-date">
-                <div class="day">${dt.getDate()}</div>
-                <div class="month">${MONTHS_VI[dt.getMonth()]}</div>
-                <div class="weekday">${WEEKDAYS[dt.getDay()]}</div>
-            </div>
-            <div class="sc-body">
-                <div class="sc-tags">
-                    <span class="tag tag-live"><span class="live-dot-flat"></span> LIVE TIKTOK</span>
-                    <span class="tag tag-blue">${escHtml(d.grade || 'Vật Lý 12')}</span>
-                    ${cdBadge}
-                </div>
-                <h2 class="sc-title">${escHtml(d.title)}</h2>
-                <div class="sc-meta">
-                    <span><i class="fa-regular fa-clock"></i>${escHtml(d.time || '20:00')}</span>
-                    <span><i class="fa-regular fa-calendar"></i>${formatDate(d.date)}</span>
-                    <span><i class="fa-solid fa-chalkboard-user"></i>Thầy Xuân Trường</span>
-                </div>
-                ${d.desc ? `<p class="sc-desc">${escHtml(d.desc)}</p>` : ''}
-                <div class="sc-actions">
-                    ${docBtn}
-                    ${zBtn}
-                </div>
-            </div>
-        </article>`;
-    }).join('');
-}
-
-function renderRecord(data) {
-    const records = data.filter(d => d.done).sort((a, b) => parseDate(b.date) - parseDate(a.date));
-    const withVideo = records.filter(d => d.ytUrl);
-    document.getElementById('count-record').textContent = records.length;
-    const el = document.getElementById('list-record');
-    if (!records.length) {
-        el.innerHTML = `<div class="empty" style="grid-column:1/-1">
-            <i class="fa-solid fa-video"></i>
-            <p>Video xem lại của buổi Live tối nay sẽ được Thầy đăng ngay tại đây sau khi kết thúc Live. Trong lúc chờ, em vào học trước <strong>17 buổi Chương 1 &amp; 2 miễn phí</strong> nhé!</p>
-            <a class="btn-cta-free" href="baihoc.html"><i class="fa-solid fa-gift"></i> Vào Học Miễn Phí 17 Buổi C1–C2</a>
-        </div>`;
-        return;
+    if (item.pdfUrl) {
+        actions.push(`<a href="${escHtml(item.pdfUrl)}" target="_blank" rel="noopener" class="btn-act btn-pdf" onclick="trackLiveEvent('live_doc_download','${safeId}','${safeTitle}')"><i class="fa-solid fa-file-arrow-down"></i> Tải Đề PDF</a>`);
     }
-    el.innerHTML = records.map(d => {
-        const thumb = d.thumb ? driveThumb(d.thumb) : (d.ytUrl ? ytThumb(d.ytUrl) : '');
-        const embedUrl = d.ytUrl ? ytEmbed(d.ytUrl) : '';
-        const safeId = escHtml(d.id);
-        const safeTitleAttr = escHtml(d.title).replace(/'/g, '');
-        const docBtn = d.docUrl
-            ? `<a href="${escHtml(d.docUrl)}" target="_blank" rel="noopener" class="rc-dl" onclick="event.stopPropagation();trackLiveEvent('live_doc_download','${safeId}','${safeTitleAttr}')"><i class="fa-solid fa-file-arrow-down"></i> Tải lại đề PDF</a>`
-            : '';
-        const clickAttr = embedUrl ? `onclick="openRecordModal('${safeId}','${safeTitleAttr}','${escHtml(embedUrl)}')" style="cursor:pointer"` : '';
-        const playBtn = embedUrl
-            ? `<div class="play-btn"><i class="fa-solid fa-play" style="margin-left:3px"></i></div>`
-            : `<div class="play-btn" style="background:rgba(15,23,42,.85);border-color:#475569"><i class="fa-solid fa-clock" style="font-size:16px"></i></div>`;
-        return `
-        <article class="record-card" ${clickAttr}>
-            <div class="rc-thumb">
-                ${thumb ? `<img src="${escHtml(thumb)}" alt="${escHtml(d.title)}" onerror="this.style.display='none'">` : ''}
-                ${playBtn}
-            </div>
-            <div class="rc-body">
-                <div class="rc-date"><i class="fa-regular fa-calendar"></i> ${formatDate(d.date)} · ${escHtml(d.time || '20:00')}</div>
-                <div class="rc-title">${escHtml(d.title)}</div>
-                <div class="rc-desc">${escHtml(d.desc || '')}</div>
-                <div class="rc-footer">
-                    <span class="tag tag-blue">${escHtml(d.grade || 'Vật Lý 12')}</span>
-                    ${docBtn}
-                </div>
-            </div>
-        </article>`;
-    }).join('');
-}
+    if (item.solutionUrl) {
+        actions.push(`<a href="${escHtml(item.solutionUrl)}" target="_blank" rel="noopener" class="btn-act btn-sol" onclick="trackLiveEvent('live_solution_download','${safeId}','${safeTitle}')"><i class="fa-solid fa-book-open"></i> Đáp Án Chi Tiết</a>`);
+    }
+    if (item.ytUrl && item.status !== 'replay') {
+        const embed = jsSafe(ytEmbed(item.ytUrl));
+        actions.push(`<button type="button" class="btn-act btn-video" onclick="openVideoModal('${safeId}','${safeTitle}','${embed}')"><i class="fa-solid fa-play"></i> Xem Video Chữa</button>`);
+    }
 
-let staticSessions = [];
-let gasSessions = [];
+    return `<article class="exam-card${item.status === 'live' && item.orderGroup === 1 ? '' : (item.status === 'live' ? ' featured' : '')}">
+        <div class="card-top">
+            <div class="card-badges">
+                <span class="badge-num">${escHtml(item.badge)}</span>
+                ${statusHtml}
+            </div>
+            ${item.meta ? `<span class="card-meta">${escHtml(item.meta)}</span>` : ''}
+        </div>
+        <h2 class="card-title">${escHtml(item.title)}</h2>
+        ${item.desc ? `<p class="card-desc">${escHtml(item.desc)}</p>` : ''}
+        <div class="card-actions">${actions.join('')}</div>
+    </article>`;
+}
 
 function renderAll() {
-    const merged = mergeSessions(staticSessions, gasSessions);
-    renderLich(merged);
-    renderRecord(merged);
-}
+    const all = buildUnifiedList();
+    const liveList = all.filter(x => x.status === 'live');
+    const replayList = all.filter(x => x.status === 'replay');
+    const upcomingList = all.filter(x => x.status === 'upcoming');
 
-async function loadData() {
-    // 1. Nạp tức thì từ static JSON (< 50ms), không bao giờ chờ GAS
-    try {
-        const rs = await fetch(STATIC_JSON_URL, { cache: 'no-cache' });
-        if (rs.ok) {
-            const sd = await rs.json();
-            staticSessions = Array.isArray(sd) ? sd : [];
-            renderAll();
-        }
-    } catch (e) {}
+    document.getElementById('count-live').textContent = liveList.length;
+    document.getElementById('count-replay').textContent = replayList.length;
+    document.getElementById('count-upcoming').textContent = upcomingList.length;
+    document.getElementById('count-all').textContent = all.length;
 
-    // 2. Đồng bộ ngầm từ GAS/Admin lich-live.html và merge theo id
-    try {
-        const r = await cachedFetch(GAS_URL + '?type=lichlive&t=' + Date.now());
-        const data = await r.json();
-        if (Array.isArray(data) && data.length) {
-            gasSessions = data;
-            renderAll();
-        }
-    } catch (e) {}
-}
+    const listMap = { live: liveList, replay: replayList, upcoming: upcomingList, all: all };
+    const shown = listMap[currentTab] || liveList;
+    const grid = document.getElementById('cards-grid');
 
-// Hiện gợi ý đăng nhập nhẹ nếu chưa đăng nhập
-try {
-    var uNow = (typeof vlxtGetUser === 'function') ? vlxtGetUser() : JSON.parse(localStorage.getItem('vlxt_user_v2') || 'null');
-    if (!uNow || !uNow.sdt || String(uNow.sdt).toUpperCase() === 'FREE') {
-        var hint = document.getElementById('live-guest-hint');
-        if (hint) hint.style.display = 'inline-flex';
-    }
-} catch (e) {}
-
-function renderCk1TenExams(items) {
-    const el = document.getElementById('list-ck1-10de');
-    if (!el) return;
-    if (!Array.isArray(items) || !items.length) {
-        el.innerHTML = '<div class="empty" style="grid-column:1/-1"><p>Chưa có danh sách đề ôn Cuối kì 1.</p></div>';
+    if (!shown.length) {
+        const emptyMsg = {
+            live: 'Hiện chưa có đề đang Live.',
+            replay: 'Các buổi Live sau khi chữa xong sẽ hiển thị tại đây kèm Video chữa đề chi tiết, Đề PDF và Đáp án chi tiết.',
+            upcoming: 'Chưa có lịch Live sắp tới.',
+            all: 'Chưa có dữ liệu đề Live.'
+        };
+        grid.innerHTML = `<div class="empty"><i class="fa-solid fa-video"></i><p>${emptyMsg[currentTab] || emptyMsg.all}</p></div>`;
         return;
     }
-    const badge = document.getElementById('badge-ck1');
-    if (badge) badge.textContent = items.length + ' đề · Mã 209–218';
-    el.innerHTML = items.map(ex => {
-        const safeId = escHtml(ex.id);
-        const safeTitle = escHtml(ex.title).replace(/'/g, '');
-        return `<article class="ck1-card">
-            <div class="ck1-top">
-                <span class="ck1-num">Đề ${escHtml(ex.num)} · Mã ${escHtml(ex.code)}</span>
-                <span class="ck1-fmt">${escHtml(ex.format || '28 câu · 50 phút')}</span>
-            </div>
-            <h3 class="ck1-title">${escHtml(ex.title)}</h3>
-            <p class="ck1-desc">${escHtml(ex.highlights || '')}</p>
-            <div class="ck1-actions">
-                <a href="${escHtml(ex.pdfUrl)}" target="_blank" rel="noopener" class="btn-ck1-pdf" onclick="trackLiveEvent('live_doc_download','${safeId}','${safeTitle}')">
-                    <i class="fa-solid fa-file-arrow-down"></i> Tải Đề PDF (Miễn phí)
-                </a>
-            </div>
-        </article>`;
-    }).join('');
+
+    grid.innerHTML = shown.map(item => renderCardHtml(item, currentTab === 'all')).join('');
 }
 
-async function loadCk1TenExams() {
+async function loadAllData() {
     try {
-        const r = await fetch(CK1_10DE_JSON_URL, { cache: 'no-cache' });
+        const r = await fetch(EXAMS_JSON_URL, { cache: 'no-cache' });
         if (r.ok) {
-            const data = await r.json();
-            renderCk1TenExams(data);
+            const d = await r.json();
+            examItems = Array.isArray(d) ? d : [];
+            renderAll();
+        }
+    } catch (e) {}
+
+    try {
+        const rs = await fetch(SCHEDULE_JSON_URL, { cache: 'no-cache' });
+        if (rs.ok) {
+            const sd = await rs.json();
+            scheduleStaticItems = Array.isArray(sd) ? sd : [];
+            renderAll();
+        }
+    } catch (e) {}
+
+    try {
+        const rg = await cachedFetch(GAS_URL + '?type=lichlive&t=' + Date.now());
+        const gd = await rg.json();
+        if (Array.isArray(gd)) {
+            scheduleGasItems = gd.filter(it => !isHiddenLegacySession(it));
+            renderAll();
         }
     } catch (e) {}
 }
 
-// Nếu URL có #record thì mở thẳng Tab Xem Lại
-if (location.hash === '#record') switchTab('record');
+// URL hash support
+(function () {
+    const h = (location.hash || '').toLowerCase();
+    if (h === '#replay' || h === '#record') currentTab = 'replay';
+    else if (h === '#upcoming') currentTab = 'upcoming';
+    else if (h === '#all') currentTab = 'all';
+    else currentTab = 'live';
+    ['live', 'replay', 'upcoming', 'all'].forEach(t => {
+        const btn = document.getElementById('tab-' + t);
+        if (btn) {
+            const active = (t === currentTab);
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        }
+    });
+})();
 
-loadData();
-loadCk1TenExams();
+loadAllData();
 
 window.addEventListener('vlxt:data-updated', function (e) {
     if (e.detail && e.detail.type === 'lichlive' && Array.isArray(e.detail.data)) {
-        gasSessions = e.detail.data;
+        scheduleGasItems = e.detail.data.filter(it => !isHiddenLegacySession(it));
         renderAll();
     }
 });
 
-setInterval(loadData, 30000);
+setInterval(loadAllData, 30000);
 </script>
 <script src="hoat-dong.js?v=1"></script>
 <script src="huongdan-popup.js?v=1"></script>
