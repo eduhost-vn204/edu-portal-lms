@@ -154,7 +154,7 @@ function loadIntoSandbox(filePath, extraGlobals = {}) {
 
   const goihoc = fs.readFileSync('goi-hoc.html', 'utf8');
   assert(goihoc.includes('openReserveVipModal'), 'goi-hoc.html includes Reserve VIP slot modal');
-  assert(goihoc.includes('https://zalo.me/g/str1pllhp4uxa3rtvnou'), 'goi-hoc.html includes Zalo group link');
+  assert(goihoc.includes('https://zalo.me/g/gvouiqoazlguvnvyoo22'), 'goi-hoc.html includes Zalo group link');
   assert(goihoc.includes('0964.885.920'), 'goi-hoc.html includes Zalo 0964.885.920');
 
   const liveRec = fs.readFileSync('live-record.html', 'utf8');

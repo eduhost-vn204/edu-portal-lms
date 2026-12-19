@@ -162,8 +162,8 @@
 
         /* ─── PRICING TIERS ─── */
         .pricing-grid {
-            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 26px; align-items: stretch; max-width: 880px; margin: 0 auto;
+            display: grid; grid-template-columns: minmax(0, 680px);
+            justify-content: center; gap: 26px; align-items: stretch; max-width: 880px; margin: 0 auto;
         }
         @media (max-width: 768px) {
             .pricing-grid { grid-template-columns: 1fr; }
@@ -711,7 +711,7 @@ svg.logo-atom-icon,
         <a href="vi-sao.html" title="1000 Câu Hỏi Vật Lý Thực Tế Ứng Dụng">Vật Lý Thực Tế</a>
         <a href="phong-thi-thu.html">Phòng Thi Thử</a>
         <a href="huongdan.html">Hướng Dẫn Học</a>
-        <a href="goi-hoc.html" class="nav-item-pro active">Gói Pro <span class="nav-pro-badge">50k</span></a>
+        <a href="goi-hoc.html" class="nav-item-pro active">Lớp Meet <span class="nav-pro-badge">475k</span></a>
       </nav>
     </div>
 
@@ -730,18 +730,18 @@ svg.logo-atom-icon,
     </div>
 
     <!-- ─── BANNER KHAI GIẢNG LỚP GOOGLE MEET 04/01/2027 ─── -->
-    <div id="early-access-goihoc-banner" style="max-width:1100px;margin:0 auto 22px;background:#0f172a;border:1px solid #334155;border-radius:16px;padding:16px 20px;box-shadow:0 4px 16px rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
+    <div id="early-access-goihoc-banner" style="max-width:760px;margin:0 auto 24px;background:#0f172a;border:1px solid #334155;border-radius:16px;padding:16px 20px;box-shadow:0 4px 16px rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
         <div style="min-width:240px;flex:1">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
                 <span style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:#dbeafe;color:#1e3a8a;font-size:11.5px;font-weight:800">🔥 KHAI GIẢNG 04/01/2027 · LỊCH T2 – T4 – T6 (19:30 – 21:00)</span>
                 <span id="ea-goihoc-countdown" style="display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:rgba(14,165,233,0.16);border:1px solid rgba(56,189,248,0.35);color:#38bdf8;font-size:12px;font-weight:700">Đếm ngược khai giảng 04/01/2027</span>
             </div>
-            <div style="font-size:14.5px;font-weight:800;color:#f8fafc;line-height:1.4">Lớp Google Meet 6 Tháng dạy lại từ đầu 100% — Tặng Full Tài khoản Web Pro 1 năm (trị giá 600k)</div>
-            <div style="font-size:12.5px;color:#94a3b8;margin-top:3px">Đang chạy phễu <b>7 Ngày Lấy Gốc Chương 1–2 Miễn Phí</b> &amp; giao nhiệm vụ bài tập bắt buộc trên Web sau mỗi buổi Meet.</div>
+            <div style="font-size:14.5px;font-weight:800;color:#f8fafc;line-height:1.4">Đang mở Tặng Full Chương 1 &amp; 2 (17 buổi · 0đ) trên Web để em học thử trước</div>
+            <div style="font-size:12.5px;color:#94a3b8;margin-top:3px">Chỉ khi thấy hợp cách Thầy giảng và muốn học trực tiếp đến lúc thi THPT QG thì mới cần đăng ký Lớp Google Meet 475k.</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             <button type="button" id="btn-banner-reserve-vip" onclick="openReserveVipModal('MEET475K')" style="padding:10px 14px;border-radius:10px;border:1px solid #0b84f3;background:#0b84f3;color:#ffffff;font-size:13px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px">📌 Giữ Suất Lớp Meet 475k</button>
-            <a href="https://zalo.me/g/str1pllhp4uxa3rtvnou" target="_blank" rel="noopener" onclick="if(window.VLXT_TELEMETRY)VLXT_TELEMETRY.track('zalo_group_click',{target:'goihoc_banner'});" style="padding:10px 14px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#38bdf8;font-size:13px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px">👥 Nhóm Zalo Web</a>
+            <a href="https://zalo.me/g/gvouiqoazlguvnvyoo22" target="_blank" rel="noopener" onclick="if(window.VLXT_TELEMETRY)VLXT_TELEMETRY.track('zalo_group_click',{target:'goihoc_banner'});" style="padding:10px 14px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#38bdf8;font-size:13px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px">👥 Nhóm Zalo C1–C2</a>
         </div>
     </div>
 
@@ -751,70 +751,40 @@ svg.logo-atom-icon,
     <!-- ─── PRICING TIERS ─── -->
     <div class="pricing-grid">
 
-        <!-- GÓI CHỦ LỰC: LỚP GOOGLE MEET 6 THÁNG (475K) -->
+        <!-- GÓI DUY NHẤT: LỚP GOOGLE MEET TRỌN NĂM ĐẾN LÚC THI THPT QG (475K) -->
         <div class="pricing-card featured" id="plan-card-MEET475K">
-            <div class="featured-tag" id="current-tag-MEET475K">⭐ KHUYÊN DÙNG · LỢI NHẤT CHO 2K9</div>
+            <div class="featured-tag" id="current-tag-MEET475K">⭐ LỘ TRÌNH CHÍNH THỨC · TRỌN NĂM ĐẾN LÚC THI</div>
             <div class="plan-header">
-                <div class="plan-name">Lớp Google Meet 6 Tháng (Từ Số 0 → 8.5–9+)</div>
-                <div class="plan-sub">Dành cho 2k9 mất gốc, yếu kiến thức hoặc đổi nguyện vọng muộn. Khai giảng <strong>Thứ Hai 04/01/2027</strong> · Lịch <strong>T2 – T4 – T6 (19:30–21:00)</strong>.</div>
+                <div class="plan-name">Lớp Google Meet Trọn Năm Đến Lúc Thi THPT QG (Từ Số 0 → 8.5–9+)</div>
+                <div class="plan-sub">Dành cho 2k9 muốn học trực tiếp cùng Thầy lâu dài: dạy lại từ đầu 100%, khai giảng <strong>Thứ Hai 04/01/2027</strong> · Lịch <strong>T2 – T4 – T6 (19:30–21:00)</strong>.</div>
             </div>
             <div class="plan-price-wrap" style="margin-bottom:10px;">
                 <div class="plan-price" style="color:#38bdf8;">475.000đ</div>
-                <div class="plan-cycle">/ trọn khóa 6 tháng</div>
+                <div class="plan-cycle">/ trọn năm học đến lúc thi THPT QG</div>
             </div>
             <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:10px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);color:#34d399;font-size:12.5px;font-weight:800;margin-bottom:18px;width:fit-content;">
-                🎁 Tặng Full Tài Khoản Web 1 Năm (trị giá 600k)
+                🎁 Bao gồm trọn bộ bài giảng Web, PDF &amp; 200 đề ĐGNL 60 FPS
             </div>
             <ul class="features-list">
                 <li><i class="fa-solid fa-circle-check"></i> <span><strong>72 buổi Google Meet trực tiếp (3 buổi/tuần)</strong> dạy lại từ đầu toàn bộ 4 chương</span></li>
-                <li><i class="fa-solid fa-circle-check"></i> <span>Tặng <strong>Full Tài Khoản Web Pro 1 Năm</strong> (GĐ1–GĐ4, Chữa đề Trường–Sở, 200 đề ĐGNL 60 FPS)</span></li>
-                <li><i class="fa-solid fa-circle-check"></i> <span>Lưu <strong>Video Record từng buổi</strong> &amp; tự chuyển thành Khóa Video ôn lại trọn năm</span></li>
-                <li><i class="fa-solid fa-circle-check"></i> <span>Giao <strong>Nhiệm vụ bài tập bắt buộc trên Web</strong> sau mỗi buổi, Thầy theo sát câu sai từng em</span></li>
+                <li><i class="fa-solid fa-circle-check"></i> <span><strong>Lộ trình riêng cá nhân hóa</strong>, bài giảng chi tiết từ nền tảng đến thực chiến 9+</span></li>
+                <li><i class="fa-solid fa-circle-check"></i> <span>Hệ thống <strong>Đánh giá năng lực 200 đề 60 FPS</strong> theo dõi tiến bộ từng tháng</span></li>
+                <li><i class="fa-solid fa-circle-check"></i> <span>Lưu <strong>Video Record từng buổi</strong> &amp; giao nhiệm vụ Web bắt buộc theo sát câu sai từng em</span></li>
                 <li><i class="fa-solid fa-circle-check"></i> <span>Hỏi đáp trực tiếp trong <strong>Nhóm Zalo Kín VIP</strong> cùng Thầy Xuân Trường</span></li>
             </ul>
             <div id="action-wrap-MEET475K">
-                <button id="btn-plan-MEET475K" class="btn-select-plan primary" onclick="openPayment('MEET475K', 'Lớp Google Meet 6 Tháng + Tặng Web 1 Năm', 475000, 'vietqr')">
+                <button id="btn-plan-MEET475K" class="btn-select-plan primary" onclick="openPayment('MEET475K', 'Lớp Google Meet Trọn Năm Đến Lúc Thi THPT QG', 475000, 'vietqr')">
                     <i class="fa-solid fa-qrcode"></i> Quét VietQR Đăng Ký Ngay (475.000đ)
                 </button>
                 <button type="button" class="btn-select-plan secondary" style="margin-top:8px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.35);color:#38bdf8;font-size:13px;padding:10px 12px" onclick="openReserveVipModal('MEET475K')">
                     📌 Giữ Suất Khai Giảng 04/01 (Chưa Cần Đóng Tiền Ngay)
                 </button>
+                <a href="baihoc.html#course/CHUY%C3%8AN%20%C4%90%E1%BB%80%20L%C3%9D%20THUY%E1%BA%BET%20G%C4%901%20-%20V%E1%BA%ADt%20L%C3%BD%2012" class="btn-select-plan secondary" style="margin-top:8px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.35);color:#6ee7b7;font-size:13px;padding:10px 12px">
+                    🎁 Học thử trước 17 buổi Chương 1 &amp; 2 (Miễn phí)
+                </a>
                 <a href="https://zalo.me/0964885920" target="_blank" rel="noopener" class="btn-select-plan secondary" style="margin-top:8px;background:transparent;border:1px solid #334155;color:#cbd5e1;font-size:13px;padding:10px 12px" onclick="if(window.VLXT_TELEMETRY)VLXT_TELEMETRY.track('zalo_vip_class_click',{target:'goihoc_meet475_card'});">
                     <i class="fa-solid fa-comments"></i> Nhắn Zalo Thầy Tư Vấn (0964.885.920)
                 </a>
-            </div>
-        </div>
-
-        <!-- GÓI ĐỆM: VIDEO TỰ HỌC WEB THEO THÁNG (50K) -->
-        <div class="pricing-card" id="plan-card-THANG50K">
-            <div id="current-tag-THANG50K" style="display:none;position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:#10b981;color:#022c22;font-size:11px;font-weight:900;padding:4px 14px;border-radius:100px;letter-spacing:0.04em;white-space:nowrap;">👑 GÓI HIỆN TẠI CỦA BẠN</div>
-            <div class="plan-header">
-                <div class="plan-name">Gói Video Tự Học Web Theo Tháng</div>
-                <div class="plan-sub">Phù hợp cho học sinh muốn tự học trước trên Website với chi phí tiết kiệm từng tháng.</div>
-            </div>
-            <div class="plan-price-wrap" style="margin-bottom:10px;">
-                <div class="plan-price">50.000đ</div>
-                <div class="plan-cycle">/ tháng</div>
-            </div>
-            <div style="padding:9px 12px;border-radius:10px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#fbbf24;font-size:12.5px;font-weight:700;line-height:1.45;margin-bottom:18px;">
-                ✨ Nâng cấp lên <strong>Lớp Google Meet 475k</strong> trong 7 ngày được <strong>TRỪ THẲNG 50.000đ</strong> (chỉ đóng bù 425.000đ)!
-            </div>
-            <ul class="features-list">
-                <li><i class="fa-solid fa-circle-check"></i> <span>Mở khóa toàn bộ <strong>Khóa Video Tự Học GĐ1–GĐ4</strong> &amp; Chữa đề Trường–Sở</span></li>
-                <li><i class="fa-solid fa-circle-check"></i> <span>Tương tác hệ thống <strong>20 câu dừng video</strong> &amp; 200 đề ĐGNL Canvas 60 FPS</span></li>
-                <li><i class="fa-solid fa-circle-check"></i> <span>Tải toàn bộ <strong>PDF lý thuyết &amp; bài tập</strong> trong 30 ngày</span></li>
-                <li><i class="fa-solid fa-circle-check"></i> <span>Không tự động gia hạn — chủ động từng tháng một</span></li>
-            </ul>
-            <div id="action-wrap-THANG50K">
-                <button id="btn-plan-THANG50K" class="btn-select-plan secondary" style="border-color:rgba(56,189,248,0.45);color:#38bdf8;" onclick="openPayment('THANG50K', 'Gói Video Tự Học Web Theo Tháng', 50000, 'vietqr')">
-                    <i class="fa-solid fa-qrcode"></i> Đăng Ký Gói 50k / Tháng
-                </button>
-                <button class="btn-vnpay-direct" onclick="openPayment('THANG50K', 'Gói Video Tự Học Web Theo Tháng', 50000, 'vnpay')">
-                    <span class="vnpay-badge-tag">VNPAY</span> Thanh Toán Qua Cổng VNPay
-                </button>
-                <button type="button" class="btn-select-plan secondary" style="margin-top:8px;background:transparent;border:1px solid #334155;color:#cbd5e1;font-size:13px;padding:10px 12px" onclick="openReserveVipModal('THANG50K')">
-                    📌 Giữ Suất Gói 50k (Chưa Cần Thanh Toán)
-                </button>
             </div>
         </div>
 
@@ -856,20 +826,20 @@ svg.logo-atom-icon,
             </li>
             <li class="u424-it">
                 <button class="u424-q" type="button" aria-expanded="false">
-                    <span>Nếu em đăng ký Gói Web 50k/tháng trước rồi muốn lên Lớp Google Meet 475k thì sao?</span>
+                    <span>Em có cần đóng tiền ngay khi mới vào Website không?</span>
                     <i class="u424-pm" aria-hidden="true"></i>
                 </button>
                 <div class="u424-a" role="region">
-                    <div><p>Trong vòng 7 ngày kể từ lúc kích hoạt Gói Tháng 50k, nếu em nâng cấp lên Lớp Google Meet 6 Tháng (475.000đ) thì hệ thống trừ thẳng 50.000đ đã đóng — em chỉ cần đóng bù 425.000đ và vẫn được tặng Full tài khoản Web 1 năm!</p></div>
+                    <div><p>Không! Em cứ học miễn phí trọn bộ 17 buổi Chương 1 &amp; 2 (Video + PDF + Quiz) trên Web trước. Chỉ khi thấy hợp cách Thầy giảng và muốn học trực tiếp cùng Thầy lâu dài đến lúc thi THPT QG thì mới đăng ký Lớp Google Meet 475k.</p></div>
                 </div>
             </li>
             <li class="u424-it">
                 <button class="u424-q" type="button" aria-expanded="false">
-                    <span>Gói 50k/tháng có bị tự động trừ tiền tháng sau không?</span>
+                    <span>Học phí 475.000đ có phát sinh thêm phí nào khác cho đến lúc thi không?</span>
                     <i class="u424-pm" aria-hidden="true"></i>
                 </button>
                 <div class="u424-a" role="region">
-                    <div><p>Không. Bạn chuyển khoản tháng nào sẽ được sử dụng tháng đó, hoàn toàn chủ động, không có cơ chế tự động trừ tiền trong thẻ hay tài khoản của bạn.</p></div>
+                    <div><p>Không phát sinh thêm bất kỳ khoản phí nào! 475.000đ là học phí trọn năm học cho đến lúc thi THPT QG, đã bao gồm 72 buổi học Google Meet trực tiếp, Video Record từng buổi, lộ trình cá nhân hóa, hệ thống bài giảng và 200 đề Đánh giá năng lực trên Web.</p></div>
                 </div>
             </li>
         </ul>
@@ -925,7 +895,7 @@ svg.logo-atom-icon,
                 </div>
                 <div class="detail-row">
                     <span class="detail-label">Tổng thanh toán</span>
-                    <span class="detail-val" id="vnpay-amount-val" style="color:#10b981;font-size:16px">50.000đ</span>
+                    <span class="detail-val" id="vnpay-amount-val" style="color:#10b981;font-size:16px">475.000đ</span>
                 </div>
                 <div class="detail-row">
                     <span class="detail-label">Chế độ cổng VNPay</span>
@@ -1022,7 +992,7 @@ svg.logo-atom-icon,
                 <div class="detail-row">
                     <span class="detail-label">Số tiền</span>
                     <span class="detail-val" style="color:#10b981">
-                        <span class="u008-val"><span id="bank-amount-val">50.000đ</span></span>
+                        <span class="u008-val"><span id="bank-amount-val">475.000đ</span></span>
                         <button type="button" class="btn-copy u008-btn" aria-label="Sao chép số tiền" onclick="copyAmount(this)">
                             <svg class="u008-cp" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>
                             <svg class="u008-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>
@@ -1033,7 +1003,7 @@ svg.logo-atom-icon,
                 <div class="detail-row">
                     <span class="detail-label">Nội dung CK</span>
                     <span class="detail-val" style="color:var(--cyan)">
-                        <span class="u008-val"><span id="bank-memo-val">VLXT HS01 THANG50K</span></span>
+                        <span class="u008-val"><span id="bank-memo-val">VLXT HS01 MEET475K</span></span>
                         <button type="button" class="btn-copy u008-btn" aria-label="Sao chép nội dung chuyển khoản" onclick="copyText('bank-memo-val', this)">
                             <svg class="u008-cp" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>
                             <svg class="u008-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>
@@ -1070,7 +1040,7 @@ svg.logo-atom-icon,
             </div>
             <button type="button" onclick="closeReserveVipModal()" aria-label="Đóng" style="width:34px;height:34px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:16px;cursor:pointer">✕</button>
         </div>
-        <p style="font-size:13px;color:#cbd5e1;margin:0 0 14px;line-height:1.5">Chưa cần đóng tiền ngay — điền thông tin để giữ suất Lớp Google Meet 6 Tháng (475k tặng Web 1 năm, học T2–T4–T6 19:30–21:00) hoặc Gói Web 50k/tháng.</p>
+        <p style="font-size:13px;color:#cbd5e1;margin:0 0 14px;line-height:1.5">Chưa cần đóng tiền ngay — điền thông tin để giữ suất Lớp Google Meet trọn năm đến lúc thi THPT QG (475.000đ, lịch T2–T4–T6 19:30–21:00).</p>
         <form id="reserve-vip-form" onsubmit="submitReserveVipForm(event)" style="display:flex;flex-direction:column;gap:10px">
             <div>
                 <label style="display:block;font-size:12px;font-weight:700;color:#94a3b8;margin-bottom:4px">Họ và tên</label>
@@ -1093,8 +1063,7 @@ svg.logo-atom-icon,
             <div>
                 <label style="display:block;font-size:12px;font-weight:700;color:#94a3b8;margin-bottom:4px">Gói muốn giữ suất</label>
                 <select id="rsv-plan" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#f8fafc;font-size:14px">
-                    <option value="MEET475K" selected>Lớp Google Meet 6 Tháng (475.000đ — Tặng Web 1 năm)</option>
-                    <option value="THANG50K">Gói Video Tự Học Web Theo Tháng (50.000đ/tháng)</option>
+                    <option value="MEET475K" selected>Lớp Google Meet Trọn Năm Đến Lúc Thi THPT QG (475.000đ)</option>
                 </select>
             </div>
             <div>
@@ -1102,8 +1071,7 @@ svg.logo-atom-icon,
                 <select id="rsv-reason" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#f8fafc;font-size:14px">
                     <option value="Mất gốc / Yếu kiến thức cần dạy lại từ đầu">Em bị mất gốc / hổng kiến thức cần học lại từ đầu</option>
                     <option value="Đổi nguyện vọng muộn sang Lý">Em mới đổi khối / đổi nguyện vọng muộn sang Lý</option>
-                    <option value="Đã học thử 7 ngày Lấy Gốc muốn vào Meet">Đã học thử Lấy Gốc C1–C2 và muốn vào Lớp Meet 04/01</option>
-                    <option value="Muốn dùng Gói Web 50k luyện ĐGNL & Trường-Sở">Muốn tự học GĐ1–GĐ4 &amp; Chữa đề Trường–Sở trên Web (50k)</option>
+                    <option value="Đã học thử 17 buổi C1-C2 muốn vào Meet">Đã học thử Chương 1–2 trên Web và muốn học trực tiếp lâu dài</option>
                     <option value="Lộ trình cá nhân hóa với Thầy">Muốn Thầy tư vấn lộ trình phù hợp nhất</option>
                 </select>
             </div>
@@ -1119,9 +1087,9 @@ svg.logo-atom-icon,
             <div style="font-size:13px;color:#e2e8f0;line-height:1.5;margin-bottom:12px">Hệ thống đã lưu thông tin giữ suất của em. Em nhắn Zalo Thầy để được xếp lịch ngay hoặc tham gia Nhóm Zalo Nhận Tài Liệu nhé:</div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
                 <a href="https://zalo.me/0964885920" target="_blank" rel="noopener" style="padding:10px;border-radius:9px;background:#0ea5e9;color:#ffffff;font-size:13px;font-weight:700;text-align:center;text-decoration:none">💬 Nhắn Zalo Thầy (0964.885.920)</a>
-                <a href="https://zalo.me/g/str1pllhp4uxa3rtvnou" target="_blank" rel="noopener" style="padding:10px;border-radius:9px;background:#059669;color:#ffffff;font-size:13px;font-weight:700;text-align:center;text-decoration:none">👥 Vào Nhóm Zalo Web</a>
+                <a href="https://zalo.me/g/gvouiqoazlguvnvyoo22" target="_blank" rel="noopener" style="padding:10px;border-radius:9px;background:#059669;color:#ffffff;font-size:13px;font-weight:700;text-align:center;text-decoration:none">👥 Vào Nhóm Zalo C1–C2</a>
             </div>
-            <button type="button" onclick="var p=document.getElementById('rsv-plan').value;closeReserveVipModal();var meta=getPlanMetaByCode(p==='THANG50K'?'THANG50K':'MEET475K');openPayment(meta.code,meta.name,meta.amount,'vietqr');" style="width:100%;padding:9px 12px;border-radius:9px;border:1px solid #334155;background:#1e293b;color:#f8fafc;font-size:12.5px;font-weight:700;cursor:pointer">🔓 Hoặc Quét VietQR Thanh Toán Ngay</button>
+            <button type="button" onclick="closeReserveVipModal();var meta=getPlanMetaByCode('MEET475K');openPayment(meta.code,meta.name,meta.amount,'vietqr');" style="width:100%;padding:9px 12px;border-radius:9px;border:1px solid #334155;background:#1e293b;color:#f8fafc;font-size:12.5px;font-weight:700;cursor:pointer">🔓 Hoặc Quét VietQR Thanh Toán Ngay</button>
         </div>
     </div>
 </div>
@@ -1136,9 +1104,9 @@ const PAYMENT_CONFIG = {
     template: 'compact2'
 };
 
-let currentAmount = 50000;
-let currentPlanCode = 'THANG50K';
-let currentPlanName = 'Gói Tháng Linh Hoạt';
+let currentAmount = 475000;
+let currentPlanCode = 'MEET475K';
+let currentPlanName = 'Lớp Google Meet Trọn Năm Đến Lúc Thi THPT QG';
 let vietQrPollTimer = null;
 
 function initLucianPlanSwitch() {
@@ -1251,7 +1219,8 @@ function getPlanMetaByCode(code) {
     if (code === 'MEET475K') return { code: 'MEET475K', name: 'Lớp Google Meet 6 Tháng + Tặng Web 1 Năm', priceText: '475.000đ / 6 tháng (Tặng Web 1 năm)', amount: 475000, rank: 3 };
     if (code === 'VIP850K') return { code: 'VIP850K', name: 'Lớp Online Cùng Thầy (VIP)', priceText: '850.000đ / khóa học', amount: 850000, rank: 3 };
     if (code === 'NAM399K') return { code: 'NAM399K', name: 'Trọn Khóa Cả Năm (XPS 2k9)', priceText: '399.000đ / cả năm', amount: 399000, rank: 2 };
-    return { code: 'THANG50K', name: 'Gói Video Tự Học Web Theo Tháng', priceText: '50.000đ / tháng', amount: 50000, rank: 1 };
+    if (code === 'THANG50K') return { code: 'THANG50K', name: 'Gói Tháng (cũ)', priceText: 'Đã ngừng mở mới', amount: 50000, rank: 1 };
+    return { code: 'MEET475K', name: 'Lớp Google Meet Trọn Năm Đến Lúc Thi THPT QG', priceText: '475.000đ / trọn năm học', amount: 475000, rank: 3 };
 }
 
 function getEffectiveSubscriptionOnPricingPage() {
@@ -1907,7 +1876,7 @@ function handlePayDone() {
             if (lp && u.lop && ['10','11','12'].indexOf(String(u.lop)) !== -1) lp.value = String(u.lop);
         }
         var planEl = document.getElementById('rsv-plan');
-        var validPlans = ['MEET475K', 'THANG50K'];
+        var validPlans = ['MEET475K'];
         var targetPlan = validPlans.indexOf(planCode) !== -1 ? planCode : 'MEET475K';
         if (planEl) planEl.value = targetPlan;
         modal.style.display = 'flex';
@@ -1928,7 +1897,7 @@ function handlePayDone() {
         var hoten = (document.getElementById('rsv-hoten').value || '').trim();
         var sdt = (document.getElementById('rsv-sdt').value || '').replace(/\s+/g, '').trim();
         var lop = document.getElementById('rsv-lop').value || '12';
-        var planCode = document.getElementById('rsv-plan').value || 'THANG50K';
+        var planCode = document.getElementById('rsv-plan').value || 'MEET475K';
         var reasonSelected = document.getElementById('rsv-reason').value || '';
         var note = (document.getElementById('rsv-note').value || '').trim();
         if (!hoten || sdt.length < 9) {
@@ -1937,7 +1906,7 @@ function handlePayDone() {
         }
         if (errEl) errEl.style.display = 'none';
         if (btn) { btn.disabled = true; btn.textContent = 'Đang lưu giữ suất...'; }
-        var meta = (typeof getPlanMetaByCode === 'function') ? getPlanMetaByCode(planCode) : { code: planCode, name: planCode, amount: 50000 };
+        var meta = (typeof getPlanMetaByCode === 'function') ? getPlanMetaByCode(planCode) : { code: planCode, name: planCode, amount: 475000 };
         var p = (typeof VLXT_TELEMETRY !== 'undefined' && typeof VLXT_TELEMETRY.submitVipReservation === 'function')
             ? VLXT_TELEMETRY.submitVipReservation({ hoten: hoten, sdt: sdt, lop: lop, planCode: meta.code, planName: meta.name, amount: meta.amount, reasonSelected: reasonSelected, note: note })
             : Promise.reject(new Error('Telemetry offline'));

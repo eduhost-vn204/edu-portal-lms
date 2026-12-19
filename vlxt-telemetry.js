@@ -250,6 +250,9 @@
     profile.isClassLeader = qRefs >= 3;
     profile.unlockedMaxDgnlExam = Math.min(10, 5 + (profile.feedbackMissionDone ? 1 : 0) + qRefs + (qRefs >= 3 ? 1 : 0));
     profile.unlockedLayGocDay = qRefs >= 3 ? 4 : ((profile.feedbackMissionDone || qRefs >= 1) ? 3 : 2);
+    profile.joinedZaloFunnel = Boolean(profile.joinedZaloFunnel);
+    profile.joinedFbGroup = Boolean(profile.joinedFbGroup);
+    profile.communityMissionDone = Boolean(profile.joinedZaloFunnel && profile.joinedFbGroup);
     return profile;
   }
 
@@ -284,6 +287,9 @@
       totalBonusDays: 0,
       unlockedMaxDgnlExam: 5,
       unlockedLayGocDay: 2,
+      joinedZaloFunnel: false,
+      joinedFbGroup: false,
+      communityMissionDone: false,
       isClassLeader: false,
       anonId: getOrCreateAnonId(),
       deviceId: getClientDeviceId(),
@@ -610,15 +616,18 @@
     var answeredCount = Number(act.answeredCount || 0);
     var spentSeconds = Number(act.spentSeconds || 0);
     var isSolo = act.type === 'solo_match';
-    var isQualified = isSolo ? (answeredCount >= 3) : (answeredCount >= 3 && spentSeconds >= 60);
+    var isLessonStudy = act.type === 'lesson_study';
+    var isQualified = isLessonStudy
+      ? (answeredCount >= 3 || spentSeconds >= 90)
+      : (isSolo ? (answeredCount >= 3) : (answeredCount >= 3 && spentSeconds >= 60));
 
     if (!isQualified) {
       return Promise.resolve({
         ok: false,
         qualified: false,
-        reason: answeredCount < 3 ? 'too_few_answers' : 'too_fast',
+        reason: isLessonStudy ? 'need_lesson_study' : (answeredCount < 3 ? 'too_few_answers' : 'too_fast'),
         minAnswers: 3,
-        minSeconds: 60
+        minSeconds: isLessonStudy ? 90 : 60
       });
     }
 
@@ -781,6 +790,12 @@
         originBase = global.location.origin + dirPath;
       }
     } catch (e) {}
+
+    if (o.source === 'free_c12' || o.path === '/baihoc.html' || ctype === 'free_c12') {
+      var c12Url = originBase + 'baihoc.html?ref=' + encodeURIComponent(refCode);
+      var c12Msg = 'Mình đang học khóa Tặng Full Chương 1 & 2 Vật Lý 12 (17 buổi đầy đủ Video + PDF + Quiz tự chấm, 0đ) trên Web Vật Lý Xuân Trường!\nBấm link học bổng đôi của mình để vào học ngay (mở sẵn B1–B3 + PDF):\n' + c12Url;
+      return { url: c12Url, text: c12Msg, refCode: refCode };
+    }
 
     var targetPage = (ctype === 'thithu')
       ? 'thithu.html'
@@ -2186,6 +2201,88 @@
     maybeShowZaloGroupWelcomeModal: maybeShowZaloGroupWelcomeModal
   };
 
+  function getFreeC12UnlockState(u) {
+    var user = u || getUser();
+    var profile = getGrowthProfile(user);
+    var qRefs = Math.max(0, Number(profile.qualifiedReferralsCount || 0));
+    var rRefs = Math.max(qRefs, Number(profile.registeredReferralsCount || 0));
+    var joinedZalo = Boolean(profile.joinedZaloFunnel);
+    var joinedFb = Boolean(profile.joinedFbGroup);
+    var communityDone = Boolean(joinedZalo && joinedFb);
+
+    if (hasFullAccess(user)) {
+      return {
+        isFull: true,
+        maxSession: 17,
+        tier: 4,
+        qualifiedRefs: qRefs,
+        registeredRefs: rRefs,
+        communityDone: true,
+        joinedZalo: true,
+        joinedFb: true,
+        invitedBonus: false,
+        needForC1: 2,
+        needForC2: 5,
+        refCode: profile.refCode || ''
+      };
+    }
+
+    var invitedBonus = Boolean(profile.invitedByCode || profile.invitedByActorKey);
+    var maxSession = invitedBonus ? 3 : 2;
+    var tier = 0;
+    if (communityDone) {
+      maxSession = 5;
+      tier = 1;
+      if (qRefs >= 2) {
+        maxSession = 8;
+        tier = 2;
+      }
+      if (qRefs >= 5) {
+        maxSession = 17;
+        tier = 3;
+      }
+    }
+
+    return {
+      isFull: false,
+      maxSession: maxSession,
+      tier: tier,
+      qualifiedRefs: qRefs,
+      registeredRefs: rRefs,
+      communityDone: communityDone,
+      joinedZalo: joinedZalo,
+      joinedFb: joinedFb,
+      invitedBonus: invitedBonus,
+      needForC1: 2,
+      needForC2: 5,
+      refCode: profile.refCode || ''
+    };
+  }
+
+  function markCommunityStep(stepName, u) {
+    var user = u || getUser();
+    if (!isLoggedInUser(user)) return getFreeC12UnlockState(null);
+    var cur = getGrowthProfile(user);
+    var step = String(stepName || '').trim().toLowerCase();
+    var patch = {};
+    if (step === 'zalo') patch.joinedZaloFunnel = true;
+    else if (step === 'fb' || step === 'facebook') patch.joinedFbGroup = true;
+    else if (step === 'both') {
+      patch.joinedZaloFunnel = true;
+      patch.joinedFbGroup = true;
+    }
+    var updated = saveGrowthProfileLocal(user, patch);
+    try {
+      persistGrowthProfileRemote(updated);
+      track('community_mission_step', {
+        target: step || 'community',
+        label: 'Hoàn thành bước cộng đồng: ' + (step === 'zalo' ? 'Nhóm Zalo C1–C2' : (step === 'fb' || step === 'facebook' ? 'Group FB 2k9' : 'Cả hai')),
+        meta: { communityMissionDone: updated.communityMissionDone }
+      });
+    } catch (e) {}
+    return getFreeC12UnlockState(user);
+  }
+
   var VLXT_GROWTH = {
     makeRefCode: makeRefCode,
     getGrowthProfile: getGrowthProfile,
@@ -2196,6 +2293,8 @@
     bindReferralOnRegister: bindReferralOnRegister,
     recordQualifiedActivity: recordQualifiedActivity,
     completeFeedbackMission: completeFeedbackMission,
+    getFreeC12UnlockState: getFreeC12UnlockState,
+    markCommunityStep: markCommunityStep,
     buildSharePayload: buildSharePayload,
     copyChallengeLink: copyChallengeLink,
     openMissionModal: openMissionModal

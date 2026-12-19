@@ -249,7 +249,48 @@ async function runTests() {
   assert.strictEqual(winA.VLXT_CAMPAIGN.canAccessLayGocLesson('5 NGÀY LẤY GỐC VẬT LÍ', 3, {}, userA), true, 'Lay Goc Day 4 unlocked for Class Leader');
   assert.strictEqual(winA.VLXT_CAMPAIGN.canAccessLayGocLesson('5 NGÀY LẤY GỐC VẬT LÍ', 4, {}, userA), false, 'Lay Goc Day 5 strictly reserved for Paid Pro');
 
-  console.log('✓ ALL 6 VIRAL GROWTH LOOP & ANTI-CHEAT TEST SUITES PASSED!');
+  // ─── 7. Free C1–C2 4-Tier Soft Unlock & lesson_study Qualification ───
+  const rtdb2 = createMockRtdb();
+  const winFree = createBrowserSandbox(rtdb2, { anonId: 'anon_free1', pathname: '/baihoc.html' });
+  const userFree = { sdt: '0955000001', hoten: 'Hoc Sinh C12', lop: '12A1', loaiTK: 'free' };
+  winFree.localStorage.setItem('vlxt_user_v2', JSON.stringify(userFree));
+  assert.strictEqual(winFree.VLXT_GROWTH.getFreeC12UnlockState(userFree).maxSession, 2, 'Default Free C12 unlocks B1-B2');
+
+  const stAfterZalo = winFree.VLXT_GROWTH.markCommunityStep('zalo', userFree);
+  assert.strictEqual(stAfterZalo.joinedZalo, true);
+  assert.strictEqual(stAfterZalo.communityDone, false);
+  assert.strictEqual(stAfterZalo.maxSession, 2, 'Need both Zalo and FB to unlock B3-B5');
+
+  const stAfterFb = winFree.VLXT_GROWTH.markCommunityStep('fb', userFree);
+  assert.strictEqual(stAfterFb.communityDone, true);
+  assert.strictEqual(stAfterFb.maxSession, 5, 'Zalo + FB unlocks B3-B5');
+
+  const shareC12 = winFree.VLXT_GROWTH.buildSharePayload({ source: 'free_c12', ctype: 'free_c12' });
+  assert(shareC12.url.includes('/baihoc.html?ref=' + shareC12.refCode), 'Share link routes to baihoc.html?ref=...');
+  await winFree.VLXT_GROWTH.syncGrowthProfile(userFree);
+
+  for (let i = 1; i <= 5; i++) {
+    const wf = createBrowserSandbox(rtdb2, { anonId: 'anon_c12_' + i, pathname: '/baihoc.html', search: '?ref=' + shareC12.refCode });
+    wf.VLXT_GROWTH.captureIncomingReferralFromUrl();
+    const uf = { sdt: '096600000' + i, hoten: 'Ban C12 ' + i, lop: '12A1', loaiTK: 'free' };
+    wf.localStorage.setItem('vlxt_user_v2', JSON.stringify(uf));
+    const bindRes = await wf.VLXT_GROWTH.bindReferralOnRegister(uf, 'dev_c12_' + i);
+    assert.strictEqual(bindRes.bound, true, 'Friend ' + i + ' binds cleanly');
+    if (i === 1) {
+      assert.strictEqual(wf.VLXT_GROWTH.getFreeC12UnlockState(uf).maxSession, 3, 'Invited friend gets B1-B3 double scholarship bonus');
+    }
+    const qualLesson = await wf.VLXT_GROWTH.recordQualifiedActivity({ type: 'lesson_study', examId: 'B1036d251af19', answeredCount: 0, spentSeconds: 120 });
+    assert.strictEqual(qualLesson.qualified, true, 'lesson_study >=90s qualifies referral');
+    await winFree.VLXT_GROWTH.syncGrowthProfile(userFree);
+    if (i === 2) {
+      assert.strictEqual(winFree.VLXT_GROWTH.getFreeC12UnlockState(userFree).maxSession, 8, '2 qualified refs unlocks full Ch1 (B1-B8)');
+    }
+    if (i === 5) {
+      assert.strictEqual(winFree.VLXT_GROWTH.getFreeC12UnlockState(userFree).maxSession, 17, '5 qualified refs unlocks full C1-C2 (B1-B17)');
+    }
+  }
+
+  console.log('✓ ALL 7 VIRAL GROWTH LOOP, SOFT C1-C2 UNLOCK & ANTI-CHEAT TEST SUITES PASSED!');
 }
 
 runTests().catch((err) => {

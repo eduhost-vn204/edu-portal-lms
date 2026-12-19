@@ -3993,7 +3993,7 @@ svg.logo-atom-icon,
         <a href="vi-sao.html" title="1000 Câu Hỏi Vật Lý Thực Tế Ứng Dụng">Vật Lý Thực Tế</a>
         <a href="phong-thi-thu.html">Phòng Thi Thử</a>
         <a href="huongdan.html">Hướng Dẫn Học</a>
-        <a href="goi-hoc.html" class="nav-item-pro">Gói Pro <span class="nav-pro-badge">50k</span></a>
+        <a href="goi-hoc.html" class="nav-item-pro">Lớp Meet <span class="nav-pro-badge">475k</span></a>
       </nav>
     </div>
 
@@ -4029,7 +4029,7 @@ svg.logo-atom-icon,
         <a href="vi-sao.html">💡 1000 Câu Hỏi Vật Lý Thực Tế Ứng Dụng</a>
         <a href="phong-thi-thu.html">📝 Phòng Thi Thử</a>
         <a href="huongdan.html">🧭 Hướng Dẫn Học</a>
-        <a href="goi-hoc.html">💎 Gói Pro (50k)</a>
+        <a href="goi-hoc.html">💎 Lớp Google Meet (475k)</a>
       </div>
     </aside>
     <main class="container" id="app">
@@ -4370,6 +4370,206 @@ function getEcosystemCourseMeta(courseName){
 function isFreeCampaignCourse(courseName){
     const meta = getEcosystemCourseMeta(courseName);
     return !!(meta && meta.isFreeCampaign === true);
+}
+
+function isProgressiveC12Course(courseName){
+    const meta = getEcosystemCourseMeta(courseName);
+    return !!(meta && meta.progressiveUnlockC12 === true);
+}
+
+function getCourseDisplayTitle(c){
+    if(!c) return '';
+    const meta = getEcosystemCourseMeta(c.name);
+    if(meta && meta.displayName) return meta.displayName;
+    return c.dname || c.name;
+}
+
+const C12_ZALO_FUNNEL_URL = 'https://zalo.me/g/gvouiqoazlguvnvyoo22';
+const C12_FB_GROUP_URL = 'https://www.facebook.com/groups/1118607947604785';
+const C12_PDF_100_URL = 'https://drive.google.com/file/d/1cOeRhA0NeQMoIob6F1iOk6T_cVr9_AAO/view?usp=sharing';
+
+function getC12UnlockState(){
+    const user = (typeof vlxtGetUser === 'function' ? vlxtGetUser() : null);
+    if(typeof VLXT_GROWTH !== 'undefined' && typeof VLXT_GROWTH.getFreeC12UnlockState === 'function'){
+        return VLXT_GROWTH.getFreeC12UnlockState(user);
+    }
+    return { isFull: isUserPaidProOrPremium(user), maxSession: isUserPaidProOrPremium(user) ? 17 : 2, tier: isUserPaidProOrPremium(user) ? 4 : 0, qualifiedRefs: 0, registeredRefs: 0, communityDone: false, joinedZalo: false, joinedFb: false, invitedBonus: false, needForC1: 2, needForC2: 5, refCode: '' };
+}
+
+function renderC12UnlockBarHtml(course){
+    const st = getC12UnlockState();
+    if(st.isFull) return '';
+    const done0 = true;
+    const done1 = st.communityDone;
+    const done2 = st.communityDone && st.qualifiedRefs >= st.needForC1;
+    const done3 = st.communityDone && st.qualifiedRefs >= st.needForC2;
+    const c1Count = Math.min(st.qualifiedRefs, st.needForC1);
+    const c2Count = Math.min(st.qualifiedRefs, st.needForC2);
+    const stepStyle = (ok, active) => ok
+        ? 'background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.45);color:#6ee7b7;'
+        : (active ? 'background:rgba(14,165,233,0.14);border:1px solid rgba(56,189,248,0.45);color:#e0f2fe;' : 'background:rgba(15,23,42,0.75);border:1px solid #334155;color:#94a3b8;');
+    const cNameEsc = String((course && course.name) || '').replace(/'/g, "\\'");
+    return `<div id="vlxt-c12-unlock-bar" style="margin:0 0 18px;padding:16px 18px;border-radius:14px;background:#0f172a;border:1px solid #334155;box-shadow:0 2px 10px rgba(0,0,0,0.22)">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+            <div>
+                <div style="font-size:13.5px;font-weight:800;color:#f8fafc">🎁 Lộ trình mở khóa mềm 17 buổi Chương 1 &amp; 2 (Miễn phí 100%)</div>
+                <div style="font-size:12.5px;color:#94a3b8;margin-top:2px">Học thử thoải mái B1–B2 trước · Hoàn thành từng nấc nhẹ nhàng khi em muốn đi tiếp (${st.invitedBonus ? 'Đã nhận học bổng đôi: mở sẵn tới B3!' : 'Đang mở tới Buổi ' + st.maxSession}).</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" onclick="copyC12ShareLink()" style="padding:8px 13px;border-radius:9px;border:1px solid rgba(56,189,248,0.45);background:rgba(14,165,233,0.14);color:#7dd3fc;font-size:12.5px;font-weight:700;cursor:pointer"><i class="fa-solid fa-share-nodes"></i> Lấy link học bổng đôi</button>
+                <button type="button" onclick="refreshC12UnlockProgress('${cNameEsc}')" style="padding:8px 12px;border-radius:9px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font-size:12.5px;font-weight:700;cursor:pointer"><i class="fa-solid fa-rotate"></i> Cập nhật</button>
+            </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px">
+            <div style="padding:9px 11px;border-radius:10px;font-size:12px;${stepStyle(done0, false)}">
+                <div style="font-weight:800">${done0 ? '✓ ' : ''}Nấc 0 · B1–B2</div>
+                <div style="opacity:.9;margin-top:2px">Mở sẵn học ngay</div>
+            </div>
+            <div onclick="openC12SoftUnlockModal({requiredTier:1,courseName:'${cNameEsc}'})" style="padding:9px 11px;border-radius:10px;font-size:12px;cursor:pointer;${stepStyle(done1, !done1)}">
+                <div style="font-weight:800">${done1 ? '✓ ' : ''}Nấc 1 · B3–B5 + PDF</div>
+                <div style="opacity:.9;margin-top:2px">${done1 ? 'Đã mở khóa' : 'Vào Zalo & Group FB'}</div>
+            </div>
+            <div onclick="openC12SoftUnlockModal({requiredTier:2,courseName:'${cNameEsc}'})" style="padding:9px 11px;border-radius:10px;font-size:12px;cursor:pointer;${stepStyle(done2, done1 && !done2)}">
+                <div style="font-weight:800">${done2 ? '✓ ' : ''}Nấc 2 · Trọn C1 (B6–B8)</div>
+                <div style="opacity:.9;margin-top:2px">${done2 ? 'Đã mở trọn C1' : ('Rủ bạn học thật: ' + c1Count + '/' + st.needForC1)}</div>
+            </div>
+            <div onclick="openC12SoftUnlockModal({requiredTier:3,courseName:'${cNameEsc}'})" style="padding:9px 11px;border-radius:10px;font-size:12px;cursor:pointer;${stepStyle(done3, done2 && !done3)}">
+                <div style="font-weight:800">${done3 ? '✓ ' : ''}Nấc 3 · Trọn C2 (B9–B17)</div>
+                <div style="opacity:.9;margin-top:2px">${done3 ? 'Đã mở full 17 buổi' : ('Rủ bạn học thật: ' + c2Count + '/' + st.needForC2)}</div>
+            </div>
+        </div>
+        <div style="margin-top:10px;font-size:12px;color:#94a3b8;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <span>Chương 3 &amp; 4 đang được Thầy hoàn thiện để tiếp tục tặng cộng đồng 2k9.</span>
+            <a href="goi-hoc.html?plan=MEET475K" style="color:#7dd3fc;font-weight:700;text-decoration:none">Muốn học trực tiếp trọn năm? Xem Lớp Google Meet 475k →</a>
+        </div>
+    </div>`;
+}
+
+function copyC12ShareLink(){
+    if(typeof VLXT_GROWTH === 'undefined' || typeof VLXT_GROWTH.buildSharePayload !== 'function'){
+        toast('Không tạo được link chia sẻ, em thử tải lại trang nhé!', 'err');
+        return;
+    }
+    const payload = VLXT_GROWTH.buildSharePayload({ source: 'free_c12', ctype: 'free_c12' });
+    try{ if(typeof VLXT_TELEMETRY !== 'undefined') VLXT_TELEMETRY.track('referral_share_copy', { target: payload.refCode, label: 'free_c12' }); }catch(e){}
+    if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(payload.text).then(() => {
+            toast('✓ Đã chép link học bổng đôi + lời nhắn! Gửi bạn vào học để cùng mở khóa nhé.', 'ok');
+        }).catch(() => {
+            prompt('Copy link học bổng đôi này gửi bạn nhé:', payload.url);
+        });
+    } else {
+        prompt('Copy link học bổng đôi này gửi bạn nhé:', payload.url);
+    }
+}
+
+async function refreshC12UnlockProgress(courseName){
+    try{
+        const u = (typeof vlxtGetUser === 'function' ? vlxtGetUser() : null);
+        if(typeof VLXT_GROWTH !== 'undefined' && typeof VLXT_GROWTH.syncGrowthProfile === 'function'){
+            await VLXT_GROWTH.syncGrowthProfile(u);
+        }
+    }catch(e){}
+    toast('✓ Đã cập nhật tiến độ mở khóa mới nhất!', 'ok');
+    if(app()) app().__lastRenderedCourseHtml = '';
+    if(courseName && location.hash.startsWith('#course/')) renderCourse(decodeURIComponent(location.hash.slice(8)));
+    const ov = document.getElementById('vlxt-c12-mission-modal');
+    if(ov && ov.dataset.tier){
+        openC12SoftUnlockModal({ requiredTier: Number(ov.dataset.tier), courseName: courseName || ov.dataset.course || '' });
+    }
+}
+
+function handleC12CommunityClick(step, url, courseName){
+    try{ window.open(url, '_blank', 'noopener'); }catch(e){}
+    if(typeof VLXT_GROWTH !== 'undefined' && typeof VLXT_GROWTH.markCommunityStep === 'function'){
+        const st = VLXT_GROWTH.markCommunityStep(step);
+        if(st.communityDone){
+            toast('🎉 Đã mở khóa Nấc 1 (B3–B5) & bộ PDF 100 Câu Lý Thuyết C1–C2!', 'ok');
+        } else {
+            toast('✓ Đã ghi nhận! Em bấm nốt nhóm còn lại để mở khóa ngay B3–B5 nhé.', 'ok');
+        }
+    }
+    if(app()){ app().__lastRenderedCourseHtml = ''; }
+    if(courseName && location.hash.startsWith('#course/')){
+        renderCourse(decodeURIComponent(location.hash.slice(8)));
+    }
+    openC12SoftUnlockModal({ requiredTier: 1, courseName: courseName || '' });
+}
+
+function openC12SoftUnlockModal(blk){
+    const info = blk || {};
+    const tier = Number(info.requiredTier || 1);
+    const courseName = info.courseName || 'CHUYÊN ĐỀ LÝ THUYẾT GĐ1 - Vật Lý 12';
+    const cNameEsc = String(courseName).replace(/'/g, "\\'");
+    const st = getC12UnlockState();
+    let overlay = document.getElementById('vlxt-c12-mission-modal');
+    if(!overlay){
+        overlay = document.createElement('div');
+        overlay.id = 'vlxt-c12-mission-modal';
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483150;background:rgba(2,6,23,0.78);display:flex;align-items:center;justify-content:center;padding:16px;';
+        document.body.appendChild(overlay);
+    }
+    overlay.dataset.tier = String(tier);
+    overlay.dataset.course = courseName;
+
+    const sharePayload = (typeof VLXT_GROWTH !== 'undefined' && typeof VLXT_GROWTH.buildSharePayload === 'function')
+        ? VLXT_GROWTH.buildSharePayload({ source: 'free_c12', ctype: 'free_c12' })
+        : { url: 'https://vatlyxuantruong.io.vn/baihoc.html', text: 'https://vatlyxuantruong.io.vn/baihoc.html' };
+
+    let inner = '';
+    if(tier === 1){
+        inner = `
+            <div style="font-size:12px;font-weight:800;color:#34d399;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">🎁 NẤC 1 · MỞ KHÓA B3–B5 + PDF 100 CÂU</div>
+            <h3 style="margin:0 0 8px;font-size:19px;font-weight:800;color:#f8fafc">Vào nhóm nhận PDF &amp; lịch chữa đề</h3>
+            <p style="margin:0 0 14px;font-size:13.5px;color:#cbd5e1;line-height:1.55">Tham gia 2 nhóm học tập miễn phí của Thầy để mở khóa ngay <b>Buổi 3, 4, 5</b> và tải trọn bộ <b>100 Câu Lý Thuyết Trọng Tâm C1–C2 PDF</b>:</p>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px">
+                <button type="button" onclick="handleC12CommunityClick('zalo','${C12_ZALO_FUNNEL_URL}','${cNameEsc}')" style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:10px;border:1px solid ${st.joinedZalo?'#10b981':'#0b84f3'};background:${st.joinedZalo?'rgba(16,185,129,0.14)':'#0b84f3'};color:#fff;font-size:14px;font-weight:700;cursor:pointer">
+                    <span>${st.joinedZalo?'✓ Đã vào':'1.'} Nhóm Zalo Lớp C1–C2 (Nhận lịch &amp; hỏi bài)</span>
+                    <i class="fa-solid ${st.joinedZalo?'fa-circle-check':'fa-arrow-up-right-from-square'}"></i>
+                </button>
+                <button type="button" onclick="handleC12CommunityClick('fb','${C12_FB_GROUP_URL}','${cNameEsc}')" style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:10px;border:1px solid ${st.joinedFb?'#10b981':'#334155'};background:${st.joinedFb?'rgba(16,185,129,0.14)':'#1e293b'};color:#fff;font-size:14px;font-weight:700;cursor:pointer">
+                    <span>${st.joinedFb?'✓ Đã vào':'2.'} Group Facebook 2k9 (Nhận PDF &amp; điểm danh)</span>
+                    <i class="fa-solid ${st.joinedFb?'fa-circle-check':'fa-arrow-up-right-from-square'}"></i>
+                </button>
+            </div>
+            ${st.communityDone ? `<div style="padding:12px;border-radius:10px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.4);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                <span style="font-size:13px;font-weight:700;color:#6ee7b7">🎉 Đã mở xong B3–B5!</span>
+                <a href="${C12_PDF_100_URL}" target="_blank" rel="noopener" style="padding:7px 12px;border-radius:8px;background:#10b981;color:#022c22;font-size:12.5px;font-weight:800;text-decoration:none">📥 Tải PDF 100 Câu C1–C2</a>
+            </div>` : ''}`;
+    } else {
+        const targetCount = tier === 2 ? st.needForC1 : st.needForC2;
+        const curCount = Math.min(st.qualifiedRefs, targetCount);
+        const pct = Math.min(100, Math.round((curCount / targetCount) * 100));
+        const unlockedLabel = tier === 2 ? 'Trọn Chương 1 (B6–B8)' : 'Trọn Chương 2 (B9–B17)';
+        const stillNeed = Math.max(0, targetCount - st.qualifiedRefs);
+        inner = `
+            <div style="font-size:12px;font-weight:800;color:#38bdf8;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">🤝 HỌC BỔNG ĐÔI · ${tier===2?'NẤC 2':'NẤC 3'}</div>
+            <h3 style="margin:0 0 8px;font-size:19px;font-weight:800;color:#f8fafc">Rủ bạn cùng học để mở ${unlockedLabel}</h3>
+            <p style="margin:0 0 12px;font-size:13.5px;color:#cbd5e1;line-height:1.55">Mỗi bạn bấm link học bổng đôi của em sẽ được <b>mở sẵn B1–B3 + PDF</b> để học thử. Khi bạn đăng ký trên máy khác và <b>làm xong 1 bài (hoặc ≥ 3 câu quiz)</b>, hệ thống tự động cộng <b>+1</b> cho em!</p>
+            ${!st.communityDone ? `<div style="margin-bottom:12px;padding:10px 12px;border-radius:10px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.4);font-size:12.5px;color:#fde68a">Trước tiên em bấm hoàn thành <b>Nấc 1 (Vào Nhóm Zalo + FB)</b> nhé: <button type="button" onclick="openC12SoftUnlockModal({requiredTier:1,courseName:'${cNameEsc}'})" style="margin-left:6px;padding:4px 9px;border-radius:6px;border:none;background:#f59e0b;color:#0f172a;font-size:12px;font-weight:800;cursor:pointer">Mở Nấc 1</button></div>` : ''}
+            <div style="margin-bottom:14px;padding:12px;border-radius:10px;background:#1e293b;border:1px solid #334155">
+                <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:#f8fafc;margin-bottom:6px">
+                    <span>Bạn vào học thật</span>
+                    <span style="color:#38bdf8">${curCount}/${targetCount} bạn</span>
+                </div>
+                <div style="height:8px;border-radius:999px;background:#0f172a;overflow:hidden"><div style="height:100%;width:${pct}%;background:#0b84f3"></div></div>
+                <div style="font-size:12px;color:#94a3b8;margin-top:6px">${stillNeed > 0 ? ('Chỉ cần thêm ' + stillNeed + ' bạn vào học thật nữa là mở ngay ' + unlockedLabel + '!') : ('🎉 Em đã đủ điều kiện mở ' + unlockedLabel + '!')}</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
+                <input type="text" readonly value="${esc(sharePayload.url)}" onclick="this.select()" style="flex:1;min-width:0;padding:10px 12px;border-radius:9px;border:1px solid #334155;background:#020617;color:#7dd3fc;font-size:12.5px;font-weight:600">
+                <button type="button" onclick="copyC12ShareLink()" style="padding:10px 14px;border-radius:9px;border:none;background:#0b84f3;color:#fff;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap">Copy link</button>
+            </div>
+            <button type="button" onclick="refreshC12UnlockProgress('${cNameEsc}')" style="width:100%;padding:10px;border-radius:9px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:12px"><i class="fa-solid fa-rotate"></i> Kiểm tra lại tiến độ bạn bè</button>`;
+    }
+
+    overlay.innerHTML = `<div style="width:100%;max-width:480px;background:#0f172a;border:1px solid #334155;border-radius:16px;padding:22px;box-shadow:0 16px 40px rgba(0,0,0,0.45);position:relative;color:#f8fafc">
+        <button type="button" onclick="document.getElementById('vlxt-c12-mission-modal').remove()" aria-label="Đóng" style="position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:15px;cursor:pointer">✕</button>
+        ${inner}
+        <div style="border-top:1px solid #1e293b;padding-top:12px;margin-top:4px;font-size:12px;color:#94a3b8;text-align:center">
+            Ngại rủ bạn? <a href="goi-hoc.html?plan=MEET475K" style="color:#7dd3fc;font-weight:700;text-decoration:none">Xem Lớp Google Meet trọn năm đến lúc thi THPT QG (475.000đ) →</a>
+        </div>
+    </div>`;
+    overlay.onclick = function(ev){ if(ev.target === overlay) overlay.remove(); };
 }
 
 function resolveCourseCategory(courseName){
@@ -4807,7 +5007,27 @@ function isLessonBlocked(course, key){
     const user = (typeof vlxtGetUser === 'function' ? vlxtGetUser() : (JSON.parse(localStorage.getItem('vlxt_user_v2') || 'null')));
     const isPaid = isUserPaidProOrPremium(user);
 
-    // Khóa phễu chiến dịch miễn phí (7 Ngày Lấy Gốc C1 & C2): mở toàn bộ 7 ngày cho học sinh đã đăng nhập
+    // Khóa Tặng Full Chương 1 & 2 (17 buổi · 0đ) — Mở khóa 4 nấc mềm (B1–B2 -> Zalo/FB -> 2 bạn -> 5 bạn)
+    if(course && isProgressiveC12Course(course.name)){
+        const targetLesson = flat[idx];
+        const chName = String(targetLesson.chapter || targetLesson.Chuong || '').toLowerCase();
+        const isC34 = chName.includes('chương 3') || chName.includes('từ trường') || chName.includes('chương 4') || chName.includes('hạt nhân');
+        if(isC34){
+            return { blocked: true, reason: 'c34_upcoming', chapterName: targetLesson.chapter || '' };
+        }
+        if(isPaid){
+            return { blocked: false };
+        }
+        const sn = Number(getLessonSessionNum(targetLesson, idx + 1)) || (idx + 1);
+        const st = getC12UnlockState();
+        if(sn <= st.maxSession){
+            return { blocked: false };
+        }
+        const reqTier = sn <= 5 ? 1 : (sn <= 8 ? 2 : 3);
+        return { blocked: true, reason: 'c12_soft_unlock', requiredTier: reqTier, sessionNum: sn, unlockState: st, courseName: course.name };
+    }
+
+    // Khóa phễu chiến dịch miễn phí khác: mở tự do cho học sinh đã đăng nhập
     if(course && isFreeCampaignCourse(course.name)){
         return { blocked: false };
     }
@@ -4916,6 +5136,9 @@ function markWatched(key){
     const _curUser = (typeof vlxtGetUser === 'function' ? vlxtGetUser() : (JSON.parse(localStorage.getItem('vlxt_user_v2') || 'null')));
     if(typeof TrialManager !== 'undefined' && TrialManager.isValidTrialUser(_curUser) && info){
         TrialManager.recordTrialLessonCompleted(_curUser, info.lesson, info.course.name);
+    }
+    if(info && info.course && isProgressiveC12Course(info.course.name) && typeof VLXT_GROWTH !== 'undefined' && typeof VLXT_GROWTH.recordQualifiedActivity === 'function'){
+        try{ VLXT_GROWTH.recordQualifiedActivity({ type: 'lesson_study', examId: key, answeredCount: 0, spentSeconds: 120 }); }catch(e){}
     }
     if(USING_DEMO){ localStorage.setItem('vlxt_demo_watched',JSON.stringify([...WATCHED])); toast('<i class="fa-solid fa-circle-check"></i> Đã lưu (chế độ demo)','ok'); return; }
     const payload={action:'saveProgress',sdt:HS.sdt,ten:HS.ten,lop:HS.lop,khoa:info?info.course.name:'',lesson:key,mabai:info?(info.lesson.mabai||key):key,ngay:new Date().toLocaleDateString('vi-VN')};
@@ -5043,16 +5266,16 @@ function getGalaxyCourseBanner(c, idx){
             <div class="gt-code gt-code-date">KHAI GIẢNG 04/01/2027</div>
         </div>`;
     }
-    // 0B. Khóa Phễu 7 Ngày Lấy Gốc Chương 1 & 2 (Miễn Phí)
-    if(nm.includes('7 ngày lấy gốc') || nm.includes('chương 1 & 2')){
+    // 0B. Khóa Tặng Full Chương 1 & 2 (17 Buổi · 0đ)
+    if((c && isProgressiveC12Course(c.name)) || nm.includes('tặng full chương 1') || nm.includes('7 ngày lấy gốc') || nm.includes('chương 1 & 2')){
         return `<div class="galaxy-thumb-art gt-free-lg">
             <svg viewBox="0 0 320 156" class="gt-svg" fill="none">
                 <circle cx="160" cy="78" r="52" stroke="#10b981" stroke-width="1.4" opacity="0.45"/>
                 <circle cx="160" cy="78" r="34" stroke="#34d399" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.7"/>
                 <path d="M164 40 L140 82 H158 L150 118 L182 72 H163 Z" fill="#a7f3d0" stroke="#10b981" stroke-width="1.6"/>
             </svg>
-            <div class="gt-tag">KHÓA PHỄU MIỄN PHÍ</div>
-            <div class="gt-code">C1–C2 · 21/12 – 27/12</div>
+            <div class="gt-tag">TẶNG 17 BUỔI · 0Đ</div>
+            <div class="gt-code">FULL C1 &amp; C2</div>
         </div>`;
     }
     // 1. Chuyên đề Lý thuyết GĐ1 (Sadalsuud Cyan / Quantum Atom)
@@ -5226,7 +5449,7 @@ function getGalaxyCourseBanner(c, idx){
             return `<div class="course-card${_lockCls}" onclick="${_onclick}">
                 <div class="cc-thumb">${thumb}${nw&&_access?'<span class="cc-new">'+nw+' bài mới</span>':''}${_showStatus&&!_access?_statusBadge:''}</div>
                 <div class="cc-body">
-                    <div class="cc-title">${esc(c.dname||c.name)}</div>
+                    <div class="cc-title">${esc(getCourseDisplayTitle(c))}</div>
                     <div class="cc-badges-row">${_typeBadge}${_showStatus&&_access?_statusBadge:''}</div>
                     ${_startDateHtml}
                     ${_schedHtml}
@@ -5237,15 +5460,15 @@ function getGalaxyCourseBanner(c, idx){
                 </div></div>`;
         };
         if(homeState.tab==='all' && !homeState.q){
-            const meetList = list.filter(c=>resolveCourseCategory(c.name).category==='meet');
-            const videoList = list.filter(c=>resolveCourseCategory(c.name).category!=='meet');
-            if(meetList.length){
-                h+='<div class="subject-section"><div class="subject-label"><h2>🎥 Khóa Google Meet Cùng Thầy</h2><span class="subj-pill">'+meetList.length+' khóa · Có Record &amp; Nhiệm Vụ Web</span></div><div class="grid">';
-                meetList.forEach((c,ci)=>{ h+=ccHTML(c,ci); });
+            const topList = list.filter(c=>resolveCourseCategory(c.name).category==='meet' || isFreeCampaignCourse(c.name));
+            const videoList = list.filter(c=>resolveCourseCategory(c.name).category!=='meet' && !isFreeCampaignCourse(c.name));
+            if(topList.length){
+                h+='<div class="subject-section"><div class="subject-label"><h2>🎁 Khóa Tặng Miễn Phí &amp; Lớp Google Meet Cùng Thầy</h2><span class="subj-pill">'+topList.length+' khóa · Bắt đầu ngay</span></div><div class="grid">';
+                topList.forEach((c,ci)=>{ h+=ccHTML(c,ci); });
                 h+='</div></div>';
             }
             if(videoList.length){
-                h+='<div class="subject-section"><div class="subject-label"><h2>🎬 Khóa Video Tự Học Có Hướng Dẫn</h2><span class="subj-pill">'+videoList.length+' khóa · Bổ trợ &amp; Gói 50k/tháng</span></div><div class="grid">';
+                h+='<div class="subject-section"><div class="subject-label"><h2>🎬 Khóa Video &amp; Tài Liệu Chuyên Sâu</h2><span class="subj-pill">'+videoList.length+' khóa · Bổ trợ &amp; Luyện đề</span></div><div class="grid">';
                 videoList.forEach((c,ci)=>{ h+=ccHTML(c,ci); });
                 h+='</div></div>';
             }
@@ -5510,6 +5733,14 @@ function handleOpenLesson(courseName, lessonKey){
     const blk = isLessonBlocked(course, lessonKey);
 
     if(blk.blocked){
+        if(blk.reason === 'c12_soft_unlock'){
+            openC12SoftUnlockModal(blk);
+            return;
+        }
+        if(blk.reason === 'c34_upcoming'){
+            toast('⏳ Chương 3 & 4 đang được Thầy hoàn thiện để tiếp tục tặng cộng đồng 2k9 — em học xong C1–C2 trước nhé!', 'ok');
+            return;
+        }
         if(blk.reason === 'course_vip_locked'){
             showUpgrade(course.name);
             return;
@@ -5556,7 +5787,7 @@ function handleOpenLesson(courseName, lessonKey){
             return;
         }
         if(!isUserPaidProOrPremium() && typeof FreemiumFlow !== 'undefined') {
-            FreemiumFlow.openBenefitsModal('Nâng Cấp Gói Pro (50k) Để Mở Khóa Trọn Vẹn'); } else { toast('🔒 Nâng cấp Gói Pro (50k) để mở khoá nội dung này!', 'err'); } return; }
+            FreemiumFlow.openBenefitsModal('Tìm Hiểu Lớp Google Meet Trọn Năm (475.000đ)'); } else { toast('🔒 Đăng ký Lớp Google Meet 475k trọn năm để mở khoá nội dung này!', 'err'); } return; }
 
     const user = (typeof vlxtGetUser === 'function' ? vlxtGetUser() : (JSON.parse(localStorage.getItem('vlxt_user_v2') || 'null')));
     const isTrial = (typeof TrialManager !== 'undefined' && typeof TrialManager.isValidTrialUser === 'function')
@@ -5591,18 +5822,22 @@ function renderCourse(name){
     const _crumbItems = [{ label: 'Khóa học', href: 'baihoc.html#home', onclick: "go('#home');return false;" }];
     if(c.group) _crumbItems.push({ label: c.group, onclick: "go('#home')" });
     _crumbItems.push({ label: c.dname||c.name, current: true });
+    const _ecoCourseMeta = getEcosystemCourseMeta(c.name) || {};
+    const _courseHeading = _ecoCourseMeta.displayName || c.name;
+    const _courseSub = _ecoCourseMeta.targetAudience || c.desc || 'Khóa học Vật lý: học cùng thầy Trường.';
+    const _c12BarHtml = isProgressiveC12Course(c.name) ? renderC12UnlockBarHtml(c) : '';
     let h=`${typeof vlxtRenderBreadcrumb === 'function' ? vlxtRenderBreadcrumb(_crumbItems, 'crumb') : '<div class="crumb"><a href="baihoc.html#home" onclick="go(\'#home\');return false;">Khóa học</a><span class="sep">›</span><span class="cur">' + esc(c.dname||c.name) + '</span></div>'}
         <div class="course-hero">
             <div class="ch-icon">${thumb}</div>
             <div style="flex:1;min-width:200px">
-                <h1>${esc(c.name)}</h1>
-                <p>${esc(c.desc||'Khóa học Vật lý: học cùng thầy Trường.')}</p>
+                <h1>${esc(_courseHeading)}</h1>
+                <p>${esc(_courseSub)}</p>
                 <div class="ch-prog">
                     <div class="cc-meta"><span>Đã học ${w}/${c.total} bài</span><b>${pct}%</b></div>
                     <div class="bar"><i style="width:${pct}%"></i></div>
                 </div>
             </div>
-        </div>`;
+        </div>${_c12BarHtml}`;
     // Đánh số buổi toàn khoá (xuyên suốt tất cả chương) dựa trên định danh ổn định
     let _fallbackNum = 0;
     const _sessionMap = new Map();
@@ -5629,8 +5864,13 @@ function renderCourse(name){
             const _isLimit = _locked && _blk.reason === 'trial_limit';
             const _isEmpty = _locked && _blk.reason === 'empty';
             const _clickAttr = `handleOpenLesson('${c.name.replace(/'/g,"\\'")}', '${l.key.replace(/'/g,"\\'")}')`;
-            const _statusText = done ? '✓ Đã xem' : _locked ? (_isEmpty ? 'Chưa cập nhật' : (_isLimit ? '⏳ Hết lượt hôm nay' : '🔒 Khoá')) : 'Chưa xem';
-            const _iconClass = done ? 'fa-circle-check' : _locked ? (_isEmpty ? 'fa-clock' : (_isLimit ? 'fa-hourglass-half' : 'fa-lock')) : (pdfOnly ? 'fa-file-lines' : (noVideo ? 'fa-clock' : 'fa-play'));
+            const _isC12Soft = _locked && _blk.reason === 'c12_soft_unlock';
+            const _isC34Soon = _locked && _blk.reason === 'c34_upcoming';
+            const _softLabel = _isC12Soft
+                ? (_blk.requiredTier === 1 ? '🎁 Vào Zalo + FB để mở' : (_blk.requiredTier === 2 ? ('🤝 Rủ bạn: ' + Math.min(_blk.unlockState.qualifiedRefs, _blk.unlockState.needForC1) + '/' + _blk.unlockState.needForC1) : ('🤝 Rủ bạn: ' + Math.min(_blk.unlockState.qualifiedRefs, _blk.unlockState.needForC2) + '/' + _blk.unlockState.needForC2)))
+                : '';
+            const _statusText = done ? '✓ Đã xem' : _locked ? (_isC34Soon ? '⏳ Sắp tặng' : (_isC12Soft ? _softLabel : (_isEmpty ? 'Chưa cập nhật' : (_isLimit ? '⏳ Hết lượt hôm nay' : '🔒 Khoá')))) : 'Chưa xem';
+            const _iconClass = done ? 'fa-circle-check' : _locked ? ((_isEmpty||_isC34Soon) ? 'fa-clock' : (_isLimit ? 'fa-hourglass-half' : (_isC12Soft ? 'fa-gift' : 'fa-lock'))) : (pdfOnly ? 'fa-file-lines' : (noVideo ? 'fa-clock' : 'fa-play'));
             h+=`<div class="lesson-row ${done?'watched':''} ${_locked?'is-locked':''}" onclick="${_clickAttr}">
                 <div class="lesson-ic"><i class="fa-solid ${_iconClass}"></i></div>
                 <div class="lesson-info">
@@ -6318,8 +6558,17 @@ function buildUnifiedVstepCourse(course, chapter, lesson, key, opts){
         }
     } catch(e) {}
 
+    // Thẻ opt-in nhỏ gọn, lịch sự cuối bài học (KHÔNG popup, chỉ hiện cho tài khoản chưa mua Lớp Meet)
+    const _isPaidFoot = isUserPaidProOrPremium();
+    const _optInCardHtml = (!_isPaidFoot && !isTestAccount())
+        ? `<div style="margin:22px 0 10px;padding:14px 18px;border-radius:12px;background:#0f172a;border:1px solid #334155;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <div style="font-size:13px;color:#cbd5e1;line-height:1.5;min-width:220px;flex:1">🎓 <b style="color:#f8fafc">Thích cách Thầy giảng và muốn học trực tiếp ôn thi THPT QG?</b> Lớp Google Meet 6 Tháng dạy lại từ đầu, lộ trình riêng &amp; đánh giá năng lực đến lúc thi (khai giảng <b>04/01/2027</b>).</div>
+            <a href="goi-hoc.html?plan=MEET475K" style="padding:9px 14px;border-radius:9px;background:#0b84f3;color:#ffffff;font-size:12.5px;font-weight:800;text-decoration:none;white-space:nowrap">Xem lộ trình 475k →</a>
+        </div>`
+        : '';
+
     // Footer Navigation
-    stream += `
+    stream += `${_optInCardHtml}
         <div class="vstep-footer-nav">
             <button class="vstep-nav-btn" onclick="${prev ? `go('#lesson/${encodeURIComponent(prev.key)}')` : ''}" ${prev ? '' : 'style="visibility:hidden"'}>
                 ← Bài trước
@@ -6461,12 +6710,21 @@ function renderLesson(key){
     // Chặn "học vượt" kể cả khi vào thẳng bằng link/hash — không chỉ chặn ở danh sách bài
     const _blkCheck = isLessonBlocked(course, key);
     if(_blkCheck.blocked){
-        const _isEmpty = _blkCheck.reason==='empty';
+        const _isEmpty = _blkCheck.reason==='empty' || _blkCheck.reason==='c34_upcoming';
+        const _isC12Soft = _blkCheck.reason==='c12_soft_unlock';
         const _isLimit = _blkCheck.reason==='trial_limit';
         const _isPaywall = _blkCheck.reason==='freemium_chapter_locked' || _blkCheck.reason==='lay_goc_locked' || _blkCheck.reason==='course_vip_locked';
         let _msg = 'Em cần hoàn thành bài trước để mở khoá bài này.';
         let _icon = 'fa-lock';
-        if(_isEmpty){
+        if(_blkCheck.reason === 'c34_upcoming'){
+            _msg = 'Chương 3 &amp; 4 đang được Thầy hoàn thiện để tiếp tục tặng cộng đồng 2k9 — em cứ học trọn bộ 17 buổi Chương 1 &amp; 2 trước nhé!';
+            _icon = 'fa-hourglass-half';
+        } else if(_isC12Soft){
+            _msg = _blkCheck.requiredTier === 1
+                ? 'Em vào Nhóm Zalo &amp; Group FB miễn phí để mở ngay Buổi 3–5 và nhận bộ PDF 100 Câu Lý Thuyết C1–C2 nhé!'
+                : ('Rủ thêm bạn cùng học qua link học bổng đôi để mở trọn ' + (_blkCheck.requiredTier === 2 ? 'Chương 1 (B6–B8)' : 'Chương 2 (B9–B17)') + ' hoàn toàn miễn phí!');
+            _icon = 'fa-gift';
+        } else if(_isEmpty){
             _msg = 'Em đã học kịp tiến độ rồi — qua Đua Top luyện tập thêm trong lúc chờ nhé!';
             _icon = 'fa-hourglass-half';
         } else if(_isLimit){
@@ -6490,8 +6748,9 @@ function renderLesson(key){
             <i class="fa-solid ${_icon}" style="font-size:34px;opacity:.85;color:${(_isLimit||_isPaywall)?'#f59e0b':'inherit'}"></i>
             <p style="margin-top:10px;font-weight:700">${esc(lesson.name)}</p>
             <p style="color:var(--sub);max-width:520px;margin:8px auto 0">${_msg}</p>
+            ${_isC12Soft ? `<div style="margin-top:16px"><button type="button" onclick="openC12SoftUnlockModal({requiredTier:${Number(_blkCheck.requiredTier||1)},courseName:'${String(course.name).replace(/'/g,"\\'")}'})" style="padding:11px 18px;border-radius:10px;border:none;background:#0b84f3;color:#ffffff;font-weight:800;cursor:pointer">🎁 Mở khóa miễn phí ngay</button></div>` : ''}
             ${_isPaywall ? `<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">
-                <a href="https://zalo.me/g/str1pllhp4uxa3rtvnou" target="_blank" rel="noopener" style="padding:10px 16px;border-radius:10px;background:#0068ff;color:#ffffff;font-weight:700;text-decoration:none">👥 Tham gia nhóm Zalo nhận tài liệu</a>
+                <a href="${C12_ZALO_FUNNEL_URL}" target="_blank" rel="noopener" style="padding:10px 16px;border-radius:10px;background:#0068ff;color:#ffffff;font-weight:700;text-decoration:none">👥 Tham gia nhóm Zalo nhận tài liệu</a>
                 <a href="https://zalo.me/0964885920" target="_blank" rel="noopener" style="padding:10px 16px;border-radius:10px;background:#0f172a;border:1px solid #334155;color:#f8fafc;font-weight:700;text-decoration:none">💬 Zalo Thầy (0964.885.920)</a>
             </div>` : ''}
             <p style="margin-top:14px">
@@ -9057,8 +9316,12 @@ function _executeCheckPractice(decKey, info){
 
     applyGradedPracticeUI(decKey, info.lesson, subRes.submission, { isRestore: false, evalRes });
 
-    // ── KÍCH HOẠT SOFT UPSELL TRIGGER: CARD ĐÁNH GIÁ NĂNG LỰC HỌC TẬP (BƯỚC 4 CRO) ──
-    if (typeof FreemiumFlow !== 'undefined') {
+    if (answered >= 3 && info && info.course && isProgressiveC12Course(info.course.name) && typeof VLXT_GROWTH !== 'undefined' && typeof VLXT_GROWTH.recordQualifiedActivity === 'function') {
+        try { VLXT_GROWTH.recordQualifiedActivity({ type: 'lesson_study', examId: decKey, answeredCount: answered, spentSeconds: 90, score10: qs.length > 0 ? ((correct / qs.length) * 10).toFixed(2) : '' }); } catch(e) {}
+    }
+
+    // ── KÍCH HOẠT SOFT UPSELL TRIGGER: CHỈ BẬT CHO KHÓA NGOÀI C1–C2 TẶNG MIỄN PHÍ ──
+    if (typeof FreemiumFlow !== 'undefined' && !(info && info.course && isProgressiveC12Course(info.course.name))) {
         try{
             const _order = FreemiumFlow.getQuizPacketOrder((typeof currentCourse !== 'undefined' ? currentCourse : (info && info.course)), decKey);
             FreemiumFlow.saveZeroFrictionProgress({
@@ -9356,7 +9619,7 @@ function tierLabel(courseName){
         const _user = (typeof vlxtGetUser === 'function' ? vlxtGetUser() : null);
         const _ea = typeof VLXT_CAMPAIGN.getUserEarlyAccessState === 'function' ? VLXT_CAMPAIGN.getUserEarlyAccessState(_user) : null;
         if(VLXT_CAMPAIGN.isAdvancedStageCourseName(courseName)){
-            return '🔒 Cần Gói Meet 475k hoặc Web 50k';
+            return '🎥 Cần Lớp Google Meet 475k trọn năm';
         }
         if(_ea && _ea.active && cfg.daKhaiGiang !== false && (VLXT_CAMPAIGN.isLayGocCourseName(courseName) || VLXT_CAMPAIGN.isGd1CourseName(courseName))){
             return '';
@@ -9366,8 +9629,8 @@ function tierLabel(courseName){
 
     // 1) Ưu tiên kiểm tra điều kiện phân hạng tài khoản trước
     if(!hasCourseTierAccess(cfg)){
-        if(resolveCourseCategory(courseName).category === 'meet') return '🎥 Lớp Google Meet 475k (Tặng Web 1 năm)';
-        if(allowed.every(t=>t==='premium'||t==='pro')) return '💎 Cần Gói Meet 475k / Web 50k';
+        if(resolveCourseCategory(courseName).category === 'meet') return '🎥 Lớp Google Meet 475k trọn năm đến lúc thi';
+        if(allowed.every(t=>t==='premium'||t==='pro')) return '🎥 Dành cho học viên Lớp Google Meet 475k';
         if(allowed.some(t=>t==='vip'||t==='premium'||t==='pro') && !allowed.includes('free')) return '⭐ Cần tài khoản VIP trở lên';
         return '🔒 Không có quyền truy cập';
     }
@@ -9401,18 +9664,18 @@ function showUpgrade(courseName){
             ? '🎥 Lớp Google Meet 6 Tháng (Khai Giảng 04/01/2027)'
             : (isAdvLocked ? '🔒 Khóa Học Chuyên Sâu GĐ2 / GĐ3 / GĐ4' : (msg || '💎 Cần tài khoản VIP / Pro'));
         const bodyCopy = isMeetPaid
-            ? 'Lịch học cố định Thứ 2 – Thứ 4 – Thứ 6 (19:30–21:00) dạy lại từ đầu 4 chương cho 2k9 mất gốc hoặc đổi nguyện vọng muộn. Học phí trọn khóa <b>475.000đ</b> đã <b>tặng kèm Full Tài Khoản Web Pro 1 Năm</b>!'
-            : 'Em có thể đăng ký <b>Lớp Google Meet 6 Tháng (475.000đ)</b> để được Thầy dạy trực tiếp &amp; tặng Full Web 1 năm, hoặc mở nhanh <b>Gói Tự Học Web 50.000đ/tháng</b> (được trừ thẳng 50k nếu nâng lên Lớp Meet trong 7 ngày).';
+            ? 'Lịch học cố định Thứ 2 – Thứ 4 – Thứ 6 (19:30–21:00) dạy lại từ đầu 4 chương cho 2k9 mất gốc hoặc đổi nguyện vọng muộn. Học phí trọn năm đến lúc thi THPT QG chỉ <b>475.000đ</b>, đã <b>tặng kèm toàn bộ hệ thống Web &amp; lộ trình đánh giá năng lực riêng</b>!'
+            : 'Em cứ học miễn phí trọn bộ 17 buổi Chương 1 &amp; 2 trước nhé. Nếu thích cách Thầy giảng và muốn đồng hành dài hạn ôn thi THPT QG, em có thể tham gia <b>Lớp Google Meet 475.000đ trọn năm học đến lúc thi</b> (khai giảng 04/01/2027).';
         app().innerHTML=`<div class="empty">
             <i class="fa-solid fa-crown" style="font-size:40px;color:#d97706;margin-bottom:16px"></i>
             <p style="font-size:18px;font-weight:700">${headline}</p>
             <p style="color:var(--muted);max-width:560px;margin:8px auto 0;line-height:1.55">${bodyCopy}</p>
             <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0 12px">
-                <a href="goi-hoc.html?plan=MEET475K" style="padding:11px 18px;border-radius:10px;background:#0b84f3;color:#ffffff;font-weight:800;text-decoration:none">🔥 Đăng Ký Lớp Meet 475k (Tặng Web 1 Năm)</a>
-                ${isMeetPaid ? '' : `<a href="goi-hoc.html?plan=THANG50K" style="padding:11px 16px;border-radius:10px;background:#1e293b;border:1px solid #334155;color:#f8fafc;font-weight:700;text-decoration:none">🔓 Mở Gói Web 50k/tháng</a>`}
+                <a href="goi-hoc.html?plan=MEET475K" style="padding:11px 18px;border-radius:10px;background:#0b84f3;color:#ffffff;font-weight:800;text-decoration:none">🔥 Xem Lớp Meet 475k Trọn Năm</a>
+                <a href="baihoc.html#course/${encodeURIComponent('CHUYÊN ĐỀ LÝ THUYẾT GĐ1 - Vật Lý 12')}" style="padding:11px 16px;border-radius:10px;background:#1e293b;border:1px solid #334155;color:#f8fafc;font-weight:700;text-decoration:none">🎁 Học Free 17 buổi C1–C2</a>
             </div>
             <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0 16px">
-                <a href="https://zalo.me/g/str1pllhp4uxa3rtvnou" target="_blank" rel="noopener" style="padding:9px 15px;border-radius:10px;background:#0068ff;color:#ffffff;font-weight:700;text-decoration:none">👥 Tham gia nhóm Zalo nhận tài liệu</a>
+                <a href="${C12_ZALO_FUNNEL_URL}" target="_blank" rel="noopener" style="padding:9px 15px;border-radius:10px;background:#0068ff;color:#ffffff;font-weight:700;text-decoration:none">👥 Tham gia nhóm Zalo nhận tài liệu</a>
                 <a href="https://zalo.me/0964885920" target="_blank" rel="noopener" style="padding:9px 15px;border-radius:10px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);color:#38bdf8;font-weight:700;text-decoration:none">💬 Zalo Thầy (0964.885.920)</a>
             </div>
             <p><a href="baihoc.html#home" onclick="go('#home');return false;" style="cursor:pointer;color:var(--blue)">← Về danh sách khoá học</a></p>
