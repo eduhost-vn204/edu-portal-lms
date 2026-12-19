@@ -360,7 +360,7 @@
 
 <script>
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbwF8whuCRmJtodfusehx6CWYS04yRlsVvQWNp0X2dBTCfZF-AmqmJ_KR0MIVLekVFqW/exec';
-const EXAMS_JSON_URL = 'data/live_10_de_ck1.json?v=20261219e';
+const EXAMS_JSON_URL = 'data/live_10_de_ck1.json?v=20261219f';
 const SCHEDULE_JSON_URL = 'data/lichlive.json?v=20261219e';
 
 let currentTab = 'live';
@@ -418,7 +418,7 @@ function normalizeExamItem(ex) {
     const status = (ex.status === 'replay' || ex.status === 'upcoming' || ex.status === 'live') ? ex.status : 'live';
     return {
         id: String(ex.id || ''),
-        badge: ex.num === '100 Câu' ? '100 Câu · C1–C2' : ('Đề ' + (ex.num || '') + ' · Mã ' + (ex.code || '')),
+        badge: ex.num === '100 Câu' ? '100 Câu · C1–C2' : ('Đề ' + (ex.num || '')),
         title: String(ex.title || ''),
         desc: String(ex.highlights || ''),
         meta: String(ex.format || ''),
