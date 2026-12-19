@@ -1,372 +1,421 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lịch Live | Vật Lý Xuân Trường</title>
+    <title>Live &amp; Đề Live | Vật Lý Xuân Trường</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg:#f9f9f9; --card:#fff; --card2:#f5f5f5; --line:#e5e5e5;
-            --text:#0f0f0f; --sub:#6b7280; --blue:#0b84f3; --blue2:#0066cc;
-            --purple:#7c3aed; --green:#16a34a; --gold:#f59e0b; --red:#dc2626;
-            --radius:12px;
+            --bg: #070d19;
+            --card: #0f172a;
+            --card2: #162033;
+            --line: #1e293b;
+            --line2: #334155;
+            --text: #f1f5f9;
+            --sub: #94a3b8;
+            --blue: #0284c7;
+            --sky: #38bdf8;
+            --green: #10b981;
+            --gold: #f59e0b;
+            --red: #ef4444;
+            --radius: 14px;
         }
-        *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
-        body { background:var(--bg); color:var(--text); font-family:'Plus Jakarta Sans',ui-sans-serif,sans-serif; -webkit-font-smoothing:antialiased; min-height:100vh; }
-        a { color:var(--blue); text-decoration:none; }
-        .container { max-width:1100px; margin:0 auto; padding:0 18px; }
-
-        /* ── HEADER ── */
-        header {
-            position:sticky; top:0; z-index:500; height:56px;
-            display:flex; align-items:center; justify-content:space-between; gap:14px; padding:0 28px;
-            background:rgba(255,255,255,0.92); backdrop-filter:blur(12px); border-bottom:1px solid var(--line);
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            overflow-x: hidden;
         }
-        .logo { display:flex; align-items:center; gap:10px; font-size:15px; font-weight:700; color:var(--text); text-decoration:none; }
-        .logo-icon { width:26px; height:26px; }
-        .nav { display:flex; align-items:center; gap:4px; }
-        .nav a { color:var(--sub); font-size:14px; font-weight:500; padding:7px 13px; border-radius:7px; cursor:pointer; text-decoration:none; transition:all .15s; }
-        .nav a:hover { color:var(--text); background:var(--line); }
-        .nav a.active { color:var(--blue); background:rgba(11,132,243,.08); }
-        .nav-right { display:flex; align-items:center; gap:10px; }
-        .btn-thi { background:var(--text); color:#fff; padding:8px 18px; border-radius:7px; font-size:13px; font-weight:700; text-decoration:none; transition:opacity .15s; }
-        .btn-thi:hover { opacity:.82; color:#fff; }
+        a { color: var(--sky); text-decoration: none; }
 
-        /* ── PAGE TITLE ── */
+        /* ── FIXED NAVBAR 60PX (ĐỒNG BỘ TOÀN HỆ THỐNG, ZERO AI GLOW) ── */
+        .top-bar {
+            position: fixed; top: 0; left: 0; right: 0; height: 60px;
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            padding: 0 clamp(12px, 1.6vw, 22px);
+            background: rgba(13, 17, 23, 0.96);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid #1e293b;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+            z-index: 2000;
+        }
+        .nav-left-wrap { display: flex; align-items: center; gap: clamp(8px, 1vw, 14px); flex-shrink: 0; min-width: 0; }
+        .nav-right-wrap { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+        .nav-brand-logo { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: #fff; white-space: nowrap; flex-shrink: 0; }
+        .logo-atom-icon { width: 44px; height: 22px; flex-shrink: 0; display: inline-block; }
+        .brand-glow-text { color: #ffffff; font-weight: 800; font-size: 14.5px; letter-spacing: 0.2px; white-space: nowrap; }
+        .nav-menu-links { display: flex; align-items: center; gap: 2px; }
+        .nav-menu-links a {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 6px 8px; border-radius: 8px;
+            font-size: 12.6px; font-weight: 600; color: #94a3b8;
+            white-space: nowrap; transition: color .15s, background .15s;
+        }
+        .nav-menu-links a:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+        .nav-menu-links a.active { color: #fff; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); }
+        .nav-item-pro { color: #fbbf24 !important; font-weight: 700 !important; }
+        .nav-pro-badge {
+            font-size: 10.5px; font-weight: 800; padding: 1px 6px; border-radius: 4px;
+            background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(245, 158, 11, 0.45); color: #fbbf24;
+        }
+        .nav-hamburger {
+            display: none; background: transparent; border: 1px solid #334155;
+            color: #38bdf8; font-size: 17px; padding: 6px 9px; border-radius: 8px; cursor: pointer; line-height: 1;
+        }
+
+        /* ── MOBILE DRAWER ── */
+        .nav-drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 2999; }
+        .nav-drawer-overlay.open { display: block; }
+        .nav-drawer {
+            position: fixed; top: 0; left: 0; bottom: 0; width: 276px; max-width: 84vw;
+            background: #0d1527; border-right: 1px solid #1e293b;
+            transform: translateX(-100%); transition: transform .22s ease;
+            z-index: 3000; display: flex; flex-direction: column; overflow-y: auto;
+        }
+        .nav-drawer.open { transform: translateX(0); }
+        .nav-drawer-head {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 16px; border-bottom: 1px solid #1e293b;
+        }
+        .nav-drawer-close {
+            background: #1e293b; border: none; color: #e2e8f0;
+            width: 32px; height: 32px; border-radius: 8px; font-size: 16px; cursor: pointer;
+        }
+        .nav-drawer-links { display: flex; flex-direction: column; gap: 4px; padding: 12px; }
+        .nav-drawer-links a {
+            display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 9px;
+            color: #cbd5e1; font-size: 14px; font-weight: 600;
+        }
+        .nav-drawer-links a:hover, .nav-drawer-links a.active { background: rgba(56, 189, 248, 0.14); color: #38bdf8; }
+
+        /* ── MAIN CONTAINER (SAFE TOP PADDING >= 86px DESKTOP / 76px MOBILE) ── */
+        .container { max-width: 1100px; margin: 0 auto; padding: 86px 18px 64px; }
+
         .page-head {
-            display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;
-            margin:28px 0 20px;
+            display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 14px;
+            margin-bottom: 18px;
         }
-        .page-head-left h1 { font-size:26px; font-weight:800; letter-spacing:-.03em; margin-bottom:4px; }
-        .page-head-left p { font-size:14px; color:var(--sub); }
+        .live-eyebrow {
+            display: inline-flex; align-items: center; gap: 7px;
+            font-size: 11.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
+            color: #fca5a5; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35);
+            padding: 4px 10px; border-radius: 999px; margin-bottom: 8px;
+        }
+        .live-dot-flat { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; flex-shrink: 0; }
+        .page-head h1 { font-size: clamp(24px, 3.2vw, 31px); font-weight: 800; letter-spacing: -0.025em; color: #f8fafc; line-height: 1.2; }
+        .page-head p { font-size: 14.5px; color: var(--sub); margin-top: 6px; line-height: 1.5; }
+
+        /* ── QUICK FUNNEL BAR (ZERO LOGIN GATE) ── */
+        .funnel-bar {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+            background: var(--card); border: 1px solid var(--line2); border-radius: var(--radius);
+            padding: 14px 18px; margin-bottom: 22px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+        }
+        .funnel-bar-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .btn-cta-free {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: #0284c7; color: #ffffff; border: 1px solid #38bdf8;
+            padding: 9px 16px; border-radius: 9px; font-size: 13.5px; font-weight: 700;
+            transition: background .15s;
+        }
+        .btn-cta-free:hover { background: #0369a1; color: #fff; }
+        .btn-cta-zalo {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4);
+            padding: 9px 16px; border-radius: 9px; font-size: 13.5px; font-weight: 700;
+            transition: background .15s;
+        }
+        .btn-cta-zalo:hover { background: rgba(16, 185, 129, 0.24); color: #a7f3d0; }
+        .guest-hint { font-size: 12.5px; color: #cbd5e1; display: inline-flex; align-items: center; gap: 6px; }
+        .guest-hint a { color: #38bdf8; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 
         /* ── TABS ── */
-        .tabs { display:flex; gap:8px; margin-bottom:24px; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 22px; flex-wrap: wrap; }
         .tab-btn {
-            border:1.5px solid var(--line); background:var(--card); color:var(--sub);
-            padding:9px 18px; border-radius:50px; font-size:14px; font-weight:700;
-            cursor:pointer; display:inline-flex; gap:8px; align-items:center;
-            font-family:'Plus Jakarta Sans',sans-serif; transition:all .15s;
+            border: 1px solid var(--line2); background: var(--card); color: var(--sub);
+            padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 700;
+            cursor: pointer; display: inline-flex; gap: 8px; align-items: center;
+            font-family: inherit; transition: all .15s;
         }
-        .tab-btn.active { background:var(--text); color:#fff; border-color:var(--text); }
-        .tab-btn i { font-size:13px; }
+        .tab-btn:hover { color: #f8fafc; border-color: #38bdf8; }
+        .tab-btn.active { background: #0284c7; color: #ffffff; border-color: #38bdf8; }
+        .tab-count {
+            font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14); color: inherit;
+        }
 
-        /* ── SECTION TITLE ── */
         .section-title {
-            font-size:18px; font-weight:800; letter-spacing:-.02em;
-            margin-bottom:16px; display:flex; align-items:center; gap:10px;
+            font-size: 17px; font-weight: 800; margin-bottom: 14px;
+            display: flex; align-items: center; gap: 10px; color: #f8fafc;
         }
-        .section-title span.badge {
-            font-size:12px; font-weight:700; padding:3px 10px; border-radius:20px;
-            background:rgba(11,132,243,.1); color:var(--blue);
+        .section-badge {
+            font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+            background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.3);
         }
 
-        /* ── LỊCH LIVE UPCOMING ── */
-        .schedule-list { display:flex; flex-direction:column; gap:14px; margin-bottom:40px; }
+        /* ── SCHEDULE CARDS ── */
+        .schedule-list { display: flex; flex-direction: column; gap: 16px; margin-bottom: 36px; }
         .schedule-card {
-            background:var(--card); border:1.5px solid var(--line); border-radius:var(--radius);
-            padding:20px 24px; display:flex; gap:20px; align-items:flex-start;
-            transition:border-color .15s, box-shadow .15s;
+            background: var(--card); border: 1px solid var(--line2); border-radius: var(--radius);
+            padding: 20px 22px; display: flex; gap: 20px; align-items: flex-start;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+            transition: border-color .15s;
         }
-        .schedule-card:hover { border-color:var(--blue); box-shadow:0 6px 24px rgba(11,132,243,.08); }
-        .schedule-card.past { opacity:.65; }
+        .schedule-card.pinned {
+            border-color: #38bdf8;
+            background: #0d1a2f;
+        }
+        .schedule-card:hover { border-color: #38bdf8; }
         .sc-date {
-            min-width:70px; text-align:center; flex-shrink:0;
-            background:var(--card2); border:1.5px solid var(--line); border-radius:10px;
-            padding:10px 8px;
+            min-width: 74px; text-align: center; flex-shrink: 0;
+            background: var(--card2); border: 1px solid var(--line2); border-radius: 11px;
+            padding: 11px 8px;
         }
-        .sc-date .day { font-size:28px; font-weight:900; line-height:1; color:var(--blue); }
-        .sc-date .month { font-size:11px; font-weight:700; color:var(--sub); text-transform:uppercase; margin-top:2px; }
-        .sc-date .weekday { font-size:11px; color:var(--sub); margin-top:1px; }
-        .sc-body { flex:1; min-width:0; }
-        .sc-tags { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
+        .schedule-card.pinned .sc-date { border-color: rgba(56, 189, 248, 0.5); }
+        .sc-date .day { font-size: 28px; font-weight: 900; line-height: 1; color: #38bdf8; }
+        .sc-date .month { font-size: 11px; font-weight: 700; color: #cbd5e1; text-transform: uppercase; margin-top: 3px; }
+        .sc-date .weekday { font-size: 11px; color: var(--sub); margin-top: 1px; }
+        .sc-body { flex: 1; min-width: 0; }
+        .sc-tags { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 9px; align-items: center; }
         .tag {
-            font-size:11.5px; font-weight:700; padding:2px 10px; border-radius:20px;
-            display:inline-flex; align-items:center; gap:4px;
+            font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+            display: inline-flex; align-items: center; gap: 5px;
         }
-        .tag-live { background:#fee2e2; color:#b91c1c; }
-        .tag-blue { background:rgba(11,132,243,.1); color:var(--blue); }
-        .tag-green { background:rgba(22,163,74,.1); color:var(--green); }
-        .tag-gold { background:rgba(245,158,11,.1); color:#b45309; }
-        .sc-title { font-size:17px; font-weight:800; margin-bottom:5px; letter-spacing:-.01em; }
-        .sc-meta { font-size:13px; color:var(--sub); display:flex; gap:16px; flex-wrap:wrap; margin-bottom:12px; }
-        .sc-meta i { margin-right:4px; }
-        .sc-actions { display:flex; gap:8px; flex-wrap:wrap; }
-        .btn-dl {
-            display:inline-flex; align-items:center; gap:7px;
-            border:1.5px solid var(--line); background:var(--card2); color:var(--text);
-            padding:8px 16px; border-radius:7px; font-size:13px; font-weight:600;
-            text-decoration:none; cursor:pointer; transition:all .15s;
+        .tag-live { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+        .tag-blue { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.3); }
+        .tag-green { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+        .tag-gold { background: rgba(245, 158, 11, 0.16); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.4); }
+        .sc-title { font-size: 18px; font-weight: 800; color: #f8fafc; line-height: 1.35; margin-bottom: 7px; }
+        .sc-meta { font-size: 13px; color: var(--sub); display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 10px; }
+        .sc-meta i { margin-right: 5px; color: #7dd3fc; }
+        .sc-desc { font-size: 14px; color: #cbd5e1; margin-bottom: 15px; line-height: 1.6; }
+        .sc-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        .btn-pdf-primary {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: #10b981; color: #052e16; border: 1px solid #34d399;
+            padding: 11px 18px; border-radius: 10px; font-size: 14px; font-weight: 800;
+            cursor: pointer; transition: background .15s;
         }
-        .btn-dl:hover { border-color:var(--blue); color:var(--blue); background:#fff; }
-        .btn-dl i { font-size:12px; }
-        .btn-primary {
-            display:inline-flex; align-items:center; gap:7px;
-            background:var(--blue); color:#fff;
-            padding:9px 18px; border-radius:7px; font-size:13px; font-weight:700;
-            text-decoration:none; transition:opacity .15s;
+        .btn-pdf-primary:hover { background: #34d399; color: #052e16; }
+        .btn-secondary {
+            display: inline-flex; align-items: center; gap: 7px;
+            background: var(--card2); color: #e2e8f0; border: 1px solid var(--line2);
+            padding: 10px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 700;
+            transition: border-color .15s, color .15s;
         }
-        .btn-primary:hover { opacity:.85; color:#fff; }
-        .btn-primary.disabled { background:var(--line); color:var(--sub); pointer-events:none; }
-        .countdown-badge {
-            font-size:12px; font-weight:700; padding:4px 12px; border-radius:20px;
-            background:rgba(245,158,11,.12); color:#b45309; border:1px solid rgba(245,158,11,.3);
-            display:inline-flex; align-items:center; gap:5px;
-        }
+        .btn-secondary:hover { border-color: #38bdf8; color: #fff; }
+        .btn-disabled { opacity: 0.6; pointer-events: none; }
 
-        /* ── VIDEO RECORD GRID ── */
+        /* ── RECORD GRID ── */
         .record-grid {
-            display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:18px;
-            margin-bottom:40px;
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px;
         }
         .record-card {
-            background:var(--card); border:1.5px solid var(--line); border-radius:var(--radius);
-            overflow:hidden; cursor:pointer; transition:transform .18s, border-color .18s, box-shadow .18s;
-            display:flex; flex-direction:column;
+            background: var(--card); border: 1px solid var(--line2); border-radius: var(--radius);
+            overflow: hidden; display: flex; flex-direction: column;
+            transition: border-color .15s, transform .15s;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
         }
-        .record-card:hover { transform:translateY(-3px); border-color:var(--blue); box-shadow:0 10px 28px rgba(11,132,243,.1); }
+        .record-card:hover { border-color: #38bdf8; transform: translateY(-2px); }
         .rc-thumb {
-            position:relative; height:170px; background:#000;
-            display:flex; align-items:center; justify-content:center; overflow:hidden;
+            position: relative; aspect-ratio: 16 / 9; background: #162033;
+            display: flex; align-items: center; justify-content: center; overflow: hidden;
         }
-        .rc-thumb img { width:100%; height:100%; object-fit:cover; opacity:.9; }
-        .rc-thumb .play-btn {
-            position:absolute; width:52px; height:52px; border-radius:50%;
-            background:rgba(11,132,243,.9); color:#fff;
-            display:flex; align-items:center; justify-content:center; font-size:20px;
-            transition:transform .2s, background .2s;
+        .rc-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .play-btn {
+            position: absolute; width: 54px; height: 54px; border-radius: 50%;
+            background: rgba(2, 132, 199, 0.92); color: #fff; border: 2px solid #fff;
+            display: flex; align-items: center; justify-content: center; font-size: 20px;
         }
-        .record-card:hover .play-btn { transform:scale(1.1); background:var(--blue); }
-        .rc-duration {
-            position:absolute; bottom:8px; right:10px;
-            background:rgba(0,0,0,.75); color:#fff; font-size:11px; font-weight:700;
-            padding:2px 7px; border-radius:5px; font-family:'DM Mono',monospace;
+        .rc-body { padding: 16px; display: flex; flex-direction: column; flex: 1; }
+        .rc-date { font-size: 12px; color: var(--sub); margin-bottom: 6px; font-weight: 600; }
+        .rc-title { font-size: 15.5px; font-weight: 800; color: #f8fafc; line-height: 1.4; margin-bottom: 6px; }
+        .rc-desc { font-size: 13px; color: #cbd5e1; line-height: 1.5; flex: 1; margin-bottom: 12px; }
+        .rc-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .rc-dl {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--card2); border: 1px solid var(--line2); color: #e2e8f0;
+            padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
         }
-        .rc-body { padding:14px 16px 16px; flex:1; display:flex; flex-direction:column; }
-        .rc-date { font-size:11.5px; color:var(--sub); font-weight:600; margin-bottom:6px; }
-        .rc-title { font-size:15px; font-weight:800; line-height:1.4; margin-bottom:6px; letter-spacing:-.01em; }
-        .rc-desc { font-size:13px; color:var(--sub); line-height:1.5; flex:1; margin-bottom:12px; }
-        .rc-footer { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
-        .rc-dl { font-size:12.5px; font-weight:700; color:var(--blue); text-decoration:none; display:inline-flex; align-items:center; gap:5px; }
-        .rc-dl:hover { text-decoration:underline; }
-        .rc-views { font-size:12px; color:var(--sub); }
-
-        /* ── MODAL VIDEO ── */
-        .modal-backdrop {
-            display:none; position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:1000;
-            align-items:center; justify-content:center;
-        }
-        .modal-backdrop.open { display:flex; }
-        .modal-box {
-            background:#000; border-radius:14px; overflow:hidden;
-            width:90%; max-width:900px; position:relative;
-            box-shadow:0 30px 80px rgba(0,0,0,.5);
-        }
-        .modal-close {
-            position:absolute; top:10px; right:12px; z-index:10;
-            background:rgba(255,255,255,.15); color:#fff; border:none; border-radius:50%;
-            width:34px; height:34px; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center;
-            transition:background .15s;
-        }
-        .modal-close:hover { background:rgba(255,255,255,.28); }
-        .modal-ratio { position:relative; width:100%; padding-top:56.25%; }
-        .modal-ratio iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+        .rc-dl:hover { border-color: #38bdf8; color: #38bdf8; }
 
         /* ── EMPTY STATE ── */
-        .empty { text-align:center; padding:60px 20px; color:var(--sub); }
-        .empty i { font-size:40px; margin-bottom:14px; opacity:.4; }
-        .empty p { font-size:15px; }
+        .empty {
+            text-align: center; padding: 48px 22px; color: var(--sub);
+            background: var(--card); border: 1px dashed var(--line2); border-radius: var(--radius);
+        }
+        .empty i { font-size: 36px; margin-bottom: 12px; color: #38bdf8; opacity: 0.75; }
+        .empty p { font-size: 14.5px; color: #cbd5e1; line-height: 1.6; max-width: 560px; margin: 0 auto 16px; }
 
-        /* ── ADMIN PANEL (ẩn với học sinh) ── */
-        .admin-bar {
-            background:var(--card); border:1.5px dashed #fbbf24; border-radius:var(--radius);
-            padding:16px 20px; margin-bottom:20px; display:none;
+        /* ── VIDEO MODAL ── */
+        .modal-backdrop {
+            display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82);
+            z-index: 4000; align-items: center; justify-content: center; padding: 18px;
         }
-        .admin-bar.show { display:block; }
-        .admin-bar h3 { font-size:14px; font-weight:700; color:#b45309; margin-bottom:10px; }
-        .admin-bar-row { display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; }
-        .admin-bar input, .admin-bar select {
-            border:1.5px solid var(--line); border-radius:7px; padding:7px 12px;
-            font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; background:var(--bg); color:var(--text);
-            outline:none;
+        .modal-backdrop.open { display: flex; }
+        .modal-box { position: relative; width: 100%; max-width: 960px; background: #000; border-radius: 12px; overflow: hidden; border: 1px solid #334155; }
+        .modal-close {
+            position: absolute; top: 10px; right: 10px; z-index: 2;
+            width: 34px; height: 34px; border-radius: 50%; border: none;
+            background: rgba(15, 23, 42, 0.85); color: #fff; font-size: 16px; cursor: pointer;
         }
-        .admin-bar input:focus, .admin-bar select:focus { border-color:var(--blue); }
-        .admin-bar label { font-size:12px; font-weight:600; color:var(--sub); display:block; margin-bottom:4px; }
-        .btn-admin {
-            background:var(--gold); color:#fff; border:none; border-radius:7px; padding:9px 18px;
-            font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; font-weight:700; cursor:pointer; transition:opacity .15s;
-        }
-        .btn-admin:hover { opacity:.85; }
+        .modal-ratio { position: relative; width: 100%; padding-top: 56.25%; }
+        .modal-ratio iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
-        /* responsive */
-        @media(max-width:640px){
-            .schedule-card { flex-direction:column; gap:12px; }
-            .sc-date { display:flex; align-items:center; gap:12px; min-width:unset; padding:8px 12px; }
-            .sc-date .day { font-size:22px; }
-            header { padding:0 14px; }
-            .nav { display:none; }
+        @media (max-width: 1120px) {
+            .nav-menu-links a { padding: 6px 8px; font-size: 12.5px; }
         }
-
-        /* ─── DARK MODE ─── */
-        body.dark {
-            --bg:#0d1117; --card:#161b22; --card2:#1c2128;
-            --line:#30363d; --text:#e6edf3; --sub:#8b949e;
-            background:#0d1117; color:#e6edf3;
+        @media (max-width: 992px) {
+            .nav-menu-links { display: none; }
+            .nav-hamburger { display: inline-flex; }
         }
-        body.dark header { background:rgba(13,17,23,0.95); border-color:#30363d; }
-        /* Tab buttons */
-        body.dark .tab-btn { background:#161b22; border-color:#30363d; color:#8b949e; }
-        body.dark .tab-btn.active { background:#e6edf3; color:#0d1117; border-color:#e6edf3; }
-        body.dark .tab-btn:hover { color:#e6edf3; }
-        /* Tags */
-        body.dark .tag-live { background:rgba(185,28,28,.2); color:#fca5a5; }
-        body.dark .tag-blue { background:rgba(11,132,243,.15); color:#58a6ff; }
-        /* Schedule cards */
-        body.dark .schedule-card { background:#161b22; border-color:#30363d; }
-        body.dark .sc-date { background:#1c2128; border-color:#30363d; }
-        body.dark .sc-title { color:#e6edf3; }
-        body.dark .sc-meta { color:#8b949e; }
-        /* Countdown badge */
-        body.dark .countdown-badge { background:#1c2128; color:#8b949e; border-color:#30363d; }
-        /* Download button */
-        body.dark .btn-dl { background:#1c2128; border-color:#30363d; color:#e6edf3; }
-        /* Record cards */
-        body.dark .record-card { background:#161b22; border-color:#30363d; }
-        body.dark .rc-title { color:#e6edf3; }
-        body.dark .rc-meta, body.dark .rc-desc { color:#8b949e; }
-        body.dark .rc-dl { background:#1c2128; border-color:#30363d; color:#8b949e; }
-        /* Lịch Live link badges */
-        body.dark .ll-link-doc { background:rgba(30,64,175,.2); color:#93c5fd; }
-        body.dark .ll-link-yt { background:rgba(185,28,28,.2); color:#fca5a5; }
-        .theme-toggle { background:none;border:none;cursor:pointer;padding:7px 10px;border-radius:8px;color:#555;font-size:15px;display:inline-flex;align-items:center;transition:color .15s; }
-        .theme-toggle:hover { color:#0f0f0f; }
-        body.dark .theme-toggle { color:#8b949e; }
-        body.dark .theme-toggle:hover { color:#e6edf3; }
+        @media (max-width: 640px) {
+            .container { padding: 76px 14px 52px; }
+            .schedule-card { flex-direction: column; gap: 12px; padding: 16px; }
+            .sc-date { display: flex; align-items: center; gap: 12px; min-width: unset; padding: 8px 14px; }
+            .sc-date .day { font-size: 22px; }
+            .btn-pdf-primary, .btn-secondary { width: 100%; justify-content: center; }
+            .funnel-bar { flex-direction: column; align-items: stretch; }
+            .funnel-bar-actions .btn-cta-free, .funnel-bar-actions .btn-cta-zalo { flex: 1; justify-content: center; text-align: center; }
+        }
     </style>
-  <script src="cache.js?v=5"></script>
-  <script src="vlxt-telemetry.js?v=20261128b"></script>
-  <script src="auth.js?v=20261127"></script>
-  <script defer src="vlxt-feedback-hub.js?v=20261127"></script>
-  <script src="thongbao.js?v=2"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script src="device-id.js?v=1"></script>
-  <script src="ho-tro-chat.js?v=1"></script>
-
-<style id="vlxt-anti-ai-glow-logo">
-/* ─── TRIỆT TIÊU HOÀN TOÀN AI GLOW TRÊN LOGO & BRAND (PHẲNG, SẮC NÉT EDTECH) ─── */
-.nav-brand-logo,
-.nav-logo,
-.logo-atom-icon,
-svg.logo-atom-icon,
-.brand-glow-text {
-  filter: none !important;
-  -webkit-filter: none !important;
-  text-shadow: none !important;
-  box-shadow: none !important;
-}
-.logo-atom-icon {
-  width: 46px !important;
-  height: 24px !important;
-  max-width: 46px !important;
-  max-height: 24px !important;
-  flex-shrink: 0 !important;
-  display: inline-block !important;
-  filter: none !important;
-  -webkit-filter: none !important;
-}
-.brand-glow-text {
-  color: #ffffff !important;
-  font-weight: 800 !important;
-  font-size: 15.5px !important;
-  letter-spacing: 0.2px !important;
-  white-space: nowrap !important;
-  display: inline-block !important;
-  background: none !important;
-  -webkit-text-fill-color: #ffffff !important;
-  -webkit-background-clip: border-box !important;
-  text-shadow: none !important;
-  filter: none !important;
-}
-</style>
+    <script src="cache.js?v=5"></script>
+    <script src="vlxt-telemetry.js?v=20261219c"></script>
+    <script src="auth.js?v=20261127"></script>
+    <script defer src="vlxt-feedback-hub.js?v=20261127"></script>
+    <script src="thongbao.js?v=2"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <script src="device-id.js?v=1"></script>
+    <script src="ho-tro-chat.js?v=1"></script>
 </head>
-<body>
+<body class="dark">
 
-<!-- ── HEADER ── -->
-<header>
-    <a href="index.html" class="logo">
-        <svg class="logo-icon" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="14" cy="14" r="4" fill="#0b84f3"/>
-            <ellipse cx="14" cy="14" rx="12" ry="5" stroke="#0b84f3" stroke-width="1.8" fill="none" opacity="0.7"/>
-            <ellipse cx="14" cy="14" rx="12" ry="5" stroke="#3b82f6" stroke-width="1.5" fill="none" opacity="0.5" transform="rotate(60 14 14)"/>
-            <ellipse cx="14" cy="14" rx="12" ry="5" stroke="#60a5fa" stroke-width="1.4" fill="none" opacity="0.4" transform="rotate(120 14 14)"/>
-        </svg>
-        Vật Lý Xuân Trường
-    </a>
-    <nav class="nav">
-        <a href="baihoc.html">Khóa Học</a>
-        <a href="danhsach-ly12.html">Đề Thi</a>
-        <a href="lichlive.html" class="active">Lịch Live</a>
-        <a href="live.html" style="color:#dc2626;font-weight:700">Live</a>
-        <a href="huongdan.html">Hướng Dẫn Học</a>
-        <a href="index.html#leaderboard">Bảng Vàng</a>
-    </nav>
-    <div class="nav-right">
+<!-- ── FIXED NAVBAR 60PX ── -->
+<header class="top-bar">
+    <div class="nav-left-wrap">
+        <button class="nav-hamburger" type="button" aria-label="Mở menu" onclick="toggleNavDrawer(true)">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <a href="index.html" class="nav-brand-logo" title="Trang chủ Vật Lý Xuân Trường">
+            <svg class="logo-atom-icon" width="46" height="24" viewBox="0 0 88 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M4 8 H14 L24 23 L34 8 H44 L30 28 L45 48 H35 L24 33 L13 48 H3 L18 28 Z" fill="#00f0ff"/>
+                <path d="M46 8 H82 V15 H68 V48 H58 V15 H46 Z" fill="#00f0ff"/>
+                <g transform="translate(46, 28)">
+                    <circle cx="0" cy="0" r="3.2" fill="#00f0ff"/>
+                    <ellipse cx="0" cy="0" rx="6.5" ry="14" stroke="#00f0ff" stroke-width="1.6" fill="none"/>
+                    <ellipse cx="0" cy="0" rx="6.5" ry="14" stroke="#38bdf8" stroke-width="1.6" fill="none" transform="rotate(60)"/>
+                    <ellipse cx="0" cy="0" rx="6.5" ry="14" stroke="#38bdf8" stroke-width="1.6" fill="none" transform="rotate(-60)"/>
+                </g>
+            </svg>
+            <span class="brand-glow-text">Vật Lý Xuân Trường</span>
+        </a>
+        <nav class="nav-menu-links">
+            <a href="danh-gia-nang-luc.html?v=20261124c">🎯 Test Điểm Thi</a>
+            <a href="baihoc.html">Khóa Học</a>
+            <a href="lichlive.html" class="active">📡 Live &amp; Đề</a>
+            <a href="mo-hinh.html">Mô Hình 3D</a>
+            <a href="vi-sao.html">Vật Lý Thực Tế</a>
+            <a href="phong-thi-thu.html">Phòng Thi Thử</a>
+            <a href="huongdan.html">Hướng Dẫn Học</a>
+            <a href="goi-hoc.html" class="nav-item-pro">Lớp Meet <span class="nav-pro-badge">475k</span></a>
+        </nav>
+    </div>
+    <div class="nav-right-wrap">
         <div id="vlxt-nav-user-area"></div>
-        <button class="theme-toggle" onclick="toggleTheme()" title="Chuyển giao diện"><i class="fa-solid fa-circle-half-stroke"></i></button>
     </div>
 </header>
 
-<div class="container">
+<!-- MOBILE DRAWER -->
+<div class="nav-drawer-overlay" id="navDrawerOverlay" onclick="toggleNavDrawer(false)"></div>
+<aside class="nav-drawer" id="navDrawer" aria-hidden="true">
+    <div class="nav-drawer-head">
+        <span class="brand-glow-text">Vật Lý Xuân Trường</span>
+        <button class="nav-drawer-close" type="button" onclick="toggleNavDrawer(false)" aria-label="Đóng menu">✕</button>
+    </div>
+    <div class="nav-drawer-links">
+        <a href="index.html">🏠 Trang chủ</a>
+        <a href="danh-gia-nang-luc.html?v=20261124c">🎯 Test Điểm Thi Khảo Sát Quốc Gia</a>
+        <a href="baihoc.html">📚 Khóa Học (17 Buổi Free)</a>
+        <a href="lichlive.html" class="active">📡 Live &amp; Đề Live</a>
+        <a href="mo-hinh.html">🧊 Mô Hình 3D</a>
+        <a href="vi-sao.html">💡 Vật Lý Thực Tế</a>
+        <a href="phong-thi-thu.html">📝 Phòng Thi Thử</a>
+        <a href="huongdan.html">🧭 Hướng Dẫn Học</a>
+        <a href="goi-hoc.html" style="color:#fbbf24">💎 Lớp Google Meet (475k)</a>
+    </div>
+</aside>
 
-    <!-- Tiêu đề trang -->
+<main class="container">
     <div class="page-head">
-        <div class="page-head-left">
-            <h1>📡 Lịch Live & Video Ghi Lại</h1>
-            <p>Buổi live chữa đề trực tiếp: lịch sắp tới và toàn bộ video đã record</p>
+        <div>
+            <div class="live-eyebrow"><span class="live-dot-flat"></span> Trung Tâm Livestream TikTok</div>
+            <h1>📡 Đề Đang Live &amp; Video Xem Lại</h1>
+            <p>Tải file đề PDF miễn phí ngay lập tức để học cùng Thầy trên Live — không bắt đăng nhập. Sau mỗi buổi Live, video xem lại sẽ được đăng tại Tab 2.</p>
+        </div>
+    </div>
+
+    <!-- Dải hành động mềm -->
+    <div class="funnel-bar">
+        <div class="funnel-bar-actions">
+            <a href="baihoc.html" class="btn-cta-free" onclick="trackLiveEvent('live_hub_cta_click','free_c12','Học 17 buổi C1-C2 miễn phí')">
+                <i class="fa-solid fa-gift"></i> Học Miễn Phí 17 Buổi C1–C2
+            </a>
+            <a href="https://zalo.me/g/gvouiqoazlguvnvyoo22" target="_blank" rel="noopener" class="btn-cta-zalo" onclick="trackLiveEvent('zalo_group_click','lichlive_bar','Nhóm Zalo Phễu C1-C2')">
+                <i class="fa-solid fa-comments"></i> Vào Nhóm Zalo Nhận Lịch &amp; Đề Live
+            </a>
+        </div>
+        <div class="guest-hint" id="live-guest-hint" style="display:none">
+            <i class="fa-solid fa-circle-info" style="color:#38bdf8"></i>
+            <span>Đăng nhập 1 chạm để lưu tiến độ &amp; mở khóa 17 buổi C1–C2 miễn phí: <a href="login.html?next=lichlive.html">Đăng nhập ngay</a></span>
         </div>
     </div>
 
     <!-- TABS -->
     <div class="tabs">
-        <button class="tab-btn active" id="tab-lich" onclick="switchTab('lich')">
-            <i class="fa-solid fa-calendar-days"></i> Lịch sắp tới
+        <button class="tab-btn active" id="tab-lich" type="button" onclick="switchTab('lich')">
+            <i class="fa-solid fa-tower-broadcast"></i> Đang Live &amp; Đề Chữa
+            <span class="tab-count" id="count-lich">0</span>
         </button>
-        <button class="tab-btn" id="tab-record" onclick="switchTab('record')">
-            <i class="fa-solid fa-circle-play"></i> Video đã record
+        <button class="tab-btn" id="tab-record" type="button" onclick="switchTab('record')">
+            <i class="fa-solid fa-circle-play"></i> Xem Lại Các Buổi Live
+            <span class="tab-count" id="count-record">0</span>
         </button>
     </div>
 
-    <!-- ── TAB: LỊCH SẮP TỚI ── -->
-    <div id="view-lich">
+    <!-- TAB 1: ĐANG LIVE & LỊCH SẮP TỚI -->
+    <section id="view-lich">
         <div class="section-title">
-            Lịch Livestream Sắp Tới
-            <span class="badge" id="count-lich">0 buổi</span>
+            Đề Đang Live &amp; Lịch Sắp Tới
+            <span class="section-badge" id="badge-lich">Cập nhật liên tục</span>
         </div>
         <div class="schedule-list" id="list-lich">
-            <div class="empty"><i class="fa-solid fa-satellite-dish"></i><p>Đang tải lịch live...</p></div>
+            <div class="empty"><i class="fa-solid fa-spinner fa-spin"></i><p>Đang tải danh sách buổi Live...</p></div>
         </div>
-    </div>
+    </section>
 
-    <!-- ── TAB: VIDEO RECORD ── -->
-    <div id="view-record" style="display:none">
+    <!-- TAB 2: VIDEO XEM LẠI -->
+    <section id="view-record" style="display:none">
         <div class="section-title">
-            Video Ghi Lại
-            <span class="badge" id="count-record">0 video</span>
+            Video Xem Lại Các Buổi Live
+            <span class="section-badge" id="badge-record">Lưu trữ trọn đời</span>
         </div>
         <div class="record-grid" id="list-record">
-            <div class="empty" style="grid-column:1/-1"><i class="fa-solid fa-video"></i><p>Đang tải video...</p></div>
+            <div class="empty" style="grid-column:1/-1"><i class="fa-solid fa-video"></i><p>Đang tải video xem lại...</p></div>
         </div>
-    </div>
-
-</div><!-- /container -->
+    </section>
+</main>
 
 <!-- MODAL XEM VIDEO -->
 <div class="modal-backdrop" id="modal" onclick="closeModal(event)">
     <div class="modal-box">
-        <button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+        <button class="modal-close" type="button" onclick="closeModal()" aria-label="Đóng video"><i class="fa-solid fa-xmark"></i></button>
         <div class="modal-ratio">
             <iframe id="modal-frame" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
         </div>
@@ -374,109 +423,126 @@ svg.logo-atom-icon,
 </div>
 
 <script>
-// ── CONFIG ──
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbwF8whuCRmJtodfusehx6CWYS04yRlsVvQWNp0X2dBTCfZF-AmqmJ_KR0MIVLekVFqW/exec';
-
-// ── Dữ liệu mẫu (sẽ được thay bằng dữ liệu từ Sheets sau khi thầy cấu hình) ──
-// Mỗi buổi live có: id, title, date (dd/mm/yyyy), time, grade, docUrl, ytUrl, thumb, desc, done (true=đã qua)
-const DEMO_DATA = [
-    {
-        id: 'live001', title: 'Chữa đề Vật Lý 12 - Dao động cơ + Sóng cơ',
-        date: '05/07/2026', time: '20:00', grade: 'Vật Lý 12',
-        desc: 'Thầy chữa chi tiết 2 chương trọng tâm, tập trung dạng bài khó thường gặp trong đề thi THPT.',
-        docUrl: '', ytUrl: '', thumb: '', done: false
-    },
-    {
-        id: 'live002', title: 'Chữa đề Vật Lý 12 - Điện xoay chiều',
-        date: '12/07/2026', time: '20:00', grade: 'Vật Lý 12',
-        desc: 'Chữa toàn bộ dạng bài điện xoay chiều từ cơ bản đến nâng cao.',
-        docUrl: '', ytUrl: '', thumb: '', done: false
-    },
-    {
-        id: 'live003', title: 'Chữa đề Luyện thi 2k8 - Tổng ôn Học kỳ 1',
-        date: '20/06/2026', time: '19:30', grade: 'Vật Lý 12',
-        desc: 'Buổi live tổng ôn học kỳ 1: chữa đề cương và các câu hỏi học sinh gửi về.',
-        docUrl: 'https://drive.google.com/drive/folders/example',
-        ytUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
-        thumb: '', done: true
-    },
-];
-
-// ── Helpers ──
-const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const STATIC_JSON_URL = 'data/lichlive.json?v=20261219c';
 const MONTHS_VI = ['Th1','Th2','Th3','Th4','Th5','Th6','Th7','Th8','Th9','Th10','Th11','Th12'];
 const WEEKDAYS = ['CN','Th2','Th3','Th4','Th5','Th6','Th7'];
 
-function parseDate(str) {
-    const [d,m,y] = str.split('/').map(Number);
-    return new Date(y, m-1, d);
+function toggleNavDrawer(open) {
+    var d = document.getElementById('navDrawer');
+    var o = document.getElementById('navDrawerOverlay');
+    if (d) { d.classList.toggle('open', !!open); d.setAttribute('aria-hidden', open ? 'false' : 'true'); }
+    if (o) o.classList.toggle('open', !!open);
 }
+
+function trackLiveEvent(type, target, label) {
+    try {
+        if (window.VLXT_TELEMETRY && typeof window.VLXT_TELEMETRY.track === 'function') {
+            window.VLXT_TELEMETRY.track(type, { target: String(target || ''), label: String(label || '') });
+            if (typeof window.VLXT_TELEMETRY.flush === 'function') window.VLXT_TELEMETRY.flush(true);
+        }
+    } catch (e) {}
+}
+
+function escHtml(s) {
+    return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function parseDate(str) {
+    const parts = String(str || '').split('/').map(Number);
+    if (parts.length !== 3 || parts.some(isNaN)) return new Date(2026, 0, 1);
+    return new Date(parts[2], parts[1] - 1, parts[0]);
+}
+
 function formatDate(str) {
     const dt = parseDate(str);
     return WEEKDAYS[dt.getDay()] + ', ' + str;
 }
+
 function driveThumb(url) {
     if (!url) return '';
-    const m = url.match(/\/d\/([^/]+)/);
+    const m = String(url).match(/\/d\/([^/]+)/);
     return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w600` : url;
 }
+
 function ytEmbed(url) {
     if (!url) return '';
-    const m = url.match(/(?:v=|\/embed\/|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    const m = String(url).match(/(?:v=|\/embed\/|youtu\.be\/)([A-Za-z0-9_-]{11})/);
     return m ? `https://www.youtube.com/embed/${m[1]}?autoplay=1` : url;
 }
+
 function ytThumb(url) {
-    const m = url.match(/(?:v=|\/embed\/|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    const m = String(url || '').match(/(?:v=|\/embed\/|youtu\.be\/)([A-Za-z0-9_-]{11})/);
     return m ? `https://img.youtube.com/vi/${m[1]}/hqdefault.jpg` : '';
 }
 
-// ── Tabs ──
 function switchTab(tab) {
-    document.getElementById('view-lich').style.display   = tab === 'lich'   ? '' : 'none';
+    document.getElementById('view-lich').style.display = tab === 'lich' ? '' : 'none';
     document.getElementById('view-record').style.display = tab === 'record' ? '' : 'none';
-    document.getElementById('tab-lich').classList.toggle('active',   tab === 'lich');
+    document.getElementById('tab-lich').classList.toggle('active', tab === 'lich');
     document.getElementById('tab-record').classList.toggle('active', tab === 'record');
+    if (tab === 'record') trackLiveEvent('live_tab_switch', 'record', 'Tab Xem Lại Live');
 }
 
-// ── Modal ──
-function openModal(embedUrl) {
+function openRecordModal(id, title, embedUrl) {
+    trackLiveEvent('live_record_watch', id, title);
     document.getElementById('modal-frame').src = embedUrl;
     document.getElementById('modal').classList.add('open');
     document.body.style.overflow = 'hidden';
 }
+
 function closeModal(e) {
     if (e && e.target !== document.getElementById('modal')) return;
     document.getElementById('modal-frame').src = '';
     document.getElementById('modal').classList.remove('open');
     document.body.style.overflow = '';
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeModal(); toggleNavDrawer(false); }
+});
 
-// ── Render lịch sắp tới ──
+function mergeSessions(staticList, gasList) {
+    const map = new Map();
+    (Array.isArray(staticList) ? staticList : []).forEach(item => {
+        if (item && item.id) map.set(String(item.id), item);
+    });
+    (Array.isArray(gasList) ? gasList : []).forEach(item => {
+        if (item && item.id) map.set(String(item.id), Object.assign({}, map.get(String(item.id)) || {}, item));
+    });
+    return Array.from(map.values());
+}
+
+function isTodayVn(dateStr) {
+    const now = new Date();
+    const vn = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh' }).format(now);
+    return vn === String(dateStr || '').trim();
+}
+
 function renderLich(data) {
-    const upcoming = data.filter(d => !d.done).sort((a,b) => parseDate(a.date) - parseDate(b.date));
+    const upcoming = data.filter(d => !d.done).sort((a, b) => {
+        if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+        return parseDate(b.date) - parseDate(a.date);
+    });
+    document.getElementById('count-lich').textContent = upcoming.length;
     const el = document.getElementById('list-lich');
-    document.getElementById('count-lich').textContent = upcoming.length + ' buổi';
     if (!upcoming.length) {
-        el.innerHTML = '<div class="empty"><i class="fa-solid fa-satellite-dish"></i><p>Chưa có lịch live sắp tới. Thầy sẽ thông báo sớm!</p></div>';
+        el.innerHTML = '<div class="empty"><i class="fa-solid fa-satellite-dish"></i><p>Chưa có lịch Live sắp tới. Em vào học miễn phí 17 buổi Chương 1 &amp; 2 trong lúc chờ Thầy thông báo nhé!</p><a class="btn-cta-free" href="baihoc.html"><i class="fa-solid fa-gift"></i> Học Miễn Phí 17 Buổi C1–C2</a></div>';
         return;
     }
-    el.innerHTML = upcoming.map((d,i) => {
+    el.innerHTML = upcoming.map(d => {
         const dt = parseDate(d.date);
-        const now = new Date();
-        const diffMs = dt - now;
-        const diffDays = Math.ceil(diffMs / 86400000);
-        let cdBadge = '';
-        if (diffDays === 0) cdBadge = `<span class="countdown-badge"><i class="fa-solid fa-bolt"></i> Hôm nay!</span>`;
-        else if (diffDays === 1) cdBadge = `<span class="countdown-badge"><i class="fa-solid fa-clock"></i> Ngày mai</span>`;
-        else if (diffDays > 0) cdBadge = `<span class="countdown-badge"><i class="fa-solid fa-clock"></i> Còn ${diffDays} ngày</span>`;
-
+        const todayFlag = isTodayVn(d.date);
+        const cdBadge = todayFlag
+            ? `<span class="tag tag-gold"><i class="fa-solid fa-bolt"></i> Hôm nay · ${escHtml(d.time || '20:00')}</span>`
+            : (d.pinned ? `<span class="tag tag-green"><i class="fa-solid fa-thumbtack"></i> Buổi nổi bật</span>` : '');
         const docBtn = d.docUrl
-            ? `<a href="${d.docUrl}" target="_blank" class="btn-dl"><i class="fa-solid fa-file-arrow-down"></i> Tải tài liệu trước</a>`
-            : `<span class="btn-dl" style="opacity:.5;cursor:default"><i class="fa-solid fa-file-arrow-down"></i> Tài liệu (sắp có)</span>`;
+            ? `<a href="${escHtml(d.docUrl)}" target="_blank" rel="noopener" class="btn-pdf-primary" onclick="trackLiveEvent('live_doc_download','${escHtml(d.id)}','${escHtml(d.title).replace(/'/g, '')}')"><i class="fa-solid fa-file-arrow-down"></i> Tải Đề PDF Đang Live</a>`
+            : `<span class="btn-secondary btn-disabled"><i class="fa-solid fa-clock"></i> File đề sắp cập nhật</span>`;
+        const zBtn = `<a href="https://zalo.me/g/gvouiqoazlguvnvyoo22" target="_blank" rel="noopener" class="btn-secondary" onclick="trackLiveEvent('zalo_group_click','${escHtml(d.id)}','Nhóm Zalo từ thẻ Live')"><i class="fa-solid fa-comments"></i> Nhận nhắc lịch qua Zalo</a>`;
 
         return `
-        <div class="schedule-card${i>0?' ':' '}">
+        <article class="schedule-card${d.pinned ? ' pinned' : ''}">
             <div class="sc-date">
                 <div class="day">${dt.getDate()}</div>
                 <div class="month">${MONTHS_VI[dt.getMonth()]}</div>
@@ -484,104 +550,126 @@ function renderLich(data) {
             </div>
             <div class="sc-body">
                 <div class="sc-tags">
-                    <span class="tag tag-live"><i class="fa-solid fa-circle" style="font-size:7px"></i> LIVE</span>
-                    <span class="tag tag-blue">${d.grade}</span>
+                    <span class="tag tag-live"><span class="live-dot-flat"></span> LIVE TIKTOK</span>
+                    <span class="tag tag-blue">${escHtml(d.grade || 'Vật Lý 12')}</span>
                     ${cdBadge}
                 </div>
-                <div class="sc-title">${d.title}</div>
+                <h2 class="sc-title">${escHtml(d.title)}</h2>
                 <div class="sc-meta">
-                    <span><i class="fa-regular fa-clock"></i>${d.time}</span>
+                    <span><i class="fa-regular fa-clock"></i>${escHtml(d.time || '20:00')}</span>
+                    <span><i class="fa-regular fa-calendar"></i>${formatDate(d.date)}</span>
                     <span><i class="fa-solid fa-chalkboard-user"></i>Thầy Xuân Trường</span>
                 </div>
-                <div style="font-size:13.5px;color:var(--sub);margin-bottom:12px;line-height:1.6">${d.desc||''}</div>
+                ${d.desc ? `<p class="sc-desc">${escHtml(d.desc)}</p>` : ''}
                 <div class="sc-actions">
                     ${docBtn}
-                    <a href="#" class="btn-primary disabled" style="pointer-events:none;opacity:.5">
-                        <i class="fa-solid fa-video"></i> Đặt nhắc nhở
-                    </a>
+                    ${zBtn}
                 </div>
             </div>
-        </div>`;
+        </article>`;
     }).join('');
 }
 
-// ── Render video đã record ──
 function renderRecord(data) {
-    const records = data.filter(d => d.done).sort((a,b) => parseDate(b.date) - parseDate(a.date));
+    const records = data.filter(d => d.done).sort((a, b) => parseDate(b.date) - parseDate(a.date));
     const withVideo = records.filter(d => d.ytUrl);
+    document.getElementById('count-record').textContent = records.length;
     const el = document.getElementById('list-record');
-    document.getElementById('count-record').textContent = withVideo.length + ' video';
     if (!records.length) {
-        el.innerHTML = '<div class="empty" style="grid-column:1/-1"><i class="fa-solid fa-video"></i><p>Chưa có video record. Sau mỗi buổi live sẽ được đăng tại đây.</p></div>';
+        el.innerHTML = `<div class="empty" style="grid-column:1/-1">
+            <i class="fa-solid fa-video"></i>
+            <p>Video xem lại của buổi Live tối nay sẽ được Thầy đăng ngay tại đây sau khi kết thúc Live. Trong lúc chờ, em vào học trước <strong>17 buổi Chương 1 &amp; 2 miễn phí</strong> nhé!</p>
+            <a class="btn-cta-free" href="baihoc.html"><i class="fa-solid fa-gift"></i> Vào Học Miễn Phí 17 Buổi C1–C2</a>
+        </div>`;
         return;
     }
     el.innerHTML = records.map(d => {
         const thumb = d.thumb ? driveThumb(d.thumb) : (d.ytUrl ? ytThumb(d.ytUrl) : '');
         const embedUrl = d.ytUrl ? ytEmbed(d.ytUrl) : '';
+        const safeId = escHtml(d.id);
+        const safeTitleAttr = escHtml(d.title).replace(/'/g, '');
         const docBtn = d.docUrl
-            ? `<a href="${d.docUrl}" target="_blank" class="rc-dl"><i class="fa-solid fa-file-arrow-down"></i> Tài liệu</a>`
+            ? `<a href="${escHtml(d.docUrl)}" target="_blank" rel="noopener" class="rc-dl" onclick="event.stopPropagation();trackLiveEvent('live_doc_download','${safeId}','${safeTitleAttr}')"><i class="fa-solid fa-file-arrow-down"></i> Tải lại đề PDF</a>`
             : '';
-        const clickAttr = embedUrl ? `onclick="openModal('${embedUrl}')" style="cursor:pointer"` : '';
+        const clickAttr = embedUrl ? `onclick="openRecordModal('${safeId}','${safeTitleAttr}','${escHtml(embedUrl)}')" style="cursor:pointer"` : '';
         const playBtn = embedUrl
             ? `<div class="play-btn"><i class="fa-solid fa-play" style="margin-left:3px"></i></div>`
-            : `<div class="play-btn" style="background:rgba(0,0,0,.35)"><i class="fa-solid fa-clock" style="font-size:14px"></i></div>`;
-        const noVideoLabel = embedUrl ? '' : `<span style="font-size:11px;color:var(--sub);margin-left:4px"><i class="fa-regular fa-clock"></i> Video sắp cập nhật</span>`;
+            : `<div class="play-btn" style="background:rgba(15,23,42,.85);border-color:#475569"><i class="fa-solid fa-clock" style="font-size:16px"></i></div>`;
         return `
-        <div class="record-card" ${clickAttr}>
+        <article class="record-card" ${clickAttr}>
             <div class="rc-thumb">
-                ${thumb ? `<img src="${thumb}" alt="${d.title}" onerror="this.style.display='none'">` : ''}
+                ${thumb ? `<img src="${escHtml(thumb)}" alt="${escHtml(d.title)}" onerror="this.style.display='none'">` : ''}
                 ${playBtn}
             </div>
             <div class="rc-body">
-                <div class="rc-date"><i class="fa-regular fa-calendar"></i> ${formatDate(d.date)} · ${d.time}</div>
-                <div class="rc-title">${d.title}</div>
-                <div class="rc-desc">${d.desc||''}</div>
+                <div class="rc-date"><i class="fa-regular fa-calendar"></i> ${formatDate(d.date)} · ${escHtml(d.time || '20:00')}</div>
+                <div class="rc-title">${escHtml(d.title)}</div>
+                <div class="rc-desc">${escHtml(d.desc || '')}</div>
                 <div class="rc-footer">
-                    <span class="tag tag-blue" style="font-size:11px">${d.grade}</span>
-                    ${docBtn}${noVideoLabel}
+                    <span class="tag tag-blue">${escHtml(d.grade || 'Vật Lý 12')}</span>
+                    ${docBtn}
                 </div>
             </div>
-        </div>`;
+        </article>`;
     }).join('');
 }
 
-// ── Load dữ liệu từ GAS ──
-let allSessions = [];
+let staticSessions = [];
+let gasSessions = [];
+
+function renderAll() {
+    const merged = mergeSessions(staticSessions, gasSessions);
+    renderLich(merged);
+    renderRecord(merged);
+}
+
 async function loadData() {
+    // 1. Nạp tức thì từ static JSON (< 50ms), không bao giờ chờ GAS
+    try {
+        const rs = await fetch(STATIC_JSON_URL, { cache: 'no-cache' });
+        if (rs.ok) {
+            const sd = await rs.json();
+            staticSessions = Array.isArray(sd) ? sd : [];
+            renderAll();
+        }
+    } catch (e) {}
+
+    // 2. Đồng bộ ngầm từ GAS/Admin lich-live.html và merge theo id
     try {
         const r = await cachedFetch(GAS_URL + '?type=lichlive&t=' + Date.now());
         const data = await r.json();
-        allSessions = Array.isArray(data) ? data : [];
-    } catch(e) {
-        allSessions = [];
-    }
-    renderLich(allSessions);
-    renderRecord(allSessions);
+        if (Array.isArray(data) && data.length) {
+            gasSessions = data;
+            renderAll();
+        }
+    } catch (e) {}
 }
+
+// Hiện gợi ý đăng nhập nhẹ nếu chưa đăng nhập
+try {
+    var uNow = (typeof vlxtGetUser === 'function') ? vlxtGetUser() : JSON.parse(localStorage.getItem('vlxt_user_v2') || 'null');
+    if (!uNow || !uNow.sdt || String(uNow.sdt).toUpperCase() === 'FREE') {
+        var hint = document.getElementById('live-guest-hint');
+        if (hint) hint.style.display = 'inline-flex';
+    }
+} catch (e) {}
+
+// Nếu URL có #record thì mở thẳng Tab Xem Lại
+if (location.hash === '#record') switchTab('record');
 
 loadData();
 
-// Tu dong ve lai khi cache.js phat hien du lieu Lich Live moi (khong can F5)
-window.addEventListener('vlxt:data-updated', function(e){
-    if (e.detail && e.detail.type === 'lichlive') {
-        allSessions = Array.isArray(e.detail.data) ? e.detail.data : [];
-        renderLich(allSessions);
-        renderRecord(allSessions);
+window.addEventListener('vlxt:data-updated', function (e) {
+    if (e.detail && e.detail.type === 'lichlive' && Array.isArray(e.detail.data)) {
+        gasSessions = e.detail.data;
+        renderAll();
     }
 });
 
-// Poll ngam moi 15s trong khi hoc sinh dang mo trang (backend da auto-refresh
-// trong ~20-60s sau khi thay sua o admin, nen can goi lai dinh ky de bat kip,
-// khong chi dua vao 1 lan load luc mo trang). cachedFetch tu quyet dinh co
-// goi mang that hay khong dua vao FRESH_MS, nen goi thuong xuyen khong ton kem.
-setInterval(loadData, 15000);
-</script>
-<script>
-function toggleTheme(){document.body.classList.toggle('dark');localStorage.setItem('vlxt_theme',document.body.classList.contains('dark')?'dark':'light');}
-if(localStorage.getItem('vlxt_theme')==='dark')document.body.classList.add('dark');
+setInterval(loadData, 30000);
 </script>
 <script src="hoat-dong.js?v=1"></script>
 <script src="huongdan-popup.js?v=1"></script>
-<script>if(typeof vlxtAutoShowGuide==='function') vlxtAutoShowGuide('lichlive');</script>
+<script>if (typeof vlxtAutoShowGuide === 'function') vlxtAutoShowGuide('lichlive');</script>
 </body>
 </html>

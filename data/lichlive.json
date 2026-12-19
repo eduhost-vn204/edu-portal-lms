@@ -1,1 +1,29 @@
-[{"id":"live_1789735300789","title":"SPOIL TRƯỚC CÁC DẠNG BÀI TẬP Ở GIAI ĐOẠN 2","date":"18/09/2026","time":"20:00","grade":"Vật Lý 12","desc":"Dạng bài bơm bóng","docUrl":"https://drive.google.com/file/d/1ffKDj0UKYe4lnJkwYZjLT2Hu9FOFR80y/view?usp=sharing","ytUrl":"","thumb":"","done":false,"loai":"live"}]
+[
+  {
+    "id": "live_20261219_100cau_c12",
+    "title": "CHỮA 100 CÂU LÝ THUYẾT TRỌNG TÂM CHƯƠNG 1 & 2 (VẬT LÝ 12 · 2K9)",
+    "date": "19/12/2026",
+    "time": "20:00",
+    "grade": "Vật Lý 12 · 2k9",
+    "desc": "Live TikTok chữa chi tiết bộ 100 câu lý thuyết hay bẫy nhất Chương 1 (Vật Lý Nhiệt) & Chương 2 (Khí Lí Tưởng). Tải PDF miễn phí ngay bên dưới để làm cùng Thầy!",
+    "docUrl": "https://drive.google.com/file/d/1cOeRhA0NeQMoIob6F1iOk6T_cVr9_AAO/view?usp=sharing",
+    "ytUrl": "",
+    "thumb": "",
+    "done": false,
+    "loai": "live",
+    "pinned": true
+  },
+  {
+    "id": "live_1789735300789",
+    "title": "SPOIL TRƯỚC CÁC DẠNG BÀI TẬP Ở GIAI ĐOẠN 2",
+    "date": "18/09/2026",
+    "time": "20:00",
+    "grade": "Vật Lý 12",
+    "desc": "Dạng bài bơm bóng",
+    "docUrl": "https://drive.google.com/file/d/1ffKDj0UKYe4lnJkwYZjLT2Hu9FOFR80y/view?usp=sharing",
+    "ytUrl": "",
+    "thumb": "",
+    "done": false,
+    "loai": "live"
+  }
+]

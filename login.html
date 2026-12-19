@@ -334,6 +334,26 @@ svg.logo-atom-icon,
   text-shadow: none !important;
   filter: none !important;
 }
+/* ─── CHỌN NGUỒN 1 CHẠM (ZERO AI GLOW) ─── */
+.src-pick-wrap { margin: 12px 0 14px; text-align: left; }
+.src-pick-label { display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 7px; }
+.src-pick-label span { font-weight: 500; color: #94a3b8; }
+.src-chip-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.src-chip {
+  appearance: none; -webkit-appearance: none;
+  border: 1px solid #334155; background: #0f172a; color: #e2e8f0;
+  border-radius: 9px; padding: 7px 9px; font-size: 12px; font-weight: 600;
+  font-family: inherit; cursor: pointer; text-align: left;
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: border-color .15s, background .15s, color .15s;
+}
+.src-chip:hover { border-color: #38bdf8; background: #172554; }
+.src-chip.active {
+  border-color: #38bdf8; background: #0284c7; color: #ffffff;
+}
+@media (max-width: 380px) {
+  .src-chip-grid { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
@@ -342,8 +362,8 @@ svg.logo-atom-icon,
     <span class="logo">⚛️</span>
     <div class="card-title">Vật Lý Xuân Trường</div>
     <div class="card-sub">Đăng nhập để học và lưu tiến độ</div>
-    <div style="margin-top:10px;padding:7px 11px;border-radius:10px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);font-size:12px;color:#fbbf24;font-weight:700;line-height:1.45;">
-      ⏳ Đợt Trải Nghiệm Sớm: Đăng ký để mở ngay 3 ngày VIP miễn phí (làm nhiệm vụ &amp; rủ bạn cùng lớp nhận tới 17 ngày!)
+    <div style="margin-top:10px;padding:7px 11px;border-radius:10px;background:rgba(14,165,233,0.12);border:1px solid rgba(56,189,248,0.35);font-size:12px;color:#bae6fd;font-weight:700;line-height:1.45;">
+      🎁 Tặng miễn phí trọn bộ 17 Buổi Chương 1 &amp; 2 (Video + PDF + Quiz) · Đăng nhập để lưu tiến độ &amp; nhận tài liệu Live!
     </div>
     <div id="login-referral-banner" style="display:none;margin-top:8px;padding:8px 11px;border-radius:10px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);font-size:12px;color:#6ee7b7;font-weight:700;line-height:1.45;"></div>
   </div>
@@ -436,6 +456,17 @@ svg.logo-atom-icon,
             <button type="button" class="u404-eye" aria-label="Hiện mật khẩu xác nhận" aria-pressed="false" onclick="togglePwEye(this, 'reg-pw2')">
               <svg viewBox="0 0 20 20" aria-hidden="true"><g class="lid"><path d="M2 10s3-5.2 8-5.2S18 10 18 10s-3 5.2-8 5.2S2 10 2 10z"/><circle cx="10" cy="10" r="2.4"/></g><g class="lash"><path d="M3 10.4c2 2.4 4.4 3.4 7 3.4s5-1 7-3.4M6 13l-1 1.6M10 14v1.8M14 13l1 1.6"/></g></svg>
             </button>
+          </div>
+        </div>
+        <div class="src-pick-wrap" data-src-group="reg">
+          <span class="src-pick-label">Em biết tới web từ đâu? <span>(tùy chọn · 1 chạm)</span></span>
+          <div class="src-chip-grid">
+            <button type="button" class="src-chip" data-src="tiktok_live" onclick="selectSourceChip('tiktok_live')">🔴 Xem Live TikTok</button>
+            <button type="button" class="src-chip" data-src="tiktok_video" onclick="selectSourceChip('tiktok_video')">🎬 Video TikTok</button>
+            <button type="button" class="src-chip" data-src="friend_referral" onclick="selectSourceChip('friend_referral')">👥 Bạn giới thiệu</button>
+            <button type="button" class="src-chip" data-src="pdf_doc" onclick="selectSourceChip('pdf_doc')">📄 Tài liệu PDF</button>
+            <button type="button" class="src-chip" data-src="fb_group" onclick="selectSourceChip('fb_group')">📘 Group / Page FB</button>
+            <button type="button" class="src-chip" data-src="zalo_group" onclick="selectSourceChip('zalo_group')">💬 Nhóm Zalo</button>
           </div>
         </div>
         <div class="u438-wrap">
@@ -659,6 +690,9 @@ async function doRegister() {
           await window.VLXT_GROWTH.bindReferralOnRegister(d.user, deviceId);
         }
         if (window.VLXT_TELEMETRY) {
+          if (selectedSourceChannel && typeof window.VLXT_TELEMETRY.setSelfReportedSource === 'function') {
+            window.VLXT_TELEMETRY.setSelfReportedSource(selectedSourceChannel, 'login_register');
+          }
           var trig = window.VLXT_TELEMETRY.getConversionTrigger();
           window.VLXT_TELEMETRY.track('auth_register_success', {
             target: 'phone_password',
@@ -846,6 +880,9 @@ async function confirmSetup() {
       vlxtLog('Đăng nhập', 'Bằng Google (' + (wasExistingProfile ? 'bổ sung SĐT, ' : 'lần đầu, ') + 'lớp ' + finalLop + ')');
     }
     if (window.VLXT_TELEMETRY) {
+      if (selectedSourceChannel && typeof window.VLXT_TELEMETRY.setSelfReportedSource === 'function') {
+        window.VLXT_TELEMETRY.setSelfReportedSource(selectedSourceChannel, 'google_setup');
+      }
       window.VLXT_TELEMETRY.track(wasExistingProfile ? 'auth_login_success' : 'auth_register_success', {
         target: wasExistingProfile ? 'google_profile_completed' : 'google_first',
         label: finalHoten + ' (' + finalLop + ')',
@@ -955,6 +992,17 @@ if (typeof google !== 'undefined' && google.accounts) {
     <input id="setup-lop" type="text" placeholder="12A1 - THPT XYZ">
     <label for="setup-sdt">Số điện thoại (Zalo)</label>
     <input id="setup-sdt" type="tel" placeholder="0912345678" autocomplete="tel">
+    <div class="src-pick-wrap" data-src-group="setup">
+      <span class="src-pick-label">Em biết tới web từ đâu? <span>(tùy chọn · 1 chạm)</span></span>
+      <div class="src-chip-grid">
+        <button type="button" class="src-chip" data-src="tiktok_live" onclick="selectSourceChip('tiktok_live')">🔴 Xem Live TikTok</button>
+        <button type="button" class="src-chip" data-src="tiktok_video" onclick="selectSourceChip('tiktok_video')">🎬 Video TikTok</button>
+        <button type="button" class="src-chip" data-src="friend_referral" onclick="selectSourceChip('friend_referral')">👥 Bạn giới thiệu</button>
+        <button type="button" class="src-chip" data-src="pdf_doc" onclick="selectSourceChip('pdf_doc')">📄 Tài liệu PDF</button>
+        <button type="button" class="src-chip" data-src="fb_group" onclick="selectSourceChip('fb_group')">📘 Group / Page FB</button>
+        <button type="button" class="src-chip" data-src="zalo_group" onclick="selectSourceChip('zalo_group')">💬 Nhóm Zalo</button>
+      </div>
+    </div>
     <button id="setup-submit-btn" class="setup-btn" onclick="confirmSetup()">Xác nhận &amp; Vào học →</button>
     <div id="setup-msg"></div>
   </div>
@@ -975,7 +1023,27 @@ if (typeof google !== 'undefined' && google.accounts) {
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="device-id.js?v=1"></script>
-<script src="vlxt-telemetry.js?v=20261204a"></script>
+<script src="vlxt-telemetry.js?v=20261219c"></script>
+<script>
+var selectedSourceChannel = '';
+function selectSourceChip(channel) {
+  selectedSourceChannel = String(channel || '').trim();
+  document.querySelectorAll('.src-chip').forEach(function (btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-src') === selectedSourceChannel);
+  });
+}
+(function initSourceChipsFromAttribution() {
+  try {
+    if (!window.VLXT_TELEMETRY || typeof window.VLXT_TELEMETRY.getAttribution !== 'function') return;
+    var attr = window.VLXT_TELEMETRY.getAttribution();
+    var src = String((attr && attr.effectiveSource) || '').toLowerCase();
+    if (src === 'fb_page') src = 'fb_group';
+    if (['tiktok_live', 'tiktok_video', 'friend_referral', 'pdf_doc', 'fb_group', 'zalo_group'].indexOf(src) !== -1) {
+      selectSourceChip(src);
+    }
+  } catch (e) {}
+})();
+</script>
 <script defer src="vlxt-feedback-hub.js?v=20261127"></script>
 </body>
 </html>

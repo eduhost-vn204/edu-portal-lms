@@ -26,6 +26,7 @@
   var TRIGGER_KEY = 'vlxt_last_conv_trigger_v1';
   var SESSION_ID_KEY = 'vlxt_session_id_v1';
   var JOURNEY_LOCAL_KEY = 'vlxt_journey_summary_v1';
+  var ATTR_KEY = 'vlxt_attribution_v1';
 
   var DEFAULT_CAMPAIGN_CONFIG = {
     id: 'early_access_20261125',
@@ -159,25 +160,214 @@
     return created;
   }
 
-  function detectTrafficSource() {
+  function normalizeSourceChannel(raw, ctx) {
+    var c = ctx || {};
+    var s = String(raw || '').trim().toLowerCase();
+    if (s) {
+      if (s === 'tiktok_live' || s === 'live' || s === 'tt_live' || s === 'tiktok-live' || s === 'live_tiktok') return 'tiktok_live';
+      if (s === 'tiktok_video' || s === 'tt_video' || s === 'tiktok' || s === 'tt' || s === 'video_tiktok') return 'tiktok_video';
+      if (s === 'friend_referral' || s === 'referral_friend' || s === 'ban_gioi_thieu' || s === 'invite' || /^vl[a-z0-9]{4,}$/.test(s)) return 'friend_referral';
+      if (s === 'pdf_doc' || s === 'pdf' || s === 'tai_lieu' || s === 'qr_pdf' || s === 'doc' || s === 'ebook') return 'pdf_doc';
+      if (s === 'fb_group' || s === 'group_fb' || s === 'facebook_group') return 'fb_group';
+      if (s === 'fb_page' || s === 'fanpage' || s === 'facebook' || s === 'fb' || s === 'fb_reels') return 'fb_page';
+      if (s === 'zalo_group' || s === 'zalo' || s === 'nhom_zalo') return 'zalo_group';
+      if (s === 'youtube' || s === 'yt') return 'youtube';
+      if (s === 'google' || s === 'gg') return 'google';
+      if (s === 'internal') return 'internal';
+      if (s === 'direct') return 'direct';
+      return s.replace(/[^a-z0-9_-]+/g, '_').slice(0, 40) || 'referral';
+    }
+    if (c.refCode) return 'friend_referral';
+    return 'direct';
+  }
+
+  function detectRawPageSource() {
     try {
       var sp = new URLSearchParams((global.location && global.location.search) || '');
-      var utm = sp.get('utm_source') || sp.get('src') || sp.get('ref') || '';
-      if (utm) return String(utm).trim().slice(0, 40);
-      if (sp.get('ttclid')) return 'tiktok';
-      if (sp.get('fbclid')) return 'facebook';
+      var refParam = sp.get('ref') || '';
+      var utm = sp.get('utm_source') || sp.get('src') || '';
+      var camp = String(sp.get('utm_campaign') || sp.get('camp') || '').trim().slice(0, 64);
+      var refCode = '';
+      if (refParam) {
+        var cleanRef = String(refParam).trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16);
+        if (cleanRef && /^VL[A-Z0-9]{4,}$/.test(cleanRef)) refCode = cleanRef;
+      }
+      if (utm) {
+        return { source: normalizeSourceChannel(utm, { refCode: refCode }), campaign: camp, refCode: refCode, explicit: true };
+      }
+      if (refParam) {
+        return { source: normalizeSourceChannel(refParam, { refCode: refCode }), campaign: camp, refCode: refCode, explicit: true };
+      }
+      if (sp.get('ttclid')) return { source: 'tiktok_video', campaign: camp, refCode: '', explicit: true };
+      if (sp.get('fbclid')) return { source: 'fb_page', campaign: camp, refCode: '', explicit: true };
       var ref = (typeof document !== 'undefined' && document.referrer) ? document.referrer : '';
-      if (!ref) return 'direct';
+      if (!ref) return { source: 'direct', campaign: camp, refCode: '', explicit: false };
       var low = ref.toLowerCase();
-      if (low.indexOf('tiktok') >= 0) return 'tiktok';
-      if (low.indexOf('facebook') >= 0 || low.indexOf('fb.') >= 0) return 'facebook';
-      if (low.indexOf('zalo') >= 0) return 'zalo';
-      if (low.indexOf('youtube') >= 0 || low.indexOf('youtu.be') >= 0) return 'youtube';
-      if (low.indexOf('google') >= 0) return 'google';
-      if (global.location && global.location.host && low.indexOf(global.location.host.toLowerCase()) >= 0) return 'internal';
-      return 'referral';
+      if (low.indexOf('tiktok') >= 0) return { source: 'tiktok_video', campaign: camp, refCode: '', explicit: false };
+      if (low.indexOf('facebook') >= 0 || low.indexOf('fb.') >= 0) return { source: 'fb_page', campaign: camp, refCode: '', explicit: false };
+      if (low.indexOf('zalo') >= 0) return { source: 'zalo_group', campaign: camp, refCode: '', explicit: false };
+      if (low.indexOf('youtube') >= 0 || low.indexOf('youtu.be') >= 0) return { source: 'youtube', campaign: camp, refCode: '', explicit: false };
+      if (low.indexOf('google') >= 0) return { source: 'google', campaign: camp, refCode: '', explicit: false };
+      if (global.location && global.location.host && low.indexOf(global.location.host.toLowerCase()) >= 0) {
+        return { source: 'internal', campaign: camp, refCode: '', explicit: false };
+      }
+      return { source: 'referral', campaign: camp, refCode: '', explicit: false };
+    } catch (e) {
+      return { source: 'direct', campaign: '', refCode: '', explicit: false };
+    }
+  }
+
+  function readStoredAttribution() {
+    var raw = safeStorageGet(global.localStorage, ATTR_KEY);
+    var parsed = raw ? safeJsonParse(raw, null) : null;
+    if (parsed && typeof parsed === 'object') return parsed;
+    return {
+      firstSource: 'direct',
+      firstCampaign: '',
+      firstRefCode: '',
+      firstLandingPage: '',
+      firstAt: 0,
+      lastSource: 'direct',
+      lastCampaign: '',
+      lastAt: 0,
+      selfReportedSource: '',
+      selfReportedAt: 0
+    };
+  }
+
+  function isMeaningfulSource(src) {
+    var s = String(src || '').trim().toLowerCase();
+    return Boolean(s && s !== 'direct' && s !== 'internal');
+  }
+
+  function captureAttribution() {
+    try {
+      var cur = readStoredAttribution();
+      var raw = detectRawPageSource();
+      var now = Date.now();
+      var page = getPageFile();
+      var changed = false;
+
+      if (!cur.firstLandingPage) {
+        cur.firstLandingPage = page;
+        cur.firstAt = cur.firstAt || now;
+        changed = true;
+      }
+      if (!cur.firstSource) {
+        cur.firstSource = 'direct';
+        changed = true;
+      }
+      if (!cur.lastSource) {
+        cur.lastSource = cur.firstSource || 'direct';
+        changed = true;
+      }
+
+      if (isMeaningfulSource(raw.source)) {
+        if (!isMeaningfulSource(cur.firstSource)) {
+          cur.firstSource = raw.source;
+          cur.firstCampaign = raw.campaign || cur.firstCampaign || '';
+          cur.firstRefCode = raw.refCode || cur.firstRefCode || '';
+          cur.firstLandingPage = page;
+          cur.firstAt = now;
+        }
+        cur.lastSource = raw.source;
+        cur.lastCampaign = raw.campaign || cur.lastCampaign || '';
+        cur.lastAt = now;
+        changed = true;
+      } else if (raw.campaign && !cur.firstCampaign) {
+        cur.firstCampaign = raw.campaign;
+        changed = true;
+      }
+
+      if (changed) {
+        safeStorageSet(global.localStorage, ATTR_KEY, JSON.stringify(cur));
+      }
+      return cur;
+    } catch (e) {
+      return readStoredAttribution();
+    }
+  }
+
+  function getAttribution() {
+    var cur = readStoredAttribution();
+    var effective = '';
+    if (isMeaningfulSource(cur.selfReportedSource)) effective = cur.selfReportedSource;
+    else if (isMeaningfulSource(cur.firstSource)) effective = cur.firstSource;
+    else if (isMeaningfulSource(cur.lastSource)) effective = cur.lastSource;
+    else effective = 'direct';
+    return Object.assign({}, cur, { effectiveSource: effective });
+  }
+
+  function detectTrafficSource() {
+    try {
+      var raw = detectRawPageSource();
+      if (isMeaningfulSource(raw.source)) return raw.source;
+      var attr = getAttribution();
+      if (isMeaningfulSource(attr.effectiveSource)) return attr.effectiveSource;
+      return 'direct';
     } catch (e) {
       return 'direct';
+    }
+  }
+
+  function setSelfReportedSource(channel, note) {
+    try {
+      var norm = normalizeSourceChannel(channel);
+      if (!isMeaningfulSource(norm)) return getAttribution();
+      var cur = readStoredAttribution();
+      var now = Date.now();
+      cur.selfReportedSource = norm;
+      cur.selfReportedAt = now;
+      if (!isMeaningfulSource(cur.firstSource)) {
+        cur.firstSource = norm;
+        cur.firstAt = cur.firstAt || now;
+      }
+      if (!isMeaningfulSource(cur.lastSource)) {
+        cur.lastSource = norm;
+        cur.lastAt = now;
+      }
+      safeStorageSet(global.localStorage, ATTR_KEY, JSON.stringify(cur));
+
+      var actor = getActorInfo();
+      var jRaw = safeStorageGet(global.localStorage, JOURNEY_LOCAL_KEY);
+      var j = jRaw ? safeJsonParse(jRaw, {}) : {};
+      j.actorKey = actor.actorKey;
+      j.selfReportedSource = norm;
+      j.firstSource = cur.firstSource || norm;
+      j.lastSource = cur.lastSource || norm;
+      j.firstCampaign = cur.firstCampaign || j.firstCampaign || '';
+      j.firstLandingPage = cur.firstLandingPage || j.firstLandingPage || getPageFile();
+      j.lastSeen = now;
+      safeStorageSet(global.localStorage, JOURNEY_LOCAL_KEY, JSON.stringify(j));
+
+      track('source_self_reported', {
+        target: norm,
+        label: note ? String(note).slice(0, 120) : norm,
+        meta: { channel: norm, firstSource: cur.firstSource }
+      });
+
+      if (typeof fetch === 'function' && actor.actorKey) {
+        fetch(RTDB_ROOT + '/user_journeys/' + encodeURIComponent(actor.actorKey) + '.json', {
+          method: 'PATCH',
+          keepalive: true,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            actorKey: actor.actorKey,
+            sdt: actor.sdt || '',
+            hoten: actor.hoten || '',
+            lop: actor.lop || '',
+            selfReportedSource: norm,
+            firstSource: cur.firstSource || norm,
+            lastSource: cur.lastSource || norm,
+            firstCampaign: cur.firstCampaign || '',
+            firstLandingPage: cur.firstLandingPage || getPageFile(),
+            lastSeen: now
+          })
+        }).catch(function () {});
+      }
+      return getAttribution();
+    } catch (e) {
+      return getAttribution();
     }
   }
 
@@ -1693,7 +1883,16 @@
       j.hoten = actor.hoten || j.hoten || '';
       j.lop = actor.lop || j.lop || '';
       j.tier = actor.tier;
-      j.firstSource = j.firstSource || evt.source || 'direct';
+      var attr = getAttribution();
+      if (isMeaningfulSource(attr.firstSource)) {
+        j.firstSource = attr.firstSource;
+      } else if (!j.firstSource || j.firstSource === 'internal') {
+        j.firstSource = evt.source || 'direct';
+      }
+      j.lastSource = isMeaningfulSource(attr.lastSource) ? attr.lastSource : (isMeaningfulSource(evt.source) ? evt.source : (j.lastSource || j.firstSource || 'direct'));
+      if (attr.firstCampaign) j.firstCampaign = attr.firstCampaign;
+      if (attr.selfReportedSource) j.selfReportedSource = attr.selfReportedSource;
+      if (attr.firstLandingPage) j.firstLandingPage = attr.firstLandingPage;
       j.lastPage = evt.page;
       j.lastContext = buildContextLabel();
       j.lastTrigger = evt.trigger;
@@ -2144,6 +2343,7 @@
     };
 
     var onReady = function () {
+      captureAttribution();
       captureIncomingReferralFromUrl();
       refreshCampaignConfig(false);
       var uNow = getUser();
@@ -2307,6 +2507,10 @@
     pushLivePresence: pushLivePresence,
     setContext: setContext,
     getContext: getContext,
+    normalizeSourceChannel: normalizeSourceChannel,
+    getAttribution: getAttribution,
+    setSelfReportedSource: setSelfReportedSource,
+    captureAttribution: captureAttribution,
     setConversionTrigger: setConversionTrigger,
     getConversionTrigger: getConversionTrigger,
     setVideoPlaying: function (v) { _videoPlaying = !!v; },
@@ -2322,6 +2526,7 @@
   global.VLXT_TELEMETRY = VLXT_TELEMETRY;
   global.vlxtLog = legacyCompatibleLog;
 
+  captureAttribution();
   startBrowserLifecycle();
 
   if (typeof module !== 'undefined' && module.exports) {

@@ -288,3 +288,90 @@ function loadIntoSandbox(filePath, extraGlobals = {}) {
   assert(vtSrc.includes('vlxt:onboarding-video-closed'), 'Onboarding video dispatches close event');
   console.log('✓ Test 6: 200-exam unlock matrix & onboarding video autoplay contract passed.');
 }
+
+// ─── Test 7: 3-Layer Source Attribution (First-Touch, No Internal Overwrite, Self-Report) ───
+{
+  // Step A: Land on index.html?src=tiktok_live&camp=1912
+  const sharedLocal = new Map();
+  const sharedSess = new Map();
+  const makeStore = (m) => ({
+    getItem: (k) => (m.has(k) ? m.get(k) : null),
+    setItem: (k, v) => m.set(k, String(v)),
+    removeItem: (k) => m.delete(k)
+  });
+  const s1 = loadIntoSandbox('vlxt-telemetry.js', {
+    URLSearchParams,
+    location: {
+      pathname: '/index.html',
+      search: '?src=tiktok_live&camp=1912',
+      hash: '',
+      host: 'vatlyxuantruong.io.vn',
+      href: 'https://vatlyxuantruong.io.vn/index.html?src=tiktok_live&camp=1912'
+    },
+    document: { referrer: 'https://www.tiktok.com/', readyState: 'complete', title: 'Home', addEventListener: () => {} },
+    localStorage: makeStore(sharedLocal),
+    sessionStorage: makeStore(sharedSess)
+  });
+  const T1 = s1.win.VLXT_TELEMETRY;
+  assert.strictEqual(T1.normalizeSourceChannel('live'), 'tiktok_live');
+  assert.strictEqual(T1.normalizeSourceChannel('tiktok_video'), 'tiktok_video');
+  assert.strictEqual(T1.normalizeSourceChannel('VLABC123'), 'friend_referral');
+  assert.strictEqual(T1.normalizeSourceChannel('qr_pdf'), 'pdf_doc');
+  assert.strictEqual(T1.normalizeSourceChannel('fb_group'), 'fb_group');
+  assert.strictEqual(T1.normalizeSourceChannel('fanpage'), 'fb_page');
+  assert.strictEqual(T1.normalizeSourceChannel('zalo'), 'zalo_group');
+  assert.strictEqual(T1.getAttribution().firstSource, 'tiktok_live');
+  assert.strictEqual(T1.getAttribution().firstCampaign, '1912');
+
+  // Step B: Navigate internally to lichlive.html — MUST keep tiktok_live, NEVER become 'internal'
+  const fetchCalls = [];
+  const s2 = loadIntoSandbox('vlxt-telemetry.js', {
+    URLSearchParams,
+    location: {
+      pathname: '/lichlive.html',
+      search: '',
+      hash: '',
+      host: 'vatlyxuantruong.io.vn',
+      href: 'https://vatlyxuantruong.io.vn/lichlive.html'
+    },
+    document: { referrer: 'https://vatlyxuantruong.io.vn/index.html', readyState: 'complete', title: 'Live', addEventListener: () => {} },
+    localStorage: makeStore(sharedLocal),
+    sessionStorage: makeStore(sharedSess),
+    fetch: (url, opts) => {
+      fetchCalls.push({ url, opts: opts || {} });
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({}) });
+    }
+  });
+  const T2 = s2.win.VLXT_TELEMETRY;
+  assert.strictEqual(T2.getAttribution().firstSource, 'tiktok_live', 'Internal nav must preserve firstSource');
+  assert.strictEqual(T2.getAttribution().effectiveSource, 'tiktok_live', 'Internal nav must preserve effectiveSource');
+
+  // Step C: Direct visitor self-reports from login.html — upgrades 'direct' -> 'pdf_doc' & PATCHes journey
+  const directFetch = [];
+  const s3 = loadIntoSandbox('vlxt-telemetry.js', {
+    URLSearchParams,
+    location: {
+      pathname: '/login.html',
+      search: '',
+      hash: '',
+      host: 'vatlyxuantruong.io.vn',
+      href: 'https://vatlyxuantruong.io.vn/login.html'
+    },
+    document: { referrer: '', readyState: 'complete', title: 'Login', addEventListener: () => {} },
+    fetch: (url, opts) => {
+      directFetch.push({ url, opts: opts || {} });
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({}) });
+    }
+  });
+  const T3 = s3.win.VLXT_TELEMETRY;
+  assert.strictEqual(T3.getAttribution().firstSource, 'direct');
+  const updated = T3.setSelfReportedSource('pdf_doc', 'login_register');
+  assert.strictEqual(updated.selfReportedSource, 'pdf_doc');
+  assert.strictEqual(updated.firstSource, 'pdf_doc', 'Direct firstSource upgraded to selfReportedSource');
+  assert.strictEqual(updated.effectiveSource, 'pdf_doc');
+  const journeyPatch = directFetch.find(c => String(c.url).includes('/user_journeys/') && c.opts.method === 'PATCH');
+  assert(journeyPatch, 'setSelfReportedSource must PATCH user_journeys');
+  const jBody = JSON.parse(journeyPatch.opts.body);
+  assert.strictEqual(jBody.selfReportedSource, 'pdf_doc');
+  console.log('✓ Test 7: 3-layer source attribution (first-touch, no internal overwrite, self-report) passed.');
+}

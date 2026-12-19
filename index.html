@@ -2085,6 +2085,79 @@ svg.logo-atom-icon,
 .gde-domain .gde-dot {
   -webkit-text-fill-color: #38bdf8;
 }
+
+/* ─── THANH PHỄU NHANH 2 NÚT NGAY TRÊN TÊN MIỀN (ZERO AI GLOW) ─── */
+#vlxt-home-quick-dock {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: clamp(152px, 19.5vh, 196px);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  pointer-events: auto !important;
+  flex-wrap: wrap;
+  width: min(94vw, 680px);
+  transition: opacity 0.28s ease;
+}
+#ui-layer:not(.labels-ready) #vlxt-home-quick-dock {
+  opacity: 0;
+  pointer-events: none !important;
+}
+#vlxt-home-quick-dock a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  transition: transform 0.14s ease, background 0.15s ease, border-color 0.15s ease;
+}
+#vlxt-home-quick-dock a:hover { transform: translateY(-2px); }
+.qd-btn-free {
+  background: #0284c7;
+  border: 1.5px solid #38bdf8;
+  color: #ffffff;
+}
+.qd-btn-free:hover { background: #0369a1; }
+.qd-btn-live {
+  background: rgba(15, 23, 42, 0.94);
+  border: 1.5px solid #38bdf8;
+  color: #f8fafc;
+}
+.qd-btn-live:hover { background: #1e293b; border-color: #7dd3fc; }
+.qd-live-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: #ef4444; flex-shrink: 0;
+}
+@media (max-width: 900px) {
+  #vlxt-home-quick-dock {
+    bottom: 134px !important;
+    gap: 8px;
+    width: 94vw;
+  }
+  #vlxt-home-quick-dock a {
+    padding: 9px 12px;
+    font-size: 12px;
+    flex: 1 1 auto;
+    min-width: 148px;
+    white-space: normal;
+    text-align: center;
+  }
+}
+@media (max-width: 1400px) and (min-width: 993px) {
+  .nav-menu-links a { font-size: 12.2px !important; padding: 5px 8px !important; }
+  .nav-menu-links { gap: 2px !important; }
+  .btn-audio-pill span { display: none; }
+}
 </style>
 </head>
 <body>
@@ -2170,9 +2243,10 @@ svg.logo-atom-icon,
     <a href="index.html" class="active"><i class="fa-solid fa-house"></i> Trang Chủ</a>
     <a href="danh-gia-nang-luc.html?v=20261124c" style="color:#00f0ff"><i class="fa-solid fa-bullseye"></i> Test Điểm Thi Khảo Sát Quốc Gia</a>
     <a href="baihoc.html"><i class="fa-solid fa-graduation-cap"></i> Khóa Học</a>
+    <a href="lichlive.html" style="color:#f87171"><i class="fa-solid fa-tower-broadcast"></i> Live &amp; Đề Live</a>
     <a href="phong-thi-thu.html"><i class="fa-solid fa-clipboard-check"></i> Phòng Thi Thử</a>
     <a href="huongdan.html"><i class="fa-solid fa-compass"></i> Hướng Dẫn Học</a>
-    <a href="goi-hoc.html" style="color:#fbbf24"><i class="fa-solid fa-crown"></i> Gói Pro (50k/Tháng)</a>
+    <a href="goi-hoc.html" style="color:#fbbf24"><i class="fa-solid fa-crown"></i> Lớp Google Meet (475k)</a>
     <a href="hoso.html"><i class="fa-solid fa-user-astronaut"></i> Hồ Sơ Cá Nhân</a>
   </div>
 </aside>
@@ -2200,13 +2274,14 @@ svg.logo-atom-icon,
 
       <!-- MENU DESKTOP KHÔNG RỚT DÒNG -->
       <nav class="nav-menu-links">
-        <a href="danh-gia-nang-luc.html?v=20261124c">🎯 Test Điểm Thi Khảo Sát Quốc Gia</a>
+        <a href="danh-gia-nang-luc.html?v=20261124c">🎯 Test Điểm Thi</a>
         <a href="baihoc.html">Khóa Học</a>
+        <a href="lichlive.html">📡 Live &amp; Đề</a>
         <a href="mo-hinh.html">Mô Hình 3D</a>
         <a href="vi-sao.html" title="1000 Câu Hỏi Vật Lý Thực Tế Ứng Dụng">Vật Lý Thực Tế</a>
         <a href="phong-thi-thu.html">Phòng Thi Thử</a>
         <a href="huongdan.html">Hướng Dẫn Học</a>
-        <a href="goi-hoc.html" class="nav-item-pro">Gói Pro <span class="nav-pro-badge">50k</span></a>
+        <a href="goi-hoc.html" class="nav-item-pro">Lớp Meet <span class="nav-pro-badge">475k</span></a>
       </nav>
     </div>
 
@@ -2270,6 +2345,15 @@ svg.logo-atom-icon,
       <span class="star-vn">Khóa Học</span>
     </div>
     <div class="star-hitbox celestial-hitbox" id="hit-neutron" title="Khóa Học (Pulsar)"></div>
+
+    <div id="vlxt-home-quick-dock" aria-label="Lối tắt học miễn phí và đề Live">
+      <a href="baihoc.html" class="qd-btn-free" onclick="try{window.VLXT_TELEMETRY&&window.VLXT_TELEMETRY.track('home_quick_cta_click',{target:'free_c12',label:'Học Miễn Phí 17 Buổi C1-C2'});}catch(e){}">
+        <i class="fa-solid fa-gift"></i><span>Học Miễn Phí 17 Buổi C1–C2</span>
+      </a>
+      <a href="lichlive.html" class="qd-btn-live" onclick="try{window.VLXT_TELEMETRY&&window.VLXT_TELEMETRY.track('home_quick_cta_click',{target:'live_hub',label:'Tải Đề Live & Xem Lại'});}catch(e){}">
+        <span class="qd-live-dot" aria-hidden="true"></span><span>Tải Đề Live &amp; Xem Lại</span>
+      </a>
+    </div>
 
     <div class="galaxy-domain-emblem" id="vlxt-galaxy-domain" aria-label="vatlyxuantruong.io.vn">
       <div class="gde-rail">
@@ -2508,6 +2592,9 @@ svg.logo-atom-icon,
           <div id="ll-home-list" class="panel-card-content">
             <div class="panel-card-row"><span class="row-left"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải lịch live...</span></div>
           </div>
+          <div class="panel-card-footer">
+            <a href="lichlive.html">Tải đề Live &amp; Xem lại tất cả buổi Live &nbsp;→</a>
+          </div>
         </div>
 
         <div class="panel-card">
@@ -2576,7 +2663,7 @@ svg.logo-atom-icon,
 </div>
 
 <!-- SCRIPTS HỆ THỐNG CỦA VLXT -->
-<script src="vlxt-telemetry.js?v=20261204a"></script>
+<script src="vlxt-telemetry.js?v=20261219c"></script>
 <script src="auth.js?v=20261127"></script>
 <script defer src="vlxt-feedback-hub.js?v=20261127"></script>
 <script src="cache.js?v=1"></script>
