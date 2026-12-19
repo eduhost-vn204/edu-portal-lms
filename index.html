@@ -2086,33 +2086,57 @@ svg.logo-atom-icon,
   -webkit-text-fill-color: #38bdf8;
 }
 
-/* ─── THANH PHỄU NHANH 2 NÚT NGAY TRÊN TÊN MIỀN (ZERO AI GLOW) ─── */
+/* ─── LỐI TẮT HỌC NHANH 2 NÚT NGAY TRÊN TÊN MIỀN (ZERO AI GLOW) ─── */
 #vlxt-home-quick-dock {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  bottom: clamp(152px, 19.5vh, 196px);
+  bottom: clamp(148px, 19vh, 192px);
   z-index: 40;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
+  gap: 8px;
   pointer-events: auto !important;
-  flex-wrap: wrap;
-  width: min(94vw, 680px);
+  width: min(94vw, 720px);
   transition: opacity 0.28s ease;
 }
 #ui-layer:not(.labels-ready) #vlxt-home-quick-dock {
   opacity: 0;
   pointer-events: none !important;
 }
+.qd-caption {
+  font-size: 12px;
+  font-weight: 700;
+  color: #bae6fd;
+  letter-spacing: 0.03em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+.qd-caption .qd-bob {
+  display: inline-block;
+  animation: qdBobDown 1.15s ease-in-out infinite;
+}
+.qd-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  width: 100%;
+}
 #vlxt-home-quick-dock a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 11px 18px;
-  border-radius: 10px;
+  padding: 11px 19px;
+  border-radius: 11px;
   font-size: 13.5px;
   font-weight: 800;
   text-decoration: none;
@@ -2123,32 +2147,50 @@ svg.logo-atom-icon,
   transition: transform 0.14s ease, background 0.15s ease, border-color 0.15s ease;
 }
 #vlxt-home-quick-dock a:hover { transform: translateY(-2px); }
+.qd-btn-live {
+  background: #0f172a;
+  border: 1.5px solid #ef4444;
+  color: #ffffff;
+}
+.qd-btn-live:hover { background: #1f2937; border-color: #f87171; }
 .qd-btn-free {
   background: #0284c7;
   border: 1.5px solid #38bdf8;
   color: #ffffff;
 }
 .qd-btn-free:hover { background: #0369a1; }
-.qd-btn-live {
-  background: rgba(15, 23, 42, 0.94);
-  border: 1.5px solid #38bdf8;
-  color: #f8fafc;
-}
-.qd-btn-live:hover { background: #1e293b; border-color: #7dd3fc; }
 .qd-live-dot {
   width: 8px; height: 8px; border-radius: 50%; background: #ef4444; flex-shrink: 0;
 }
+.qd-arrow {
+  display: inline-block;
+  font-size: 15px;
+  font-weight: 900;
+  animation: qdArrowNudge 1.15s ease-in-out infinite;
+}
+@keyframes qdArrowNudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
+}
+@keyframes qdBobDown {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qd-arrow, .qd-caption .qd-bob { animation: none; }
+}
 @media (max-width: 900px) {
   #vlxt-home-quick-dock {
-    bottom: 134px !important;
-    gap: 8px;
+    bottom: 132px !important;
+    gap: 6px;
     width: 94vw;
   }
+  .qd-caption { font-size: 11px; padding: 3px 10px; }
+  .qd-row { gap: 8px; }
   #vlxt-home-quick-dock a {
     padding: 9px 12px;
     font-size: 12px;
-    flex: 1 1 auto;
-    min-width: 148px;
+    flex: 1 1 100%;
     white-space: normal;
     text-align: center;
   }
@@ -2347,12 +2389,15 @@ svg.logo-atom-icon,
     <div class="star-hitbox celestial-hitbox" id="hit-neutron" title="Khóa Học (Pulsar)"></div>
 
     <div id="vlxt-home-quick-dock" aria-label="Lối tắt học miễn phí và đề Live">
-      <a href="baihoc.html" class="qd-btn-free" onclick="try{window.VLXT_TELEMETRY&&window.VLXT_TELEMETRY.track('home_quick_cta_click',{target:'free_c12',label:'Học Miễn Phí 17 Buổi C1-C2'});}catch(e){}">
-        <i class="fa-solid fa-gift"></i><span>Học Miễn Phí 17 Buổi C1–C2</span>
-      </a>
-      <a href="lichlive.html" class="qd-btn-live" onclick="try{window.VLXT_TELEMETRY&&window.VLXT_TELEMETRY.track('home_quick_cta_click',{target:'live_hub',label:'Tải Đề Live & Xem Lại'});}catch(e){}">
-        <span class="qd-live-dot" aria-hidden="true"></span><span>Tải Đề Live &amp; Xem Lại</span>
-      </a>
+      <div class="qd-caption"><span class="qd-bob">👇</span> Bấm chọn ngay để tải đề hoặc học miễn phí</div>
+      <div class="qd-row">
+        <a href="lichlive.html" class="qd-btn-live" onclick="try{window.VLXT_TELEMETRY&&window.VLXT_TELEMETRY.track('home_quick_cta_click',{target:'live_hub',label:'Đề Thầy Đang Live Ở Đây'});}catch(e){}">
+          <span class="qd-live-dot" aria-hidden="true"></span><span>👉 Đề Thầy Đang Live Ở Đây</span><span class="qd-arrow" aria-hidden="true">→</span>
+        </a>
+        <a href="baihoc.html" class="qd-btn-free" onclick="try{window.VLXT_TELEMETRY&&window.VLXT_TELEMETRY.track('home_quick_cta_click',{target:'free_c12',label:'Nhận 17 Buổi C1-2 Miễn Phí'});}catch(e){}">
+          <span>🎁 Nhận 17 Buổi C1–2 Miễn Phí</span><span class="qd-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
     </div>
 
     <div class="galaxy-domain-emblem" id="vlxt-galaxy-domain" aria-label="vatlyxuantruong.io.vn">

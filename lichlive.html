@@ -93,8 +93,8 @@
         }
         .nav-drawer-links a:hover, .nav-drawer-links a.active { background: rgba(56, 189, 248, 0.14); color: #38bdf8; }
 
-        /* ── MAIN CONTAINER (SAFE TOP PADDING >= 86px DESKTOP / 76px MOBILE) ── */
-        .container { max-width: 1100px; margin: 0 auto; padding: 86px 18px 64px; }
+        /* ── MAIN CONTAINER (SAFE TOP PADDING >= 94px DESKTOP / 82px MOBILE) ── */
+        .container { max-width: 1100px; margin: 0 auto; padding: 94px 18px 64px !important; }
 
         .page-head {
             display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 14px;
@@ -268,6 +268,44 @@
         .modal-ratio { position: relative; width: 100%; padding-top: 56.25%; }
         .modal-ratio iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
+        /* ── 10 ĐỀ ĐỘC BẢN CK1 GRID ── */
+        .ck1-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 36px;
+        }
+        .ck1-card {
+            background: var(--card);
+            border: 1px solid var(--line2);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+            transition: border-color .15s;
+        }
+        .ck1-card:hover { border-color: #38bdf8; }
+        .ck1-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .ck1-num {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 12px; font-weight: 800; color: #7dd3fc;
+            background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
+            padding: 3px 10px; border-radius: 999px;
+        }
+        .ck1-fmt { font-size: 11.5px; color: var(--sub); font-weight: 600; }
+        .ck1-title { font-size: 15.5px; font-weight: 800; color: #f8fafc; line-height: 1.35; }
+        .ck1-desc { font-size: 13px; color: #cbd5e1; line-height: 1.5; flex: 1; }
+        .ck1-actions { display: flex; gap: 8px; align-items: center; margin-top: 4px; flex-wrap: wrap; }
+        .btn-ck1-pdf {
+            display: inline-flex; align-items: center; gap: 7px;
+            background: #0284c7; color: #ffffff; border: 1px solid #38bdf8;
+            padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 700;
+            transition: background .15s;
+        }
+        .btn-ck1-pdf:hover { background: #0369a1; color: #ffffff; }
+
         @media (max-width: 1120px) {
             .nav-menu-links a { padding: 6px 8px; font-size: 12.5px; }
         }
@@ -275,8 +313,11 @@
             .nav-menu-links { display: none; }
             .nav-hamburger { display: inline-flex; }
         }
+        @media (max-width: 720px) {
+            .ck1-grid { grid-template-columns: 1fr; }
+        }
         @media (max-width: 640px) {
-            .container { padding: 76px 14px 52px; }
+            .container { padding: 82px 14px 52px !important; }
             .schedule-card { flex-direction: column; gap: 12px; padding: 16px; }
             .sc-date { display: flex; align-items: center; gap: 12px; min-width: unset; padding: 8px 14px; }
             .sc-date .day { font-size: 22px; }
@@ -367,7 +408,7 @@
             <a href="baihoc.html" class="btn-cta-free" onclick="trackLiveEvent('live_hub_cta_click','free_c12','Học 17 buổi C1-C2 miễn phí')">
                 <i class="fa-solid fa-gift"></i> Học Miễn Phí 17 Buổi C1–C2
             </a>
-            <a href="https://zalo.me/g/gvouiqoazlguvnvyoo22" target="_blank" rel="noopener" class="btn-cta-zalo" onclick="trackLiveEvent('zalo_group_click','lichlive_bar','Nhóm Zalo Phễu C1-C2')">
+            <a href="https://zalo.me/g/gvouiqoazlguvnvyoo22" target="_blank" rel="noopener" class="btn-cta-zalo" onclick="trackLiveEvent('zalo_group_click','lichlive_bar','Nhóm Zalo Tự Học C1-C2')">
                 <i class="fa-solid fa-comments"></i> Vào Nhóm Zalo Nhận Lịch &amp; Đề Live
             </a>
         </div>
@@ -398,6 +439,14 @@
         <div class="schedule-list" id="list-lich">
             <div class="empty"><i class="fa-solid fa-spinner fa-spin"></i><p>Đang tải danh sách buổi Live...</p></div>
         </div>
+
+        <div class="section-title" style="margin-top:8px">
+            📚 Trọn Bộ 10 Đề Độc Bản Ôn Cuối Kì 1 (Live Chữa Hằng Tối)
+            <span class="section-badge" id="badge-ck1">10 đề · Mã 209–218</span>
+        </div>
+        <div class="ck1-grid" id="list-ck1-10de">
+            <div class="empty" style="grid-column:1/-1"><i class="fa-solid fa-spinner fa-spin"></i><p>Đang tải trọn bộ 10 đề độc bản...</p></div>
+        </div>
     </section>
 
     <!-- TAB 2: VIDEO XEM LẠI -->
@@ -424,7 +473,8 @@
 
 <script>
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbwF8whuCRmJtodfusehx6CWYS04yRlsVvQWNp0X2dBTCfZF-AmqmJ_KR0MIVLekVFqW/exec';
-const STATIC_JSON_URL = 'data/lichlive.json?v=20261219c';
+const STATIC_JSON_URL = 'data/lichlive.json?v=20261219d';
+const CK1_10DE_JSON_URL = 'data/live_10_de_ck1.json?v=20261219d';
 const MONTHS_VI = ['Th1','Th2','Th3','Th4','Th5','Th6','Th7','Th8','Th9','Th10','Th11','Th12'];
 const WEEKDAYS = ['CN','Th2','Th3','Th4','Th5','Th6','Th7'];
 
@@ -654,10 +704,49 @@ try {
     }
 } catch (e) {}
 
+function renderCk1TenExams(items) {
+    const el = document.getElementById('list-ck1-10de');
+    if (!el) return;
+    if (!Array.isArray(items) || !items.length) {
+        el.innerHTML = '<div class="empty" style="grid-column:1/-1"><p>Chưa có danh sách đề ôn Cuối kì 1.</p></div>';
+        return;
+    }
+    const badge = document.getElementById('badge-ck1');
+    if (badge) badge.textContent = items.length + ' đề · Mã 209–218';
+    el.innerHTML = items.map(ex => {
+        const safeId = escHtml(ex.id);
+        const safeTitle = escHtml(ex.title).replace(/'/g, '');
+        return `<article class="ck1-card">
+            <div class="ck1-top">
+                <span class="ck1-num">Đề ${escHtml(ex.num)} · Mã ${escHtml(ex.code)}</span>
+                <span class="ck1-fmt">${escHtml(ex.format || '28 câu · 50 phút')}</span>
+            </div>
+            <h3 class="ck1-title">${escHtml(ex.title)}</h3>
+            <p class="ck1-desc">${escHtml(ex.highlights || '')}</p>
+            <div class="ck1-actions">
+                <a href="${escHtml(ex.pdfUrl)}" target="_blank" rel="noopener" class="btn-ck1-pdf" onclick="trackLiveEvent('live_doc_download','${safeId}','${safeTitle}')">
+                    <i class="fa-solid fa-file-arrow-down"></i> Tải Đề PDF (Miễn phí)
+                </a>
+            </div>
+        </article>`;
+    }).join('');
+}
+
+async function loadCk1TenExams() {
+    try {
+        const r = await fetch(CK1_10DE_JSON_URL, { cache: 'no-cache' });
+        if (r.ok) {
+            const data = await r.json();
+            renderCk1TenExams(data);
+        }
+    } catch (e) {}
+}
+
 // Nếu URL có #record thì mở thẳng Tab Xem Lại
 if (location.hash === '#record') switchTab('record');
 
 loadData();
+loadCk1TenExams();
 
 window.addEventListener('vlxt:data-updated', function (e) {
     if (e.detail && e.detail.type === 'lichlive' && Array.isArray(e.detail.data)) {

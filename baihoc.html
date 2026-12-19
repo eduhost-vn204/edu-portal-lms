@@ -5029,7 +5029,7 @@ function isLessonBlocked(course, key){
         return { blocked: true, reason: 'c12_soft_unlock', requiredTier: reqTier, sessionNum: sn, unlockState: st, courseName: course.name };
     }
 
-    // Khóa phễu chiến dịch miễn phí khác: mở tự do cho học sinh đã đăng nhập
+    // Khóa chiến dịch miễn phí khác: mở tự do cho học sinh đã đăng nhập
     if(course && isFreeCampaignCourse(course.name)){
         return { blocked: false };
     }
