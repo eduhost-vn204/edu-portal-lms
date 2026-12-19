@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-19",
+  "version": "2026-12-19b",
   "lessonPatches": {
     "B10d7ae6a0fb6": {
       "PDFLyThuyet": "https://drive.google.com/file/d/1SuvQsiybZGtMDFKzRReVad-6w4mdPEX2/view?usp=sharing"
@@ -39,7 +39,7 @@
       "scheduleLabel": "Thứ 2 – Thứ 4 – Thứ 6 · 19:30–21:00",
       "priceLabel": "475.000đ trọn năm học đến lúc thi THPT QG",
       "targetAudience": "Dành cho 2k9 muốn học trực tiếp cùng Thầy — dạy lại từ đầu 4 chương, lộ trình riêng, đánh giá năng lực & kèm sát đến lúc thi",
-      "daKhaiGiang": true,
+      "daKhaiGiang": false,
       "hienThi": true,
       "thuTu": 2,
       "loaiTK": "premium,vip"
@@ -47,7 +47,7 @@
     "5 NGÀY LẤY GỐC VẬT LÍ ( NÊN HỌC ⭐) - Vật Lý 12": {
       "category": "video",
       "scheduleLabel": "Khóa Video Nền Tảng Lớp 10–11",
-      "daKhaiGiang": true,
+      "daKhaiGiang": false,
       "hienThi": true,
       "thuTu": 3,
       "loaiTK": "free,vip,premium"
@@ -55,7 +55,7 @@
     "CHUYÊN ĐỀ TỔNG ÔN GĐ3 - Vật Lý 12": {
       "category": "video",
       "scheduleLabel": "Kho Video & Tài Liệu Tổng Ôn 4 Chương (2k8)",
-      "daKhaiGiang": true,
+      "daKhaiGiang": false,
       "hienThi": true,
       "thuTu": 4,
       "loaiTK": "premium",
@@ -64,7 +64,7 @@
     "CHUYÊN ĐỀ LUYỆN ĐỀ GĐ4 - Vật Lý 12": {
       "category": "video",
       "scheduleLabel": "Chữa Đề Trường–Sở + 15 Đề Thi Thử + 12 Đề Tủ 9+",
-      "daKhaiGiang": true,
+      "daKhaiGiang": false,
       "hienThi": true,
       "thuTu": 5,
       "loaiTK": "premium",

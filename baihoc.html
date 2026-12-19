@@ -5468,7 +5468,7 @@ function getGalaxyCourseBanner(c, idx){
                 h+='</div></div>';
             }
             if(videoList.length){
-                h+='<div class="subject-section"><div class="subject-label"><h2>🎬 Khóa Video &amp; Tài Liệu Chuyên Sâu</h2><span class="subj-pill">'+videoList.length+' khóa · Bổ trợ &amp; Luyện đề</span></div><div class="grid">';
+                h+='<div class="subject-section"><div class="subject-label"><h2>🎬 Khóa Video &amp; Tài Liệu Chuyên Sâu</h2><span class="subj-pill">'+videoList.length+' khóa · Sắp mở tặng</span></div><div class="grid">';
                 videoList.forEach((c,ci)=>{ h+=ccHTML(c,ci); });
                 h+='</div></div>';
             }
@@ -9615,6 +9615,11 @@ function tierLabel(courseName){
     if(isFreeCampaignCourse(courseName)) return '';
     const cfg = getCourseConfig(courseName);
     if(!cfg || cfg.trangThai === 'closed') return '🔒 Khoá học chưa mở';
+    // Ưu tiên trạng thái chưa khai giảng / sắp mở tặng cho cả tài khoản Free lẫn PRO
+    if(cfg.daKhaiGiang === false){
+        if(resolveCourseCategory(courseName).category === 'meet') return '🔜 Sắp khai giảng 04/01/2027 · Bấm xem lộ trình';
+        return '🎁 Sắp mở tặng — Dành cho đợt tiếp theo';
+    }
     if(!isTestAccount() && !isUserPaidProOrPremium() && typeof VLXT_CAMPAIGN !== 'undefined'){
         const _user = (typeof vlxtGetUser === 'function' ? vlxtGetUser() : null);
         const _ea = typeof VLXT_CAMPAIGN.getUserEarlyAccessState === 'function' ? VLXT_CAMPAIGN.getUserEarlyAccessState(_user) : null;
@@ -9634,8 +9639,6 @@ function tierLabel(courseName){
         if(allowed.some(t=>t==='vip'||t==='premium'||t==='pro') && !allowed.includes('free')) return '⭐ Cần tài khoản VIP trở lên';
         return '🔒 Không có quyền truy cập';
     }
-    // 2) Đã đạt điều kiện phân hạng nhưng khoá chưa khai giảng
-    if(cfg.daKhaiGiang === false) return '🔜 Sắp khai giảng';
     return '';
 }
 
@@ -9658,7 +9661,22 @@ function showUpgrade(courseName){
         VLXT_TELEMETRY.track('paywall_hit', { target: courseName || 'course', label: courseName || 'Khóa học VIP', reason: isMeetPaid ? 'meet_475k_locked' : (isAdvLocked ? 'advanced_stage_locked' : 'course_tier_locked') });
     }
 
-    // Nếu chưa đủ phân hạng tài khoản hoặc bị khóa giai đoạn -> hiện CTA đăng ký Lớp Meet 475k + Web 50k
+    // Các khóa Video & Tài liệu chuyên sâu đang tạm khóa để dành tặng tiếp (không bung paywall ép mua)
+    if(cfg && cfg.daKhaiGiang === false && !isMeetPaid){
+        app().innerHTML=`<div class="empty">
+            <i class="fa-solid fa-gift" style="font-size:40px;color:#34d399;margin-bottom:16px"></i>
+            <p style="font-size:18px;font-weight:700">🎁 Khoá học sắp mở tặng trong đợt tiếp theo</p>
+            <p style="color:var(--muted);max-width:560px;margin:8px auto 0;line-height:1.55">Khoá học <b>${esc(courseName || '')}</b> đang được Thầy giữ lại để dành tặng trong các đợt tiếp theo. Hiện tại em hãy vào học trọn bộ <b>17 buổi Chương 1 &amp; 2 miễn phí (0đ)</b> và vào Nhóm Zalo để nhận thông báo sớm nhất nhé!</p>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0 12px">
+                <a href="baihoc.html#course/${encodeURIComponent('CHUYÊN ĐỀ LÝ THUYẾT GĐ1 - Vật Lý 12')}" style="padding:11px 18px;border-radius:10px;background:#0b84f3;color:#ffffff;font-weight:800;text-decoration:none">🎁 Vào Học Ngay 17 Buổi C1–C2 (0đ)</a>
+                <a href="${C12_ZALO_FUNNEL_URL}" target="_blank" rel="noopener" style="padding:11px 16px;border-radius:10px;background:#0068ff;color:#ffffff;font-weight:700;text-decoration:none">👥 Vào Nhóm Zalo C1–C2</a>
+            </div>
+            <p><a href="baihoc.html#home" onclick="go('#home');return false;" style="cursor:pointer;color:var(--blue)">← Về danh sách khoá học</a></p>
+        </div>`;
+        return;
+    }
+
+    // Nếu chưa đủ phân hạng tài khoản hoặc bị khóa giai đoạn -> hiện CTA đăng ký Lớp Meet 475k
     if(isMeetPaid || isAdvLocked || !hasCourseTierAccess(cfg)){
         const headline = isMeetPaid
             ? '🎥 Lớp Google Meet 6 Tháng (Khai Giảng 04/01/2027)'
