@@ -2105,6 +2105,20 @@ svg.logo-atom-icon,
   opacity: 0;
   pointer-events: none !important;
 }
+body.vlxt-no-webgl #canvas-container {
+  background: radial-gradient(ellipse at 50% 35%, #0c1f3d 0%, #060e1f 55%, #020612 100%);
+}
+body.vlxt-no-webgl .star-label,
+body.vlxt-no-webgl .celestial-label,
+body.vlxt-no-webgl .star-hitbox {
+  display: none !important;
+}
+body.vlxt-no-webgl #vlxt-home-quick-dock,
+body.vlxt-no-webgl .galaxy-domain-emblem,
+body.vlxt-no-webgl .scroll-down-hint {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
 .qd-caption {
   font-size: 12px;
   font-weight: 700;
@@ -2745,17 +2759,26 @@ var selectedUrl = '';
 var activeTarget = null;
 var hoveredStarIdx = -1;
 
-var scene = new THREE.Scene();
-var camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 8000);
+window.scrollToGalaxyContent = function () {
+  var target = document.getElementById('galaxy-scroll-content');
+  if (target) target.scrollIntoView({ behavior: 'smooth' });
+};
+var scene, camera, renderer, loader;
+window.__vlxtWebglFallback = false;
+
+try {
+if (typeof THREE === 'undefined') throw new Error('THREE_UNAVAILABLE');
+scene = new THREE.Scene();
+camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 8000);
 camera.position.set(0, 0, 200);
 
-var renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
 renderer.setClearColor(0x010308);
 document.getElementById('canvas-container').appendChild(renderer.domElement);
 
-var loader = new THREE.TextureLoader();
+loader = new THREE.TextureLoader();
 
 /* ─── HỆ THỐNG ÂM THANH HYBRID (HỖ TRỢ CẢ WEBAUDIO LẪN HTML5 AUDIO OFFLINE/FILE:///) ─── */
 var AudioEngine = (function() {
@@ -6163,6 +6186,21 @@ if(location.hash) {
     }
   }
 }
+} catch (__webglErr) {
+  window.__vlxtWebglFallback = true;
+  window.__vlxtPauseRenderForPreloader = false;
+  try {
+    if (document.body) document.body.classList.add('vlxt-no-webgl');
+    var __uiFallback = document.getElementById('ui-layer');
+    if (__uiFallback) __uiFallback.classList.add('labels-ready');
+    var __preFallback = document.getElementById('vlxt-preloader');
+    if (__preFallback) {
+      __preFallback.classList.add('fade-out');
+      __preFallback.style.display = 'none';
+    }
+  } catch (e) {}
+  console.warn('[VLXT] Fallback 2D backdrop active:', __webglErr && __webglErr.message);
+}
 
 /* HIỆU ỨNG THẺ 3D TILT KHI RÊ CHUỘT */
 function initCard3DTilt() {
@@ -6575,7 +6613,7 @@ function closeDGNLBootup(goToTest) {
 }
 
 // Gọi khởi tạo sau khi Three.js đã chạy
-initCelestialInteractions();
+if (!window.__vlxtWebglFallback) initCelestialInteractions();
 // checkAndTriggerBootup(); // Đã tắt popup tự động
 
 </script>
@@ -6652,6 +6690,16 @@ initCelestialInteractions();
   var preloader = document.getElementById('vlxt-preloader');
   var uiLayer = document.getElementById('ui-layer');
   var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (window.__vlxtWebglFallback) {
+    window.__vlxtPauseRenderForPreloader = false;
+    if (uiLayer) uiLayer.classList.add('labels-ready');
+    if (preloader) {
+      preloader.classList.add('fade-out');
+      preloader.style.display = 'none';
+    }
+    return;
+  }
 
   // Biên dịch & warm-up frame Three.js đầu tiên TRƯỚC khi chạy thanh % để tránh khựng giữa chừng
   try {

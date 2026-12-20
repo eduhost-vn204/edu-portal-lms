@@ -237,6 +237,82 @@
         .modal-ratio { position: relative; width: 100%; padding-top: 56.25%; }
         .modal-ratio iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
+        /* ── SOFT-GATE MODAL CHO ĐÁP ÁN CHI TIẾT (ZERO AI GLOW) ── */
+        .sol-gate-card {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 24px 22px 20px;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+            color: #f1f5f9;
+        }
+        .sol-gate-close {
+            position: absolute; top: 12px; right: 12px;
+            width: 30px; height: 30px; border-radius: 8px;
+            border: 1px solid #334155; background: #1e293b; color: #cbd5e1;
+            font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+        }
+        .sol-gate-close:hover { background: #334155; color: #fff; }
+        .sol-gate-icon {
+            width: 40px; height: 40px; border-radius: 10px;
+            background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #34d399; display: inline-flex; align-items: center; justify-content: center;
+            font-size: 18px; margin-bottom: 12px;
+        }
+        .sol-gate-title { font-size: 18px; font-weight: 800; color: #f8fafc; margin-bottom: 8px; line-height: 1.3; padding-right: 28px; }
+        .sol-gate-desc { font-size: 13.5px; color: #cbd5e1; line-height: 1.55; margin-bottom: 18px; }
+        .sol-gate-actions { display: flex; flex-direction: column; gap: 8px; }
+        .sol-gate-primary {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            background: #0284c7; border: 1px solid #38bdf8; color: #fff;
+            padding: 11px 16px; border-radius: 10px; font-size: 14px; font-weight: 800;
+            text-decoration: none; text-align: center;
+        }
+        .sol-gate-primary:hover { background: #0369a1; color: #fff; }
+        .sol-gate-secondary {
+            background: transparent; border: 1px solid #334155; color: #94a3b8;
+            padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
+            cursor: pointer; font-family: inherit;
+        }
+        .sol-gate-secondary:hover { background: rgba(255, 255, 255, 0.04); color: #e2e8f0; }
+
+        /* ── POST-PDF-DOWNLOAD BOTTOM TOAST (ZERO AI GLOW) ── */
+        .pdf-dl-toast {
+            display: none;
+            position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+            max-width: 560px; width: calc(100% - 28px);
+            z-index: 3500;
+            background: #0f172a;
+            border: 1px solid #0284c7;
+            border-radius: 12px;
+            padding: 12px 14px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+            color: #f1f5f9;
+        }
+        .pdf-dl-toast.show { display: block; }
+        .pdf-toast-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+        .pdf-toast-text { font-size: 13px; line-height: 1.48; color: #e2e8f0; }
+        .pdf-toast-text strong { color: #34d399; }
+        .pdf-toast-close {
+            flex-shrink: 0; background: #1e293b; border: 1px solid #334155; color: #94a3b8;
+            width: 26px; height: 26px; border-radius: 7px; font-size: 13px; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+        .pdf-toast-close:hover { color: #fff; background: #334155; }
+        .pdf-toast-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .pdf-toast-btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 7px 12px; border-radius: 8px;
+            font-size: 12.5px; font-weight: 700; text-decoration: none; white-space: nowrap;
+        }
+        .pdf-toast-zalo { background: #065f46; border: 1px solid #10b981; color: #ecfdf5; }
+        .pdf-toast-zalo:hover { background: #047857; color: #fff; }
+        .pdf-toast-course { background: #1e293b; border: 1px solid #38bdf8; color: #bae6fd; }
+        .pdf-toast-course:hover { background: #0284c7; color: #fff; }
+
         @media (max-width: 1120px) {
             .nav-menu-links a { padding: 6px 8px; font-size: 12.5px; }
         }
@@ -250,6 +326,8 @@
         @media (max-width: 640px) {
             .container { padding: 76px 14px 52px !important; }
             .btn-act { flex: 1 1 auto; justify-content: center; }
+            .pdf-dl-toast { bottom: 68px; width: calc(100% - 20px); }
+            .pdf-toast-btn { flex: 1 1 auto; justify-content: center; }
         }
     </style>
     <script src="cache.js?v=5"></script>
@@ -358,9 +436,37 @@
     </div>
 </div>
 
+<!-- MODAL SOFT-GATE ĐÁP ÁN CHI TIẾT -->
+<div class="modal-backdrop" id="sol-gate-modal" onclick="closeSolGateModal(event)" role="dialog" aria-modal="true" aria-labelledby="sol-gate-title">
+    <div class="sol-gate-card">
+        <button class="sol-gate-close" type="button" onclick="closeSolGateModal()" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button>
+        <div class="sol-gate-icon"><i class="fa-solid fa-book-open"></i></div>
+        <h3 class="sol-gate-title" id="sol-gate-title">Mở Đáp Án Chi Tiết Miễn Phí</h3>
+        <p class="sol-gate-desc">Đăng nhập miễn phí (15 giây) để tải Đáp Án Chi Tiết toàn bộ 10 Đề Live &amp; mở luôn 17 Buổi C1–C2 miễn phí.</p>
+        <div class="sol-gate-actions">
+            <a id="sol-gate-login-link" href="login.html?from=lichlive.html" class="sol-gate-primary" onclick="trackLiveEvent('live_solution_gate_login_click','sol_gate','Đăng nhập từ gate đáp án')">
+                Đăng nhập / Đăng ký miễn phí &rarr;
+            </a>
+            <button type="button" class="sol-gate-secondary" onclick="closeSolGateModal()">Để sau</button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST SAU KHI TẢI ĐỀ PDF -->
+<aside class="pdf-dl-toast" id="pdf-dl-toast" role="status" aria-live="polite">
+    <div class="pdf-toast-row">
+        <div class="pdf-toast-text"><strong>&#9989; Đã mở file Đề PDF!</strong> Vào Nhóm Zalo Tự Học 2k9 nhận nhắc giờ Live 20h00 &amp; học miễn phí 17 buổi C1–C2.</div>
+        <button type="button" class="pdf-toast-close" onclick="closePdfToast()" aria-label="Đóng thông báo">&times;</button>
+    </div>
+    <div class="pdf-toast-actions">
+        <a href="https://zalo.me/g/gvouiqoazlguvnvyoo22" target="_blank" rel="noopener" class="pdf-toast-btn pdf-toast-zalo" onclick="trackLiveEvent('live_toast_zalo_click','pdf_toast','Nhóm Zalo Tự Học 2k9')">💬 Vào Nhóm Zalo 2k9</a>
+        <a href="baihoc.html" class="pdf-toast-btn pdf-toast-course" onclick="trackLiveEvent('live_toast_course_click','pdf_toast','17 Buổi C1-C2')">🎁 17 Buổi C1–C2</a>
+    </div>
+</aside>
+
 <script>
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbwF8whuCRmJtodfusehx6CWYS04yRlsVvQWNp0X2dBTCfZF-AmqmJ_KR0MIVLekVFqW/exec';
-const EXAMS_JSON_URL = 'data/live_10_de_ck1.json?v=20261219f';
+const EXAMS_JSON_URL = 'data/live_10_de_ck1.json?v=20261220a';
 const SCHEDULE_JSON_URL = 'data/lichlive.json?v=20261219e';
 
 let currentTab = 'live';
@@ -491,8 +597,60 @@ function closeModal(e) {
     document.getElementById('modal').classList.remove('open');
     document.body.style.overflow = '';
 }
+function isRealLoggedIn() {
+    try {
+        const u = JSON.parse(localStorage.getItem('vlxt_user_v2') || 'null');
+        if (!u || typeof u !== 'object') return false;
+        const sdt = String(u.sdt || '').trim();
+        const email = String(u.email || '').trim();
+        return Boolean((sdt && sdt !== 'FREE') || email);
+    } catch (e) {
+        return false;
+    }
+}
+function showPdfToast() {
+    const t = document.getElementById('pdf-dl-toast');
+    if (t) t.classList.add('show');
+}
+function closePdfToast() {
+    const t = document.getElementById('pdf-dl-toast');
+    if (t) t.classList.remove('show');
+}
+function handlePdfDownload(id, title) {
+    trackLiveEvent('live_doc_download', id, title);
+    showPdfToast();
+}
+function openSolGateModal(solUrl) {
+    try {
+        if (solUrl) sessionStorage.setItem('vlxt_pending_sol', solUrl);
+    } catch (e) {}
+    const link = document.getElementById('sol-gate-login-link');
+    if (link) link.href = 'login.html?from=lichlive.html';
+    const m = document.getElementById('sol-gate-modal');
+    if (m) {
+        m.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+}
+function closeSolGateModal(e) {
+    const m = document.getElementById('sol-gate-modal');
+    if (!m) return;
+    if (e && e.target !== m) return;
+    m.classList.remove('open');
+    document.body.style.overflow = '';
+}
+function handleSolutionDownload(e, id, title, solUrl) {
+    if (isRealLoggedIn()) {
+        trackLiveEvent('live_solution_download', id, title);
+        return true;
+    }
+    if (e && typeof e.preventDefault === 'function') e.preventDefault();
+    trackLiveEvent('live_solution_auth_gate', id, title);
+    openSolGateModal(solUrl);
+    return false;
+}
 document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { closeModal(); toggleNavDrawer(false); }
+    if (e.key === 'Escape') { closeModal(); closeSolGateModal(); toggleNavDrawer(false); }
 });
 
 function switchTab(tab) {
@@ -523,10 +681,12 @@ function renderCardHtml(item, showStatusBadge) {
         actions.push(`<button type="button" class="btn-act btn-video" onclick="openVideoModal('${safeId}','${safeTitle}','${embed}')"><i class="fa-solid fa-play"></i> Xem Video Chữa Đề Chi Tiết</button>`);
     }
     if (item.pdfUrl) {
-        actions.push(`<a href="${escHtml(item.pdfUrl)}" target="_blank" rel="noopener" class="btn-act btn-pdf" onclick="trackLiveEvent('live_doc_download','${safeId}','${safeTitle}')"><i class="fa-solid fa-file-arrow-down"></i> Tải Đề PDF</a>`);
+        actions.push(`<a href="${escHtml(item.pdfUrl)}" target="_blank" rel="noopener" class="btn-act btn-pdf" onclick="handlePdfDownload('${safeId}','${safeTitle}')"><i class="fa-solid fa-file-arrow-down"></i> Tải Đề PDF</a>`);
     }
     if (item.solutionUrl) {
-        actions.push(`<a href="${escHtml(item.solutionUrl)}" target="_blank" rel="noopener" class="btn-act btn-sol" onclick="trackLiveEvent('live_solution_download','${safeId}','${safeTitle}')"><i class="fa-solid fa-book-open"></i> Đáp Án Chi Tiết</a>`);
+        const lockIcon = isRealLoggedIn() ? '' : ' <i class="fa-solid fa-lock" style="font-size:11px;opacity:.85" aria-hidden="true"></i>';
+        const safeSol = jsSafe(item.solutionUrl);
+        actions.push(`<a href="${escHtml(item.solutionUrl)}" target="_blank" rel="noopener" class="btn-act btn-sol" onclick="return handleSolutionDownload(event,'${safeId}','${safeTitle}','${safeSol}')"><i class="fa-solid fa-book-open"></i> Đáp Án Chi Tiết${lockIcon}</a>`);
     }
     if (item.ytUrl && item.status !== 'replay') {
         const embed = jsSafe(ytEmbed(item.ytUrl));

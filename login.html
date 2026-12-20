@@ -429,7 +429,8 @@ svg.logo-atom-icon,
         <div class="field">
           <label for="reg-pw">Mật khẩu</label>
           <div class="u404-pw-wrap">
-            <input type="password" id="reg-pw" placeholder="Tối thiểu 6 ký tự" autocomplete="new-password" oninput="updateRegStrength()">
+            <input type="password" id="reg-pw" placeholder="Tối thiểu 6 ký tự" autocomplete="new-password" oninput="updateRegStrength()"
+              onkeydown="if(event.key==='Enter') doRegister()">
             <button type="button" class="u404-eye" aria-label="Hiện mật khẩu" aria-pressed="false" onclick="togglePwEye(this, 'reg-pw')">
               <svg viewBox="0 0 20 20" aria-hidden="true"><g class="lid"><path d="M2 10s3-5.2 8-5.2S18 10 18 10s-3 5.2-8 5.2S2 10 2 10z"/><circle cx="10" cy="10" r="2.4"/></g><g class="lash"><path d="M3 10.4c2 2.4 4.4 3.4 7 3.4s5-1 7-3.4M6 13l-1 1.6M10 14v1.8M14 13l1 1.6"/></g></svg>
             </button>
@@ -444,18 +445,7 @@ svg.logo-atom-icon,
             <ul class="u404-rules" id="reg-pw-rules">
               <li id="rule-len"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8"/><path d="M5.6 9.3l2.3 2.3 4.6-4.8"/></svg><span>≥ 6 ký tự</span></li>
               <li id="rule-mix"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8"/><path d="M5.6 9.3l2.3 2.3 4.6-4.8"/></svg><span>Có chữ &amp; số</span></li>
-              <li id="rule-match"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8"/><path d="M5.6 9.3l2.3 2.3 4.6-4.8"/></svg><span>Khớp xác nhận</span></li>
             </ul>
-          </div>
-        </div>
-        <div class="field">
-          <label for="reg-pw2">Xác nhận mật khẩu</label>
-          <div class="u404-pw-wrap">
-            <input type="password" id="reg-pw2" placeholder="Nhập lại mật khẩu" oninput="updateRegStrength()"
-              onkeydown="if(event.key==='Enter') doRegister()">
-            <button type="button" class="u404-eye" aria-label="Hiện mật khẩu xác nhận" aria-pressed="false" onclick="togglePwEye(this, 'reg-pw2')">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><g class="lid"><path d="M2 10s3-5.2 8-5.2S18 10 18 10s-3 5.2-8 5.2S2 10 2 10z"/><circle cx="10" cy="10" r="2.4"/></g><g class="lash"><path d="M3 10.4c2 2.4 4.4 3.4 7 3.4s5-1 7-3.4M6 13l-1 1.6M10 14v1.8M14 13l1 1.6"/></g></svg>
-            </button>
           </div>
         </div>
         <div class="src-pick-wrap" data-src-group="reg">
@@ -552,17 +542,14 @@ function togglePwEye(btn, inputId) {
 
 function updateRegStrength() {
   var inp = document.getElementById('reg-pw');
-  var inp2 = document.getElementById('reg-pw2');
   var box = document.getElementById('reg-pw-box');
   var meter = document.getElementById('reg-pw-bars');
   var lvlEl = document.getElementById('reg-pw-lvl');
   if (!inp || !box || !meter || !lvlEl) return;
 
   var v = inp.value || '';
-  var v2 = inp2 ? (inp2.value || '') : '';
   var hasLen = v.length >= 6;
   var hasMix = /[A-Za-z]/.test(v) && /\d/.test(v);
-  var hasMatch = Boolean(v && v2 && v === v2);
 
   var lv = 0;
   if (v.length > 0) {
@@ -578,10 +565,8 @@ function updateRegStrength() {
   });
   var rLen = document.getElementById('rule-len');
   var rMix = document.getElementById('rule-mix');
-  var rMatch = document.getElementById('rule-match');
   if (rLen) rLen.classList.toggle('is-ok', hasLen);
   if (rMix) rMix.classList.toggle('is-ok', hasMix);
-  if (rMatch) rMatch.classList.toggle('is-ok', hasMatch);
 }
 
 function setMorphBtnState(btn, state) {
@@ -670,10 +655,8 @@ async function doRegister() {
   const lop   = document.getElementById('reg-lop').value.trim();
   const sdt   = document.getElementById('reg-sdt').value.trim();
   const pw    = document.getElementById('reg-pw').value;
-  const pw2   = document.getElementById('reg-pw2').value;
   if (!hoten || !lop || !sdt || !pw) return showMsg('reg-msg','error','Vui lòng điền đầy đủ thông tin.');
   if (pw.length < 6) return showMsg('reg-msg','error','Mật khẩu tối thiểu 6 ký tự.');
-  if (pw !== pw2) return showMsg('reg-msg','error','Mật khẩu xác nhận không khớp.');
   const btn = document.getElementById('reg-btn');
   setMorphBtnState(btn, 'busy');
   try {
@@ -919,6 +902,14 @@ function switchGoogleAccount(e) {
   }
 }
 
+function goFastPhoneRegister() {
+  switchTab('register', false);
+  var inp = document.getElementById('reg-hoten');
+  if (inp) {
+    try { inp.focus({ preventScroll: false }); } catch (e) { inp.focus(); }
+  }
+}
+
 function checkInAppGoogleNotice() {
   const note = document.getElementById('login-inapp-google-note');
   if (!note) return;
@@ -929,9 +920,12 @@ function checkInAppGoogleNotice() {
   const intentHref = isAndroid
     ? ('intent://' + curUrl.replace(/^https?:\/\//i, '') + '#Intent;scheme=https;package=com.android.chrome;end')
     : curUrl;
-  note.innerHTML = '<b>Lưu ý mở trên Zalo / TikTok / Messenger:</b> Trình duyệt bên trong ứng dụng thường bị Google chặn đăng nhập Gmail. Em hãy bấm <b>⋯ → Mở bằng Chrome / Safari</b>'
-    + (isAndroid ? ` hoặc <a href="${intentHref}" style="color:#38bdf8;font-weight:700;text-decoration:underline;">Mở nhanh bằng Chrome</a>` : '')
-    + ` · <a href="#" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.href);this.textContent='✓ Đã chép link';return false;" style="color:#38bdf8;font-weight:700;">Chép link</a>, hoặc đăng nhập bằng SĐT ngay bên dưới.`;
+  note.innerHTML = '<b>Đang mở trong TikTok / Zalo / Messenger:</b> Google thường chặn đăng nhập Gmail trong app. Em bấm nút dưới để <b>đăng ký nhanh bằng SĐT chỉ 15 giây</b> (không cần mở Google):'
+    + '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">'
+    + '<button type="button" onclick="goFastPhoneRegister()" style="background:#0284c7;color:#fff;border:1px solid #38bdf8;border-radius:8px;padding:8px 12px;font-size:12.5px;font-weight:700;cursor:pointer;">Đăng ký nhanh bằng SĐT (15 giây)</button>'
+    + (isAndroid ? `<a href="${intentHref}" style="color:#38bdf8;font-weight:700;text-decoration:underline;font-size:12px;">Mở bằng Chrome</a>` : '')
+    + `<a href="#" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.href);this.textContent='✓ Đã chép link';return false;" style="color:#94a3b8;font-weight:600;font-size:12px;">Chép link</a>`
+    + '</div>';
   note.style.display = 'block';
 }
 
