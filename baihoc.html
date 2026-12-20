@@ -3339,7 +3339,7 @@
   }
 }
 </style>
-  <script src="vlxt-telemetry.js?v=20261219c"></script>
+  <script src="vlxt-telemetry.js?v=20261220a"></script>
   <script src="auth.js?v=20261127"></script>
   <script src="trial-manager.js?v=20261109p"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
@@ -4386,7 +4386,7 @@ function getCourseDisplayTitle(c){
     return c.dname || c.name;
 }
 
-const C12_ZALO_FUNNEL_URL = 'https://zalo.me/g/gvouiqoazlguvnvyoo22';
+const C12_ZALO_FUNNEL_URL = 'https://zalo.me/g/str1pllhp4uxa3rtvnou';
 const C12_FB_GROUP_URL = 'https://www.facebook.com/groups/1118607947604785';
 const C12_PDF_100_URL = 'https://drive.google.com/file/d/1cOeRhA0NeQMoIob6F1iOk6T_cVr9_AAO/view?usp=sharing';
 
@@ -4418,6 +4418,7 @@ function renderC12UnlockBarHtml(course){
                 <div style="font-size:12.5px;color:#94a3b8;margin-top:2px">Học thử thoải mái B1–B2 trước · Hoàn thành từng nấc nhẹ nhàng khi em muốn đi tiếp (${st.invitedBonus ? 'Đã nhận học bổng đôi: mở sẵn tới B3!' : 'Đang mở tới Buổi ' + st.maxSession}).</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <a href="${C12_ZALO_FUNNEL_URL}" target="_blank" rel="noopener" onclick="if(window.VLXT_TELEMETRY)VLXT_TELEMETRY.track('zalo_group_click',{target:'baihoc_c12_bar'});" style="padding:8px 13px;border-radius:9px;border:1px solid #10b981;background:#065f46;color:#ecfdf5;font-size:12.5px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px"><i class="fa-solid fa-comments"></i> Vào Nhóm Zalo 2K9</a>
                 <button type="button" onclick="copyC12ShareLink()" style="padding:8px 13px;border-radius:9px;border:1px solid rgba(56,189,248,0.45);background:rgba(14,165,233,0.14);color:#7dd3fc;font-size:12.5px;font-weight:700;cursor:pointer"><i class="fa-solid fa-share-nodes"></i> Lấy link học bổng đôi</button>
                 <button type="button" onclick="refreshC12UnlockProgress('${cNameEsc}')" style="padding:8px 12px;border-radius:9px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font-size:12.5px;font-weight:700;cursor:pointer"><i class="fa-solid fa-rotate"></i> Cập nhật</button>
             </div>

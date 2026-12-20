@@ -1624,6 +1624,16 @@
       +     '</video>'
       +     '<button type="button" class="vlxt-ov-unmute-btn" id="vlxt-ov-unmute-btn">🔇 Đang tắt tiếng — Bấm bật âm thanh</button>'
       +   '</div>'
+      +   '<div style="margin:0 16px 12px;padding:12px 14px;border-radius:10px;background:#0b1a2e;border:1px solid #1e3a5f;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">'
+      +     '<div style="flex:1;min-width:200px;">'
+      +       '<div style="font-size:13px;font-weight:800;color:#f8fafc;">💬 Bước cuối quan trọng — Vào Nhóm Zalo Cộng Đồng 2K9</div>'
+      +       '<div style="font-size:12px;color:#94a3b8;margin-top:2px;">Nhận nhắc lịch Live 20h00 hằng tối, Đề PDF &amp; hỏi bài suốt năm đến lúc thi THPT QG.</div>'
+      +     '</div>'
+      +     '<div style="display:flex;gap:8px;flex-wrap:wrap;">'
+      +       '<a href="' + esc(DEFAULT_CONFIG.zaloGroupUrl) + '" target="_blank" rel="noopener" id="vlxt-ov-zalo-btn" style="padding:8px 13px;border-radius:8px;background:#065f46;border:1px solid #10b981;color:#ecfdf5;font-size:12.5px;font-weight:700;text-decoration:none;white-space:nowrap;">Vào Nhóm Zalo 2K9 →</a>'
+      +       '<button type="button" id="vlxt-ov-copy-zalo-btn" style="padding:8px 12px;border-radius:8px;background:#1e293b;border:1px solid #334155;color:#e2e8f0;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;">Chép link Zalo</button>'
+      +     '</div>'
+      +   '</div>'
       +   '<div class="vlxt-ov-foot">'
       +     '<button type="button" class="vlxt-ov-btn-primary" id="vlxt-ov-ok-btn">Đã hiểu, bắt đầu trải nghiệm ngay →</button>'
       +     '<a href="huongdan.html" class="vlxt-ov-btn-link">Mở trang Hướng Dẫn Học</a>'
@@ -1648,6 +1658,25 @@
 
     try { global.__vlxtOnboardingVideoPending = false; } catch (e) {}
     document.body.appendChild(bd);
+    var zaloBtn = document.getElementById('vlxt-ov-zalo-btn');
+    var copyZaloBtn = document.getElementById('vlxt-ov-copy-zalo-btn');
+    if (zaloBtn) zaloBtn.onclick = function () { track('onboarding_zalo_click', { target: 'welcome_modal' }); };
+    if (copyZaloBtn) {
+      copyZaloBtn.onclick = function () {
+        track('onboarding_zalo_copy', { target: 'welcome_modal' });
+        var url = DEFAULT_CONFIG.zaloGroupUrl;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () {
+            copyZaloBtn.textContent = '✓ Đã chép link';
+            setTimeout(function () { copyZaloBtn.textContent = 'Chép link Zalo'; }, 2200);
+          }).catch(function () {
+            try { global.prompt('Chép link nhóm Zalo Cộng Đồng 2K9:', url); } catch (e) {}
+          });
+        } else {
+          try { global.prompt('Chép link nhóm Zalo Cộng Đồng 2K9:', url); } catch (e) {}
+        }
+      };
+    }
     var closeBtn = document.getElementById('vlxt-ov-close-btn');
     var okBtn = document.getElementById('vlxt-ov-ok-btn');
     if (closeBtn) closeBtn.onclick = closeVideoModal;
