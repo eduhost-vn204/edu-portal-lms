@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VLXT Replay HUD — Ngang 1920x1080</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    background: transparent;
+    overflow: hidden;
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+  .stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    background: transparent;
+    transform-origin: top left;
+  }
+  .mask-layer {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .lesson-frame {
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    width: 1896px;
+    height: 994px;
+    border: 2px solid #f59e0b;
+    border-bottom: none;
+    border-radius: 14px 14px 0 0;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .ticker-bar {
+    position: absolute;
+    left: 12px;
+    top: 1006px;
+    width: 1896px;
+    height: 66px;
+    background: #0b1224;
+    border: 2px solid #f59e0b;
+    border-top: 2px solid #78350f;
+    border-radius: 0 0 14px 14px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    z-index: 4;
+  }
+  .left-badge {
+    flex-shrink: 0;
+    height: 100%;
+    padding: 0 20px;
+    background: #0f172a;
+    border-right: 2px solid #78350f;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    white-space: nowrap;
+  }
+  .replay-pill {
+    background: #78350f;
+    border: 1.5px solid #f59e0b;
+    color: #fef3c7;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+  }
+  .viewport {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    margin: 0 16px 0 18px;
+  }
+  .track {
+    display: flex;
+    align-items: center;
+    width: max-content;
+    will-change: transform;
+    animation: marqueeScroll 44s linear infinite;
+  }
+  .group {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 21px;
+    font-weight: 800;
+    color: #f8fafc;
+    padding-right: 44px;
+  }
+  .item .hl { color: #fde047; }
+  .item .cy { color: #38bdf8; }
+  .sep {
+    color: #f59e0b;
+    font-size: 18px;
+    padding-right: 44px;
+    font-weight: 900;
+  }
+  .right-pill {
+    flex-shrink: 0;
+    height: 100%;
+    padding: 0 22px;
+    background: #0b84f3;
+    border-left: 2px solid #38bdf8;
+    display: inline-flex;
+    align-items: center;
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 900;
+    white-space: nowrap;
+  }
+  @keyframes marqueeScroll {
+    0% { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(-50%, 0, 0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .track { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <!-- Chỉ khoét 1 lỗ trong suốt duy nhất tại Video 16:9 lớn (x=12..1908, y=12..1006) -->
+    <svg class="mask-layer" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <mask id="replayNgangCutout">
+          <rect x="0" y="0" width="1920" height="1080" fill="#ffffff"/>
+          <path d="M 26 12 H 1894 A 14 14 0 0 1 1908 26 V 1006 H 12 V 26 A 14 14 0 0 1 26 12 Z" fill="#000000"/>
+        </mask>
+      </defs>
+      <rect x="0" y="0" width="1920" height="1080" fill="#050914" mask="url(#replayNgangCutout)"/>
+    </svg>
+
+    <div class="lesson-frame"></div>
+
+    <div class="ticker-bar">
+      <div class="left-badge">
+        <svg width="36" height="20" viewBox="0 0 88 50" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M4 8 H14 L24 23 L34 8 H44 L30 28 L45 48 H35 L24 33 L13 48 H3 L18 28 Z" fill="#38bdf8"/>
+          <path d="M46 8 H82 V15 H68 V48 H58 V15 H46 Z" fill="#38bdf8"/>
+          <g transform="translate(46, 28)">
+            <circle cx="0" cy="0" r="3.2" fill="#38bdf8"/>
+            <ellipse cx="0" cy="0" rx="6.5" ry="14" stroke="#38bdf8" stroke-width="1.6" fill="none"/>
+            <ellipse cx="0" cy="0" rx="6.5" ry="14" stroke="#7dd3fc" stroke-width="1.6" fill="none" transform="rotate(60)"/>
+            <ellipse cx="0" cy="0" rx="6.5" ry="14" stroke="#7dd3fc" stroke-width="1.6" fill="none" transform="rotate(-60)"/>
+          </g>
+        </svg>
+        <span class="replay-pill">📺 PHÁT LẠI CHỮA ĐỀ</span>
+      </div>
+      <div class="viewport">
+        <div class="track">
+          <div class="group">
+            <span class="item">📺 PHIÊN PHÁT LẠI CHỮA TRỌN ĐỀ · Thầy Live trực tiếp giải đáp vào <span class="hl">T2 – T4 – T6 (20h00)</span></span>
+            <span class="sep">◆</span>
+            <span class="item">🎁 Tải Đề PDF + Đáp án chi tiết + <span class="hl">17 Buổi Chương 1 &amp; 2</span> miễn phí tại Bio: <span class="cy">vatlyxuantruong.io.vn</span></span>
+            <span class="sep">◆</span>
+            <span class="item">💡 Có thắc mắc câu nào em xem Đáp án chi tiết hoặc nhắn ở mục <span class="hl">Hỗ trợ trên Web</span> nhé!</span>
+            <span class="sep">◆</span>
+          </div>
+          <div class="group" aria-hidden="true">
+            <span class="item">📺 PHIÊN PHÁT LẠI CHỮA TRỌN ĐỀ · Thầy Live trực tiếp giải đáp vào <span class="hl">T2 – T4 – T6 (20h00)</span></span>
+            <span class="sep">◆</span>
+            <span class="item">🎁 Tải Đề PDF + Đáp án chi tiết + <span class="hl">17 Buổi Chương 1 &amp; 2</span> miễn phí tại Bio: <span class="cy">vatlyxuantruong.io.vn</span></span>
+            <span class="sep">◆</span>
+            <span class="item">💡 Có thắc mắc câu nào em xem Đáp án chi tiết hoặc nhắn ở mục <span class="hl">Hỗ trợ trên Web</span> nhé!</span>
+            <span class="sep">◆</span>
+          </div>
+        </div>
+      </div>
+      <div class="right-pill">vatlyxuantruong.io.vn</div>
+    </div>
+  </div>
+
+<script>
+  (function () {
+    function fit() {
+      var el = document.querySelector('.stage');
+      if (!el) return;
+      var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      el.style.left = Math.max(0, (window.innerWidth - 1920 * s) / 2) + 'px';
+      el.style.top = Math.max(0, (window.innerHeight - 1080 * s) / 2) + 'px';
+      el.style.transform = 'scale(' + s + ')';
+    }
+    fit();
+    window.addEventListener('resize', fit);
+  })();
+</script>
+</body>
+</html>
