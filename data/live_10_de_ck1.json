@@ -7,8 +7,8 @@
     "format": "28 câu · 50 phút · 18 TN + 4 Đ/S + 6 TLN",
     "pdfUrl": "assets/live-pdfs/De_01_Ma_209_Live.pdf",
     "solutionUrl": "assets/live-pdfs/De_01_Ma_209_Full_Giai.pdf",
-    "ytUrl": "",
-    "status": "live"
+    "ytUrl": "https://www.youtube.com/watch?v=wqFPFdbRYk0",
+    "status": "replay"
   },
   {
     "id": "ck1_de02_210",
@@ -19,7 +19,7 @@
     "pdfUrl": "assets/live-pdfs/De_02_Ma_210_Live.pdf",
     "solutionUrl": "assets/live-pdfs/De_02_Ma_210_Full_Giai.pdf",
     "ytUrl": "",
-    "status": "upcoming"
+    "status": "live"
   },
   {
     "id": "ck1_de03_211",
