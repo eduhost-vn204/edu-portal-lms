@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VLXT Replay HUD — Dọc 1080x1920 (2 Khung: Bài Giảng + Camera)</title>
+<title>VLXT Replay HUD — Dọc 1080x1920 (TikTok Safe)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
@@ -11,7 +11,7 @@
     height: 100vh;
     background: transparent;
     overflow: hidden;
-    font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, 'Segoe UI Emoji', sans-serif;
   }
   .stage {
     position: absolute;
@@ -30,97 +30,73 @@
     pointer-events: none;
   }
 
-  /* Banner tĩnh trên (y = 186..354, chừa vùng an toàn TikTok 0..186) */
+  /* Banner trên (y = 186..350, chừa vùng an toàn TikTok 0..186) */
   .top-banner {
     position: absolute;
     top: 186px;
     left: 10px;
     width: 1060px;
-    height: 168px;
+    height: 164px;
     background: #0b1224;
     border: 2px solid #f59e0b;
     border-radius: 16px;
-    padding: 12px 24px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    padding: 14px 26px;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: 7px;
+    justify-content: space-between;
   }
   .top-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 12px;
   }
   .brand {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
   }
   .brand-name {
     color: #e2e8f0;
     font-size: 20px;
     font-weight: 800;
+    letter-spacing: 0.02em;
     white-space: nowrap;
-  }
-  .badges {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
   }
   .badge-replay {
     background: #78350f;
     border: 1.5px solid #f59e0b;
     color: #fef3c7;
-    font-size: 15px;
-    font-weight: 800;
-    padding: 4px 12px;
+    font-size: 16px;
+    font-weight: 900;
+    padding: 5px 14px;
     border-radius: 999px;
-    white-space: nowrap;
-  }
-  .badge-date {
-    background: #172554;
-    border: 1.5px solid #38bdf8;
-    color: #e0f2fe;
-    font-size: 15px;
-    font-weight: 800;
-    padding: 4px 12px;
-    border-radius: 999px;
+    letter-spacing: 0.03em;
     white-space: nowrap;
   }
   .title {
     color: #ffffff;
-    font-size: 35px;
+    font-size: 36px;
     font-weight: 900;
-    line-height: 1.15;
+    line-height: 1.12;
     text-align: center;
+    letter-spacing: 0.01em;
     white-space: nowrap;
   }
   .sub {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    font-size: 23px;
+    color: #fde68a;
+    font-size: 20px;
     font-weight: 800;
-    color: #fde047;
+    text-align: center;
+    letter-spacing: 0.02em;
     white-space: nowrap;
   }
-  .sub .domain {
-    color: #fde047;
-    background: #172033;
-    border: 1.5px solid #eab308;
-    border-radius: 8px;
-    padding: 2px 12px;
-    font-weight: 900;
-  }
 
-  /* Viền khung Bài giảng (x=10..1070, y=376..972, 1060x596 ~ 16:9) */
+  /* Viền khung Bài giảng phía trên (x=10..1070, y=364..960, 1060x596 ~ 16:9) */
   .lesson-frame {
     position: absolute;
     left: 10px;
-    top: 376px;
+    top: 364px;
     width: 1060px;
     height: 596px;
     border: 2px solid #f59e0b;
@@ -128,144 +104,96 @@
     border-radius: 14px 14px 0 0;
     pointer-events: none;
   }
-  .lesson-tag {
-    position: absolute;
-    left: 14px;
-    top: -13px;
-    background: #0b1224;
-    border: 1.5px solid #f59e0b;
-    color: #fde68a;
-    font-size: 13px;
-    font-weight: 800;
-    padding: 2px 12px;
-    border-radius: 999px;
-    letter-spacing: 0.04em;
-  }
 
-  /* Thanh CHỮ CHẠY gắn sát 0px mép dưới khung bài giảng (x=10..1070, y=972..1035) */
-  .ticker-bar {
+  /* Thanh CTA tĩnh sát mép dưới bài giảng (x=10..1070, y=960..1026) */
+  .cta-bar {
     position: absolute;
     left: 10px;
-    top: 972px;
+    top: 960px;
     width: 1060px;
-    height: 63px;
+    height: 66px;
     background: #0b1224;
     border: 2px solid #f59e0b;
     border-top: 2px solid #78350f;
     border-radius: 0 0 14px 14px;
+    padding: 0 12px 0 22px;
     display: flex;
     align-items: center;
-    overflow: hidden;
+    justify-content: space-between;
+    gap: 14px;
   }
-  .replay-tag {
+  .cta-left {
+    color: #fde047;
+    font-size: 22px;
+    font-weight: 900;
+    white-space: nowrap;
+  }
+  .cta-pill {
     flex-shrink: 0;
-    height: 100%;
-    padding: 0 20px;
     background: #d97706;
-    border-right: 2px solid #f59e0b;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
+    border: 1.5px solid #fbbf24;
     color: #ffffff;
-    font-size: 19px;
-    font-weight: 900;
-    letter-spacing: 0.04em;
-    white-space: nowrap;
-  }
-  .viewport {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    margin: 0 14px 0 18px;
-  }
-  .track {
-    display: flex;
-    align-items: center;
-    width: max-content;
-    will-change: transform;
-    animation: marqueeScroll 44s linear infinite;
-  }
-  .group {
-    display: flex;
-    align-items: center;
-    white-space: nowrap;
-  }
-  .item {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 23px;
-    font-weight: 800;
-    color: #f8fafc;
-    padding-right: 44px;
-  }
-  .item .hl { color: #fde047; }
-  .item .cy { color: #38bdf8; }
-  .sep {
-    color: #f59e0b;
     font-size: 20px;
-    padding-right: 44px;
     font-weight: 900;
+    padding: 9px 20px;
+    border-radius: 999px;
+    white-space: nowrap;
   }
 
-  /* Thẻ lịch phát bên TRÁI Camera (x=10..339, y=1043..1446, 329x403) */
+  /* Thẻ thông tin bên trái Camera (x=10..339, y=1040..1443, 329x403) */
   .side-card {
     position: absolute;
     left: 10px;
-    top: 1043px;
+    top: 1040px;
     width: 329px;
     height: 403px;
     background: #0b1224;
     border: 2px solid #1e3a5f;
     border-radius: 14px;
-    padding: 18px 16px;
+    padding: 16px 14px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
   }
   .side-pill {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     background: #78350f;
     border: 1.5px solid #f59e0b;
     color: #fef3c7;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 900;
-    padding: 6px 10px;
+    padding: 8px 10px;
     border-radius: 10px;
     text-align: center;
+    letter-spacing: 0.03em;
   }
   .side-block {
     background: #0f172a;
     border: 1.5px solid #1e293b;
     border-radius: 10px;
-    padding: 12px 12px;
+    padding: 13px 14px;
   }
   .side-lbl {
     font-size: 13px;
     font-weight: 800;
     color: #94a3b8;
-    letter-spacing: 0.03em;
-    margin-bottom: 4px;
+    letter-spacing: 0.04em;
+    margin-bottom: 5px;
   }
   .side-val {
-    font-size: 18px;
+    font-size: 19px;
     font-weight: 900;
-    color: #6ee7b7;
-    line-height: 1.25;
+    color: #f8fafc;
+    line-height: 1.28;
   }
-  .side-val.yl { color: #fde047; font-size: 17px; }
-  .side-val.cy { color: #38bdf8; font-size: 16.5px; }
+  .side-val.am { color: #fde68a; }
+  .side-val.gn { color: #6ee7b7; }
+  .side-val.cy { color: #7dd3fc; }
 
-  /* Viền khung Camera DƯỚI-PHẢI (x=351..1070, y=1043..1446, 719x403 ~ 16:9) */
+  /* Viền khung Camera dưới-phải (x=351..1070, y=1040..1443, 719x403 ~ 16:9) */
   .cam-frame {
     position: absolute;
     left: 351px;
-    top: 1043px;
+    top: 1040px;
     width: 719px;
     height: 403px;
     border: 2px solid #f59e0b;
@@ -274,54 +202,48 @@
   }
   .cam-tag {
     position: absolute;
-    left: 12px;
-    top: 10px;
+    left: 16px;
+    top: -12px;
+    height: 24px;
     background: #0b1224;
     border: 1.5px solid #f59e0b;
     color: #fef3c7;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 800;
-    padding: 3px 11px;
-    border-radius: 8px;
-    letter-spacing: 0.03em;
+    padding: 0 12px;
+    border-radius: 999px;
+    letter-spacing: 0.04em;
     display: inline-flex;
     align-items: center;
     gap: 7px;
+    white-space: nowrap;
   }
   .cam-dot {
-    width: 9px;
-    height: 9px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     background: #f59e0b;
-  }
-
-  @keyframes marqueeScroll {
-    0% { transform: translate3d(0, 0, 0); }
-    100% { transform: translate3d(-50%, 0, 0); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .track { animation: none; }
   }
 </style>
 </head>
 <body>
   <div class="stage">
-    <!-- Khoét 2 lỗ trong suốt: Bài giảng (y=376..972) & Camera dưới-phải (x=351..1070, y=1043..1446) -->
+    <!-- Khoét 2 lỗ trong suốt: Bài giảng (x=10..1070, y=364..960) & Camera (x=351..1070, y=1040..1443) -->
     <svg class="mask-layer" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
         <mask id="replayDocCutout">
           <rect x="0" y="0" width="1080" height="1920" fill="#ffffff"/>
-          <path d="M 24 376 H 1056 A 14 14 0 0 1 1070 390 V 972 H 10 V 390 A 14 14 0 0 1 24 376 Z" fill="#000000"/>
-          <rect x="351" y="1043" width="719" height="403" rx="14" ry="14" fill="#000000"/>
+          <path d="M 24 364 H 1056 A 14 14 0 0 1 1070 378 V 960 H 10 V 378 A 14 14 0 0 1 24 364 Z" fill="#000000"/>
+          <rect x="351" y="1040" width="719" height="403" rx="14" ry="14" fill="#000000"/>
         </mask>
       </defs>
-      <rect x="0" y="0" width="1080" height="1920" fill="#050914" mask="url(#replayDocCutout)"/>
+      <rect x="0" y="0" width="1080" height="1920" fill="#060b18" mask="url(#replayDocCutout)"/>
     </svg>
 
     <div class="top-banner">
       <div class="top-row">
         <div class="brand">
-          <svg width="44" height="24" viewBox="0 0 88 50" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <svg width="44" height="25" viewBox="0 0 88 50" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M4 8 H14 L24 23 L34 8 H44 L30 28 L45 48 H35 L24 33 L13 48 H3 L18 28 Z" fill="#38bdf8"/>
             <path d="M46 8 H82 V15 H68 V48 H58 V15 H46 Z" fill="#38bdf8"/>
             <g transform="translate(46, 28)">
@@ -331,61 +253,34 @@
               <ellipse cx="0" cy="0" rx="6.5" ry="14" stroke="#7dd3fc" stroke-width="1.6" fill="none" transform="rotate(-60)"/>
             </g>
           </svg>
-          <span class="brand-name">Vật Lý Xuân Trường</span>
+          <span class="brand-name">VẬT LÝ XUÂN TRƯỜNG · VẬT LÍ 12 (2K9)</span>
         </div>
-        <div class="badges">
-          <span class="badge-replay">📺 PHÁT LẠI CHỮA ĐỀ</span>
-          <span class="badge-date" id="countdown-chip">KHAI GIẢNG 04/01</span>
-        </div>
+        <span class="badge-replay">PHÁT LẠI CHỮA ĐỀ</span>
       </div>
-      <div class="title">TẶNG FULL 17 BUỔI CHƯƠNG 1 &amp; 2 LÝ 12</div>
-      <div class="sub">
-        <span>Vào Link Bio (Đầu Trang):</span>
-        <span class="domain">vatlyxuantruong.io.vn</span>
-      </div>
+      <div class="title">CHỮA CHI TIẾT ĐỀ THI CUỐI HỌC KÌ 1</div>
+      <div class="sub">LIVE HỎI ĐÁP TRỰC TIẾP: THỨ 2 – THỨ 4 – THỨ 6 (20:00)</div>
     </div>
 
-    <div class="lesson-frame">
-      <div class="lesson-tag">VIDEO CHỮA ĐỀ CHI TIẾT · TỰ HỌC CÙNG THẦY</div>
-    </div>
+    <div class="lesson-frame"></div>
 
-    <div class="ticker-bar">
-      <div class="replay-tag">📺 PHÁT LẠI</div>
-      <div class="viewport">
-        <div class="track">
-          <div class="group">
-            <span class="item">📺 PHIÊN PHÁT LẠI CHỮA TRỌN ĐỀ · Thầy Live trực tiếp giải đáp vào <span class="hl">T2 – T4 – T6 (20h00)</span></span>
-            <span class="sep">◆</span>
-            <span class="item">🎁 Tải Đề PDF + Đáp án chi tiết + <span class="hl">17 Buổi Chương 1 &amp; 2</span> miễn phí tại Bio: <span class="cy">vatlyxuantruong.io.vn</span></span>
-            <span class="sep">◆</span>
-            <span class="item">💡 Có thắc mắc câu nào em xem Đáp án chi tiết hoặc nhắn ở mục <span class="hl">Hỗ trợ trên Web</span> nhé!</span>
-            <span class="sep">◆</span>
-          </div>
-          <div class="group" aria-hidden="true">
-            <span class="item">📺 PHIÊN PHÁT LẠI CHỮA TRỌN ĐỀ · Thầy Live trực tiếp giải đáp vào <span class="hl">T2 – T4 – T6 (20h00)</span></span>
-            <span class="sep">◆</span>
-            <span class="item">🎁 Tải Đề PDF + Đáp án chi tiết + <span class="hl">17 Buổi Chương 1 &amp; 2</span> miễn phí tại Bio: <span class="cy">vatlyxuantruong.io.vn</span></span>
-            <span class="sep">◆</span>
-            <span class="item">💡 Có thắc mắc câu nào em xem Đáp án chi tiết hoặc nhắn ở mục <span class="hl">Hỗ trợ trên Web</span> nhé!</span>
-            <span class="sep">◆</span>
-          </div>
-        </div>
-      </div>
+    <div class="cta-bar">
+      <div class="cta-left">🎁 TẶNG FILE ĐỀ &amp; 17 BUỔI CHƯƠNG 1–2</div>
+      <div class="cta-pill">NHẮN TIN (INBOX) CHO THẦY NHÉ! →</div>
     </div>
 
     <div class="side-card">
-      <div class="side-pill">📺 PHÁT LẠI CHỮA ĐỀ</div>
+      <div class="side-pill">PHÁT LẠI CHỮA ĐỀ</div>
       <div class="side-block">
-        <div class="side-lbl">LIVE HỎI ĐÁP TRỰC TIẾP</div>
-        <div class="side-val">T2 – T4 – T6<br>20:00 mỗi tối</div>
+        <div class="side-lbl">LIVE TRỰC TIẾP</div>
+        <div class="side-val gn">Thứ 2 – Thứ 4 – Thứ 6<br>20:00 mỗi tối</div>
       </div>
       <div class="side-block">
-        <div class="side-lbl">TẢI ĐỀ PDF &amp; 17 BUỔI FREE</div>
-        <div class="side-val cy">vatlyxuantruong.io.vn</div>
+        <div class="side-lbl">NHẬN ĐỀ &amp; HỎI BÀI</div>
+        <div class="side-val am">Nhắn tin (Inbox)<br>trực tiếp cho Thầy</div>
       </div>
       <div class="side-block">
-        <div class="side-lbl">HỖ TRỢ GIẢI ĐÁP</div>
-        <div class="side-val yl">Mục Hỗ trợ trên Web</div>
+        <div class="side-lbl">THEO DÕI KÊNH</div>
+        <div class="side-val cy">Follow để nhận<br>lịch Live mới nhất</div>
       </div>
     </div>
 
@@ -396,27 +291,16 @@
 
 <script>
   (function () {
-    function updateCountdown() {
-      var chip = document.getElementById('countdown-chip');
-      if (!chip) return;
-      var target = new Date('2027-01-04T19:30:00+07:00').getTime();
-      var diffDays = Math.ceil((target - Date.now()) / 86400000);
-      chip.textContent = diffDays > 0
-        ? ('KHAI GIẢNG 04/01 · CÒN ' + diffDays + ' NGÀY')
-        : 'ĐÃ KHAI GIẢNG 04/01';
-    }
     function fit() {
       var el = document.querySelector('.stage');
       if (!el) return;
       var s = Math.min(window.innerWidth / 1080, window.innerHeight / 1920);
       el.style.left = Math.max(0, (window.innerWidth - 1080 * s) / 2) + 'px';
-      el.style.top = Math.max(0, (window.innerHeight - 1920 * s) / 2) + 'px';
+      el.style.top = '0px';
       el.style.transform = 'scale(' + s + ')';
     }
-    updateCountdown();
     fit();
     window.addEventListener('resize', fit);
-    setInterval(updateCountdown, 60000);
   })();
 </script>
 </body>
