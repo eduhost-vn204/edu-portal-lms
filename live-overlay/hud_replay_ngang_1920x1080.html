@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VLXT Live HUD (2 Khung) — Ngang 1920x1080 (TikTok Safe)</title>
+<title>VLXT Live HUD — Ngang 1920x1080 (TikTok Safe)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
@@ -89,11 +89,19 @@
     background: #34d399;
     flex-shrink: 0;
   }
-  .mid-text {
-    color: #7dd3fc;
-    font-size: 18px;
-    font-weight: 800;
-    letter-spacing: 0.01em;
+  .search-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #111c33;
+    border: 2px solid #eab308;
+    border-radius: 10px;
+    padding: 5px 22px;
+    color: #fde047;
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    line-height: 1.05;
     white-space: nowrap;
   }
   .cta-pill {
@@ -101,9 +109,9 @@
     background: #0b84f3;
     border: 1.5px solid #38bdf8;
     color: #ffffff;
-    font-size: 17px;
+    font-size: 19px;
     font-weight: 900;
-    padding: 8px 18px;
+    padding: 9px 20px;
     border-radius: 999px;
     white-space: nowrap;
   }
@@ -148,20 +156,20 @@
 </head>
 <body>
   <div class="stage">
-    <!-- Khoét 2 lỗ trong suốt: Bài giảng (x=12..1908, y=12..1006) & Camera (x=1504..1908, y=846..1072) -->
+    <!-- Mặt nạ nền #060b18 khoét 2 lỗ trong suốt: Bài giảng + Camera góc dưới phải -->
     <svg class="mask-layer" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
         <mask id="camOnlyHole">
           <rect x="0" y="0" width="1920" height="1080" fill="#ffffff"/>
           <rect x="1504" y="846" width="404" height="226" rx="14" ry="14" fill="#000000"/>
         </mask>
-        <mask id="replayNgangCutout">
+        <mask id="ngangLiveCutout">
           <rect x="0" y="0" width="1920" height="1080" fill="#ffffff"/>
           <path d="M 26 12 H 1894 A 14 14 0 0 1 1908 26 V 1006 H 12 V 26 A 14 14 0 0 1 26 12 Z" fill="#000000"/>
           <rect x="1504" y="846" width="404" height="226" rx="14" ry="14" fill="#000000"/>
         </mask>
       </defs>
-      <rect x="0" y="0" width="1920" height="1080" fill="#060b18" mask="url(#replayNgangCutout)"/>
+      <rect x="0" y="0" width="1920" height="1080" fill="#060b18" mask="url(#ngangLiveCutout)"/>
       <rect x="1492" y="834" width="428" height="246" rx="18" ry="18" fill="#060b18" mask="url(#camOnlyHole)"/>
     </svg>
 
@@ -181,7 +189,13 @@
         </svg>
         <span class="live-pill"><span class="live-dot"></span>LIVE CHỮA ĐỀ</span>
       </div>
-      <div class="mid-text">Lịch Live: T2–T4–T6 (20:00) &nbsp;·&nbsp; Vật Lí 12 (2K9)</div>
+      <div class="search-pill">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7.5"/>
+          <line x1="21" y1="21" x2="16.5" y2="16.5"/>
+        </svg>
+        <span>vatlyxuantruong.io.vn</span>
+      </div>
       <div class="cta-pill">ĐĂNG KÍ HỌC ÔN THI THPT · IB CHO THẦY NHÉ! →</div>
     </div>
 
