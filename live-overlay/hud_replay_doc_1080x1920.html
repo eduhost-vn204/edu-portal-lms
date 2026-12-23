@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VLXT Replay HUD — Dọc 1080x1920 (TikTok Safe)</title>
+<title>VLXT Live HUD (2 Khung) — Dọc 1080x1920 (TikTok Safe)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
@@ -38,7 +38,7 @@
     width: 1060px;
     height: 164px;
     background: #0b1224;
-    border: 2px solid #f59e0b;
+    border: 2px solid #38bdf8;
     border-radius: 16px;
     padding: 14px 26px;
     display: flex;
@@ -63,20 +63,30 @@
     letter-spacing: 0.02em;
     white-space: nowrap;
   }
-  .badge-replay {
-    background: #78350f;
-    border: 1.5px solid #f59e0b;
-    color: #fef3c7;
+  .badge-live {
+    background: #065f46;
+    border: 1.5px solid #10b981;
+    color: #d1fae5;
     font-size: 16px;
     font-weight: 900;
     padding: 5px 14px;
     border-radius: 999px;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.04em;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     white-space: nowrap;
+  }
+  .live-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #34d399;
+    flex-shrink: 0;
   }
   .title {
     color: #ffffff;
-    font-size: 36px;
+    font-size: 38px;
     font-weight: 900;
     line-height: 1.12;
     text-align: center;
@@ -84,11 +94,11 @@
     white-space: nowrap;
   }
   .sub {
-    color: #fde68a;
-    font-size: 20px;
+    color: #7dd3fc;
+    font-size: 21px;
     font-weight: 800;
     text-align: center;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.03em;
     white-space: nowrap;
   }
 
@@ -99,7 +109,7 @@
     top: 364px;
     width: 1060px;
     height: 596px;
-    border: 2px solid #f59e0b;
+    border: 2px solid #38bdf8;
     border-bottom: none;
     border-radius: 14px 14px 0 0;
     pointer-events: none;
@@ -113,8 +123,8 @@
     width: 1060px;
     height: 66px;
     background: #0b1224;
-    border: 2px solid #f59e0b;
-    border-top: 2px solid #78350f;
+    border: 2px solid #38bdf8;
+    border-top: 2px solid #1e3a5f;
     border-radius: 0 0 14px 14px;
     padding: 0 12px 0 22px;
     display: flex;
@@ -124,14 +134,14 @@
   }
   .cta-left {
     color: #fde047;
-    font-size: 22px;
+    font-size: 21px;
     font-weight: 900;
     white-space: nowrap;
   }
   .cta-pill {
     flex-shrink: 0;
-    background: #d97706;
-    border: 1.5px solid #fbbf24;
+    background: #0b84f3;
+    border: 1.5px solid #38bdf8;
     color: #ffffff;
     font-size: 20px;
     font-weight: 900;
@@ -156,9 +166,9 @@
     justify-content: space-between;
   }
   .side-pill {
-    background: #78350f;
-    border: 1.5px solid #f59e0b;
-    color: #fef3c7;
+    background: #065f46;
+    border: 1.5px solid #10b981;
+    color: #d1fae5;
     font-size: 16px;
     font-weight: 900;
     padding: 8px 10px;
@@ -185,7 +195,7 @@
     color: #f8fafc;
     line-height: 1.28;
   }
-  .side-val.am { color: #fde68a; }
+  .side-val.yl { color: #fde047; }
   .side-val.gn { color: #6ee7b7; }
   .side-val.cy { color: #7dd3fc; }
 
@@ -196,7 +206,7 @@
     top: 1040px;
     width: 719px;
     height: 403px;
-    border: 2px solid #f59e0b;
+    border: 2px solid #38bdf8;
     border-radius: 14px;
     pointer-events: none;
   }
@@ -206,8 +216,8 @@
     top: -12px;
     height: 24px;
     background: #0b1224;
-    border: 1.5px solid #f59e0b;
-    color: #fef3c7;
+    border: 1.5px solid #38bdf8;
+    color: #e0f2fe;
     font-size: 13px;
     font-weight: 800;
     padding: 0 12px;
@@ -222,7 +232,7 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #f59e0b;
+    background: #10b981;
   }
 </style>
 </head>
@@ -255,32 +265,32 @@
           </svg>
           <span class="brand-name">VẬT LÝ XUÂN TRƯỜNG · VẬT LÍ 12 (2K9)</span>
         </div>
-        <span class="badge-replay">PHÁT LẠI CHỮA ĐỀ</span>
+        <span class="badge-live"><span class="live-dot"></span>LIVE CHỮA ĐỀ</span>
       </div>
-      <div class="title">CHỮA CHI TIẾT ĐỀ THI CUỐI HỌC KÌ 1</div>
-      <div class="sub">LIVE HỎI ĐÁP TRỰC TIẾP: THỨ 2 – THỨ 4 – THỨ 6 (20:00)</div>
+      <div class="title">LIVESTREAM CHỮA ĐỀ CUỐI HỌC KÌ 1</div>
+      <div class="sub">CHƯƠNG I: VẬT LÍ NHIỆT &nbsp;·&nbsp; CHƯƠNG II: KHÍ LÍ TƯỞNG</div>
     </div>
 
     <div class="lesson-frame"></div>
 
     <div class="cta-bar">
-      <div class="cta-left">🎁 TẶNG FILE ĐỀ &amp; 17 BUỔI CHƯƠNG 1–2</div>
-      <div class="cta-pill">NHẮN TIN (INBOX) CHO THẦY NHÉ! →</div>
+      <div class="cta-left">🎁 TẶNG 17 BUỔI C1–C2</div>
+      <div class="cta-pill">ĐĂNG KÍ HỌC ÔN THI THPT · IB CHO THẦY NHÉ! →</div>
     </div>
 
     <div class="side-card">
-      <div class="side-pill">PHÁT LẠI CHỮA ĐỀ</div>
+      <div class="side-pill">LIVE CHỮA ĐỀ</div>
       <div class="side-block">
-        <div class="side-lbl">LIVE TRỰC TIẾP</div>
+        <div class="side-lbl">ĐĂNG KÍ ÔN THI THPT</div>
+        <div class="side-val yl">IB cho Thầy nhé!<br>Lộ trình 2K9 từ gốc</div>
+      </div>
+      <div class="side-block">
+        <div class="side-lbl">LỊCH LIVE HỎI ĐÁP</div>
         <div class="side-val gn">Thứ 2 – Thứ 4 – Thứ 6<br>20:00 mỗi tối</div>
       </div>
       <div class="side-block">
-        <div class="side-lbl">NHẬN ĐỀ &amp; HỎI BÀI</div>
-        <div class="side-val am">Nhắn tin (Inbox)<br>trực tiếp cho Thầy</div>
-      </div>
-      <div class="side-block">
-        <div class="side-lbl">THEO DÕI KÊNH</div>
-        <div class="side-val cy">Follow để nhận<br>lịch Live mới nhất</div>
+        <div class="side-lbl">QUÀ TẶNG 2K9</div>
+        <div class="side-val cy">17 Buổi Chương 1–2<br>Follow &amp; IB nhận đề</div>
       </div>
     </div>
 
