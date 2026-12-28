@@ -6133,7 +6133,7 @@ function formatSmartTitleCase(name){
 
 function getCourseSidebarHeading(course){
     const cname = (course && course.name ? course.name : '').toUpperCase();
-    if(cname.includes('GOOGLE MEET')) return '🎥 LỘ TRÌNH LỚP GOOGLE MEET 6 THÁNG';
+    if(cname.includes('GOOGLE MEET')) return '🎥 LỘ TRÌNH 24 BUỔI · 20 MÔ HÌNH PHẦN II & III';
     if(cname.includes('7 NGÀY LẤY GỐC')) return '⚡ LỘ TRÌNH 7 NGÀY LẤY GỐC C1–C2';
     if(cname.includes('LẤY GỐC')) return '📚 LỘ TRÌNH 5 NGÀY LẤY GỐC VẬT LÍ';
     if(cname.includes('GĐ2')) return '📚 LỘ TRÌNH VẬT LÝ 12 — GĐ2';
@@ -6569,7 +6569,7 @@ function buildUnifiedVstepCourse(course, chapter, lesson, key, opts){
     const _isPaidFoot = isUserPaidProOrPremium();
     const _optInCardHtml = (!_isPaidFoot && !isTestAccount())
         ? `<div style="margin:22px 0 10px;padding:14px 18px;border-radius:12px;background:#0f172a;border:1px solid #334155;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-            <div style="font-size:13px;color:#cbd5e1;line-height:1.5;min-width:220px;flex:1">🎓 <b style="color:#f8fafc">Thích cách Thầy giảng và muốn học trực tiếp ôn thi THPT QG?</b> Lớp Google Meet 6 Tháng dạy lại từ đầu, lộ trình riêng &amp; đánh giá năng lực đến lúc thi (khai giảng <b>04/01/2027</b>).</div>
+            <div style="font-size:13px;color:#cbd5e1;line-height:1.5;min-width:220px;flex:1">🎓 <b style="color:#f8fafc">Muốn ăn trọn 5,5 điểm Đúng/Sai &amp; Trả lời ngắn?</b> Khóa Chuyên Đề 20 Mô Hình · 24 buổi Google Meet (khai giảng <b>04/01/2027</b>) — tặng Full Web &amp; Luyện đề Trường–Sở tới sát ngày thi.</div>
             <a href="goi-hoc.html?plan=MEET475K" style="padding:9px 14px;border-radius:9px;background:#0b84f3;color:#ffffff;font-size:12.5px;font-weight:800;text-decoration:none;white-space:nowrap">Xem lộ trình 475k →</a>
         </div>`
         : '';
@@ -9686,11 +9686,11 @@ function showUpgrade(courseName){
     // Nếu chưa đủ phân hạng tài khoản hoặc bị khóa giai đoạn -> hiện CTA đăng ký Lớp Meet 475k
     if(isMeetPaid || isAdvLocked || !hasCourseTierAccess(cfg)){
         const headline = isMeetPaid
-            ? '🎥 Lớp Google Meet 6 Tháng (Khai Giảng 04/01/2027)'
+            ? '🎥 Khóa Chuyên Đề 20 Mô Hình · 24 Buổi Meet (04/01/2027)'
             : (isAdvLocked ? '🔒 Khóa Học Chuyên Sâu GĐ2 / GĐ3 / GĐ4' : (msg || '💎 Cần tài khoản VIP / Pro'));
         const bodyCopy = isMeetPaid
-            ? 'Lịch học cố định Thứ 2 – Thứ 4 – Thứ 6 (19:30–21:00) dạy lại từ đầu 4 chương cho 2k9 mất gốc hoặc đổi nguyện vọng muộn. Học phí trọn năm đến lúc thi THPT QG chỉ <b>475.000đ</b>, đã <b>tặng kèm toàn bộ hệ thống Web &amp; lộ trình đánh giá năng lực riêng</b>!'
-            : 'Em cứ học miễn phí trọn bộ 17 buổi Chương 1 &amp; 2 trước nhé. Nếu thích cách Thầy giảng và muốn đồng hành dài hạn ôn thi THPT QG, em có thể tham gia <b>Lớp Google Meet 475.000đ trọn năm học đến lúc thi</b> (khai giảng 04/01/2027).';
+            ? 'Tập trung ăn trọn <b>5,5 điểm Phần II (Đúng/Sai — 4,0đ) &amp; Phần III (Trả lời ngắn — 1,5đ)</b> với 24 buổi Google Meet (T2–T4–T6 · 19:30–21:00), xong trọn C1–C2 trước Tết. Học phí trọn gói <b>475.000đ</b>, đã gồm <b>Full Web hỗ trợ + Kho Lý thuyết Phần I + 37 buổi Luyện đề Trường–Sở tới sát ngày thi</b>!'
+            : 'Em cứ học miễn phí trọn bộ 17 buổi Chương 1 &amp; 2 trước nhé. Nếu muốn học trực tiếp 24 buổi 20 Mô hình Phần II &amp; III cùng Thầy, em có thể tham gia gói <b>475.000đ trọn gói tới lúc thi</b> (khai giảng 04/01/2027).';
         app().innerHTML=`<div class="empty">
             <i class="fa-solid fa-crown" style="font-size:40px;color:#d97706;margin-bottom:16px"></i>
             <p style="font-size:18px;font-weight:700">${headline}</p>
