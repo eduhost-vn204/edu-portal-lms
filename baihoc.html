@@ -5015,7 +5015,8 @@ function isLessonBlocked(course, key){
         const targetLesson = flat[idx];
         const chName = String(targetLesson.chapter || targetLesson.Chuong || '').toLowerCase();
         const isC34 = chName.includes('chương 3') || chName.includes('từ trường') || chName.includes('chương 4') || chName.includes('hạt nhân');
-        if(isC34){
+        const hasRealVideo = !!(targetLesson.video && String(targetLesson.video).trim());
+        if(isC34 && !hasRealVideo){
             return { blocked: true, reason: 'c34_upcoming', chapterName: targetLesson.chapter || '' };
         }
         if(isPaid){
@@ -5023,7 +5024,7 @@ function isLessonBlocked(course, key){
         }
         const sn = Number(getLessonSessionNum(targetLesson, idx + 1)) || (idx + 1);
         const st = getC12UnlockState();
-        if(sn <= st.maxSession){
+        if(sn <= st.maxSession || (isC34 && hasRealVideo && st.maxSession >= 17)){
             return { blocked: false };
         }
         const reqTier = sn <= 5 ? 1 : (sn <= 8 ? 2 : 3);
@@ -6161,23 +6162,23 @@ const VLXT_LESSON_TITLES = {
     15: { short: "B15. Áp suất theo mô hình ĐHPT", h1: "Bài 15: Áp Suất Theo Mô Hình ĐHPT — Quan Hệ Động Năng & Nhiệt Độ" },
     16: { short: "B16. Tổng ôn Chương 2 (Phần 1)", h1: "Bài 16: Tổng Ôn Chương II — Khí Lý Tưởng (Phần 1)" },
     17: { short: "B17. Tổng ôn Chương 2 (Phần 2)", h1: "Bài 17: Tổng Ôn Chương II — Khí Lý Tưởng (Phần 2)" },
-    21: { short: "B21. Từ trường", h1: "Bài 21: Từ Trường & Đường Sức Từ" },
-    22: { short: "B22. Cảm ứng từ & Lực từ", h1: "Bài 22: Cảm Ứng Từ & Lực Từ Tác Dụng Lên Dây Dẫn" },
-    23: { short: "B23. Từ thông", h1: "Bài 23: Từ Thông & Ý Nghĩa Vật Lý" },
-    24: { short: "B24. Hiện tượng cảm ứng điện từ & Lenz", h1: "Bài 24: Hiện Tượng Cảm Ứng Điện Từ — Định Luật Lenz" },
-    25: { short: "B25. Suất điện động cảm ứng & Faraday", h1: "Bài 25: Suất Điện Động Cảm Ứng — Định Luật Faraday" },
-    26: { short: "B26. Dòng điện xoay chiều & Máy phát", h1: "Bài 26: Dòng Điện Xoay Chiều — Máy Phát Điện Xoay Chiều" },
-    27: { short: "B27. Ứng dụng hiện tượng cảm ứng điện từ", h1: "Bài 27: Ứng Dụng Hiện Tượng Cảm Ứng Điện Từ" },
-    28: { short: "B28. Điện từ trường & Sóng điện từ", h1: "Bài 28: Điện Từ Trường & Sóng Điện Từ" },
-    29: { short: "B29. Tổng ôn Chương 3 (Phần 1)", h1: "Bài 29: Tổng Ôn Chương III — Từ Trường (Phần 1)" },
-    30: { short: "B30. Tổng ôn Chương 3 (Phần 2)", h1: "Bài 30: Tổng Ôn Chương III — Từ Trường (Phần 2)" },
-    31: { short: "B31. Cấu tạo hạt nhân nguyên tử", h1: "Bài 31: Cấu Tạo Hạt Nhân Nguyên Tử & Độ Hụt Khối" },
-    32: { short: "B32. Năng lượng liên kết hạt nhân", h1: "Bài 32: Năng Lượng Liên Kết & Năng Lượng Liên Kết Riêng" },
-    33: { short: "B33. Phản ứng hạt nhân", h1: "Bài 33: Phản Ứng Hạt Nhân & Các Định Luật Bảo Toàn" },
-    34: { short: "B34. Hiện tượng phóng xạ", h1: "Bài 34: Hiện Tượng Phóng Xạ & Định Luật Phóng Xạ" },
-    35: { short: "B35. Đồ thị phóng xạ & Ứng dụng", h1: "Bài 35: Đồ Thị Phóng Xạ — Ứng Dụng Hiện Tượng Phóng Xạ" },
-    36: { short: "B36. Tổng ôn Chương 4 (Phần 1)", h1: "Bài 36: Tổng Ôn Chương IV — Vật Lý Hạt Nhân (Phần 1)" },
-    37: { short: "B37. Tổng ôn Chương 4 (Phần 2)", h1: "Bài 37: Tổng Ôn Chương IV — Vật Lý Hạt Nhân (Phần 2)" }
+    18: { short: "B18. Từ trường", h1: "Bài 18: Từ Trường & Đường Sức Từ" },
+    19: { short: "B19. Cảm ứng từ & Lực từ", h1: "Bài 19: Cảm Ứng Từ & Lực Từ Tác Dụng Lên Dây Dẫn" },
+    20: { short: "B20. Từ thông", h1: "Bài 20: Từ Thông & Ý Nghĩa Vật Lý" },
+    21: { short: "B21. Hiện tượng cảm ứng điện từ & Lenz", h1: "Bài 21: Hiện Tượng Cảm Ứng Điện Từ — Định Luật Lenz" },
+    22: { short: "B22. Suất điện động cảm ứng & Faraday", h1: "Bài 22: Suất Điện Động Cảm Ứng — Định Luật Faraday" },
+    23: { short: "B23. Dòng điện xoay chiều & Máy phát", h1: "Bài 23: Dòng Điện Xoay Chiều — Máy Phát Điện Xoay Chiều" },
+    24: { short: "B24. Ứng dụng hiện tượng cảm ứng điện từ", h1: "Bài 24: Ứng Dụng Hiện Tượng Cảm Ứng Điện Từ" },
+    25: { short: "B25. Điện từ trường & Sóng điện từ", h1: "Bài 25: Điện Từ Trường & Sóng Điện Từ" },
+    26: { short: "B26. Tổng ôn Chương 3 (Phần 1)", h1: "Bài 26: Tổng Ôn Chương III — Từ Trường (Phần 1)" },
+    27: { short: "B27. Tổng ôn Chương 3 (Phần 2)", h1: "Bài 27: Tổng Ôn Chương III — Từ Trường (Phần 2)" },
+    28: { short: "B28. Cấu tạo hạt nhân nguyên tử", h1: "Bài 28: Cấu Tạo Hạt Nhân Nguyên Tử & Độ Hụt Khối" },
+    29: { short: "B29. Năng lượng liên kết hạt nhân", h1: "Bài 29: Năng Lượng Liên Kết & Năng Lượng Liên Kết Riêng" },
+    30: { short: "B30. Phản ứng hạt nhân", h1: "Bài 30: Phản Ứng Hạt Nhân & Các Định Luật Bảo Toàn" },
+    31: { short: "B31. Hiện tượng phóng xạ", h1: "Bài 31: Hiện Tượng Phóng Xạ & Định Luật Phóng Xạ" },
+    32: { short: "B32. Đồ thị phóng xạ & Ứng dụng", h1: "Bài 32: Đồ Thị Phóng Xạ — Ứng Dụng Hiện Tượng Phóng Xạ" },
+    33: { short: "B33. Tổng ôn Chương 4 (Phần 1)", h1: "Bài 33: Tổng Ôn Chương IV — Vật Lý Hạt Nhân (Phần 1)" },
+    34: { short: "B34. Tổng ôn Chương 4 (Phần 2)", h1: "Bài 34: Tổng Ôn Chương IV — Vật Lý Hạt Nhân (Phần 2)" }
 };
 
 const VLXT_CHAPTER_TITLES = {

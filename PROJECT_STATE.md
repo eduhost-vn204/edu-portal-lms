@@ -1,3 +1,28 @@
+## Bàn giao gần nhất (29/12/2026) — Đồng Bộ Số Bài Chương 3–4 Sang `B18–B34` & Xuất Bản Đủ Video + PDF Luyện Tập Bài 18
+
+- **Mục tiêu**: Khớp lại số thứ tự bài học Chương 3 & Chương 4 trên toàn hệ thống web từ `B21–B37` sang **`B18–B34`** (khớp 100% thư mục máy tính của Thầy sau khi gộp bài trước đó), đồng thời tải lên và xuất bản đầy đủ **2 video YouTube (Lý thuyết + Chữa 20 câu Luyện tập)** và **PDF Bài tập luyện tập (`PDFLuyenTap`)** cho **Bài 18: Từ Trường (`Bce1e3725b0e5`)**.
+- **Dữ liệu đã xuất bản**:
+  - **YouTube Unlisted (`oEmbed HTTP 200`)**:
+    - Video Lý thuyết (`Lý thuyết - B18.mp4`, `1440.4 MB`): `https://www.youtube.com/watch?v=3ZhbSar1Ajk`
+    - Video Chữa 20 câu Luyện tập (`Luyện tập bài 18.mp4`, `393.3 MB`): `https://www.youtube.com/watch?v=VkQKYFxNwbI`
+  - **Google Drive (`Anyone with the link`)**:
+    - Upload mới `B18. TỪ TRƯỜNG - Bài tập luyện tập.pdf` (xuất từ `v2.docx` đủ 8 hình, `624.379 bytes`): `https://drive.google.com/file/d/1CXiezy8-DBQ5aNO2nHEaqyqI-FJEfqCc/view?usp=sharing`
+    - Đổi tên thành công **13/13** PDF Lý thuyết Chương 3–4 hiện có trên Drive từ `B21–B35` sang `B18–B32` (giữ nguyên toàn bộ File ID / URL).
+  - **Backend Google Sheets (`BaiHoc`)**:
+    - Cập nhật `TenBai` cho **17/17** bài C3/C4 (`B18..B27`, `B28..B34`), giữ nguyên `MaBai` và `ThuTuBai` (`1..10`, `1..7`), giữ nguyên 13/13 `PDFLyThuyet`, 17/17 × 20 câu `BaiTap` & `BaiTapTracNghiem`.
+    - Riêng **Bài 18 (`Bce1e3725b0e5`)** gắn đầy đủ `Video`, `VideoGiai`, `PDFLyThuyet`, `PDFLuyenTap`, `MoTaBai`, `BaiNenTang: "B3b28f5827d14"`. B19–B34 vẫn để trống `Video`/`VideoGiai`.
+- **Files đã sửa**:
+  - `baihoc.html`: Đổi `VLXT_LESSON_TITLES` keys `21..37` → `18..34`; cập nhật `isLessonBlocked()` để mở bài C3/C4 **đã có video** cho tài khoản trả phí (`isPaid`) và học sinh miễn phí đã mở đủ Nấc 3 (`st.maxSession >= 17`), trong khi bài C3/C4 **chưa có video** (`B19–B34`) vẫn giữ khóa `c34_upcoming`.
+  - `simulations/sim-registry.js`: Cập nhật `lessonNum` `21..37` → `18..34` và tiêu đề 4 mục Tổng ôn tắt (`B26`, `B27`, `B33`, `B34`); giữ nguyên `id`, `scriptUrl`, `className`, `lessonKey`.
+  - `data/theories_data.json` & `data/bundle_theories.js`: Remap keys `21..28` → `18..25` và `31..35` → `28..32` (`num` & tiêu đề `Bài N:`), đủ 26 mục, không còn key thừa `26, 27, 33..37`.
+  - `data/baihoc.json` & `data/quiz-index.json`: Đồng bộ mới từ backend (42 bài published, 30 bài quiz, 798 dòng quiz, 17/17 bài C3/C4 đủ 20 câu).
+  - `PROJECT_STATE.md`: Cập nhật mục bàn giao mới nhất.
+- **Điều phải giữ nguyên**:
+  - Giữ nguyên 13 bài C1/C2 cũ, giữ nguyên toàn bộ `MaBai`, `id` mô phỏng 3D và khóa `c34_upcoming` cho B19–B34 chưa có video.
+  - Lưu ý kỹ thuật: endpoint `savebaihoc` nhận **khóa phẳng ở top-level** (không lồng trong trường `data`).
+- **Việc còn lại**:
+  - Khi Thầy có video cho B19–B34 (hoặc PDF Tổng ôn C3/C4), đẩy tương tự — `isLessonBlocked()` sẽ tự động mở từng bài ngay khi có `Video`.
+
 ## Bàn giao gần nhất (29/12/2026) — Đẩy Sẵn Học Liệu Chương 3 & Chương 4 (13 PDF Lý Thuyết + 17 × 20 Câu Trắc Nghiệm + 168 Ảnh, Chừa Trống Video)
 
 - **Mục tiêu**: Đẩy sẵn **PDF Lý thuyết (`PDFLyThuyet`)** và **bài tập luyện tập bản web** (`BaiTap`, `BaiTapTracNghiem`, `data/quizzes/quiz-*.json`, `images/quizzes/c34/*.png`) cho toàn bộ 17 bài Chương 3 (`B21..B30`, `ThuTuBai = 1..10`) và Chương 4 (`B31..B37`, `ThuTuBai = 1..7`) của khóa `CHUYÊN ĐỀ LÝ THUYẾT GĐ1 - Vật Lý 12`. Giữ nguyên **`Video: ""`**, **`VideoGiai: ""`** để Thầy cập nhật video sau và mở khóa sau.

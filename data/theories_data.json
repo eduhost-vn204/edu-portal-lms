@@ -1176,9 +1176,9 @@
       }
     ]
   },
-  "21": {
-    "num": 21,
-    "title": "Bài 21: Từ Trường & Đường Sức Từ",
+  "18": {
+    "num": 18,
+    "title": "Bài 18: Từ Trường & Đường Sức Từ",
     "goals": [
       "Nêu được khái niệm từ trường, đường sức từ, từ trường đều và các đặc điểm của đường sức từ.",
       "Xác định được hướng của véc tơ cảm ứng từ tại một điểm bằng quy tắc nắm tay phải cho dòng điện thẳng, dòng điện tròn và ống dây.",
@@ -1285,9 +1285,9 @@
       }
     ]
   },
-  "22": {
-    "num": 22,
-    "title": "Bài 22: Cảm Ứng Từ & Lực Từ Tác Dụng Lên Dây Dẫn",
+  "19": {
+    "num": 19,
+    "title": "Bài 19: Cảm Ứng Từ & Lực Từ Tác Dụng Lên Dây Dẫn",
     "goals": [
       "Nêu được định nghĩa và các yếu tố (điểm đặt, phương, chiều, độ lớn) của lực từ tác dụng lên đoạn dây dẫn mang dòng điện trong từ trường đều.",
       "Vận dụng quy tắc bàn tay trái để xác định chiều của lực từ.",
@@ -1385,9 +1385,9 @@
       }
     ]
   },
-  "23": {
-    "num": 23,
-    "title": "Bài 23: Từ Thông & Ý Nghĩa Vật Lý",
+  "20": {
+    "num": 20,
+    "title": "Bài 20: Từ Thông & Ý Nghĩa Vật Lý",
     "goals": [
       "Nêu được định nghĩa từ thông qua một diện tích, viết được công thức và đơn vị của từ thông.",
       "Xác định được các yếu tố ảnh hưởng đến độ lớn của từ thông (cảm ứng từ B, diện tích S, góc giữa pháp tuyến và B).",
@@ -1484,9 +1484,9 @@
       }
     ]
   },
-  "24": {
-    "num": 24,
-    "title": "Bài 24: Hiện Tượng Cảm Ứng Điện Từ — Định Luật Lenz",
+  "21": {
+    "num": 21,
+    "title": "Bài 21: Hiện Tượng Cảm Ứng Điện Từ — Định Luật Lenz",
     "goals": [
       "Nêu được điều kiện xuất hiện dòng điện cảm ứng trong mạch kín.",
       "Phát biểu được định luật Lenz về chiều của dòng điện cảm ứng.",
@@ -1585,9 +1585,9 @@
       }
     ]
   },
-  "25": {
-    "num": 25,
-    "title": "Bài 25: Suất Điện Động Cảm Ứng — Định Luật Faraday",
+  "22": {
+    "num": 22,
+    "title": "Bài 22: Suất Điện Động Cảm Ứng — Định Luật Faraday",
     "goals": [
       "Phát biểu được định luật Faraday về cảm ứng điện từ và viết được biểu thức suất điện động cảm ứng.",
       "Giải thích được ý nghĩa của dấu trừ trong công thức suất điện động cảm ứng, liên hệ với định luật Lenz.",
@@ -1682,9 +1682,9 @@
       }
     ]
   },
-  "26": {
-    "num": 26,
-    "title": "Bài 26: Dòng Điện Xoay Chiều — Máy Phát Điện Xoay Chiều",
+  "23": {
+    "num": 23,
+    "title": "Bài 23: Dòng Điện Xoay Chiều — Máy Phát Điện Xoay Chiều",
     "goals": [
       "Nêu được nguyên tắc tạo ra dòng điện xoay chiều bằng cách cho khung dây quay đều trong từ trường.",
       "Viết được biểu thức suất điện động, cường độ dòng điện xoay chiều; nêu được ý nghĩa của giá trị hiệu dụng.",
@@ -1788,9 +1788,9 @@
       }
     ]
   },
-  "27": {
-    "num": 27,
-    "title": "Bài 27: Ứng Dụng Hiện Tượng Cảm Ứng Điện Từ",
+  "24": {
+    "num": 24,
+    "title": "Bài 24: Ứng Dụng Hiện Tượng Cảm Ứng Điện Từ",
     "goals": [
       "Trình bày được cấu tạo và nguyên tắc hoạt động của máy biến áp; vận dụng công thức máy biến áp lí tưởng.",
       "Giải thích được vai trò của máy biến áp trong việc truyền tải điện năng đi xa; tính được công suất hao phí trên đường dây tải điện.",
@@ -1886,9 +1886,9 @@
       }
     ]
   },
-  "28": {
-    "num": 28,
-    "title": "Bài 28: Điện Từ Trường & Sóng Điện Từ",
+  "25": {
+    "num": 25,
+    "title": "Bài 25: Điện Từ Trường & Sóng Điện Từ",
     "goals": [
       "Nêu được mối quan hệ giữa điện trường biến thiên và từ trường biến thiên, dẫn tới khái niệm điện từ trường thống nhất.",
       "Trình bày được các đặc điểm của sóng điện từ (sóng ngang, lan truyền trong chân không với tốc độ c, mang năng lượng).",
@@ -1986,9 +1986,9 @@
       }
     ]
   },
-  "31": {
-    "num": 31,
-    "title": "Bài 31: Cấu Tạo Hạt Nhân Nguyên Tử & Độ Hụt Khối",
+  "28": {
+    "num": 28,
+    "title": "Bài 28: Cấu Tạo Hạt Nhân Nguyên Tử & Độ Hụt Khối",
     "goals": [
       "Nêu được cấu tạo hạt nhân nguyên tử (proton, neutron), kí hiệu hạt nhân và khái niệm đồng vị.",
       "Nêu được đơn vị khối lượng nguyên tử u và giá trị quy đổi ra kg và MeV/c².",
@@ -2095,9 +2095,9 @@
       }
     ]
   },
-  "32": {
-    "num": 32,
-    "title": "Bài 32: Năng Lượng Liên Kết & Năng Lượng Liên Kết Riêng",
+  "29": {
+    "num": 29,
+    "title": "Bài 29: Năng Lượng Liên Kết & Năng Lượng Liên Kết Riêng",
     "goals": [
       "Nêu được định nghĩa độ hụt khối và viết được công thức tính.",
       "Nêu được định nghĩa năng lượng liên kết, năng lượng liên kết riêng và vận dụng công thức tính.",
@@ -2192,9 +2192,9 @@
       }
     ]
   },
-  "33": {
-    "num": 33,
-    "title": "Bài 33: Phản Ứng Hạt Nhân & Các Định Luật Bảo Toàn",
+  "30": {
+    "num": 30,
+    "title": "Bài 30: Phản Ứng Hạt Nhân & Các Định Luật Bảo Toàn",
     "goals": [
       "Nêu được định nghĩa phản ứng hạt nhân, phân biệt được phản ứng hạt nhân tự phát và phản ứng hạt nhân kích thích.",
       "Vận dụng được các định luật bảo toàn trong phản ứng hạt nhân để hoàn thành phương trình phản ứng.",
@@ -2301,9 +2301,9 @@
       }
     ]
   },
-  "34": {
-    "num": 34,
-    "title": "Bài 34: Hiện Tượng Phóng Xạ & Định Luật Phóng Xạ",
+  "31": {
+    "num": 31,
+    "title": "Bài 31: Hiện Tượng Phóng Xạ & Định Luật Phóng Xạ",
     "goals": [
       "Nêu được định nghĩa và đặc điểm (tự phát, ngẫu nhiên) của hiện tượng phóng xạ.",
       "Nêu được bản chất và đặc điểm (điện tích, khả năng đâm xuyên) của các tia phóng xạ α, β, γ.",
@@ -2411,9 +2411,9 @@
       }
     ]
   },
-  "35": {
-    "num": 35,
-    "title": "Bài 35: Đồ Thị Phóng Xạ — Ứng Dụng Hiện Tượng Phóng Xạ",
+  "32": {
+    "num": 32,
+    "title": "Bài 32: Đồ Thị Phóng Xạ — Ứng Dụng Hiện Tượng Phóng Xạ",
     "goals": [
       "Đọc và khai thác được đồ thị biểu diễn định luật phóng xạ (N theo t, m theo t, H theo t).",
       "Nêu được một số ứng dụng của hiện tượng phóng xạ trong y học, nông nghiệp, công nghiệp và xác định tuổi cổ vật.",

@@ -310,7 +310,7 @@
     "B3b28f5827d14": { id: "b17_tongon_khi2", enabled: false, lessonNum: 17, title: "B17. Tổng ôn Chương 2 (P2)" },
 
     // ══════════════════════════════════════════════════════════
-    // CHƯƠNG 3 – TỪ TRƯỜNG (8 bài học B21–B28; B29–B30 Tổng ôn tắt)
+    // CHƯƠNG 3 – TỪ TRƯỜNG (8 bài học B18–B25; B26–B27 Tổng ôn tắt)
     // ══════════════════════════════════════════════════════════
     "Bce1e3725b0e5": {
       id: "b21_tutruong",
@@ -318,7 +318,7 @@
       chapter: 3,
       chapterName: "Chương 3 – Từ trường",
       lessonKey: "Bce1e3725b0e5",
-      lessonNum: 21,
+      lessonNum: 18,
       shortTitle: "Từ trường, Đường sức từ & Quy tắc nắm tay phải",
       category: "Quy tắc bàn tay",
       tags: ["từ trường", "đường sức từ", "la bàn", "nắm bàn tay phải", "solenoid", "ống dây"],
@@ -339,7 +339,7 @@
       chapter: 3,
       chapterName: "Chương 3 – Từ trường",
       lessonKey: "Bc71adbcb4dce",
-      lessonNum: 22,
+      lessonNum: 19,
       shortTitle: "Lực từ & Quy tắc bàn tay trái",
       category: "Quy tắc bàn tay",
       tags: ["bàn tay trái", "quy tắc bàn tay trái", "lực từ", "cảm ứng từ", "F = BILsinα", "lorentz"],
@@ -360,7 +360,7 @@
       chapter: 3,
       chapterName: "Chương 3 – Từ trường",
       lessonKey: "B03a8c3d57055",
-      lessonNum: 23,
+      lessonNum: 20,
       shortTitle: "Từ thông Φ = N·B·S·cosα",
       category: "Định luật",
       tags: ["từ thông", "pháp tuyến", "cos alpha", "NBS cos"],
@@ -381,7 +381,7 @@
       chapter: 3,
       chapterName: "Chương 3 – Từ trường",
       lessonKey: "Be44c36de0605",
-      lessonNum: 24,
+      lessonNum: 21,
       shortTitle: "Cảm ứng điện từ, Định luật Lenz & Bàn tay phải",
       category: "Quy tắc bàn tay",
       tags: ["cảm ứng điện từ", "định luật lenz", "bàn tay phải", "quy tắc bàn tay phải", "chiều dòng cảm ứng"],
@@ -402,7 +402,7 @@
       chapter: 3,
       chapterName: "Chương 3 – Từ trường",
       lessonKey: "B470c1c579961",
-      lessonNum: 25,
+      lessonNum: 22,
       shortTitle: "Suất điện động cảm ứng – Định luật Faraday",
       category: "Định luật",
       tags: ["faraday", "suất điện động cảm ứng", "Blv", "ΔΦ/Δt"],
@@ -423,7 +423,7 @@
       chapter: 3,
       chapterName: "Chương 3 – Từ trường",
       lessonKey: "B7ec10a73d785",
-      lessonNum: 26,
+      lessonNum: 23,
       shortTitle: "Dòng điện xoay chiều & Máy phát điện",
       category: "Ứng dụng",
       tags: ["dòng điện xoay chiều", "máy phát điện", "hình sin", "f = np", "vành khuyên"],
@@ -444,7 +444,7 @@
       chapter: 3,
       chapterName: "Chương 3 – Từ trường",
       lessonKey: "Bbce17157c399",
-      lessonNum: 27,
+      lessonNum: 24,
       shortTitle: "Ứng dụng cảm ứng điện từ (Biến áp, Bếp từ, Ghi-ta)",
       category: "Ứng dụng",
       tags: ["máy biến áp", "bếp từ", "foucault", "ghi-ta điện", "tăng áp", "hạ áp"],
@@ -465,7 +465,7 @@
       chapter: 3,
       chapterName: "Chương 3 – Từ trường",
       lessonKey: "B7255c3f634b6",
-      lessonNum: 28,
+      lessonNum: 25,
       shortTitle: "Điện từ trường & Sóng điện từ",
       category: "Hiện tượng",
       tags: ["sóng điện từ", "điện từ trường", "tam diện thuận", "thang sóng", "anten"],
@@ -480,11 +480,11 @@
       hudStat2: "Thang sóng điện từ",
       description: "Sóng ngang E và B dao động cùng pha trên hai mặt phẳng vuông góc, thang sóng điện từ từ sóng vô tuyến tới tia Gamma và anten phát-thu."
     },
-    "Bd4a26cafa552": { id: "b29_tongon_tu1", enabled: false, lessonNum: 29, title: "B29. Tổng ôn Chương 3 (P1)" },
-    "B8a886e33c834": { id: "b30_tongon_tu2", enabled: false, lessonNum: 30, title: "B30. Tổng ôn Chương 3 (P2)" },
+    "Bd4a26cafa552": { id: "b29_tongon_tu1", enabled: false, lessonNum: 26, title: "B26. Tổng ôn Chương 3 (P1)" },
+    "B8a886e33c834": { id: "b30_tongon_tu2", enabled: false, lessonNum: 27, title: "B27. Tổng ôn Chương 3 (P2)" },
 
     // ══════════════════════════════════════════════════════════
-    // CHƯƠNG 4 – VẬT LÍ HẠT NHÂN (5 bài học B31–B35; B36–B37 Tổng ôn tắt)
+    // CHƯƠNG 4 – VẬT LÍ HẠT NHÂN (5 bài học B28–B32; B33–B34 Tổng ôn tắt)
     // ══════════════════════════════════════════════════════════
     "B394ede55a127": {
       id: "b31_cautao_hn",
@@ -492,7 +492,7 @@
       chapter: 4,
       chapterName: "Chương 4 – Vật lí hạt nhân",
       lessonKey: "B394ede55a127",
-      lessonNum: 31,
+      lessonNum: 28,
       shortTitle: "Cấu tạo hạt nhân & Thí nghiệm Rutherford",
       category: "Cấu tạo",
       tags: ["hạt nhân", "proton", "neutron", "đồng vị", "rutherford", "bán kính hạt nhân"],
@@ -513,7 +513,7 @@
       chapter: 4,
       chapterName: "Chương 4 – Vật lí hạt nhân",
       lessonKey: "B600c414815cd",
-      lessonNum: 32,
+      lessonNum: 29,
       shortTitle: "Độ hụt khối & Năng lượng liên kết",
       category: "Định luật",
       tags: ["độ hụt khối", "năng lượng liên kết", "liên kết riêng", "bền vững", "Fe-56"],
@@ -534,7 +534,7 @@
       chapter: 4,
       chapterName: "Chương 4 – Vật lí hạt nhân",
       lessonKey: "B762a4f776cf9",
-      lessonNum: 33,
+      lessonNum: 30,
       shortTitle: "Phản ứng hạt nhân (Phân hạch & Nhiệt hạch)",
       category: "Hiện tượng",
       tags: ["phản ứng hạt nhân", "phân hạch", "nhiệt hạch", "dây chuyền", "bảo toàn"],
@@ -555,7 +555,7 @@
       chapter: 4,
       chapterName: "Chương 4 – Vật lí hạt nhân",
       lessonKey: "Bdc35c4bbe803",
-      lessonNum: 34,
+      lessonNum: 31,
       shortTitle: "Hiện tượng phóng xạ (α, β⁻, β⁺, γ)",
       category: "Hiện tượng",
       tags: ["phóng xạ", "alpha", "beta", "gamma", "điện trường", "đâm xuyên"],
@@ -576,7 +576,7 @@
       chapter: 4,
       chapterName: "Chương 4 – Vật lí hạt nhân",
       lessonKey: "Bf0c2006a6c22",
-      lessonNum: 35,
+      lessonNum: 32,
       shortTitle: "Đồ thị phóng xạ & Y học hạt nhân",
       category: "Định luật",
       tags: ["đồ thị phóng xạ", "chu kì bán rã", "bán rã", "y học hạt nhân", "xạ trị", "PET"],
@@ -591,8 +591,8 @@
       hudStat2: "Xạ trị & Chụp PET",
       description: "Theo dõi khối 64 hạt nhân ¹⁴C (xanh) phân rã thành ¹⁴N (vàng) đồng bộ với đồ thị hàm mũ 2^(-t/T) và mô phỏng xạ trị LINAC, Dao Gamma Knife, chụp PET trong y học hạt nhân."
     },
-    "B7edbba769501": { id: "b36_tongon_hn1", enabled: false, lessonNum: 36, title: "B36. Tổng ôn Chương 4 (P1)" },
-    "B736a9a9f39b2": { id: "b37_tongon_hn2", enabled: false, lessonNum: 37, title: "B37. Tổng ôn Chương 4 (P2)" }
+    "B7edbba769501": { id: "b36_tongon_hn1", enabled: false, lessonNum: 33, title: "B33. Tổng ôn Chương 4 (P1)" },
+    "B736a9a9f39b2": { id: "b37_tongon_hn2", enabled: false, lessonNum: 34, title: "B34. Tổng ôn Chương 4 (P2)" }
   };
 
   function findConfig(keyOrName, lessonData) {
