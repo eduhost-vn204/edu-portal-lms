@@ -1,3 +1,25 @@
+## Bàn giao gần nhất (29/12/2026) — Đẩy Sẵn Học Liệu Chương 3 & Chương 4 (13 PDF Lý Thuyết + 17 × 20 Câu Trắc Nghiệm + 168 Ảnh, Chừa Trống Video)
+
+- **Mục tiêu**: Đẩy sẵn **PDF Lý thuyết (`PDFLyThuyet`)** và **bài tập luyện tập bản web** (`BaiTap`, `BaiTapTracNghiem`, `data/quizzes/quiz-*.json`, `images/quizzes/c34/*.png`) cho toàn bộ 17 bài Chương 3 (`B21..B30`, `ThuTuBai = 1..10`) và Chương 4 (`B31..B37`, `ThuTuBai = 1..7`) của khóa `CHUYÊN ĐỀ LÝ THUYẾT GĐ1 - Vật Lý 12`. Giữ nguyên **`Video: ""`**, **`VideoGiai: ""`** để Thầy cập nhật video sau và mở khóa sau.
+- **Dữ liệu đã xuất bản**:
+  - **Google Drive (`Anyone with the link`)**: Upload đủ **13/13** file `Ban Lí thuyết.pdf` (`B21..B28` & `B31..B35`) vào thư mục `17g57kX8pcGv5X-SDxMbJ8KFQI64qhdTX`. (4 bài Tổng ôn C3/C4 `B29, B30, B36, B37` chưa có PDF Tổng ôn lý thuyết nên để trống `PDFLyThuyet`).
+  - **Ngân hàng bài tập luyện tập web**: Bóc tách **17 × 20 = 340 câu hỏi** từ 17 file `*- Bài tập luyện tập - wed.docx`, chuyển đổi **100% OMML → KaTeX**, trích xuất **168 ảnh PNG** (4,58 MB) vào `images/quizzes/c34/`, lưu đồng thời ở cột `BaiTap`, sheet `BaiTapTracNghiem` (340 dòng) và 17 file content-addressed mới trong `data/quizzes/`.
+  - **Cơ chế khóa an toàn học sinh**: Giữ `TrangThai: "published"` để dữ liệu tĩnh & tài khoản QA kiểm tra ngay được, trong khi học sinh thường vẫn được giữ khóa bằng `c34_upcoming` trong `baihoc.html` cho tới khi Thầy hoàn tất video và mở khóa.
+- **Files đã thêm/sửa**:
+  - `data/baihoc.json`: Cập nhật `ThuTuBai`, 13 link `PDFLyThuyet`, inline `BaiTap` (340 câu), giữ `Video: ""`.
+  - `data/quiz-index.json` + 17 file `data/quizzes/quiz-*.json` mới (tổng bài có quiz `13 → 30`, tổng `798` dòng câu hỏi).
+  - `images/quizzes/c34/*.png` (168 file hình vẽ/đồ thị minh họa).
+  - `PROJECT_STATE.md`: Cập nhật mục bàn giao mới nhất.
+- **Kiểm tra đã chạy**:
+  - Read-back Google Sheets Admin API: 17/17 bài OK, 17/17 × 20 = 340 dòng, 13/13 `PDFLyThuyet`, 0 video.
+  - `node scripts/test-quiz-merge.mjs` (6/6 PASS), `node scripts/test-quiz-publish.mjs` (15/15 PASS).
+  - Playwright Chromium + KaTeX 0.16.9 live: **340/340 câu có 0 lỗi `.katex-error`**, mở thật `B21`, `B29`, `B31` đều render đủ 20 câu, 100% ảnh `.pq-text img` tải thành công (`brokenImgs: []`), B21/B31 có link Drive `PDFLyThuyet`, 0 iframe video, 0 lỗi JS console.
+- **Điều phải giữ nguyên**:
+  - Giữ nguyên 13 bài Chương 1 & Chương 2 cũ trong `data/quiz-index.json`.
+  - Giữ nguyên `Video: ""` của C3/C4 và cơ chế `c34_upcoming` cho tới khi Thầy cập nhật video và chỉ thị mở khóa.
+- **Việc còn lại**:
+  - Khi Thầy quay xong video Chương 3/4 (và bổ sung 2 PDF Tổng ôn C3, C4 nếu cần), cập nhật link `Video`/`PDFLyThuyet` và mở `c34_upcoming` theo chỉ thị Thầy.
+
 ## Bàn giao gần nhất (03/12/2026 20:03) — Phát Hành `main`: Tinh Gọn `goi-hoc.html` (Bỏ Gói Cả Năm, Giữ Gói Tháng & Zalo Thầy Cho Lớp Online)
 
 - **Mục tiêu**: Cập nhật trang `goi-hoc.html` theo chỉ thị mới của Thầy: loại bỏ hoàn toàn gói cả năm (`NAM399K` và thanh chuyển đổi Tháng/Cả Năm), chỉ giữ thanh toán **Gói Tháng Linh Hoạt (`50.000đ/tháng`)**, và chuyển thẻ **Lớp Online Cùng Thầy (VIP)** sang nút **Liên Hệ Zalo Thầy (`0964.885.920`)** để đăng ký.
