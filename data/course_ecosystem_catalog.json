@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-28a",
+  "version": "2026-12-29a",
   "lessonPatches": {
     "B10d7ae6a0fb6": {
       "PDFLyThuyet": "https://drive.google.com/file/d/1SuvQsiybZGtMDFKzRReVad-6w4mdPEX2/view?usp=sharing"
@@ -47,8 +47,12 @@
     },
     "5 NGÀY LẤY GỐC VẬT LÍ ( NÊN HỌC ⭐) - Vật Lý 12": {
       "category": "video",
-      "scheduleLabel": "Khóa Video Nền Tảng Lớp 10–11",
-      "daKhaiGiang": false,
+      "isFreeCampaign": true,
+      "startDateLabel": "Mở học ngay · 5 ngày lấy gốc Vật lí 10–11 (0đ)",
+      "scheduleLabel": "Khóa Video Nền Tảng Lớp 10–11 · Đủ Video + PDF",
+      "priceLabel": "MIỄN PHÍ 100% · MỞ ĐỦ 5 NGÀY",
+      "targetAudience": "Ôn cấp tốc kiến thức cốt lõi Vật lí 10–11 (Đơn vị, Newton, Công–Năng lượng, Dao động, Kỹ thuật giải toán) để vào Vật lí 12 chắc gốc",
+      "daKhaiGiang": true,
       "hienThi": true,
       "thuTu": 3,
       "loaiTK": "free,vip,premium"
