@@ -1,3 +1,25 @@
+## Bàn giao gần nhất (29/12/2026) — Làm Lại & Xuất Bản Live Bài Tập Luyện Tập Bài 14 & Bài 15 (2 × 20 Câu + 20 Hình Vẽ & Đồ Thị)
+
+- **Mục tiêu**: Bổ sung **Bài tập luyện tập** bám sát `Ban Lí thuyết.docx` (SGK Vật lí 12) cho **Bài 14 (`B4f80e5e236f5`)** và **Bài 15 (`Bf5228f7e1791`)** của Chương 2 – Khí lí tưởng, kèm **10 hình vẽ & đồ thị/bài** (`20` ảnh PNG sắc nét) và xuất bản live lên `vatlyxuantruong.io.vn`.
+- **Nguyên nhân gốc rễ đã xử lý**:
+  - Bài 14 trước đó bị để trống `BaiTap: ""`, thiếu trên `quiz-index.json` và `bundle_quizzes.js` (kèm ghi chú cũ ở `MoTaBai`).
+  - Bài 15 trước đó trống trên `quiz-index.json` và GAS live, còn `bundle_quizzes.js` chứa bản cũ bị vỡ công thức (`p=Ed3V2.`).
+- **Dữ liệu đã xuất bản**:
+  - **File học liệu gốc máy tính (chỉ archive file luyện tập cũ sang `_Archive/2026-11-23_pre_rebuild/`, giữ nguyên `Bài tập áp dụng*`, `Ban Lí thuyết*`, `.mp4`)**:
+    - Bài 14: `Bai 14 - Phương trình Claperon – Mendeleev - Bài tập luyện tập.docx/.pdf` & `- wed.docx` (20 câu, `5A/5B/5C/5D`, 10 hình/đồ thị, 15 lõi + 5 `[Mở rộng]`).
+    - Bài 15: `Bai 15 - Áp suất theo mô hình động học phân tử - Bài tập luyện tập.docx/.pdf` & `- wed.docx` (20 câu, `5A/5B/5C/5D`, 10 hình/đồ thị, 15 lõi + 5 `[Mở rộng]`).
+  - **Web học sinh (`feat/b14-b15-luyentap` → `main`)**:
+    - `images/quizzes/c2/*.png` (20 ảnh: `B4f80e5e236f5_q*.png`, `Bf5228f7e1791_q*.png`).
+    - `data/quizzes/quiz-*.json` + `data/quiz-index.json` (30 → 32 bài có quiz).
+    - `data/bundle_quizzes.js` (14 → 15 bài, thêm mới B14, thay mới hoàn toàn B15 + đồng bộ `_QUIZ_INDEX_BUNDLE` 32 bài) & bump cache-bust `baihoc.html` (`?v=20261229b`). Không bị cron 15 phút `refresh-data.yml` ghi đè mất.
+    - `data/baihoc.json`: Ghi dự phòng inline `BaiTap` cho B14/B15 và cập nhật mô tả mới cho B14.
+- **Kiểm tra đã chạy**:
+  - Python physics asserts, `git diff --check`, `node --check data/bundle_quizzes.js`.
+  - Regression suites PASS: `test-quiz-merge` (6/6), `test-quiz-publish` (15/15), `test-trial-soft-unlock` (22/22), `test_cro_funnel` (8/8).
+  - Playwright Chromium live render: Cả B14 và B15 hiển thị `Làm bài tập (20)`, 10/10 ảnh `brokenImgs: []`, 0 `.katex-error` trên toàn bộ 40 câu + đáp án + lời giải, 0 `pageerror`, 0 console error.
+- **Việc còn lại**:
+  - *(Tùy chọn)* Google Sheets `BaiTapTracNghiem` chưa ghi trực tiếp do plugin `gsheets` chưa đăng nhập; Thầy có thể nạp 2 file `- wed.docx` mới qua Admin Console bất kì lúc nào để đồng bộ ngược lại Google Sheets. Web học sinh hiện chạy ổn định 100% qua `bundle_quizzes.js`.
+
 ## Bàn giao gần nhất (29/12/2026) — Đồng Bộ Số Bài Chương 3–4 Sang `B18–B34` & Xuất Bản Đủ Video + PDF Luyện Tập Bài 18
 
 - **Mục tiêu**: Khớp lại số thứ tự bài học Chương 3 & Chương 4 trên toàn hệ thống web từ `B21–B37` sang **`B18–B34`** (khớp 100% thư mục máy tính của Thầy sau khi gộp bài trước đó), đồng thời tải lên và xuất bản đầy đủ **2 video YouTube (Lý thuyết + Chữa 20 câu Luyện tập)** và **PDF Bài tập luyện tập (`PDFLuyenTap`)** cho **Bài 18: Từ Trường (`Bce1e3725b0e5`)**.
