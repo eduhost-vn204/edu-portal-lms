@@ -1,3 +1,24 @@
+## Bàn giao gần nhất (30/12/2026) — Xuất Bản Đủ 2 Video & PDF Luyện Tập Bài 20: Từ Thông
+
+- **Mục tiêu**: Tải lên YouTube (Unlisted) **2 video** (`2026-12-30 16-07-51.mp4` Lý thuyết + `2026-12-30 16-30-47.mp4` Chữa 20 câu Luyện tập từ `C:\Users\Xuan Truong\Videos`), xuất & tải **PDF Bài tập luyện tập (`PDFLuyenTap`)** cho **Bài 20 (`B03a8c3d57055`)**, cập nhật Google Sheets backend và đồng bộ web `https://vatlyxuantruong.io.vn/`.
+- **Dữ liệu đã xuất bản**:
+  - **YouTube Unlisted (`oEmbed HTTP 200`)**:
+    - Video Lý thuyết (`2026-12-30 16-07-51.mp4`, `969.8 MB`, 22.1 phút): `https://www.youtube.com/watch?v=fHgsRa4dnzA`
+    - Video Chữa 20 câu Luyện tập (`2026-12-30 16-30-47.mp4`, `1240.4 MB`, 28.4 phút): `https://www.youtube.com/watch?v=4H6lcJegNIM`
+  - **Google Drive (`Anyone with the link`)**:
+    - Upload mới `B20. TỪ THÔNG - Bài tập luyện tập.pdf` (đủ 10 hình, `650.107 bytes`): `https://drive.google.com/file/d/1TPYlGulg6rusE6ixC5vaOB7vFooQ2G09/view?usp=sharing`
+    - Giữ nguyên `PDFLyThuyet`: `https://drive.google.com/file/d/17YxLLQBzyZ9GdP3xfvwJmtM2sIdMes9M/view?usp=sharing`
+  - **Backend Google Sheets (`BaiHoc`) & Dữ liệu tĩnh**:
+    - Cập nhật `B03a8c3d57055` bằng khóa phẳng `savebaihoc`: gắn `Video`, `VideoGiai`, `PDFLuyenTap`, `MoTaBai`, `BaiNenTang: "Bc71adbcb4dce"`, giữ nguyên `TenBai: "B20. TỪ THÔNG"`, `ThuTuBai: 3`, `PDFLyThuyet`, `BaiTap` (20 câu) & `BaiTapTracNghiem` (20 dòng).
+    - `baihoc.html` tự động mở `B20` cho tài khoản trả phí (`isPaid`) và học sinh miễn phí đã xong Nấc 3 (`maxSession >= 17`); `B21–B34` chưa có video vẫn giữ khóa `c34_upcoming`.
+- **Files đã sửa**:
+  - `data/baihoc.json`, `data/quiz-index.json`, `PROJECT_STATE.md`.
+- **Kiểm tra đã chạy**:
+  - Read-back Admin API: `B20` đủ `Video`/`VideoGiai`/`PDFLyThuyet`/`PDFLuyenTap`/`SheetBT=20`/`InlineBT=20`; `B18` & `B19` nguyên vẹn; `B21–B34` không có video.
+  - `test-quiz-merge.mjs` (6/6), `test-quiz-publish.mjs` (15/15), Playwright `B20` (unlocked, iframe `fHgsRa4dnzA`, đủ 2 PDF Drive, 10/10 ảnh, 0 `.katex-error`, 0 `pageerror`) & `B21` (vẫn khóa `c34_upcoming`).
+- **Việc còn lại**:
+  - Khi Thầy quay xong video `B21` trở đi, đẩy tương tự — web tự động mở từng bài ngay khi có `Video`.
+
 ## Bàn giao gần nhất (30/12/2026) — Xuất Bản Đủ 2 Video & PDF Luyện Tập Bài 19: Cảm Ứng Từ – Lực Từ
 
 - **Mục tiêu**: Tải lên YouTube (Unlisted) **2 video** (`2026-12-30 09-26-10.mp4` Lý thuyết + `2026-12-30 09-56-55.mp4` Chữa 20 câu Luyện tập từ `C:\Users\Xuan Truong\Videos`), xuất & tải **PDF Bài tập luyện tập (`PDFLuyenTap`)** cho **Bài 19 (`Bc71adbcb4dce`)**, cập nhật Google Sheets backend và đồng bộ web `https://vatlyxuantruong.io.vn/`.
