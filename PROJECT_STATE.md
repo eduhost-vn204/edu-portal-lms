@@ -1,3 +1,24 @@
+## Bàn giao gần nhất (30/12/2026) — Xuất Bản Đủ 2 Video & PDF Luyện Tập Bài 19: Cảm Ứng Từ – Lực Từ
+
+- **Mục tiêu**: Tải lên YouTube (Unlisted) **2 video** (`2026-12-30 09-26-10.mp4` Lý thuyết + `2026-12-30 09-56-55.mp4` Chữa 20 câu Luyện tập từ `C:\Users\Xuan Truong\Videos`), xuất & tải **PDF Bài tập luyện tập (`PDFLuyenTap`)** cho **Bài 19 (`Bc71adbcb4dce`)**, cập nhật Google Sheets backend và đồng bộ web `https://vatlyxuantruong.io.vn/`.
+- **Dữ liệu đã xuất bản**:
+  - **YouTube Unlisted (`oEmbed HTTP 200`)**:
+    - Video Lý thuyết (`2026-12-30 09-26-10.mp4`, `1211.1 MB`, 27.6 phút): `https://www.youtube.com/watch?v=Gkvc5T4SyDY`
+    - Video Chữa 20 câu Luyện tập (`2026-12-30 09-56-55.mp4`, `933.7 MB`, 21.4 phút): `https://www.youtube.com/watch?v=_pkb95UDdn0`
+  - **Google Drive (`Anyone with the link`)**:
+    - Upload mới `B19. CẢM ỨNG TỪ - LỰC TỪ - Bài tập luyện tập.pdf` (đủ 10 hình, `624.943 bytes`): `https://drive.google.com/file/d/1kZ81mdSEgtLOiFU6QZT24HB5rtvua6de/view?usp=sharing`
+    - Giữ nguyên `PDFLyThuyet`: `https://drive.google.com/file/d/1mB6VASksA1uoM31tuFmFahDT4hldkm7Z/view?usp=sharing`
+  - **Backend Google Sheets (`BaiHoc`) & Dữ liệu tĩnh**:
+    - Cập nhật `Bc71adbcb4dce` bằng khóa phẳng `savebaihoc`: gắn `Video`, `VideoGiai`, `PDFLuyenTap`, `MoTaBai`, `BaiNenTang: "Bce1e3725b0e5"`, giữ nguyên `TenBai: "B19. CẢM ỨNG TỪ - LỰC TỪ"`, `ThuTuBai: 2`, `PDFLyThuyet`, `BaiTap` (20 câu) & `BaiTapTracNghiem` (20 dòng).
+    - Cơ chế mở khóa tự động trong `baihoc.html` mở ngay `B19` cho tài khoản trả phí (`isPaid`) và học sinh miễn phí đã xong Nấc 3 (`maxSession >= 17`); `B20–B34` chưa có video vẫn giữ khóa `c34_upcoming`.
+- **Files đã sửa**:
+  - `data/baihoc.json`, `data/quiz-index.json`, `PROJECT_STATE.md` (giữ nguyên toàn bộ `bundle_quizzes.js` và các thay đổi B14/B15, `B18`).
+- **Kiểm tra đã chạy**:
+  - Read-back Admin API: `B19` đủ `Video`/`VideoGiai`/`PDFLyThuyet`/`PDFLuyenTap`/`SheetBT=20`/`InlineBT=20`; `B18` nguyên vẹn; `B20–B34` không có video.
+  - `test-quiz-merge.mjs`, `test-quiz-publish.mjs`, Playwright `B19` (unlocked, đúng iframe YouTube `Gkvc5T4SyDY`, đủ 2 PDF Drive, 10/10 ảnh, 0 `.katex-error`, 0 `pageerror`) & `B20` (vẫn khóa `c34_upcoming`).
+- **Việc còn lại**:
+  - Khi Thầy quay xong video `B20` trở đi, đẩy tương tự — web tự động mở từng bài ngay khi có `Video`.
+
 ## Bàn giao gần nhất (29/12/2026) — Làm Lại & Xuất Bản Live Bài Tập Luyện Tập Bài 14 & Bài 15 (2 × 20 Câu + 20 Hình Vẽ & Đồ Thị)
 
 - **Mục tiêu**: Bổ sung **Bài tập luyện tập** bám sát `Ban Lí thuyết.docx` (SGK Vật lí 12) cho **Bài 14 (`B4f80e5e236f5`)** và **Bài 15 (`Bf5228f7e1791`)** của Chương 2 – Khí lí tưởng, kèm **10 hình vẽ & đồ thị/bài** (`20` ảnh PNG sắc nét) và xuất bản live lên `vatlyxuantruong.io.vn`.
