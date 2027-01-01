@@ -67,27 +67,27 @@
         .container {
             position: relative; z-index: 1;
             max-width: 1080px; width: 100%; margin: 0 auto;
-            padding: 92px 16px 80px; flex: 1;
+            padding: 82px 16px 96px; flex: 1;
         }
         @media (max-width: 768px) {
-            .container { padding: 82px 14px 60px; }
+            .container { padding: 74px 12px 96px; }
         }
 
         /* ─── HEADER ─── */
-        .header-section { text-align: center; margin-bottom: 28px; }
+        .header-section { text-align: center; margin-bottom: 18px; }
         .badge-pill {
-            display: inline-flex; align-items: center; gap: 8px;
-            padding: 6px 16px; border-radius: 30px;
+            display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center;
+            padding: 5px 14px; border-radius: 30px;
             background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35);
-            color: #fbbf24; font-size: 13px; font-weight: 700; margin-bottom: 16px;
+            color: #fbbf24; font-size: 12.5px; font-weight: 700; margin-bottom: 10px;
         }
         .header-title {
-            font-size: clamp(28px, 4.8vw, 42px); font-weight: 900; color: #fff; line-height: 1.2; margin-bottom: 12px;
+            font-size: clamp(23px, 4.6vw, 38px); font-weight: 900; color: #fff; line-height: 1.2; margin-bottom: 8px;
         }
         .header-title span {
             color: #38bdf8;
         }
-        .header-desc { font-size: 15.5px; color: var(--text-muted); max-width: 640px; margin: 0 auto; line-height: 1.6; }
+        .header-desc { font-size: 14.5px; color: var(--text-muted); max-width: 600px; margin: 0 auto; line-height: 1.5; }
 
         /* ─── LUCIAN #423 PLAN SWITCH & ODOMETER BAR ─── */
         .u423-bar-wrap {
@@ -235,6 +235,68 @@
             background: rgba(255, 255, 255, 0.08); color: #fff; border: 1px solid var(--border);
         }
         .btn-select-plan.secondary:hover { background: rgba(255, 255, 255, 0.14); }
+
+        /* ─── COMPACT HIGH-CONVERSION CARD (ZERO AI GLOW) ─── */
+        .gh-price-hero {
+            display: flex; align-items: baseline; justify-content: center; gap: 8px; flex-wrap: wrap;
+            padding: 8px 0 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); margin-bottom: 16px;
+            text-align: center;
+        }
+        .gh-price-hero .plan-price { font-size: clamp(36px, 7vw, 44px); color: #38bdf8; line-height: 1.05; }
+        .gh-price-hero .plan-cycle { font-size: 13.5px; color: #cbd5e1; font-weight: 600; }
+        .gh-quick-grid {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px;
+        }
+        @media (max-width: 480px) {
+            .gh-quick-grid { grid-template-columns: 1fr; gap: 8px; }
+        }
+        .gh-qitem {
+            background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 12px; padding: 10px 12px; display: flex; gap: 10px; align-items: flex-start;
+        }
+        .gh-qicon { font-size: 16px; line-height: 1.2; flex-shrink: 0; margin-top: 1px; }
+        .gh-qlabel { font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.4px; }
+        .gh-qval { font-size: 13px; font-weight: 700; color: #f8fafc; line-height: 1.35; margin-top: 2px; }
+        .gh-block-title {
+            font-size: 11.5px; font-weight: 800; color: #38bdf8; text-transform: uppercase;
+            letter-spacing: 0.6px; margin: 0 0 10px; display: flex; align-items: center; gap: 6px;
+        }
+        .gh-stage-list {
+            list-style: none; display: flex; flex-direction: column; gap: 8px; margin: 0 0 18px;
+        }
+        .gh-stage-list li {
+            display: flex; align-items: flex-start; gap: 10px; font-size: 13.5px; color: #e2e8f0;
+            line-height: 1.42; padding: 8px 10px; border-radius: 10px;
+            background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .gh-stage-pill {
+            flex-shrink: 0; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 6px;
+            background: #0b84f3; color: #ffffff; margin-top: 1px; letter-spacing: 0.3px;
+        }
+        .gh-bonus-box {
+            background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.32);
+            border-radius: 14px; padding: 14px 14px 12px; margin-bottom: 18px;
+        }
+        .gh-bonus-box .gh-block-title { color: #34d399; margin-bottom: 9px; }
+        .gh-bonus-list { list-style: none; display: flex; flex-direction: column; gap: 7px; margin: 0; }
+        .gh-bonus-list li {
+            display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; color: #ecfdf5; line-height: 1.4;
+        }
+        .gh-bonus-list li i { color: #34d399; margin-top: 3px; flex-shrink: 0; font-size: 13px; }
+        .gh-sub-actions {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px;
+        }
+        .gh-sub-actions .btn-select-plan {
+            padding: 11px 10px; font-size: 13px; font-weight: 700; white-space: nowrap;
+        }
+        @media (max-width: 400px) {
+            .gh-sub-actions .btn-select-plan { font-size: 12.2px; padding: 10px 8px; }
+        }
+        @media (max-width: 600px) {
+            .pricing-card { padding: 26px 16px 20px; border-radius: 16px; }
+            .featured-tag { font-size: 10.5px; padding: 4px 11px; }
+            .faq-section { margin-top: 36px; }
+        }
 
         /* ─── PAYMENT MODAL (VIETQR) ─── */
         .payment-modal {
@@ -723,122 +785,134 @@ svg.logo-atom-icon,
 
 <div class="container ux">
 
-    <!-- ─── HEADER ─── -->
+    <!-- ─── HEADER SIÊU GỌN ─── -->
     <div class="header-section">
-        <div class="badge-pill"><i class="fa-solid fa-gem"></i> Trọn Bộ 4 Giai Đoạn Ôn Thi THPTQG · 475.000đ</div>
-        <h1 class="header-title">TRỌN BỘ <span>4 GIAI ĐOẠN ÔN THI THPTQG</span></h1>
-        <p class="header-desc">Gồm trọn bộ <strong>GĐ1 Lý thuyết</strong>, <strong>GĐ2 20 Mô hình Google Meet (24 buổi)</strong>, <strong>GĐ3 Tổng ôn</strong> và <strong>GĐ4 Luyện đề tới sát ngày thi</strong> — mở Full 100% Web không giới hạn.</p>
-    </div>
-
-    <!-- ─── BANNER KHAI GIẢNG LỚP GOOGLE MEET 04/01/2027 ─── -->
-    <div id="early-access-goihoc-banner" style="max-width:760px;margin:0 auto 24px;background:#0f172a;border:1px solid #334155;border-radius:16px;padding:16px 20px;box-shadow:0 4px 16px rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
-        <div style="min-width:240px;flex:1">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
-                <span style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:#dbeafe;color:#1e3a8a;font-size:11.5px;font-weight:800">🔥 KHAI GIẢNG 04/01/2027 · LỊCH T2 – T4 – T6 (19:30 – 21:00)</span>
-                <span id="ea-goihoc-countdown" style="display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:rgba(14,165,233,0.16);border:1px solid rgba(56,189,248,0.35);color:#38bdf8;font-size:12px;font-weight:700">Đếm ngược khai giảng 04/01/2027</span>
-            </div>
-            <div style="font-size:14.5px;font-weight:800;color:#f8fafc;line-height:1.4">Đang mở Tặng Full Chương 1 &amp; 2 (17 buổi · 0đ) trên Web để em học thử trước</div>
-            <div style="font-size:12.5px;color:#94a3b8;margin-top:3px">Muốn bứt phá 5,5 điểm Phần II &amp; III cùng Thầy? Xong trọn C1–C2 trước Tết Đinh Mùi, tặng kèm luyện đề tới sát ngày thi (trọn gói 475k).</div>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-            <button type="button" id="btn-banner-reserve-vip" onclick="openReserveVipModal('MEET475K')" style="padding:10px 14px;border-radius:10px;border:1px solid #0b84f3;background:#0b84f3;color:#ffffff;font-size:13px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px">📌 Giữ Suất Lớp Meet 475k</button>
-            <a href="https://zalo.me/g/str1pllhp4uxa3rtvnou" target="_blank" rel="noopener" onclick="if(window.VLXT_TELEMETRY)VLXT_TELEMETRY.track('zalo_group_click',{target:'goihoc_banner'});" style="padding:10px 14px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#38bdf8;font-size:13px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px">👥 Nhóm Zalo C1–C2</a>
-        </div>
+        <div class="badge-pill" style="font-size:12px;padding:5px 12px">🔥 KG 04/01/2027 · <span id="ea-goihoc-countdown">Đang đếm ngược...</span></div>
+        <h1 class="header-title">TRỌN BỘ <span style="display:inline-block">4 GIAI ĐOẠN VẬT LÝ 12</span></h1>
+        <p class="header-desc">Học trực tiếp Google Meet cùng Thầy Xuân Trường · Trọn gói đến lúc thi THPT QG.</p>
     </div>
 
     <!-- ─── BANNER GÓI HIỆN TẠI CỦA HỌC SINH ─── -->
-    <div id="active-plan-banner" style="display:none;max-width:1100px;margin:0 auto 28px;background:rgba(16,185,129,0.14);border:1.5px solid rgba(16,185,129,0.45);border-radius:18px;padding:18px 22px;box-shadow:0 10px 28px rgba(0,0,0,0.35);"></div>
+    <div id="active-plan-banner" style="display:none;max-width:1100px;margin:0 auto 24px;background:rgba(16,185,129,0.14);border:1.5px solid rgba(16,185,129,0.45);border-radius:18px;padding:18px 22px;box-shadow:0 10px 28px rgba(0,0,0,0.35);"></div>
 
-    <!-- ─── PRICING TIERS ─── -->
+    <!-- ─── THẺ CHỐT ĐƠN TRỌNG TÂM ─── -->
     <div class="pricing-grid">
 
-        <!-- GÓI DUY NHẤT: KHÓA CHUYÊN ĐỀ 20 MÔ HÌNH P2 & P3 (24 BUỔI MEET · 475K TRỌN GÓI) -->
         <div class="pricing-card featured" id="plan-card-MEET475K">
-            <div class="featured-tag" id="current-tag-MEET475K">⭐ TRỌN BỘ 4 GIAI ĐOẠN · KHAI GIẢNG 04/01/2027</div>
-            <div class="plan-header">
-                <div class="plan-name">Trọn Bộ 4 Giai Đoạn Ôn Thi THPTQG — 475K (Lớp Google Meet 20 Mô Hình)</div>
-                <div class="plan-sub">Mở Full cả 4 giai đoạn: <strong>GĐ1 Lý thuyết</strong>, <strong>GĐ2 20 Mô hình (24 buổi Google Meet)</strong>, <strong>GĐ3 Tổng ôn</strong> &amp; <strong>GĐ4 Luyện đề</strong>. Khai giảng <strong>Thứ Hai 04/01/2027</strong> · <strong>T2–T4–T6 (19:30–21:00)</strong>!</div>
+            <div class="featured-tag" id="current-tag-MEET475K">⭐ HỌC PHÍ TRỌN GÓI · KHÔNG PHÁT SINH</div>
+
+            <div class="gh-price-hero">
+                <div class="plan-price">475.000đ</div>
+                <div class="plan-cycle">/ trọn gói đến ngày thi (09/06/2027)</div>
             </div>
-            <div class="plan-price-wrap" style="margin-bottom:10px;">
-                <div class="plan-price" style="color:#38bdf8;">475.000đ</div>
-                <div class="plan-cycle">/ trọn gói đến lúc thi THPT QG (không phát sinh)</div>
+
+            <div class="gh-quick-grid">
+                <div class="gh-qitem">
+                    <span class="gh-qicon">📅</span>
+                    <div>
+                        <div class="gh-qlabel">Lịch học</div>
+                        <div class="gh-qval">T2 – T4 – T6 (19:30 – 21:00)<br>Khai giảng 04/01/2027</div>
+                    </div>
+                </div>
+                <div class="gh-qitem">
+                    <span class="gh-qicon">🎥</span>
+                    <div>
+                        <div class="gh-qlabel">Hình thức &amp; Record</div>
+                        <div class="gh-qval">Google Meet trực tiếp<br>+ Video Record xem lại trọn năm</div>
+                    </div>
+                </div>
+                <div class="gh-qitem">
+                    <span class="gh-qicon">🗓️</span>
+                    <div>
+                        <div class="gh-qlabel">Tổng thời lượng</div>
+                        <div class="gh-qval">61 buổi xuyên suốt<br>(24b chuyên đề + 37b luyện đề)</div>
+                    </div>
+                </div>
+                <div class="gh-qitem">
+                    <span class="gh-qicon">🔓</span>
+                    <div>
+                        <div class="gh-qlabel">Quyền lợi Web</div>
+                        <div class="gh-qval">Mở Full cả 4 giai đoạn<br>Không cần rủ bạn bè</div>
+                    </div>
+                </div>
             </div>
-            <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:10px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);color:#34d399;font-size:12.5px;font-weight:800;margin-bottom:18px;width:fit-content;">
-                🎁 Đã gồm Full Web hỗ trợ + Kho Lý thuyết Phần I + 37 buổi Luyện đề
-            </div>
-            <ul class="features-list">
-                <li><i class="fa-solid fa-circle-check"></i> <span><strong>1. 24 buổi trực tiếp Google Meet</strong> (4 chương × 5 mô hình gốc + buổi thực chiến đề Trường–Sở mỗi chương) kèm <strong>Video Record</strong> xem lại trọn năm.</span></li>
-                <li><i class="fa-solid fa-circle-check"></i> <span><strong>2. Full Web hỗ trợ khóa chặt theo từng buổi:</strong> làm bài đúng mô hình vừa học, tự lọc câu sai để Thầy chữa + <strong>Kho Video Lý thuyết Phần I xem bù</strong> cho bạn hổng gốc.</span></li>
-                <li><i class="fa-solid fa-circle-check"></i> <span><strong>3. Tặng trọn Giai đoạn Luyện đề Trường–Sở &amp; Chuẩn Bộ (15/03 → 09/06/2027 · 37 buổi)</strong> tới sát ngày thi — <strong>475.000đ trọn gói không phát sinh thêm</strong>.</span></li>
+
+            <div class="gh-block-title"><i class="fa-solid fa-layer-group"></i> ĐƯỢC HỌC GÌ — TRỌN 4 GIAI ĐOẠN</div>
+            <ul class="gh-stage-list">
+                <li><span class="gh-stage-pill">GĐ1</span><span><strong>Lý thuyết chuẩn gốc:</strong> Đủ Video + PDF + Quiz 4 chương (mở sẵn xem bù nếu hổng gốc).</span></li>
+                <li><span class="gh-stage-pill">GĐ2</span><span><strong>20 Mô hình Đúng/Sai &amp; TLN:</strong> 24 buổi Meet thực chiến ăn trọn 5,5đ Phần II &amp; III.</span></li>
+                <li><span class="gh-stage-pill">GĐ3</span><span><strong>Tổng ôn trọng tâm:</strong> Hệ thống toàn bộ 4 chương trước giai đoạn luyện đề.</span></li>
+                <li><span class="gh-stage-pill">GĐ4</span><span><strong>Luyện đề về đích:</strong> Chữa đề Trường–Sở, 15 đề chuẩn Bộ &amp; 12 đề tủ 8.5–9+.</span></li>
             </ul>
+
+            <div class="gh-bonus-box">
+                <div class="gh-block-title"><i class="fa-solid fa-gift"></i> TẶNG KÈM &amp; QUYỀN LỢI RIÊNG</div>
+                <ul class="gh-bonus-list">
+                    <li><i class="fa-solid fa-circle-check"></i><span><strong>Tặng miễn phí trọn GĐ1 + 37 buổi Luyện đề</strong> (15/03 → 09/06) không thu thêm phí.</span></li>
+                    <li><i class="fa-solid fa-circle-check"></i><span><strong>Tặng full Video Record</strong> mọi buổi Meet — bận học bù bất cứ lúc nào.</span></li>
+                    <li><i class="fa-solid fa-circle-check"></i><span><strong>Full Web luyện tập &amp; thi thử:</strong> tự lọc câu sai để Thầy chữa + 50 đề ĐGNL.</span></li>
+                    <li><i class="fa-solid fa-circle-check"></i><span><strong>Vào nhóm kín lớp Meet:</strong> hỏi bài trực tiếp Thầy Trường mỗi ngày tới sát giờ thi.</span></li>
+                </ul>
+            </div>
+
             <div id="action-wrap-MEET475K">
                 <button id="btn-plan-MEET475K" class="btn-select-plan primary" onclick="openPayment('MEET475K', 'Trọn Bộ 4 Giai Đoạn Ôn Thi THPTQG (Lớp Meet 475K)', 475000, 'vietqr')">
-                    <i class="fa-solid fa-qrcode"></i> Quét VietQR Đăng Ký Ngay (475.000đ)
+                    <i class="fa-solid fa-qrcode"></i> Đăng Ký Ngay — Quét VietQR (475.000đ)
                 </button>
-                <button type="button" class="btn-select-plan secondary" style="margin-top:8px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.35);color:#38bdf8;font-size:13px;padding:10px 12px" onclick="openReserveVipModal('MEET475K')">
-                    📌 Giữ Suất Khai Giảng 04/01 (Chưa Cần Đóng Tiền Ngay)
-                </button>
-                <a href="baihoc.html#course/CHUY%C3%8AN%20%C4%90%E1%BB%80%20L%C3%9D%20THUY%E1%BA%BET%20G%C4%901%20-%20V%E1%BA%ADt%20L%C3%BD%2012" class="btn-select-plan secondary" style="margin-top:8px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.35);color:#6ee7b7;font-size:13px;padding:10px 12px">
-                    🎁 Học thử trước 17 buổi Chương 1 &amp; 2 (Miễn phí)
-                </a>
-                <a href="https://zalo.me/0964885920" target="_blank" rel="noopener" class="btn-select-plan secondary" style="margin-top:8px;background:transparent;border:1px solid #334155;color:#cbd5e1;font-size:13px;padding:10px 12px" onclick="if(window.VLXT_TELEMETRY)VLXT_TELEMETRY.track('zalo_vip_class_click',{target:'goihoc_meet475_card'});">
-                    <i class="fa-solid fa-comments"></i> Nhắn Zalo Thầy Tư Vấn (0964.885.920)
-                </a>
+                <div class="gh-sub-actions">
+                    <button type="button" class="btn-select-plan secondary" style="background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.38);color:#38bdf8" onclick="openReserveVipModal('MEET475K')">
+                        📌 Giữ Suất 04/01
+                    </button>
+                    <a href="https://zalo.me/0964885920" target="_blank" rel="noopener" class="btn-select-plan secondary" style="background:transparent;border:1px solid #334155;color:#e2e8f0" onclick="if(window.VLXT_TELEMETRY)VLXT_TELEMETRY.track('zalo_vip_class_click',{target:'goihoc_meet475_card'});">
+                        💬 Hỏi Zalo Thầy
+                    </a>
+                </div>
             </div>
         </div>
 
     </div>
 
     <!-- ─── LỊCH SỬ GIAO DỊCH & THANH TOÁN CỦA HỌC SINH ─── -->
-    <div id="goihoc-payment-history" style="display:none;max-width:1100px;margin:28px auto 0;background:#151c2c;border:1px solid rgba(56,189,248,0.22);border-radius:18px;padding:22px 24px;"></div>
+    <div id="goihoc-payment-history" style="display:none;max-width:1100px;margin:24px auto 0;background:#151c2c;border:1px solid rgba(56,189,248,0.22);border-radius:18px;padding:22px 24px;"></div>
 
-    <!-- ─── FAQ (LUCIAN #424 ACCORDION) ─── -->
+    <!-- ─── FAQ (4 CÂU TRỌNG TÂM) ─── -->
     <div class="faq-section" id="goihoc-faq">
         <h2 class="faq-title">CÂU HỎI THƯỜNG GẶP</h2>
         <ul class="u424-ls">
             <li class="u424-it open">
                 <button class="u424-q" type="button" aria-expanded="true">
-                    <span>Sau khi chuyển khoản bao lâu thì tài khoản được kích hoạt?</span>
+                    <span>Chuyển khoản xong bao lâu thì mở khóa?</span>
                     <i class="u424-pm" aria-hidden="true"></i>
                 </button>
                 <div class="u424-a" role="region">
-                    <div><p>Sau khi bạn quét mã VietQR chuyển khoản với đúng nội dung, hệ thống tự động đối soát VietinBank trong vài giây đến 5 phút. Bạn chỉ cần giữ nguyên cửa sổ hoặc tải lại trang là học được ngay.</p></div>
+                    <div><p>Từ vài giây đến 5 phút sau khi quét mã VietQR đúng nội dung — tải lại trang là mở Full cả 4 giai đoạn ngay.</p></div>
                 </div>
             </li>
             <li class="u424-it">
                 <button class="u424-q" type="button" aria-expanded="false">
-                    <span>Em có thể học trên điện thoại được không?</span>
+                    <span>Bận giờ học thì có xem lại Record được không?</span>
                     <i class="u424-pm" aria-hidden="true"></i>
                 </button>
                 <div class="u424-a" role="region">
-                    <div><p>Hoàn toàn được! Website Vật Lý Xuân Trường được tối ưu mượt mà 100% cho cả iPhone, Android, iPad và Máy tính.</p></div>
+                    <div><p>Có! 100% buổi Google Meet đều lưu Video Record xem lại thoải mái đến sát ngày thi THPT QG trên cả điện thoại và máy tính.</p></div>
                 </div>
             </li>
             <li class="u424-it">
                 <button class="u424-q" type="button" aria-expanded="false">
-                    <span>Em bị hổng gốc Kỳ 1 thì học Khóa 20 Mô Hình 04/01 có theo kịp không?</span>
+                    <span>Hổng gốc Kỳ 1 có theo kịp không?</span>
                     <i class="u424-pm" aria-hidden="true"></i>
                 </button>
                 <div class="u424-a" role="region">
-                    <div><p>Hoàn toàn kịp! Em được tặng sẵn Kho Video Lý thuyết Phần I trên Web để xem bù phần công thức cơ bản trước buổi học, còn trên lớp Google Meet (T2–T4–T6 · 19:30–21:00) Thầy tập trung gỡ 20 mô hình Phần II &amp; III thật chậm, dễ hiểu và có Video Record xem lại.</p></div>
+                    <div><p>Kịp! Em được mở sẵn toàn bộ Video GĐ1 Lý thuyết để xem bù công thức trước buổi học, còn trên Meet Thầy giảng chậm từng mô hình.</p></div>
                 </div>
             </li>
             <li class="u424-it">
                 <button class="u424-q" type="button" aria-expanded="false">
-                    <span>Em có cần đóng tiền ngay khi mới vào Website không?</span>
+                    <span>475.000đ có phát sinh thêm phí gì đến lúc thi không?</span>
                     <i class="u424-pm" aria-hidden="true"></i>
                 </button>
                 <div class="u424-a" role="region">
-                    <div><p>Không! Em cứ học miễn phí trọn bộ 17 buổi Chương 1 &amp; 2 (Video + PDF + Quiz) trên Web trước. Chỉ khi thấy hợp cách Thầy giảng và muốn đồng hành trực tiếp chinh phục 5,5 điểm Phần II &amp; III đến lúc thi thì mới đăng ký gói 475k.</p></div>
-                </div>
-            </li>
-            <li class="u424-it">
-                <button class="u424-q" type="button" aria-expanded="false">
-                    <span>Học phí 475.000đ có phát sinh thêm phí nào khác cho đến lúc thi không?</span>
-                    <i class="u424-pm" aria-hidden="true"></i>
-                </button>
-                <div class="u424-a" role="region">
-                    <div><p>Không phát sinh thêm bất kỳ khoản phí nào! 475.000đ đã trọn gói 24 buổi chuyên đề 20 Mô hình, Video Record trọn năm, Full Web luyện tập theo từng buổi, Kho Lý thuyết Phần I xem bù và tặng trọn 37 buổi Luyện đề Trường–Sở tới sát ngày thi (09/06/2027).</p></div>
+                    <div><p>Không! 475.000đ là trọn gói cả 61 buổi (24b chuyên đề + 37b luyện đề tặng kèm), Record và Full tài liệu Web đến 09/06/2027.</p></div>
                 </div>
             </li>
         </ul>
