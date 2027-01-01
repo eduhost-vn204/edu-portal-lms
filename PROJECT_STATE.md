@@ -1,3 +1,20 @@
+## Bàn giao gần nhất (01/01/2027) — Cập Nhật Trọn Bộ 24 Buổi Google Meet (GĐ2) Kèm 24 Phiếu Học Sinh (PDF Drive)
+
+- **Mục tiêu**: Mở rộng mục **Giai đoạn 2 — Lớp Google Meet (20 Mô Hình Phần II & III)** từ 5 dòng tóm tắt lên đầy đủ **26 bài học có cấu trúc** (`Buổi 0 Khai giảng` + **`Buổi 01 → Buổi 24`** gắn PDF Phiếu Học Sinh trên Google Drive + `Tặng kèm 37 buổi Luyện đề`).
+- **Google Drive (`xuantruonggemini2@gmail.com`)**:
+  - Thư mục công khai chỉ đọc (`anyone` / `reader`): `https://drive.google.com/drive/folders/1s0QUpcLsdUYoFHzaZd1ygbyVwgZJWTZz`
+  - **24/24 file chỉ gồm `Buoi_01..24_*_Phieu_Hoc_Sinh.pdf`** (**0** `Ban_Giao_Vien.pdf`, **0** `.docx`).
+  - Manifest cục bộ: `00-BRAIN-VLXT/campaign-meet-475k/gd2_24_drive_pdfs.json`.
+- **Thay đổi mã nguồn (Worktree sạch từ `origin/main` `dd46739`)**:
+  - `data/course_ecosystem_catalog.json`: Nâng `version` → `2027-01-01b`; thay `meetLessons` bằng 26 mục (`BMEET6M_00`, `BMEET24_01..24`, `BMEET6M_BONUS`) chia 6 chương rõ lịch T2–T4–T6 (19:30–21:00) từ `04/01` → `12/03/2027` + 37 buổi tặng kèm (`15/03` → `09/06/2027`). Không sửa `baihoc.html` (tận dụng cơ chế nhúng iframe PDF sẵn có + `isStagePreviewLessonAllowed` mở xem thử `Buổi 0 + Buổi 01` cho tài khoản Free và khóa `Buổi 02 → 24` cho học viên `MEET475K`).
+- **Kiểm định đã chạy**:
+  - JSON syntax & `git diff --check`: PASS.
+  - Student Node regression suites: `test_early_access_and_telemetry.mjs` (7/7), `test_cro_funnel.mjs` (8/8), `scripts/test-quiz-merge.mjs` (6/6), `scripts/test-quiz-publish.mjs` (15/15) — PASS 100%.
+  - Google Drive verification: 24/24 Student PDFs, sample file `B01` inherited `anyoneWithLink / reader`.
+  - Playwright E2E (`pw_verify_gd2_24buoi.py`): kiểm tra Free (`stagePreview=gd2`: mở `Buổi 01`, khóa `Buổi 02`) vs `MEET475K` (mở full `Buổi 10`, `Buổi 24`).
+- **Điều phải giữ nguyên**: Không up `Ban_Giao_Vien.pdf` lên Drive công khai; giữ nguyên khóa phân quyền `MEET475K`, giao diện CBT sáng `phong-thi-thu.html`, navbar safe padding và chuẩn phẳng Zero AI Glow.
+- **Việc còn lại**: Sau khi Thầy nghiệm thu cả 24 buổi, ghép 2 bộ sách tổng hợp Master (`Giao_Trinh_20_Mo_Hinh_VLXT_2027`) và gắn dần Video Record sau mỗi buổi dạy thực tế.
+
 ## Bàn giao gần nhất (01/01/2027) — CTA Trọn Bộ 4 Giai Đoạn 475K, Tách Khóa Học, Mở Full Quyền Học Viên Meet 475K, Vá VietQR Tài Khoản Google & Admin Quản Lý Lớp Meet 475K (Chờ Thầy Duyệt Deploy)
 
 - **Nhánh Git & Worktree sạch (CHƯA merge/push `main`, CHƯA `clasp deploy`)**:
