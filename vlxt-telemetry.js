@@ -1075,7 +1075,8 @@
       if (!user.proExpiry || Number(user.proExpiry) > Date.now()) return true;
     }
     var tier = String(user.loaiTK || '').trim().toLowerCase();
-    if (tier === 'pro' || tier === 'premium') return true;
+    var planRaw = String(user.planCode || user.goiHoc || '').trim().toUpperCase();
+    if (tier === 'pro' || tier === 'premium' || tier === 'meet' || tier === 'meet475k' || planRaw.indexOf('MEET') >= 0) return true;
     if (safeStorageGet(global.localStorage, 'vlxt_is_paid') === 'true') return true;
     var expiry = Number(user.proExpiry || user.trialExpiry || 0);
     // Tai khoan VIP tra phi (> 8 ngay con lai) hoac co ma goi tra phi
@@ -1738,7 +1739,7 @@
   function maybeShowZaloGroupWelcomeModal(u, force) {
     if (typeof document === 'undefined' || !document.body) return;
     var page = getPageFile();
-    if (page === 'login.html' || page === 'phong-thi-thu.html' || page === 'thithu.html') return;
+    if (page === 'login.html' || page === 'phong-thi-thu.html' || page === 'thithu.html' || page === 'goi-hoc.html') return;
     var user = u || getUser();
     if (!isLoggedInUser(user)) return;
 
@@ -1763,6 +1764,7 @@
     }
 
     if (!force) {
+      if (hasFullAccess(user)) return;
       if (safeStorageGet(global.localStorage, videoSeenKey) === '1') return;
       if (safeStorageGet(global.localStorage, flagKey) === '1') return;
       // Chi tu bat o lan dau khi moi dang ky hoac lan dau dang nhap trong dot 25/11-05/12

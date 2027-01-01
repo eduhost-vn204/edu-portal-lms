@@ -1,3 +1,24 @@
+## Bàn giao gần nhất (01/01/2027) — CTA Trọn Bộ 4 Giai Đoạn 475K, Tách Khóa Học, Mở Full Quyền Học Viên Meet 475K, Vá VietQR Tài Khoản Google & Admin Quản Lý Lớp Meet 475K (Chờ Thầy Duyệt Deploy)
+
+- **Nhánh Git & Worktree sạch (CHƯA merge/push `main`, CHƯA `clasp deploy`)**:
+  - **Student LMS**: `00-BRAIN-VLXT/_wt_lms_meet475_full_access` — nhánh `antigravity/20270101-meet475-full-access` (từ `upstream/main` `ef1ddc0`).
+  - **Admin Console + GAS**: `00-BRAIN-VLXT/_wt_admin_meet475_manager` — nhánh `antigravity/20270101-admin-meet475-manager` (từ `origin/main` `4a82fd3`).
+- **Thay đổi Student LMS (`index.html`, `data/course_ecosystem_catalog.json`, `baihoc.html`, `goi-hoc.html`, `auth.js`, `vlxt-telemetry.js`, `freemium-flow.js`)**:
+  - **`index.html`**: Sửa 2 nút CTA `#vlxt-home-quick-dock` thành `👉 Tài Liệu Thầy Đang Live Ở Đây` (`lichlive.html`) và `🔥 Trọn Bộ 4 Giai Đoạn Ôn Thi THPTQG — 475K` (`goi-hoc.html?plan=MEET475K`).
+  - **`data/course_ecosystem_catalog.json` (`2027-01-01a`)**: Tách rõ nhóm `stageGroup: "roadmap"` (GĐ1 `CHUYÊN ĐỀ LÝ THUYẾT GIAI ĐOẠN 1`, GĐ2 `20 Mô hình Google Meet`, GĐ3 `Tổng ôn`, GĐ4 `Luyện đề`) và `stageGroup: "foundation"` (`5 Ngày Lấy Gốc`); ẩn dòng placeholder GĐ2 rỗng (`Bba4abcf79a35`).
+  - **`baihoc.html`**: Tách section `🎓 Lộ Trình 4 Giai Đoạn Ôn Thi THPTQG (Trọn Bộ 475K)` và `⚡ Khóa Nền Tảng Bổ Trợ (Miễn Phí 100%)`. Học viên đã mua `MEET475K` / `premium` / `pro` được mở Full 100% bài học có nội dung ở cả 4 giai đoạn (không chặn giới thiệu bạn bè, không chặn tuần tự, không hiện `#vlxt-c12-unlock-bar`, không bật modal chào mừng Early Access).
+  - **`auth.js`, `vlxt-telemetry.js`, `freemium-flow.js`**: Đồng bộ nhận diện `meet` / `meet475k` / `planCode` / `goiHoc` chứa `MEET`, bảo toàn `goiHoc` / `soDienThoai` / `ngayVaoMeet` khi refresh, hiển thị badge `🎓 475K`, tắt tự mở `#vlxt-ea-modal-bd` cho học viên Full và trên `goi-hoc.html`.
+  - **`goi-hoc.html`**: Thêm ô xác nhận SĐT Zalo bắt buộc cho tài khoản Google trước khi sinh mã VietQR (chặn hoàn toàn lỗi `SEVQR VLXT HOCSINH MEET475K`); tự lưu `soDienThoai` qua `updateaccount`; mở khóa nút **`Em Đã Chuyển Khoản — Kiểm Tra & Báo Thầy Ngay`** (cooldown 10s, gửi đủ email Google + `contactPhone` tới GAS).
+- **Thay đổi Admin Console & GAS (`src/Mã.js`, `tai-khoan-hoc-sinh.html`)**:
+  - **`src/Mã.js`**: Mở rộng cột 14–15 Sheet `TaiKhoan` (`goiHoc`, `ngayVaoMeet`); nhận diện gói `MEET475K` trong `resolvePlanFromAmountAndMemo_`; `handleBankWebhookGAS` khớp cả `sdt` lẫn `soDienThoai` (+ tra ngược `YeuCauKichHoat`) không tạo tài khoản ma cho học sinh Google và **luôn gửi Telegram cho Thầy kể cả khi `CHUA_RO_SDT`**; `checkPaymentStatusGAS` báo Telegram ngay khi học sinh bấm kiểm tra thủ công (chống trùng 5 phút); nâng `setVipStatus` hỗ trợ `MEET475K`; bổ sung endpoint Admin `getMeetOrdersAdmin` (`?type=meetorders`) và `matchVietQrOrderAdmin` (`action: 'matchvietqrorder'`).
+  - **`tai-khoan-hoc-sinh.html`**: Thêm `'matchvietqrorder'` vào `ADMIN_WRITE_ACTIONS`; nâng cấp 5 KPI cards bấm lọc được, 3 sub-tab (`Tất cả tài khoản`, `Học viên Lớp Google Meet 475K` có thêm nhanh + xuất CSV + nút Zalo, `Giao dịch & Đăng ký 475K` gom `YeuCauKichHoat` + `GiaoDichVietQR` + Firebase `vip_reservations` với duyệt 1-click), thêm tùy chọn `Lớp Google Meet 475K` trong modal nâng cấp.
+- **Kiểm định đã chạy**:
+  - Student: JSON OK, HTML AST OK (`index.html`, `baihoc.html`, `goi-hoc.html`), JS `--check` OK, `git diff --check` sạch, `0` AI Glow, **9/9 test suites PASS**.
+  - Admin/GAS: `node --check src/Mã.js`, HTML AST OK (`tai-khoan-hoc-sinh.html`), `git diff --check` sạch, `0` AI Glow, **5/5 Admin suites PASS** (`14/14` apps-script-logic, `19/19` postAdminWrite, `14/14` sidebar, `33/33` trial-auth, `102/102` gas-repair-safety) + **8/8 test VM GAS Meet 475K mới PASS**.
+  - Playwright E2E (`verify_meet475_e2e.py`): **`ALL_PLAYWRIGHT_E2E_PASSED=True`**, `0` `pageerror`, kiểm tra trực quan 6 ảnh PNG sạch đẹp (`GĐ1 34/34`, `Lấy Gốc 5/5`, `Meet 2/2`, `GĐ3 10/10`, `GĐ4 42/42` mở `0` bị chặn cho học viên Meet 475K).
+- **Điều phải giữ nguyên**: Giao diện sáng chuẩn Bộ `phong-thi-thu.html`, navbar safe padding, Zero AI Glow, sidebar 14 mục Admin, không xóa dữ liệu production.
+- **Việc còn lại**: Chờ Thầy xem và xác nhận để `clasp deploy` Google Apps Script + merge/push `main` cả 2 repo lên production (và cấp quyền `MEET475K` cho bạn Yến Nhi ngay trên tab mới).
+
 ## Bàn giao gần nhất (30/12/2026) — Xuất Bản Đủ 2 Video & PDF Luyện Tập Bài 20: Từ Thông
 
 - **Mục tiêu**: Tải lên YouTube (Unlisted) **2 video** (`2026-12-30 16-07-51.mp4` Lý thuyết + `2026-12-30 16-30-47.mp4` Chữa 20 câu Luyện tập từ `C:\Users\Xuan Truong\Videos`), xuất & tải **PDF Bài tập luyện tập (`PDFLuyenTap`)** cho **Bài 20 (`B03a8c3d57055`)**, cập nhật Google Sheets backend và đồng bộ web `https://vatlyxuantruong.io.vn/`.

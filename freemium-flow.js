@@ -67,7 +67,8 @@
       }
       if (user.isPaid === true && (!user.proExpiry || Number(user.proExpiry) > Date.now())) return true;
       const tier = String(user.loaiTK || '').toLowerCase();
-      if (tier === 'pro' || tier === 'premium') return true;
+      const planRaw = String(user.planCode || user.goiHoc || '').toUpperCase();
+      if (tier === 'pro' || tier === 'premium' || tier === 'meet' || tier === 'meet475k' || planRaw.indexOf('MEET') >= 0) return true;
       try { if (localStorage.getItem('vlxt_is_paid') === 'true') return true; } catch (e) {}
       const proExpiry = Number(user.proExpiry || user.trialExpiry || 0);
       return (tier === 'vip' && proExpiry > Date.now() + 8 * 86400000);

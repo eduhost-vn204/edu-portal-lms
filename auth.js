@@ -89,6 +89,12 @@ function vlxtRefreshUser(){
       if(!d||!d.ok||!d.user) return current;
       var fresh=Object.assign({},current,d.user);
       if(current.token && !fresh.token) fresh.token = current.token;
+      if(current.planCode && !fresh.planCode) fresh.planCode = current.planCode;
+      if(current.goiHoc && !fresh.goiHoc) fresh.goiHoc = current.goiHoc;
+      if(fresh.goiHoc && !fresh.planCode) fresh.planCode = fresh.goiHoc;
+      if(fresh.planCode && !fresh.goiHoc) fresh.goiHoc = fresh.planCode;
+      if(current.soDienThoai && !fresh.soDienThoai) fresh.soDienThoai = current.soDienThoai;
+      if(current.ngayVaoMeet && !fresh.ngayVaoMeet) fresh.ngayVaoMeet = current.ngayVaoMeet;
       vlxtSaveUser(fresh);
       window.dispatchEvent(new CustomEvent('vlxt:user-refreshed',{detail:fresh}));
       return fresh;
@@ -443,7 +449,9 @@ function vlxtRenderWidget(user){
   const widget = document.createElement('div');
   widget.id = 'vlxt-user-widget';
 
-  const loaiTK = user.loaiTK || 'vip';
+  const loaiTK = String(user.loaiTK || 'vip').trim().toLowerCase();
+  const planCodeRaw = String(user.planCode || user.goiHoc || '').trim().toUpperCase();
+  const isMeet475 = Boolean(loaiTK === 'meet' || loaiTK === 'meet475k' || planCodeRaw.includes('MEET'));
   const trialExpiry = user.trialExpiry || 0;
   const msLeft = trialExpiry ? (trialExpiry - Date.now()) : 0;
   const daysLeft = Math.max(0, Math.ceil(msLeft / 86400000));
@@ -451,13 +459,15 @@ function vlxtRenderWidget(user){
     user.isPaid ||
     loaiTK === 'pro' ||
     loaiTK === 'premium' ||
+    isMeet475 ||
     (loaiTK === 'vip' && daysLeft > 8) ||
     (typeof localStorage !== 'undefined' && localStorage.getItem('vlxt_is_paid') === 'true')
   );
   const eaState = (typeof window !== 'undefined' && window.VLXT_CAMPAIGN && typeof window.VLXT_CAMPAIGN.getUserEarlyAccessState === 'function')
     ? window.VLXT_CAMPAIGN.getUserEarlyAccessState(user)
     : null;
-  const vipBadge = loaiTK === 'premium' ? '<span class="vlxt-pill-badge pro">💎 VIP</span>'
+  const vipBadge = isMeet475 ? '<span class="vlxt-pill-badge pro" style="white-space:nowrap">🎓 475K</span>'
+    : loaiTK === 'premium' ? '<span class="vlxt-pill-badge pro">💎 VIP</span>'
     : isPaidLocal ? '<span class="vlxt-pill-badge pro">👑 PRO</span>'
     : (eaState && eaState.active && !eaState.isLegacyTrial) ? ('<span class="vlxt-pill-badge pro" style="white-space:nowrap">⏳ Sớm ' + (eaState.totalDays || 3) + 'd</span>')
     : (loaiTK === 'vip' && msLeft > 0) ? `<span class="vlxt-pill-badge pro">⭐ ${daysLeft}d</span>`
@@ -589,10 +599,15 @@ function vlxtRenderWidget(user){
             doneEl.textContent=best;
           }
           var fresh=Object.assign({},user,d.user);
+          var userPlanRaw = String((user.planCode || user.goiHoc || '')).toUpperCase();
+          var serverPlanRaw = String((d.user && (d.user.planCode || d.user.goiHoc)) || '').toUpperCase();
           var wasPaidLocal = Boolean(
             user.isPaid ||
             user.loaiTK === 'pro' ||
             user.loaiTK === 'premium' ||
+            user.loaiTK === 'meet' ||
+            user.loaiTK === 'meet475k' ||
+            userPlanRaw.indexOf('MEET') >= 0 ||
             (typeof localStorage !== 'undefined' && localStorage.getItem('vlxt_is_paid') === 'true')
           );
           var serverPaid = Boolean(
@@ -600,6 +615,9 @@ function vlxtRenderWidget(user){
               d.user.isPaid ||
               d.user.loaiTK === 'pro' ||
               d.user.loaiTK === 'premium' ||
+              d.user.loaiTK === 'meet' ||
+              d.user.loaiTK === 'meet475k' ||
+              serverPlanRaw.indexOf('MEET') >= 0 ||
               (d.user.loaiTK === 'vip' && Number(d.user.trialExpiry || 0) > Date.now() + 8 * 86400000)
             )
           );
@@ -607,10 +625,15 @@ function vlxtRenderWidget(user){
             fresh.isPaid = true;
             fresh.proExpiry = Number(d.user && d.user.proExpiry) || Number(user.proExpiry) || Number(d.user && d.user.trialExpiry) || (Date.now() + 30 * 86400000);
             if(fresh.loaiTK !== 'premium') {
-              fresh.loaiTK = (user.loaiTK === 'premium' || (d.user && d.user.loaiTK === 'premium')) ? 'premium' : 'pro';
+              fresh.loaiTK = (user.loaiTK === 'premium' || (d.user && d.user.loaiTK === 'premium') || userPlanRaw.indexOf('MEET') >= 0 || serverPlanRaw.indexOf('MEET') >= 0) ? 'premium' : 'pro';
             }
             if(user.planCode && !fresh.planCode) fresh.planCode = user.planCode;
+            if(user.goiHoc && !fresh.goiHoc) fresh.goiHoc = user.goiHoc;
+            if(fresh.goiHoc && !fresh.planCode) fresh.planCode = fresh.goiHoc;
+            if(fresh.planCode && !fresh.goiHoc) fresh.goiHoc = fresh.planCode;
             if(user.planName && !fresh.planName) fresh.planName = user.planName;
+            if(user.soDienThoai && !fresh.soDienThoai) fresh.soDienThoai = user.soDienThoai;
+            if(user.ngayVaoMeet && !fresh.ngayVaoMeet) fresh.ngayVaoMeet = user.ngayVaoMeet;
             if(user.activatedAt && !fresh.activatedAt) fresh.activatedAt = user.activatedAt;
             if(user.lastPayment && !fresh.lastPayment) fresh.lastPayment = user.lastPayment;
             try { localStorage.setItem('vlxt_is_paid', 'true'); } catch(e){}
@@ -699,7 +722,7 @@ function vlxtEnsureGlobalDrawer() {
   if (!document.getElementById('navDrawer') && !document.getElementById('vlxt-global-drawer')) {
     var u = null;
     try { u = vlxtGetUser(); } catch(e){}
-    var isPaid = Boolean(u && (u.isPaid || u.loaiTK === 'pro' || u.loaiTK === 'premium' || (typeof localStorage !== 'undefined' && localStorage.getItem('vlxt_is_paid') === 'true')));
+    var isPaid = Boolean(u && (u.isPaid || u.loaiTK === 'pro' || u.loaiTK === 'premium' || u.loaiTK === 'meet' || u.loaiTK === 'meet475k' || String(u.planCode || u.goiHoc || '').toUpperCase().indexOf('MEET') >= 0 || (typeof localStorage !== 'undefined' && localStorage.getItem('vlxt_is_paid') === 'true')));
     var curPath = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
 
     var drawerHTML = [

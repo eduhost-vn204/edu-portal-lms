@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-29a",
+  "version": "2027-01-01a",
   "lessonPatches": {
     "B10d7ae6a0fb6": {
       "PDFLyThuyet": "https://drive.google.com/file/d/1SuvQsiybZGtMDFKzRReVad-6w4mdPEX2/view?usp=sharing"
@@ -16,36 +16,67 @@
   },
   "courseMeta": {
     "CHUYÊN ĐỀ LÝ THUYẾT GĐ1 - Vật Lý 12": {
-      "displayName": "TẶNG FULL CHƯƠNG 1 & 2 — LÝ THUYẾT & BÀI TẬP VẬT LÝ 12 (17 BUỔI · 0Đ)",
+      "displayName": "CHUYÊN ĐỀ LÝ THUYẾT GIAI ĐOẠN 1 — VẬT LÝ 12",
+      "stageGroup": "roadmap",
       "category": "video",
       "isFreeCampaign": true,
       "progressiveUnlockC12": true,
-      "startDateLabel": "Mở học ngay · 17 buổi đầy đủ Video + PDF + Quiz",
-      "scheduleLabel": "Mở sẵn B1–B2 · Mở khóa 4 nấc mềm cùng bạn bè",
-      "priceLabel": "MIỄN PHÍ 100% · TẶNG 2K9",
-      "targetAudience": "Tặng trọn bộ 17 buổi gốc Chương 1 (Vật Lý Nhiệt) & Chương 2 (Khí Lí Tưởng) — học thoải mái trước khi quyết định đồng hành lâu dài cùng Thầy",
+      "startDateLabel": "Giai đoạn 1 · Đầy đủ Lý thuyết + Video + PDF + Quiz 4 chương",
+      "scheduleLabel": "Học thử miễn phí C1–C2 (mở nấc cùng bạn bè) · Học viên 475K mở Full 100%",
+      "priceLabel": "MIỄN PHÍ HỌC THỬ C1–C2 · MỞ FULL TRONG GÓI 475K",
+      "targetAudience": "Xây chắc toàn bộ nền tảng lý thuyết & bài tập Vật Lý 12 (Chương 1–4). Học viên đăng ký khóa Google Meet 475K được mở full toàn bộ không giới hạn.",
       "daKhaiGiang": true,
       "hienThi": true,
       "thuTu": 1,
-      "loaiTK": "free,vip,premium"
+      "loaiTK": "free,vip,premium,pro,meet"
     },
     "LỚP GOOGLE MEET 6 THÁNG (TỪ SỐ 0 → 8.5–9+) - Vật Lý 12": {
-      "displayName": "KHÓA CHUYÊN ĐỀ 20 MÔ HÌNH ĐÚNG/SAI & TLN — 24 BUỔI MEET (04/01/2027)",
+      "displayName": "CHUYÊN ĐỀ GIAI ĐOẠN 2 — 20 MÔ HÌNH ĐÚNG/SAI & TLN (24 BUỔI GOOGLE MEET)",
+      "stageGroup": "roadmap",
       "category": "meet",
       "autoConvertToVideo": true,
       "daKetThuc": false,
       "startDate": "2027-01-04",
       "endDate": "2027-06-09",
-      "startDateLabel": "Khai giảng Thứ Hai 04/01/2027 · Xong C1–C2 trước Tết",
+      "startDateLabel": "Giai đoạn 2 · Khai giảng 04/01/2027 · Chuyên đề bài tập nâng cao & 20 Mô hình",
       "scheduleLabel": "24 buổi chuyên đề · T2 – T4 – T6 (19:30–21:00) · Có Record",
       "priceLabel": "475.000đ trọn gói đến lúc thi (Tặng Luyện đề + Full Web)",
       "targetAudience": "Gom toàn bộ đề Bộ & Trường–Sở 2025–2026 về 20 Mô hình gốc để ăn trọn 5,5 điểm Phần II (Đúng/Sai — 4,0đ) & Phần III (Trả lời ngắn — 1,5đ)",
       "daKhaiGiang": false,
       "hienThi": true,
       "thuTu": 2,
-      "loaiTK": "premium,vip"
+      "loaiTK": "premium,pro,meet,vip"
+    },
+    "CHUYÊN ĐỀ TỔNG ÔN GĐ3 - Vật Lý 12": {
+      "displayName": "CHUYÊN ĐỀ TỔNG ÔN GIAI ĐOẠN 3 — VẬT LÝ 12",
+      "stageGroup": "roadmap",
+      "category": "video",
+      "startDateLabel": "Giai đoạn 3 · Kho Video & Tài liệu Tổng ôn 4 chương",
+      "scheduleLabel": "Mở full ngay cho học viên Lớp Google Meet 475K",
+      "priceLabel": "ĐÃ BAO GỒM TRONG TRỌN BỘ 4 GIAI ĐOẠN (475K)",
+      "targetAudience": "Hệ thống hóa toàn bộ kiến thức trọng tâm 4 chương Vật Lý 12 trước khi bước vào giai đoạn luyện đề về đích.",
+      "daKhaiGiang": false,
+      "hienThi": true,
+      "thuTu": 3,
+      "loaiTK": "premium,pro,meet",
+      "replacePlaceholderIds": ["B8c5a7e52cc58"]
+    },
+    "CHUYÊN ĐỀ LUYỆN ĐỀ GĐ4 - Vật Lý 12": {
+      "displayName": "CHUYÊN ĐỀ LUYỆN ĐỀ GIAI ĐOẠN 4 — VẬT LÝ 12",
+      "stageGroup": "roadmap",
+      "category": "video",
+      "startDateLabel": "Giai đoạn 4 · Chữa Đề Trường–Sở + 15 Đề Thi Thử + 12 Đề Tủ 9+",
+      "scheduleLabel": "Mở full ngay cho học viên Lớp Google Meet 475K",
+      "priceLabel": "ĐÃ BAO GỒM TRONG TRỌN BỘ 4 GIAI ĐOẠN (475K)",
+      "targetAudience": "Luyện thực chiến bộ đề Trường–Sở, đề chuẩn cấu trúc Bộ GD&ĐT và đề tủ mục tiêu 8.5–9+.",
+      "daKhaiGiang": false,
+      "hienThi": true,
+      "thuTu": 4,
+      "loaiTK": "premium,pro,meet",
+      "replacePlaceholderIds": ["Beb065d0ecfbf"]
     },
     "5 NGÀY LẤY GỐC VẬT LÍ ( NÊN HỌC ⭐) - Vật Lý 12": {
+      "stageGroup": "foundation",
       "category": "video",
       "isFreeCampaign": true,
       "startDateLabel": "Mở học ngay · 5 ngày lấy gốc Vật lí 10–11 (0đ)",
@@ -54,34 +85,17 @@
       "targetAudience": "Ôn cấp tốc kiến thức cốt lõi Vật lí 10–11 (Đơn vị, Newton, Công–Năng lượng, Dao động, Kỹ thuật giải toán) để vào Vật lí 12 chắc gốc",
       "daKhaiGiang": true,
       "hienThi": true,
-      "thuTu": 3,
-      "loaiTK": "free,vip,premium"
-    },
-    "CHUYÊN ĐỀ TỔNG ÔN GĐ3 - Vật Lý 12": {
-      "category": "video",
-      "scheduleLabel": "Kho Video & Tài Liệu Tổng Ôn 4 Chương (2k8)",
-      "daKhaiGiang": false,
-      "hienThi": true,
-      "thuTu": 4,
-      "loaiTK": "premium",
-      "replacePlaceholderIds": ["B8c5a7e52cc58"]
-    },
-    "CHUYÊN ĐỀ LUYỆN ĐỀ GĐ4 - Vật Lý 12": {
-      "category": "video",
-      "scheduleLabel": "Chữa Đề Trường–Sở + 15 Đề Thi Thử + 12 Đề Tủ 9+",
-      "daKhaiGiang": false,
-      "hienThi": true,
       "thuTu": 5,
-      "loaiTK": "premium",
-      "replacePlaceholderIds": ["Beb065d0ecfbf"]
+      "loaiTK": "free,vip,premium,pro,meet"
     },
     "CHUYÊN ĐỀ MÔ HÌNH - BÀI TẬP - NÂNG CAO GĐ2 - Vật Lý 12": {
+      "stageGroup": "archive",
       "category": "video",
-      "scheduleLabel": "Cuốn chiếu song song tiến độ Lớp Google Meet",
+      "scheduleLabel": "Đã gộp vào Chuyên đề Giai đoạn 2 — 20 Mô hình Google Meet",
       "daKhaiGiang": false,
-      "hienThi": true,
-      "thuTu": 6,
-      "loaiTK": "premium"
+      "hienThi": false,
+      "thuTu": 99,
+      "loaiTK": "premium,pro,meet"
     }
   },
   "meetLessons": [
