@@ -1713,20 +1713,7 @@ async function doSubmitExam() {
             const bonusNote = (res && res.justQualifiedReferral)
                 ? `<div style="margin-bottom:10px;padding:9px 12px;border-radius:8px;background:#ecfdf5;border:1px solid #10b981;color:#065f46;font-size:13px;font-weight:700;">🎉 Hoàn thành đề thi thử! Em và bạn mời đã được cộng <b>+${res.bonusAdded || 2} ngày VIP</b>!</div>`
                 : '';
-            slot.innerHTML = `<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:16px 18px;color:#0f172a;">
-                ${bonusNote}
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-                    <div>
-                        <div style="font-size:12px;font-weight:800;color:#1d4ed8;text-transform:uppercase;">🎁 Cộng thêm ngày VIP miễn phí (Quỹ hiện tại: ${ea.totalDays || 3} ngày)</div>
-                        <div style="font-size:14.5px;font-weight:800;margin-top:2px;">Thách đấu bạn cùng lớp đạt trên ${score} đ — CẢ HAI nhận +2 ngày VIP!</div>
-                    </div>
-                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                        <button type="button" class="btn-q-nav primary" onclick="if(window.VLXT_GROWTH)window.VLXT_GROWTH.copyChallengeLink({ctype:'thithu',score10:'${score}',source:'thithu_result'})">⚔️ Chép Link Thách Đấu (+2d)</button>
-                        <button type="button" class="btn-q-nav" onclick="if(window.VLXT_GROWTH)window.VLXT_GROWTH.openMissionModal('feedback')">⭐ Đánh giá đề (+2d)</button>
-                        ${zaloBtnHtml}
-                    </div>
-                </div>
-            </div>`;
+            slot.innerHTML = '';
         }).catch(() => {});
     }
 }

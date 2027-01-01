@@ -549,18 +549,15 @@
     // (loaiTK) y hệt cách baihoc.html quyết định canAccess(), để 1 khoá chỉ
     // dành cho Premium thì cũng chỉ được thêm vào lộ trình Nhiệm vụ của các
     // tài khoản Premium, KHÔNG tính vào nhiệm vụ của tài khoản free/vip.
-    var myTier = String((user && user.loaiTK) || 'free').trim().toLowerCase();
-    var isPaidPro = Boolean(
-      (user && user.isPaid) ||
-      myTier === 'pro' ||
-      myTier === 'premium' ||
-      (typeof localStorage !== 'undefined' && localStorage.getItem('vlxt_is_paid') === 'true')
-    );
+    var goiHoc = String((user && (user.goiHoc || user.planCode)) || '').trim().toUpperCase();
+    var rawLoai = String((user && user.loaiTK) || 'free').trim().toLowerCase();
+    var isMeet475 = Boolean(user && user.sdt && user.sdt !== 'FREE' && (goiHoc === 'MEET475K' || goiHoc.indexOf('MEET') >= 0 || rawLoai === 'meet475k' || rawLoai === 'meet'));
+    var myTier = isMeet475 ? 'meet475k' : 'free';
     function courseAllowsTier(khoaHoc) {
-      if (isPaidPro) return true;
+      if (isMeet475) return true;
       var cfg = khoaMap[khoaHoc || ''];
       var allowed = ((cfg && cfg.loaiTK) || 'free,vip,premium').split(',').map(function (s) { return s.trim().toLowerCase(); });
-      return allowed.indexOf(myTier) !== -1;
+      return allowed.indexOf('free') !== -1;
     }
 
     // XPS = bài từ TẤT CẢ khoá đã khai giảng (daKhaiGiang=true) MÀ học sinh

@@ -16,42 +16,21 @@
   var TRIAL_CONFIRMED_PREFIX = 'vlxt_trial_confirmed_';
   var TRIAL_DISMISSED_PREREQ_PREFIX = 'vlxt_skip_prereq_';
 
-  // 1. Phân loại tài khoản chặt chẽ
+  // 1. Phân loại tài khoản theo mô hình 2 loại duy nhất: Free & Lớp Google Meet 475K
   function vlxtIsPremiumUser(user) {
-    if (!user) return false;
+    if (!user || !user.sdt || user.sdt === 'FREE') return false;
+    var goi = String(user.goiHoc || user.planCode || '').trim().toUpperCase();
     var loai = String(user.loaiTK || '').trim().toLowerCase();
-    return loai === 'premium';
+    return goi === 'MEET475K' || goi.indexOf('MEET') >= 0 || loai === 'meet475k' || loai === 'meet';
   }
 
-  // Chỉ VIP còn hạn dùng thử mới được tính là Trial hợp lệ
-  function vlxtIsValidTrialUser(user) {
-    if (!user) return false;
-    if (typeof global.isTestAccount === 'function' && global.isTestAccount()) {
-      return false; // Tài khoản test của Thầy: mở tự do
-    }
-    var loai = String(user.loaiTK || '').trim().toLowerCase();
-    var isPaidPro = Boolean(
-      user.isPaid ||
-      loai === 'pro' ||
-      loai === 'premium' ||
-      (typeof localStorage !== 'undefined' && localStorage.getItem('vlxt_is_paid') === 'true')
-    );
-    if (isPaidPro) {
-      return false; // Tài khoản Pro / Premium trả phí được mở toàn bộ, không bị giới hạn học thử 2 bài/ngày
-    }
-    if (loai !== 'vip' && loai !== 'trial') {
-      return false; // Free hoặc loại khác không được hưởng trial soft unlock
-    }
-    var expiry = Number(user.trialExpiry || 0);
-    // Phải có hạn dùng thử và hạn dùng thử phải lớn hơn thời điểm hiện tại
-    if (!expiry || expiry <= Date.now()) {
-      return false; // Trial hết hạn -> không được mở mềm
-    }
-    return true;
+  // Đã bỏ hoàn toàn hạn mức học thử 7 ngày / 2 bài mỗi ngày
+  function vlxtIsValidTrialUser() {
+    return false;
   }
 
-  function vlxtIsTrialUser(user) {
-    return vlxtIsValidTrialUser(user);
+  function vlxtIsTrialUser() {
+    return false;
   }
 
   // 2. Múi giờ Việt Nam (UTC+7, Asia/Saigon)

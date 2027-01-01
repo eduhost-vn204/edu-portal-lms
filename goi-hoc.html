@@ -264,14 +264,34 @@
         .gh-stage-list {
             list-style: none; display: flex; flex-direction: column; gap: 8px; margin: 0 0 18px;
         }
-        .gh-stage-list li {
-            display: flex; align-items: flex-start; gap: 10px; font-size: 13.5px; color: #e2e8f0;
-            line-height: 1.42; padding: 8px 10px; border-radius: 10px;
-            background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06);
+        .gh-stage-hint {
+            font-size: 12.5px; color: #94a3b8; margin: -4px 0 10px; line-height: 1.4;
         }
+        .gh-stage-list li { display: block; }
+        .gh-stage-link {
+            display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: #e2e8f0;
+            line-height: 1.42; padding: 10px 12px; border-radius: 10px; text-decoration: none;
+            background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(56, 189, 248, 0.16);
+            transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+        }
+        .gh-stage-link:hover {
+            background: #13233b; border-color: #38bdf8; transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+        .gh-stage-text { flex: 1; min-width: 0; }
+        .gh-stage-try {
+            flex-shrink: 0; font-size: 11.5px; font-weight: 800; padding: 4px 9px; border-radius: 999px;
+            background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.38);
+            color: #7dd3fc; white-space: nowrap;
+        }
+        .gh-stage-link:hover .gh-stage-try { background: #0b84f3; border-color: #0b84f3; color: #ffffff; }
         .gh-stage-pill {
-            flex-shrink: 0; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 6px;
-            background: #0b84f3; color: #ffffff; margin-top: 1px; letter-spacing: 0.3px;
+            flex-shrink: 0; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px;
+            background: #0b84f3; color: #ffffff; letter-spacing: 0.3px;
+        }
+        @media (max-width: 520px) {
+            .gh-stage-link { flex-wrap: wrap; }
+            .gh-stage-try { margin-left: auto; }
         }
         .gh-bonus-box {
             background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.32);
@@ -774,7 +794,7 @@ svg.logo-atom-icon,
         <a href="vi-sao.html" title="1000 Câu Hỏi Vật Lý Thực Tế Ứng Dụng">Vật Lý Thực Tế</a>
         <a href="phong-thi-thu.html">Phòng Thi Thử</a>
         <a href="huongdan.html">Hướng Dẫn Học</a>
-        <a href="goi-hoc.html" class="nav-item-pro active">Lớp Meet <span class="nav-pro-badge">475k</span></a>
+        <a href="goi-hoc.html?plan=MEET475K" class="nav-item-pro active">Đăng Ký Gói GG Meet <span class="nav-pro-badge">475K</span></a>
       </nav>
     </div>
 
@@ -838,11 +858,12 @@ svg.logo-atom-icon,
             </div>
 
             <div class="gh-block-title"><i class="fa-solid fa-layer-group"></i> ĐƯỢC HỌC GÌ — TRỌN 4 GIAI ĐOẠN</div>
+            <p class="gh-stage-hint">Bấm vào từng giai đoạn để học thử miễn phí trước khi đăng ký.</p>
             <ul class="gh-stage-list">
-                <li><span class="gh-stage-pill">GĐ1</span><span><strong>Lý thuyết chuẩn gốc:</strong> Đủ Video + PDF + Quiz 4 chương (mở sẵn xem bù nếu hổng gốc).</span></li>
-                <li><span class="gh-stage-pill">GĐ2</span><span><strong>20 Mô hình Đúng/Sai &amp; TLN:</strong> 24 buổi Meet thực chiến ăn trọn 5,5đ Phần II &amp; III.</span></li>
-                <li><span class="gh-stage-pill">GĐ3</span><span><strong>Tổng ôn trọng tâm:</strong> Hệ thống toàn bộ 4 chương trước giai đoạn luyện đề.</span></li>
-                <li><span class="gh-stage-pill">GĐ4</span><span><strong>Luyện đề về đích:</strong> Chữa đề Trường–Sở, 15 đề chuẩn Bộ &amp; 12 đề tủ 8.5–9+.</span></li>
+                <li><a class="gh-stage-link" data-stage="gd1" href="baihoc.html?stagePreview=gd1#course/CHUY%C3%8AN%20%C4%90%E1%BB%80%20L%C3%9D%20THUY%E1%BA%BET%20G%C4%901%20-%20V%E1%BA%ADt%20L%C3%BD%2012"><span class="gh-stage-pill">GĐ1</span><span class="gh-stage-text"><strong>Lý thuyết chuẩn gốc:</strong> Đủ Video + PDF + Quiz 4 chương (mở sẵn xem bù nếu hổng gốc).</span><span class="gh-stage-try">▶ Học thử</span></a></li>
+                <li><a class="gh-stage-link" data-stage="gd2" href="baihoc.html?stagePreview=gd2#course/L%E1%BB%9AP%20GOOGLE%20MEET%206%20TH%C3%81NG%20(T%E1%BB%AA%20S%E1%BB%90%200%20%E2%86%92%208.5%E2%80%939%2B)%20-%20V%E1%BA%ADt%20L%C3%BD%2012"><span class="gh-stage-pill">GĐ2</span><span class="gh-stage-text"><strong>20 Mô hình Đúng/Sai &amp; TLN:</strong> 24 buổi Meet thực chiến ăn trọn 5,5đ Phần II &amp; III.</span><span class="gh-stage-try">▶ Học thử</span></a></li>
+                <li><a class="gh-stage-link" data-stage="gd3" href="baihoc.html?stagePreview=gd3#course/CHUY%C3%8AN%20%C4%90%E1%BB%80%20T%E1%BB%94NG%20%C3%94N%20G%C4%903%20-%20V%E1%BA%ADt%20L%C3%BD%2012"><span class="gh-stage-pill">GĐ3</span><span class="gh-stage-text"><strong>Tổng ôn trọng tâm:</strong> Hệ thống toàn bộ 4 chương trước giai đoạn luyện đề.</span><span class="gh-stage-try">▶ Học thử</span></a></li>
+                <li><a class="gh-stage-link" data-stage="gd4" href="baihoc.html?stagePreview=gd4#course/CHUY%C3%8AN%20%C4%90%E1%BB%80%20LUY%E1%BB%86N%20%C4%90%E1%BB%80%20G%C4%904%20-%20V%E1%BA%ADt%20L%C3%BD%2012"><span class="gh-stage-pill">GĐ4</span><span class="gh-stage-text"><strong>Luyện đề về đích:</strong> Chữa đề Trường–Sở, 15 đề chuẩn Bộ &amp; 12 đề tủ 8.5–9+.</span><span class="gh-stage-try">▶ Học thử</span></a></li>
             </ul>
 
             <div class="gh-bonus-box">
@@ -1304,63 +1325,44 @@ function initLucianFaqAccordion() {
     });
 }
 
-function getPlanMetaByCode(code) {
-    if (code === 'MEET475K') return { code: 'MEET475K', name: 'Lớp Google Meet 6 Tháng + Tặng Web 1 Năm', priceText: '475.000đ / 6 tháng (Tặng Web 1 năm)', amount: 475000, rank: 3 };
-    if (code === 'VIP850K') return { code: 'VIP850K', name: 'Lớp Online Cùng Thầy (VIP)', priceText: '850.000đ / khóa học', amount: 850000, rank: 3 };
-    if (code === 'NAM399K') return { code: 'NAM399K', name: 'Trọn Khóa Cả Năm (XPS 2k9)', priceText: '399.000đ / cả năm', amount: 399000, rank: 2 };
-    if (code === 'THANG50K') return { code: 'THANG50K', name: 'Gói Tháng (cũ)', priceText: 'Đã ngừng mở mới', amount: 50000, rank: 1 };
-    return { code: 'MEET475K', name: 'Lớp Google Meet Trọn Năm Đến Lúc Thi THPT QG', priceText: '475.000đ / trọn năm học', amount: 475000, rank: 3 };
+function getPlanMetaByCode() {
+    return { code: 'MEET475K', name: 'Trọn Bộ 4 Giai Đoạn · Lớp Google Meet 475K', priceText: '475.000đ / trọn gói đến lúc thi THPT QG', amount: 475000, rank: 3 };
 }
 
 function getEffectiveSubscriptionOnPricingPage() {
     const u = (typeof vlxtGetUser === 'function' ? vlxtGetUser() : null) || {};
+    const goi = String(u.goiHoc || u.planCode || '').trim().toUpperCase();
+    const loai = String(u.loaiTK || '').trim().toLowerCase();
+    const isMeet475 = (typeof vlxtIsMeet475User === 'function')
+        ? vlxtIsMeet475User(u)
+        : Boolean(u && u.sdt && u.sdt !== 'FREE' && (goi === 'MEET475K' || goi.indexOf('MEET') >= 0 || loai === 'meet475k' || loai === 'meet'));
+
+    if (!isMeet475) {
+        try { localStorage.removeItem('vlxt_is_paid'); } catch (e) {}
+        return { isPaid: false, user: u, history: [] };
+    }
+
+    const myKey = String(u.sdt || '').trim().toLowerCase();
     let hist = [];
     try { hist = JSON.parse(localStorage.getItem('vlxt_payment_history') || '[]'); } catch (e) {}
     if (!Array.isArray(hist)) hist = [];
+    hist = hist.filter(item => {
+        if (!item || typeof item !== 'object') return false;
+        const iSdt = String(item.sdt || '').trim().toLowerCase();
+        const iPlan = String(item.planCode || item.goiHoc || '').trim().toUpperCase();
+        return iSdt === myKey && iPlan.indexOf('MEET') >= 0;
+    });
 
-    const loai = String(u.loaiTK || '').toLowerCase();
-    const serverTrialExpiry = Number(u.trialExpiry || u.proExpiry || 0);
-    const isYear = (u.planCode === 'MEET475K' || u.planCode === 'NAM399K' || u.planCode === 'VIP850K' || loai === 'premium');
-    const planDurationMs = (isYear ? 365 : 30) * 86400000;
-    const trueActivatedMs = (serverTrialExpiry > Date.now() + 8 * 86400000) ? (serverTrialExpiry - planDurationMs) : 0;
-    const expiry = (serverTrialExpiry > Date.now() + 8 * 86400000) ? serverTrialExpiry : Number(u.proExpiry || u.trialExpiry || 0);
-    const daysLeft = expiry > Date.now() ? Math.ceil((expiry - Date.now()) / 86400000) : 0;
-
-    if (trueActivatedMs > 0 && Array.isArray(hist)) {
-        hist.forEach(item => {
-            if (item && item.paidAt) {
-                const itemMs = new Date(item.paidAt).getTime();
-                if (itemMs > trueActivatedMs + 3 * 3600000) {
-                    item.paidAt = new Date(trueActivatedMs).toISOString();
-                }
-            }
-        });
-        try { localStorage.setItem('vlxt_payment_history', JSON.stringify(hist.slice(0, 50))); } catch (e) {}
-    }
-    const isPaid = Boolean(
-        u.isPaid ||
-        loai === 'pro' ||
-        loai === 'premium' ||
-        (loai === 'vip' && daysLeft > 8) ||
-        localStorage.getItem('vlxt_is_paid') === 'true' ||
-        hist.length > 0
-    );
-
-    if (!isPaid) return { isPaid: false, user: u, history: hist };
-
-    let planCode = u.planCode || (u.lastPayment && u.lastPayment.planCode) || (hist[0] && hist[0].planCode) || '';
-    if (!planCode) {
-        planCode = (loai === 'premium' || daysLeft > 60) ? 'MEET475K' : 'THANG50K';
-    }
-    const meta = getPlanMetaByCode(planCode);
-    const effectiveExpiry = expiry > Date.now() ? expiry : (Date.now() + (meta.rank >= 2 ? 365 : 30) * 86400000);
+    const meta = getPlanMetaByCode('MEET475K');
+    const examEndMs = new Date('2027-06-15T23:59:59+07:00').getTime();
+    const effectiveExpiry = Math.max(examEndMs, Number(u.proExpiry || 0), Date.now() + 30 * 86400000);
     const effDaysLeft = Math.max(1, Math.ceil((effectiveExpiry - Date.now()) / 86400000));
 
     return {
         isPaid: true,
         user: u,
         planCode: meta.code,
-        planName: u.planName || meta.name,
+        planName: meta.name,
         priceText: meta.priceText,
         rank: meta.rank,
         expiryAt: effectiveExpiry,
@@ -1385,11 +1387,11 @@ function renderCurrentPlanStateOnPricingCards() {
         banner.innerHTML = `
             <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;">
                 <div style="display:flex;align-items:center;gap:14px;">
-                    <div style="width:46px;height:46px;border-radius:12px;background:rgba(16,185,129,0.2);border:1px solid rgba(16,185,129,0.45);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">👑</div>
+                    <div style="width:46px;height:46px;border-radius:12px;background:rgba(16,185,129,0.2);border:1px solid rgba(16,185,129,0.45);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🎓</div>
                     <div>
-                        <div style="font-size:12px;font-weight:800;color:#34d399;text-transform:uppercase;letter-spacing:0.06em;">● GÓI HỌC HIỆN TẠI CỦA BẠN ĐANG KÍCH HOẠT</div>
-                        <div style="font-size:17px;font-weight:900;color:#fff;margin-top:2px;">${state.planName} <span style="font-size:13px;font-weight:700;color:#a7f3d0;">(${state.priceText})</span></div>
-                        <div style="font-size:13px;color:#cbd5e1;margin-top:3px;">⏳ Còn <strong>${state.daysLeft} ngày</strong> hiệu lực (Hết hạn: <strong>${expDateStr}</strong>) · Đã mở khóa 100% các khóa học</div>
+                        <div style="font-size:12px;font-weight:800;color:#34d399;text-transform:uppercase;letter-spacing:0.06em;">● LỚP GOOGLE MEET 475K ĐANG KÍCH HOẠT</div>
+                        <div style="font-size:17px;font-weight:900;color:#fff;margin-top:2px;">${state.planName}</div>
+                        <div style="font-size:13px;color:#cbd5e1;margin-top:3px;">Đã mở khóa 100% các khóa học (GĐ1–GĐ4 + 5 Ngày Lấy Gốc + Phòng thi) · Không cần rủ bạn bè</div>
                     </div>
                 </div>
                 <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -1404,82 +1406,42 @@ function renderCurrentPlanStateOnPricingCards() {
         `;
     }
 
-    const cardMonth = document.getElementById('plan-card-THANG50K');
     const cardMeet = document.getElementById('plan-card-MEET475K');
-    const cardYear = document.getElementById('plan-card-NAM399K');
-    const cardVip = document.getElementById('plan-card-VIP850K');
-    const tagMonth = document.getElementById('current-tag-THANG50K');
     const tagMeet = document.getElementById('current-tag-MEET475K');
-    const tagYear = document.getElementById('current-tag-NAM399K');
-    const tagVip = document.getElementById('current-tag-VIP850K');
-    const wrapMonth = document.getElementById('action-wrap-THANG50K');
     const wrapMeet = document.getElementById('action-wrap-MEET475K');
-    const wrapYear = document.getElementById('action-wrap-NAM399K');
-    const wrapVip = document.getElementById('action-wrap-VIP850K');
 
-    if (state.planCode === 'THANG50K') {
-        if (cardMonth) {
-            cardMonth.style.borderColor = '#10b981';
-        }
-        if (tagMonth) tagMonth.style.display = 'block';
-        if (wrapMonth) {
-            wrapMonth.innerHTML = `
-                <button class="btn-select-plan primary" style="background:#10b981;color:#022c22;" onclick="window.location.href='baihoc.html'">
-                    <i class="fa-solid fa-circle-check"></i> Đang Sử Dụng Gói Này — Vào Học Ngay
-                </button>
-                <button class="btn-select-plan secondary" style="margin-top:8px;padding:9px 12px;font-size:12.5px;opacity:0.9;" onclick="openPayment('THANG50K', 'Gia Hạn Gói Tháng Linh Hoạt (+30 ngày)', 50000, 'vietqr')">
-                    <i class="fa-solid fa-rotate"></i> Gia hạn cộng dồn thêm 1 tháng (+30 ngày)
-                </button>
-            `;
-        }
-        if (wrapMeet) {
-            wrapMeet.innerHTML = `
-                <button class="btn-select-plan primary" onclick="openPayment('MEET475K', 'Nâng Cấp Lớp Google Meet 6 Tháng (Đã trừ 50k)', 425000, 'vietqr')">
-                    <i class="fa-solid fa-bolt"></i> Nâng Cấp Lên Lớp Meet 475k (Chỉ Đóng Bù 425.000đ)
-                </button>
-                <a href="https://zalo.me/0964885920" target="_blank" rel="noopener" class="btn-select-plan secondary" style="margin-top:8px;background:transparent;border:1px solid #334155;color:#cbd5e1;font-size:13px;padding:10px 12px">
-                    <i class="fa-solid fa-comments"></i> Nhắn Zalo Thầy Hỗ Trợ Nâng Cấp
-                </a>
-            `;
-        }
-    } else if (state.planCode === 'MEET475K' || state.planCode === 'NAM399K' || state.planCode === 'VIP850K') {
-        const activeCard = cardMeet || cardYear || cardVip;
-        const activeTag = tagMeet || tagYear || tagVip;
-        const activeWrap = wrapMeet || wrapYear || wrapVip;
-        if (activeCard) activeCard.style.borderColor = '#10b981';
-        if (activeTag) {
-            activeTag.style.display = 'block';
-            activeTag.textContent = '👑 GÓI HIỆN TẠI CỦA BẠN';
-            activeTag.style.background = '#10b981';
-            activeTag.style.color = '#022c22';
-        }
-        if (wrapMonth) {
-            wrapMonth.innerHTML = `
-                <button class="btn-select-plan secondary" disabled style="opacity:0.55;cursor:default;">
-                    <i class="fa-solid fa-check"></i> Đã tặng Full Web 1 năm trong Lớp Meet của bạn
-                </button>
-            `;
-        }
-        if (activeWrap) {
-            activeWrap.innerHTML = `
-                <button class="btn-select-plan primary" style="background:#10b981;color:#022c22;" onclick="window.location.href='baihoc.html'">
-                    <i class="fa-solid fa-circle-check"></i> Đang Tham Gia Lớp Meet — Vào Học Ngay
-                </button>
-                <a href="https://zalo.me/0964885920" target="_blank" rel="noopener" class="btn-select-plan secondary" style="margin-top:8px;background:transparent;border:1px solid #334155;color:#cbd5e1;font-size:13px;padding:10px 12px">
-                    <i class="fa-solid fa-comments"></i> Nhắn Zalo Thầy Vào Nhóm Kín Meet
-                </a>
-            `;
-        }
+    document.querySelectorAll('.gh-stage-try').forEach(el => {
+        el.textContent = '▶ Vào học';
+    });
+    const hintEl = document.querySelector('.gh-stage-hint');
+    if (hintEl) hintEl.textContent = 'Bấm vào từng giai đoạn để vào học ngay (đã mở Full 100%).';
+
+    if (cardMeet) cardMeet.style.borderColor = '#10b981';
+    if (tagMeet) {
+        tagMeet.style.display = 'block';
+        tagMeet.textContent = '🎓 LỚP GOOGLE MEET 475K ĐANG KÍCH HOẠT';
+        tagMeet.style.background = '#10b981';
+        tagMeet.style.color = '#022c22';
+    }
+    if (wrapMeet) {
+        wrapMeet.innerHTML = `
+            <button class="btn-select-plan primary" style="background:#10b981;color:#022c22;" onclick="window.location.href='baihoc.html'">
+                <i class="fa-solid fa-circle-check"></i> Đang Tham Gia Lớp Meet — Vào Học Ngay
+            </button>
+            <a href="https://zalo.me/0964885920" target="_blank" rel="noopener" class="btn-select-plan secondary" style="margin-top:8px;background:transparent;border:1px solid #334155;color:#cbd5e1;font-size:13px;padding:10px 12px">
+                <i class="fa-solid fa-comments"></i> Nhắn Zalo Thầy Vào Nhóm Kín Meet
+            </a>
+        `;
     }
 
     if (histBox) {
         const rows = state.history.length > 0 ? state.history : [{
-            id: (state.user.lastPayment && state.user.lastPayment.transactionId) || ('PRO-' + (state.user.sdt || 'ACTIVE')),
-            transactionId: (state.user.lastPayment && state.user.lastPayment.transactionId) || 'Đang đồng bộ mã GD',
+            id: (state.user.lastPayment && state.user.lastPayment.transactionId) || ('MEET-' + (state.user.sdt || 'ACTIVE')),
+            transactionId: (state.user.lastPayment && state.user.lastPayment.transactionId) || 'Đã kích hoạt trên hệ thống',
             planName: state.planName,
-            amount: state.planCode === 'MEET475K' ? 475000 : state.planCode === 'VIP850K' ? 850000 : state.planCode === 'NAM399K' ? 399000 : 50000,
+            amount: 475000,
             method: (state.user.lastPayment && state.user.lastPayment.method) || 'VietQR VietinBank',
-            paidAt: (state.user.lastPayment && state.user.lastPayment.paidAt) || state.user.activatedAt || new Date().toISOString(),
+            paidAt: (state.user.lastPayment && state.user.lastPayment.paidAt) || state.user.ngayVaoMeet || new Date().toISOString(),
             expiryAt: state.expiryAt,
             status: 'paid'
         }];
@@ -1551,44 +1513,44 @@ document.addEventListener('DOMContentLoaded', () => {
                 hoten: u.hoten || ''
             })
         }).then(r => r.json()).then(res => {
-            if (res && res.ok && res.paid) {
-                const planCode = res.planCode || res.goiHoc || u.planCode || u.goiHoc || 'THANG50K';
+            const resPlanRaw = String((res && (res.planCode || res.goiHoc)) || '').trim().toUpperCase();
+            if (res && res.ok && res.paid && resPlanRaw.indexOf('MEET') >= 0) {
+                const planCode = 'MEET475K';
                 const meta = getPlanMetaByCode(planCode);
                 const txId = res.transactionId || (u.lastPayment && u.lastPayment.transactionId) || ('VQR-' + u.sdt);
-                const isYearTx = (meta.rank >= 2 || (res && res.loaiTK === 'premium'));
-                const planMs = (isYearTx ? 365 : 30) * 86400000;
-                const txServerExp = (Number(u.trialExpiry) > Date.now() + 8 * 86400000) ? Number(u.trialExpiry) : Number(res.proExpiry || u.proExpiry || 0);
-                const expiry = txServerExp > Date.now() ? txServerExp : (Date.now() + planMs);
-                const trueActMs = (txServerExp > Date.now() + 8 * 86400000) ? (txServerExp - planMs) : Date.now();
+                const expiry = new Date('2027-06-15T23:59:59+07:00').getTime();
                 const txRecord = {
                     id: String(txId),
                     transactionId: String(txId),
                     gateway: 'VietQR',
                     method: 'VietQR VietinBank',
                     sdt: u.sdt,
-                    hoten: u.hoten || 'Học sinh Pro',
+                    hoten: u.hoten || 'Học sinh Lớp Meet',
                     planCode: meta.code,
                     planName: meta.name,
-                    loaiTK: res.loaiTK || (meta.rank >= 2 ? 'premium' : 'pro'),
+                    loaiTK: 'meet475k',
                     amount: Number(res.amount || meta.amount),
-                    paidAt: res.paidAt || (u.lastPayment && u.lastPayment.paidAt) || (trueActMs > 0 ? new Date(trueActMs).toISOString() : new Date().toISOString()),
+                    paidAt: res.paidAt || (u.lastPayment && u.lastPayment.paidAt) || new Date().toISOString(),
                     expiryAt: expiry,
                     status: 'paid'
                 };
                 const updated = Object.assign({}, u, {
                     isPaid: true,
-                    loaiTK: txRecord.loaiTK,
+                    isMeet475: true,
+                    loaiTK: 'meet475k',
+                    goiHoc: 'MEET475K',
                     planCode: meta.code,
                     planName: meta.name,
                     proExpiry: expiry,
-                    trialExpiry: expiry,
+                    trialExpiry: 0,
                     lastPayment: txRecord
                 });
                 try {
                     localStorage.setItem('vlxt_user_v2', JSON.stringify(updated));
-                    localStorage.setItem('vlxt_is_paid', 'true');
+                    localStorage.removeItem('vlxt_is_paid');
                     const hist = JSON.parse(localStorage.getItem('vlxt_payment_history') || '[]');
-                    const arr = Array.isArray(hist) ? hist : [];
+                    const myKey = String(u.sdt || '').trim().toLowerCase();
+                    const arr = Array.isArray(hist) ? hist.filter(x => x && String(x.sdt || '').trim().toLowerCase() === myKey && String(x.planCode || x.goiHoc || '').toUpperCase().indexOf('MEET') >= 0) : [];
                     const exists = arr.some(x => String(x.transactionId || x.id) === String(txRecord.id));
                     if (!exists) arr.unshift(txRecord);
                     localStorage.setItem('vlxt_payment_history', JSON.stringify(arr.slice(0, 50)));
@@ -1897,21 +1859,24 @@ function unlockPaidAccountOnPage(sdt, hoten, res) {
     const updatedUser = Object.assign({}, curUser, {
         sdt: sdt,
         hoten: hoten,
-        loaiTK: tier,
+        loaiTK: 'meet475k',
+        goiHoc: 'MEET475K',
         isPaid: true,
-        planCode: planCode,
+        isMeet475: true,
+        planCode: 'MEET475K',
         planName: paymentRecord.planName,
         activatedAt: nowMs,
         proExpiry: expiry,
-        trialExpiry: expiry,
+        trialExpiry: 0,
         lastPayment: paymentRecord
     });
 
     try {
         localStorage.setItem('vlxt_user_v2', JSON.stringify(updatedUser));
-        localStorage.setItem('vlxt_is_paid', 'true');
+        localStorage.removeItem('vlxt_is_paid');
         const hist = JSON.parse(localStorage.getItem('vlxt_payment_history') || '[]');
-        const arr = Array.isArray(hist) ? hist : [];
+        const myKey = String(sdt || '').trim().toLowerCase();
+        const arr = Array.isArray(hist) ? hist.filter(x => x && String(x.sdt || '').trim().toLowerCase() === myKey && String(x.planCode || x.goiHoc || '').toUpperCase().indexOf('MEET') >= 0) : [];
         const exists = arr.some(x => String(x.transactionId || x.id) === String(paymentRecord.id));
         if (!exists) arr.unshift(paymentRecord);
         localStorage.setItem('vlxt_payment_history', JSON.stringify(arr.slice(0, 50)));

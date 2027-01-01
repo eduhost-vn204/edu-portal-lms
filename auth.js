@@ -61,11 +61,98 @@ const VLXT_AUTH_KEY = 'vlxt_user_v2';
 const VLXT_GAS = 'https://script.google.com/macros/s/AKfycbwF8whuCRmJtodfusehx6CWYS04yRlsVvQWNp0X2dBTCfZF-AmqmJ_KR0MIVLekVFqW/exec';
 if (typeof window !== 'undefined') window.VLXT_GAS = VLXT_GAS;
 
+function vlxtIsMeet475User(u){
+  if(!u || !u.sdt || u.sdt === 'FREE') return false;
+  var goi = String(u.goiHoc || u.planCode || '').trim().toUpperCase();
+  var loai = String(u.loaiTK || '').trim().toLowerCase();
+  return goi === 'MEET475K' || goi.indexOf('MEET') >= 0 || loai === 'meet475k' || loai === 'meet';
+}
+window.vlxtIsMeet475User = vlxtIsMeet475User;
+
+function vlxtClearCrossAccountPayKeys(){
+  try{
+    localStorage.removeItem('vlxt_is_paid');
+    localStorage.removeItem('vlxt_payment_history');
+    localStorage.removeItem('vlxt_vnpay_orders_v1');
+  }catch(e){}
+}
+window.vlxtClearCrossAccountPayKeys = vlxtClearCrossAccountPayKeys;
+
+function vlxtNormalizeAccountLocal(u){
+  if(!u || typeof u !== 'object') return u;
+  if(!u.sdt || u.sdt === 'FREE') return u;
+  var out = Object.assign({}, u);
+  if(vlxtIsMeet475User(out)){
+    out.loaiTK = 'meet475k';
+    out.goiHoc = 'MEET475K';
+    out.planCode = 'MEET475K';
+    out.isPaid = true;
+    out.isMeet475 = true;
+    out.trialExpiry = 0;
+  } else {
+    out.loaiTK = 'free';
+    out.goiHoc = '';
+    out.planCode = '';
+    out.isPaid = false;
+    out.isMeet475 = false;
+    out.trialExpiry = 0;
+    try{
+      localStorage.removeItem('vlxt_is_paid');
+      var myKey = String(out.sdt || '').trim().toLowerCase();
+      var rawHist = localStorage.getItem('vlxt_payment_history');
+      if(rawHist){
+        var parsedHist = JSON.parse(rawHist);
+        var kept = Array.isArray(parsedHist) ? parsedHist.filter(function(item){
+          if(!item || typeof item !== 'object') return false;
+          var iSdt = String(item.sdt || '').trim().toLowerCase();
+          var iPlan = String(item.planCode || item.goiHoc || '').trim().toUpperCase();
+          return iSdt === myKey && iPlan.indexOf('MEET') >= 0;
+        }) : [];
+        if(kept.length > 0){
+          localStorage.setItem('vlxt_payment_history', JSON.stringify(kept.slice(0, 50)));
+        } else {
+          localStorage.removeItem('vlxt_payment_history');
+        }
+      }
+    }catch(e){}
+  }
+  return out;
+}
+window.vlxtNormalizeAccountLocal = vlxtNormalizeAccountLocal;
+
+function vlxtUpdateNavProLinks(isMeet475){
+  try{
+    document.querySelectorAll('a.nav-item-pro, .nav-item-pro').forEach(function(el){
+      el.setAttribute('href', 'goi-hoc.html?plan=MEET475K');
+      if(isMeet475){
+        el.innerHTML = '🎓 Lớp GG Meet <span class="nav-pro-badge" style="background:rgba(16,185,129,0.22);color:#34d399;border:1px solid rgba(16,185,129,0.45)">ĐÃ MỞ</span>';
+      } else {
+        el.innerHTML = 'Đăng Ký Gói GG Meet <span class="nav-pro-badge">475K</span>';
+      }
+    });
+  }catch(e){}
+}
+window.vlxtUpdateNavProLinks = vlxtUpdateNavProLinks;
+
 function vlxtGetUser(){
   try{ return JSON.parse(localStorage.getItem(VLXT_AUTH_KEY)||'null'); }catch{ return null; }
 }
-function vlxtSaveUser(u){ localStorage.setItem(VLXT_AUTH_KEY,JSON.stringify(u)); }
-function vlxtLogout(){ localStorage.removeItem(VLXT_AUTH_KEY); window.location.href='login.html'; }
+function vlxtSaveUser(u){
+  try{
+    var prev = vlxtGetUser();
+    var prevKey = prev && prev.sdt ? String(prev.sdt).trim().toLowerCase() : '';
+    var nextKey = u && u.sdt ? String(u.sdt).trim().toLowerCase() : '';
+    if(prevKey && nextKey && prevKey !== nextKey){
+      vlxtClearCrossAccountPayKeys();
+    }
+  }catch(e){}
+  localStorage.setItem(VLXT_AUTH_KEY,JSON.stringify(u));
+}
+function vlxtLogout(){
+  vlxtClearCrossAccountPayKeys();
+  localStorage.removeItem(VLXT_AUTH_KEY);
+  window.location.href='login.html';
+}
 function vlxtRequireAuth(){
   const u=vlxtGetUser();
   if(!u){ window.location.href='login.html?from='+encodeURIComponent(window.location.pathname+window.location.search); return null; }
@@ -89,13 +176,16 @@ function vlxtRefreshUser(){
       if(!d||!d.ok||!d.user) return current;
       var fresh=Object.assign({},current,d.user);
       if(current.token && !fresh.token) fresh.token = current.token;
-      if(current.planCode && !fresh.planCode) fresh.planCode = current.planCode;
-      if(current.goiHoc && !fresh.goiHoc) fresh.goiHoc = current.goiHoc;
-      if(fresh.goiHoc && !fresh.planCode) fresh.planCode = fresh.goiHoc;
-      if(fresh.planCode && !fresh.goiHoc) fresh.goiHoc = fresh.planCode;
       if(current.soDienThoai && !fresh.soDienThoai) fresh.soDienThoai = current.soDienThoai;
       if(current.ngayVaoMeet && !fresh.ngayVaoMeet) fresh.ngayVaoMeet = current.ngayVaoMeet;
+      var serverKnowsTier = Boolean(d.user && (Object.prototype.hasOwnProperty.call(d.user, 'goiHoc') || Object.prototype.hasOwnProperty.call(d.user, 'planCode') || Object.prototype.hasOwnProperty.call(d.user, 'isMeet475')));
+      if(!serverKnowsTier && vlxtIsMeet475User(current)){
+        fresh.goiHoc = 'MEET475K';
+        fresh.planCode = 'MEET475K';
+      }
+      fresh = vlxtNormalizeAccountLocal(fresh);
       vlxtSaveUser(fresh);
+      vlxtUpdateNavProLinks(vlxtIsMeet475User(fresh));
       window.dispatchEvent(new CustomEvent('vlxt:user-refreshed',{detail:fresh}));
       return fresh;
     }).catch(function(){ return current; });
@@ -372,6 +462,8 @@ function vlxtRenderWidget(user){
 
   // Nếu là KHÁCH (chưa đăng nhập)
   if(!isValidUser) {
+    try{ localStorage.removeItem('vlxt_is_paid'); }catch(e){}
+    vlxtUpdateNavProLinks(false);
     if(!navArea) return;
     navArea.innerHTML = '';
     const guestWidget = document.createElement('div');
@@ -449,28 +541,12 @@ function vlxtRenderWidget(user){
   const widget = document.createElement('div');
   widget.id = 'vlxt-user-widget';
 
-  const loaiTK = String(user.loaiTK || 'vip').trim().toLowerCase();
-  const planCodeRaw = String(user.planCode || user.goiHoc || '').trim().toUpperCase();
-  const isMeet475 = Boolean(loaiTK === 'meet' || loaiTK === 'meet475k' || planCodeRaw.includes('MEET'));
-  const trialExpiry = user.trialExpiry || 0;
-  const msLeft = trialExpiry ? (trialExpiry - Date.now()) : 0;
-  const daysLeft = Math.max(0, Math.ceil(msLeft / 86400000));
-  const isPaidLocal = Boolean(
-    user.isPaid ||
-    loaiTK === 'pro' ||
-    loaiTK === 'premium' ||
-    isMeet475 ||
-    (loaiTK === 'vip' && daysLeft > 8) ||
-    (typeof localStorage !== 'undefined' && localStorage.getItem('vlxt_is_paid') === 'true')
-  );
-  const eaState = (typeof window !== 'undefined' && window.VLXT_CAMPAIGN && typeof window.VLXT_CAMPAIGN.getUserEarlyAccessState === 'function')
-    ? window.VLXT_CAMPAIGN.getUserEarlyAccessState(user)
-    : null;
-  const vipBadge = isMeet475 ? '<span class="vlxt-pill-badge pro" style="white-space:nowrap">🎓 475K</span>'
-    : loaiTK === 'premium' ? '<span class="vlxt-pill-badge pro">💎 VIP</span>'
-    : isPaidLocal ? '<span class="vlxt-pill-badge pro">👑 PRO</span>'
-    : (eaState && eaState.active && !eaState.isLegacyTrial) ? ('<span class="vlxt-pill-badge pro" style="white-space:nowrap">⏳ Sớm ' + (eaState.totalDays || 3) + 'd</span>')
-    : (loaiTK === 'vip' && msLeft > 0) ? `<span class="vlxt-pill-badge pro">⭐ ${daysLeft}d</span>`
+  const isMeet475 = vlxtIsMeet475User(user);
+  if(!isMeet475){
+    vlxtNormalizeAccountLocal(user);
+  }
+  const vipBadge = isMeet475
+    ? '<span class="vlxt-pill-badge pro" style="white-space:nowrap">🎓 475K</span>'
     : '<span class="vlxt-pill-badge free">Free</span>';
 
   const localDone = vlxtLocalDoneCount(user.sdt);
@@ -518,8 +594,7 @@ function vlxtRenderWidget(user){
     +'<button type="button" class="vlxt-theme-btn vlxt-dd-item" role="menuitem" style="--i:2" id="vlxt-theme-btn" onclick="vlxtToggleTheme(event)">'+_themeLabel+'</button>'
     +'<div class="vlxt-nav-links" style="--i:3">'
     +'<a href="hoso.html" class="vlxt-nav-link vlxt-dd-item" role="menuitem" style="color:#38bdf8;font-weight:700">👤 Hồ sơ cá nhân</a>'
-    +(!isPaidLocal ? '<button type="button" class="vlxt-nav-link vlxt-dd-item" role="menuitem" style="width:100%;background:none;border:none;text-align:left;cursor:pointer;font-family:inherit;color:#34d399;font-weight:700" onclick="vlxtCloseDropdown(false);if(window.VLXT_GROWTH&&typeof window.VLXT_GROWTH.openMissionModal===\'function\'){window.VLXT_GROWTH.openMissionModal();}else if(window.VLXT_CAMPAIGN&&typeof window.VLXT_CAMPAIGN.openEarlyAccessModal===\'function\'){window.VLXT_CAMPAIGN.openEarlyAccessModal();}">🎁 Nhận thêm ngày VIP (+2d/bạn)</button>' : '')
-    +(isPaidLocal ? '<a href="goi-hoc.html" class="vlxt-nav-link vlxt-dd-item" role="menuitem" style="color:#34d399;font-weight:700">👑 Gói Pro đang dùng</a>' : '<a href="goi-hoc.html" class="vlxt-nav-link vlxt-dd-item" role="menuitem" style="color:#fbbf24;font-weight:700">⭐ Giữ suất / Nâng cấp VIP</a>')
+    +(isMeet475 ? '<a href="goi-hoc.html?plan=MEET475K" class="vlxt-nav-link vlxt-dd-item" role="menuitem" style="color:#34d399;font-weight:700">🎓 Lớp GG Meet 475K (Đang học)</a>' : '<a href="goi-hoc.html?plan=MEET475K" class="vlxt-nav-link vlxt-dd-item" role="menuitem" style="color:#38bdf8;font-weight:700">🎥 Đăng Ký Gói GG Meet (475K)</a>')
     +'<a href="https://zalo.me/g/str1pllhp4uxa3rtvnou" target="_blank" rel="noopener" class="vlxt-nav-link vlxt-dd-item" role="menuitem" style="color:#60a5fa;font-weight:700" onclick="try{if(window.VLXT_TELEMETRY)window.VLXT_TELEMETRY.track(\'zalo_group_click\',{source:\'nav_dropdown\'});}catch(e){}">👥 Nhóm Zalo Thành Viên Web</a>'
     +'<button type="button" class="vlxt-nav-link vlxt-dd-item" role="menuitem" style="width:100%;background:none;border:none;text-align:left;cursor:pointer;font-family:inherit" onclick="vlxtCloseDropdown(false);if(typeof vlxtOpenFeedbackHub===\'function\'){vlxtOpenFeedbackHub(\'bug\');}">🛠️ Báo lỗi · Góp ý · Zalo Thầy</button>'
     +'<a href="huongdan.html" class="vlxt-nav-link vlxt-dd-item" role="menuitem">🧭 Hướng dẫn học tập</a>'
@@ -562,11 +637,7 @@ function vlxtRenderWidget(user){
       + '</button>' + ddHTML;
     navArea.appendChild(widget);
 
-    if(isPaidLocal){
-      document.querySelectorAll('a.nav-item-pro, .nav-item-pro').forEach(function(el){
-        el.innerHTML = '👑 Gói Pro <span class="nav-pro-badge" style="background:rgba(16,185,129,0.22);color:#34d399;border:1px solid rgba(16,185,129,0.45)">ĐANG BẬT</span>';
-      });
-    }
+    vlxtUpdateNavProLinks(isMeet475);
   } else {
     return;
   }
@@ -599,45 +670,16 @@ function vlxtRenderWidget(user){
             doneEl.textContent=best;
           }
           var fresh=Object.assign({},user,d.user);
-          var userPlanRaw = String((user.planCode || user.goiHoc || '')).toUpperCase();
-          var serverPlanRaw = String((d.user && (d.user.planCode || d.user.goiHoc)) || '').toUpperCase();
-          var wasPaidLocal = Boolean(
-            user.isPaid ||
-            user.loaiTK === 'pro' ||
-            user.loaiTK === 'premium' ||
-            user.loaiTK === 'meet' ||
-            user.loaiTK === 'meet475k' ||
-            userPlanRaw.indexOf('MEET') >= 0 ||
-            (typeof localStorage !== 'undefined' && localStorage.getItem('vlxt_is_paid') === 'true')
-          );
-          var serverPaid = Boolean(
-            d.user && (
-              d.user.isPaid ||
-              d.user.loaiTK === 'pro' ||
-              d.user.loaiTK === 'premium' ||
-              d.user.loaiTK === 'meet' ||
-              d.user.loaiTK === 'meet475k' ||
-              serverPlanRaw.indexOf('MEET') >= 0 ||
-              (d.user.loaiTK === 'vip' && Number(d.user.trialExpiry || 0) > Date.now() + 8 * 86400000)
-            )
-          );
-          if((wasPaidLocal && (!user.proExpiry || user.proExpiry > Date.now())) || serverPaid) {
-            fresh.isPaid = true;
-            fresh.proExpiry = Number(d.user && d.user.proExpiry) || Number(user.proExpiry) || Number(d.user && d.user.trialExpiry) || (Date.now() + 30 * 86400000);
-            if(fresh.loaiTK !== 'premium') {
-              fresh.loaiTK = (user.loaiTK === 'premium' || (d.user && d.user.loaiTK === 'premium') || userPlanRaw.indexOf('MEET') >= 0 || serverPlanRaw.indexOf('MEET') >= 0) ? 'premium' : 'pro';
-            }
-            if(user.planCode && !fresh.planCode) fresh.planCode = user.planCode;
-            if(user.goiHoc && !fresh.goiHoc) fresh.goiHoc = user.goiHoc;
-            if(fresh.goiHoc && !fresh.planCode) fresh.planCode = fresh.goiHoc;
-            if(fresh.planCode && !fresh.goiHoc) fresh.goiHoc = fresh.planCode;
-            if(user.planName && !fresh.planName) fresh.planName = user.planName;
-            if(user.soDienThoai && !fresh.soDienThoai) fresh.soDienThoai = user.soDienThoai;
-            if(user.ngayVaoMeet && !fresh.ngayVaoMeet) fresh.ngayVaoMeet = user.ngayVaoMeet;
-            if(user.activatedAt && !fresh.activatedAt) fresh.activatedAt = user.activatedAt;
-            if(user.lastPayment && !fresh.lastPayment) fresh.lastPayment = user.lastPayment;
-            try { localStorage.setItem('vlxt_is_paid', 'true'); } catch(e){}
+          if(user.soDienThoai && !fresh.soDienThoai) fresh.soDienThoai = user.soDienThoai;
+          if(user.ngayVaoMeet && !fresh.ngayVaoMeet) fresh.ngayVaoMeet = user.ngayVaoMeet;
+          if(user.lastPayment && !fresh.lastPayment) fresh.lastPayment = user.lastPayment;
+          if(user.token && !fresh.token) fresh.token = user.token;
+          var serverKnowsTier = Boolean(d.user && (Object.prototype.hasOwnProperty.call(d.user, 'goiHoc') || Object.prototype.hasOwnProperty.call(d.user, 'planCode') || Object.prototype.hasOwnProperty.call(d.user, 'isMeet475')));
+          if(!serverKnowsTier && vlxtIsMeet475User(user)){
+            fresh.goiHoc = 'MEET475K';
+            fresh.planCode = 'MEET475K';
           }
+          fresh = vlxtNormalizeAccountLocal(fresh);
           if(Array.isArray(d.payments) && d.payments.length > 0) {
             try {
               var existingHist = JSON.parse(localStorage.getItem('vlxt_payment_history') || '[]');
@@ -650,9 +692,10 @@ function vlxtRenderWidget(user){
               localStorage.setItem('vlxt_payment_history', JSON.stringify(existingHist.slice(0, 50)));
             } catch(e){}
           }
-          if(user.token && !fresh.token) fresh.token = user.token;
+          var prevMeet = vlxtIsMeet475User(user);
+          var nextMeet = vlxtIsMeet475User(fresh);
           vlxtSaveUser(fresh);
-          if(fresh.loaiTK!==user.loaiTK || Number(fresh.trialExpiry||0)!==Number(user.trialExpiry||0) || Boolean(fresh.isPaid)!==Boolean(user.isPaid)){
+          if(nextMeet!==prevMeet || fresh.loaiTK!==user.loaiTK || Boolean(fresh.isPaid)!==Boolean(user.isPaid)){
             vlxtRenderWidget(fresh);
             window.dispatchEvent(new CustomEvent('vlxt:user-refreshed',{detail:fresh}));
           }
@@ -689,6 +732,19 @@ document.addEventListener('DOMContentLoaded', function(){
 // ── BỘ ĐIỀU HƯỚNG DRAWER DI ĐỘNG ĐỒNG NHẤT TOÀN HỆ THỐNG ──
 function vlxtEnsureGlobalDrawer() {
   if (typeof document === 'undefined') return;
+  if (!document.getElementById('vlxt-nav-compact-css') && document.head) {
+    var nc = document.createElement('style');
+    nc.id = 'vlxt-nav-compact-css';
+    nc.textContent = [
+      '.top-bar .nav-center-wrap,.top-bar .nav-links,.top-bar .nav-menu-links{gap:10px!important;min-width:0!important;flex-wrap:nowrap!important;}',
+      '.top-bar .nav-center-wrap a,.top-bar .nav-links a,.top-bar .nav-menu-links a,.top-bar .nav-item-pro{white-space:nowrap!important;flex-shrink:0!important;}',
+      '.top-bar .nav-item-pro{padding:5px 10px!important;font-size:12.5px!important;gap:5px!important;}',
+      '.top-bar .nav-right-wrap{flex-shrink:0!important;gap:8px!important;}',
+      '@media(max-width:1480px){.top-bar{padding:0 16px!important;}.top-bar .brand-glow-text{font-size:14.5px!important;}.top-bar .nav-center-wrap a,.top-bar .nav-links a,.top-bar .nav-menu-links a{font-size:12.5px!important;padding:5px 7px!important;}.top-bar .nav-item-pro{font-size:12px!important;padding:5px 9px!important;}}',
+      '@media(max-width:440px){.top-bar{padding:0 8px!important;}.top-bar .nav-left-wrap{gap:6px!important;min-width:0!important;flex:1!important;}.top-bar .nav-brand,.top-bar .brand-wrap{min-width:0!important;}.vlxt-pill-btn{padding:4px 8px!important;gap:4px!important;max-width:152px!important;}.vlxt-pill-name{max-width:68px!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:11.5px!important;}.top-bar .brand-glow-text{font-size:12px!important;white-space:nowrap!important;max-width:108px!important;overflow:hidden!important;text-overflow:ellipsis!important;}}'
+    ].join('');
+    document.head.appendChild(nc);
+  }
 
   window.toggleNavDrawer = function(show) {
     var drawer = document.getElementById('navDrawer') || document.getElementById('vlxt-global-drawer');
@@ -722,7 +778,7 @@ function vlxtEnsureGlobalDrawer() {
   if (!document.getElementById('navDrawer') && !document.getElementById('vlxt-global-drawer')) {
     var u = null;
     try { u = vlxtGetUser(); } catch(e){}
-    var isPaid = Boolean(u && (u.isPaid || u.loaiTK === 'pro' || u.loaiTK === 'premium' || u.loaiTK === 'meet' || u.loaiTK === 'meet475k' || String(u.planCode || u.goiHoc || '').toUpperCase().indexOf('MEET') >= 0 || (typeof localStorage !== 'undefined' && localStorage.getItem('vlxt_is_paid') === 'true')));
+    var isMeet475 = vlxtIsMeet475User(u);
     var curPath = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
 
     var drawerHTML = [
@@ -741,7 +797,7 @@ function vlxtEnsureGlobalDrawer() {
       '    <a href="baihoc.html"' + (curPath === 'baihoc.html' ? ' class="active"' : '') + '>📚 Khóa Học</a>',
       '    <a href="phong-thi-thu.html"' + (curPath === 'phong-thi-thu.html' ? ' class="active"' : '') + '>📋 Phòng Thi Thử</a>',
       '    <a href="huongdan.html"' + (curPath === 'huongdan.html' ? ' class="active"' : '') + '>🧭 Hướng Dẫn Học</a>',
-      '    <a href="goi-hoc.html"' + (curPath === 'goi-hoc.html' ? ' class="active"' : '') + ' style="color:#fbbf24;font-weight:700">' + (isPaid ? '👑 Gói Pro Đang Bật' : '⭐ Gói Pro (50k/Tháng)') + '</a>',
+      '    <a href="goi-hoc.html?plan=MEET475K"' + (curPath === 'goi-hoc.html' ? ' class="active"' : '') + ' style="color:#fbbf24;font-weight:700">' + (isMeet475 ? '🎓 Lớp GG Meet 475K (ĐÃ MỞ)' : '🎥 Đăng Ký Gói GG Meet (475K)') + '</a>',
       '    <a href="hoso.html"' + (curPath === 'hoso.html' ? ' class="active"' : '') + ' style="font-weight:700;color:#38bdf8">👤 Hồ Sơ Cá Nhân</a>',
       '    <a href="https://zalo.me/g/str1pllhp4uxa3rtvnou" target="_blank" rel="noopener" style="color:#60a5fa;font-weight:700" onclick="try{if(window.VLXT_TELEMETRY)window.VLXT_TELEMETRY.track(\'zalo_group_click\',{source:\'mobile_drawer\'});}catch(e){}">👥 Nhóm Zalo Thành Viên Web</a>',
       '    <a href="javascript:void(0)" onclick="toggleNavDrawer(false);if(typeof vlxtOpenFeedbackHub===\'function\')vlxtOpenFeedbackHub(\'bug\')">🛠️ Báo lỗi · Góp ý · Zalo Thầy</a>',

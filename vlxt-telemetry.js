@@ -685,7 +685,7 @@
       var json = JSON.stringify(data);
       safeStorageSet(global.localStorage, PENDING_REF_KEY, json);
       safeStorageSet(global.sessionStorage, PENDING_REF_KEY, json);
-      setConversionTrigger('referral_' + refCode, 'Thách đấu từ ' + (data.cname || refCode));
+      setConversionTrigger('referral_' + refCode, 'Bạn mời học từ ' + (data.cname || refCode));
 
       var visitGuard = REF_VISIT_PREFIX + refCode;
       if (safeStorageGet(global.sessionStorage, visitGuard) !== '1') {
@@ -1000,19 +1000,19 @@
     if (ctype) qp.push('ctype=' + encodeURIComponent(ctype));
 
     var url = originBase + targetPage + '?' + qp.join('&');
-    var challengeLine = cscore
+    var inviteLine = cscore
       ? (name + ' vừa đạt ' + cscore + 'đ ở Đề ' + (cexam ? ('số ' + cexam) : 'Vật Lý 12') + ' chuẩn Bộ 2026 trên Web Vật Lý Xuân Trường (có mô phỏng thí nghiệm 60 FPS)!')
-      : (name + ' đang luyện đề Vật Lý 12 có mô phỏng thí nghiệm 60 FPS trực quan trên Web Vật Lý Xuân Trường!');
-    var text = challengeLine + '\nBấm link vào thi thử phá kỷ lục cùng mình — hoàn thành 1 đề CẢ HAI được cộng +2 ngày VIP miễn phí:\n' + url;
+      : (name + ' đang học và luyện đề Vật Lý 12 có mô phỏng thí nghiệm 60 FPS trên Web Vật Lý Xuân Trường!');
+    var text = inviteLine + '\nBấm link vào học cùng mình nhé:\n' + url;
     return { url: url, text: text, refCode: refCode };
   }
 
   function copyChallengeLink(opts) {
     var payload = buildSharePayload(opts);
-    track('referral_share_copy', { target: payload.refCode, label: (opts && opts.source) || 'mission_modal' });
+    track('referral_share_copy', { target: payload.refCode, label: (opts && opts.source) || 'invite_link' });
     if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
       return navigator.clipboard.writeText(payload.text).then(function () {
-        notifyGrowthToast('✓ Đã chép lời thách đấu kèm link! Dán gửi nhóm lớp Zalo/Messenger ngay nhé.');
+        notifyGrowthToast('✓ Đã chép link rủ bạn cùng học! Gửi bạn bè ngay nhé.');
         return Object.assign({ copied: true }, payload);
       }).catch(function () {
         return Object.assign({ copied: false }, payload);
@@ -1068,40 +1068,19 @@
     try {
       if (typeof global.isTestAccount === 'function' && global.isTestAccount()) return true;
     } catch (e) {}
-    if (!user) {
-      return safeStorageGet(global.localStorage, 'vlxt_is_paid') === 'true';
-    }
-    if (user.isPaid === true) {
-      if (!user.proExpiry || Number(user.proExpiry) > Date.now()) return true;
-    }
+    if (!user || !user.sdt || user.sdt === 'FREE') return false;
+    var planRaw = String(user.goiHoc || user.planCode || '').trim().toUpperCase();
     var tier = String(user.loaiTK || '').trim().toLowerCase();
-    var planRaw = String(user.planCode || user.goiHoc || '').trim().toUpperCase();
-    if (tier === 'pro' || tier === 'premium' || tier === 'meet' || tier === 'meet475k' || planRaw.indexOf('MEET') >= 0) return true;
-    if (safeStorageGet(global.localStorage, 'vlxt_is_paid') === 'true') return true;
-    var expiry = Number(user.proExpiry || user.trialExpiry || 0);
-    // Tai khoan VIP tra phi (> 8 ngay con lai) hoac co ma goi tra phi
-    if (tier === 'vip' && expiry > Date.now() + 8 * 86400000) return true;
-    if (user.planCode && expiry > Date.now()) return true;
+    return planRaw === 'MEET475K' || planRaw.indexOf('MEET') >= 0 || tier === 'meet475k' || tier === 'meet';
+  }
+
+  // Mô hình 2 loại tài khoản: bỏ toàn bộ trial VIP cũ
+  function isLegacyPreCampaignTrial() {
     return false;
   }
 
-  // Tai khoan dang ky truoc khi bat chien dich (24/11/2026 15:00) van giu nguyen quyen trial cu
-  function isLegacyPreCampaignTrial(u) {
-    var user = u || getUser();
-    if (!user) return false;
-    var tier = String(user.loaiTK || '').trim().toLowerCase();
-    if (tier !== 'vip') return false;
-    var expiry = Number(user.trialExpiry || 0);
-    if (!expiry || expiry <= Date.now()) return false;
-    var cfg = getCampaignConfig();
-    var cutoffMs = Date.parse(cfg.cutoffExistingTrialAt || DEFAULT_CAMPAIGN_CONFIG.cutoffExistingTrialAt);
-    if (isNaN(cutoffMs)) return false;
-    var approxCreatedMs = expiry - 7 * 86400000;
-    return approxCreatedMs < cutoffMs;
-  }
-
   function hasFullAccess(u) {
-    return isPaidFullUser(u) || isLegacyPreCampaignTrial(u);
+    return isPaidFullUser(u);
   }
 
   function formatDurationVN(ms) {
@@ -1233,22 +1212,8 @@
     return isFreeChapterName(chapterName);
   }
 
-  function canAccessLayGocLesson(courseName, lessonIndexZeroBased, lessonObj, u) {
-    if (hasFullAccess(u)) return true;
-    if (!isLayGocCourseName(courseName)) return true;
-    var idx = (typeof lessonIndexZeroBased === 'number') ? lessonIndexZeroBased : null;
-    if (idx === null) {
-      var lname = String((lessonObj && (lessonObj.name || lessonObj.TenBai)) || '').trim();
-      var m = lname.match(/^\s*(?:ngày|bài|buổi)\s*(\d+)(?:\b|[:.\-\s])/i);
-      if (m) idx = Number(m[1]) - 1;
-    }
-    if (idx === 0 || idx === 1) return true; // Ngày 1 & Ngày 2 mở miễn phí cho mọi bạn trải nghiệm sớm
-    if (idx === null || idx < 0 || idx > 3) return false; // Ngày 5 khóa tuyệt đối cho Paid Pro
-    var st = getUserEarlyAccessState(u);
-    if (!st.active) return false;
-    var gp = getGrowthProfile(u);
-    var maxDay = Number((gp && gp.unlockedLayGocDay) || 2);
-    return (idx + 1) <= maxDay;
+  function canAccessLayGocLesson() {
+    return true; // Mở toàn bộ 5 Ngày Lấy Gốc cho mọi tài khoản (bỏ hạn mức trial)
   }
 
   function canAccessDgnlExam(examNumber, u) {
@@ -1256,19 +1221,12 @@
     var n = Number(examNumber);
     if (!Number.isFinite(n) || n < 1 || n > 200) return false;
     var localIdx = ((Math.floor(n) - 1) % 50) + 1;
-    if (localIdx >= 1 && localIdx <= 5) return true; // 5 đề đầu mỗi phần miễn phí (1-5, 51-55, 101-105, 151-155)
-    if (localIdx > 10) return false; // 11-50 mỗi phần khóa tuyệt đối cho Paid Pro
-    var st = getUserEarlyAccessState(u);
-    if (!st.active) return false;
-    var gp = getGrowthProfile(u);
-    return localIdx <= Number((gp && gp.unlockedMaxDgnlExam) || 5);
+    return localIdx >= 1 && localIdx <= 5;
   }
 
   function canAccessPhongThiThu(u) {
     var user = u || getUser();
-    if (!isLoggedInUser(user)) return false;
-    if (hasFullAccess(user)) return true;
-    return getUserEarlyAccessState(user).active;
+    return isLoggedInUser(user);
   }
 
   function requireAuthOrRedirect(triggerName, customFromUrl) {
@@ -1348,226 +1306,29 @@
 
   function updateCountdownUI() {
     if (typeof document === 'undefined') return;
-    var el = document.getElementById('vlxt-ea-chip-text');
-    var modalTimerEl = document.getElementById('vlxt-ea-modal-timer');
-    var st = getUserEarlyAccessState(getUser());
-    if (el) el.textContent = st.formattedShort;
-    if (modalTimerEl) modalTimerEl.textContent = st.formattedShort + ' (' + st.baseDays + 'd gốc + ' + st.bonusDays + 'd thưởng)';
+    var chip = document.getElementById('vlxt-ea-chip');
+    if (chip) chip.remove();
   }
 
-  function openMissionModal(defaultFocus) {
-    if (typeof document === 'undefined' || !document.body) return;
-    injectEarlyAccessCSS();
+  function openMissionModal() {
+    if (typeof document === 'undefined') return;
     var oldBd = document.getElementById('vlxt-ea-modal-bd');
     if (oldBd) oldBd.remove();
-
-    var cfg = getCampaignConfig();
-    var user = getUser();
-    var st = getUserEarlyAccessState(user);
-    var gp = getGrowthProfile(user);
-    var isWelcome = defaultFocus === 'welcome';
-    var page = getPageFile();
-    var isLight = (page === 'phong-thi-thu.html' || page === 'thithu.html');
-    var nameDisplay = (user && user.hoten) ? escHtml(user.hoten) : 'em';
-    var share = buildSharePayload({ source: 'mission_modal' });
-    var bonusFb = Number(cfg.bonusDaysFeedback != null ? cfg.bonusDaysFeedback : 2);
-    var bonusRef = Number(cfg.bonusDaysReferral != null ? cfg.bonusDaysReferral : 2);
-    var maxBonus = Number(cfg.maxBonusDays != null ? cfg.maxBonusDays : 14);
-    var leaderPct = Math.min(100, Math.round((gp.qualifiedReferralsCount / 3) * 100));
-
-    var bd = document.createElement('div');
-    bd.id = 'vlxt-ea-modal-bd';
-    bd.className = 'vlxt-ea-modal-bd open' + (isLight ? ' vlxt-ea-cbt-light' : '');
-
-    var selectedFeat = gp.favoriteFeature || 'Mô phỏng 60 FPS';
-    var selectedTarget = gp.targetScore || '8.5+';
-    var selectedRate = 5;
-
-    function buildModalHtml() {
-      st = getUserEarlyAccessState(getUser());
-      gp = getGrowthProfile(getUser());
-      share = buildSharePayload({ source: 'mission_modal' });
-      leaderPct = Math.min(100, Math.round((gp.qualifiedReferralsCount / 3) * 100));
-
-      var refItemsHtml = (gp.referralsList && gp.referralsList.length)
-        ? gp.referralsList.map(function (it) {
-            var isQ = it.status === 'qualified';
-            return '<div class="vlxt-ea-ref-item"><span><b>' + escHtml(it.hoten) + '</b> (' + escHtml(it.lop || '12') + ')' + (it.firstScore ? (' · ' + escHtml(it.firstScore) + 'đ') : '') + '</span><span class="vlxt-ea-tag ' + (isQ ? 'ok' : 'wait') + '">' + (isQ ? ('✓ +' + bonusRef + 'd') : '⏳ Chờ làm 1 đề') + '</span></div>';
-          }).join('')
-        : '<div style="font-size:12px;color:var(--ea-muted);margin-top:6px">Chưa có bạn cùng lớp nào. Gửi link để nhận +' + bonusRef + ' ngày VIP cho cả 2 ngay khi bạn làm xong đề đầu tiên!</div>';
-
-      var mission1Html = gp.feedbackMissionDone
-        ? ('<div class="vlxt-ea-mission-head"><span class="vlxt-ea-mission-title">✅ Nhiệm vụ 1: Làm 1 đề &amp; Đánh giá Web</span><span class="vlxt-ea-tag ok">Đã nhận +' + bonusFb + ' ngày &amp; Mở Đề 06</span></div><div style="font-size:12.5px;color:var(--ea-sub)">Cảm ơn em đã góp ý (<b>' + escHtml(gp.favoriteFeature || '—') + '</b> · Mục tiêu <b>' + escHtml(gp.targetScore || '8.5+') + '</b>). Đề 06 ĐGNL &amp; Ngày 3 Lấy Gốc đã được mở!</div>')
-        : ('<div class="vlxt-ea-mission-head"><span class="vlxt-ea-mission-title">🎯 Nhiệm vụ 1: Làm 1 đề &amp; Gửi Đánh Giá</span><span class="vlxt-ea-tag wait">+' + bonusFb + ' ngày VIP + Mở Đề 06</span></div>'
-          + '<div style="font-size:12.5px;color:var(--ea-sub);margin-bottom:8px">'
-          + (gp.qualifiedExamsCount >= 1
-            ? '✅ Bước 1: Em đã hoàn thành <b>' + gp.qualifiedExamsCount + '</b> đề hợp lệ. Gửi nhanh 15 giây đánh giá bên dưới để nhận thưởng ngay!'
-            : '⏳ Bước 1: Em hãy vào làm &amp; nộp ít nhất <b>1 đề bất kỳ</b> (trả lời ≥ 3 câu, tối thiểu 60s) để đủ điều kiện nhận thưởng.')
-          + '</div>'
-          + (gp.qualifiedExamsCount >= 1 ? [
-              '<div style="font-size:11.5px;font-weight:700;color:var(--ea-muted)">Tính năng em mê nhất trên Web:</div>',
-              '<div class="vlxt-ea-chips" id="ea-feat-chips">',
-              ['Mô phỏng 60 FPS', 'Chẩn đoán lỗ hổng', 'Đề chuẩn Bộ 2026', 'Sổ tay câu sai', 'Đấu trường Solo'].map(function (f) {
-                return '<button type="button" class="vlxt-ea-chip-opt ' + (selectedFeat === f ? 'active' : '') + '" data-feat="' + escHtml(f) + '">' + escHtml(f) + '</button>';
-              }).join(''),
-              '</div>',
-              '<div style="font-size:11.5px;font-weight:700;color:var(--ea-muted)">Mục tiêu điểm Vật Lý &amp; mức hài lòng:</div>',
-              '<div class="vlxt-ea-chips" id="ea-target-chips">',
-              ['7+', '8+', '8.5+', '9+'].map(function (t) {
-                return '<button type="button" class="vlxt-ea-chip-opt ' + (selectedTarget === t ? 'active' : '') + '" data-target="' + escHtml(t) + '">Mục tiêu ' + escHtml(t) + '</button>';
-              }).join(''),
-              [5, 4, 3].map(function (r) {
-                return '<button type="button" class="vlxt-ea-chip-opt ' + (selectedRate === r ? 'active' : '') + '" data-rate="' + r + '">' + r + '★</button>';
-              }).join(''),
-              '</div>',
-              '<textarea id="ea-fb-msg" class="vlxt-ea-textarea" placeholder="Nhận xét thật của em sau khi làm đề (tối thiểu 15 ký tự, VD: Mô phỏng dễ hiểu, muốn thêm đề nhiệt học...)"></textarea>',
-              '<button type="button" class="vlxt-ea-btn primary" id="ea-fb-submit-btn">🎁 Gửi Đánh Giá &amp; Nhận +' + bonusFb + ' Ngày VIP</button>',
-              '<div id="ea-fb-err" style="font-size:12px;color:#ef4444;margin-top:6px"></div>'
-            ].join('') : '<a href="danh-gia-nang-luc.html?exam=01" class="vlxt-ea-btn vip" style="margin-top:4px">Làm ngay Đề 01 ĐGNL (60 FPS) →</a>'));
-
-      return [
-        '<div class="vlxt-ea-modal" role="dialog" aria-modal="true" aria-labelledby="vlxt-ea-modal-title">',
-        '  <button type="button" class="vlxt-ea-close" aria-label="Đóng" id="vlxt-ea-close-btn">✕</button>',
-        '  <div class="vlxt-ea-badge">' + (gp.isClassLeader ? '🏆 THỦ LĨNH HỌC TẬP LỚP' : (isWelcome ? '🎉 KÍCH HOẠT 3 NGÀY TRẢI NGHIỆM VIP' : '⏳ QUỸ THỜI GIAN &amp; NHIỆM VỤ VIP')) + '</div>',
-        '  <h3 class="vlxt-ea-title" id="vlxt-ea-modal-title">' + (isWelcome ? ('Chào mừng ' + nameDisplay + ' nhận 3 ngày VIP!') : 'Nhiệm Vụ Cộng Ngày VIP &amp; Mở Khóa Đề') + '</h3>',
-        '  <p class="vlxt-ea-sub">Thời hạn còn lại: <strong id="vlxt-ea-modal-timer" style="color:#f59e0b">' + escHtml(st.formattedShort) + ' (' + st.baseDays + 'd gốc + ' + st.bonusDays + 'd thưởng)</strong></p>',
-        '  <div class="vlxt-ea-quota">',
-        '    <div class="vlxt-ea-qbox"><div class="vlxt-ea-qval">' + st.totalDays + ' ngày</div><div class="vlxt-ea-qlbl">Tổng quỹ (tối đa ' + (st.baseDays + maxBonus) + 'd)</div></div>',
-        '    <div class="vlxt-ea-qbox"><div class="vlxt-ea-qval">Đề 01–' + String(gp.unlockedMaxDgnlExam).padStart(2, '0') + '</div><div class="vlxt-ea-qlbl">Kho 50 Đề đang mở</div></div>',
-        '    <div class="vlxt-ea-qbox"><div class="vlxt-ea-qval">Ngày 1–' + gp.unlockedLayGocDay + '</div><div class="vlxt-ea-qlbl">Khóa 5 Ngày Lấy Gốc</div></div>',
-        '  </div>',
-        '  <div class="vlxt-ea-mission-card" id="ea-mission-1-box">' + mission1Html + '</div>',
-        '  <div class="vlxt-ea-mission-card" id="ea-mission-2-box">',
-        '    <div class="vlxt-ea-mission-head"><span class="vlxt-ea-mission-title">⚔️ Nhiệm vụ 2: Rủ Bạn Cùng Lớp Thi Đấu</span><span class="vlxt-ea-tag ok">+' + bonusRef + 'd cho CẢ HAI / bạn</span></div>',
-        '    <div style="font-size:12.5px;color:var(--ea-sub)">Mỗi bạn cùng lớp bấm link của em và làm xong 1 đề, <b>cả 2 đều được cộng +' + bonusRef + ' ngày VIP</b> &amp; mở thêm đề mới tới <b>Đề 10</b> (tối đa +' + maxBonus + 'd).</div>',
-        '    <div style="margin-top:8px;font-size:12px;color:var(--ea-muted)">Tiến độ Thủ Lĩnh Lớp (<b>' + gp.qualifiedReferralsCount + '/3</b> bạn đã thi · +Ngày 4 Lấy Gốc &amp; Đề 10):</div>',
-        '    <div class="vlxt-ea-progress"><i style="width:' + leaderPct + '%"></i></div>',
-        '    <div class="vlxt-ea-share-row">',
-        '      <input type="text" class="vlxt-ea-input" readonly value="' + escHtml(share.url) + '" id="ea-share-url-inp" style="flex:1;min-width:180px;font-size:12px">',
-        '      <button type="button" class="vlxt-ea-btn primary" id="ea-copy-challenge-btn" style="width:auto;padding:9px 14px;white-space:nowrap">📋 Chép Lời Thách Đấu</button>',
-        '    </div>',
-        '    <div class="vlxt-ea-ref-list">' + refItemsHtml + '</div>',
-        '  </div>',
-        '  <div class="vlxt-ea-actions">',
-        '    <a href="' + escHtml(cfg.zaloGroupUrl) + '" target="_blank" rel="noopener" id="vlxt-ea-join-zalo-btn" class="vlxt-ea-btn zalo">👥 Tham gia nhóm Zalo để nhận thêm nhiều thông báo và tài liệu miễn phí</a>',
-        '  </div>',
-        '</div>'
-      ].join('');
-    }
-
-    function mountAndBind() {
-      bd.innerHTML = buildModalHtml();
-      var close = function () { bd.remove(); };
-      var cBtn = document.getElementById('vlxt-ea-close-btn');
-      if (cBtn) cBtn.onclick = close;
-
-      bd.querySelectorAll('#ea-feat-chips .vlxt-ea-chip-opt').forEach(function (btn) {
-        btn.onclick = function () {
-          selectedFeat = btn.getAttribute('data-feat');
-          bd.querySelectorAll('#ea-feat-chips .vlxt-ea-chip-opt').forEach(function (b) { b.classList.toggle('active', b === btn); });
-        };
-      });
-      bd.querySelectorAll('#ea-target-chips .vlxt-ea-chip-opt[data-target]').forEach(function (btn) {
-        btn.onclick = function () {
-          selectedTarget = btn.getAttribute('data-target');
-          bd.querySelectorAll('#ea-target-chips .vlxt-ea-chip-opt[data-target]').forEach(function (b) { b.classList.toggle('active', b === btn); });
-        };
-      });
-      bd.querySelectorAll('#ea-target-chips .vlxt-ea-chip-opt[data-rate]').forEach(function (btn) {
-        btn.onclick = function () {
-          selectedRate = Number(btn.getAttribute('data-rate') || 5);
-          bd.querySelectorAll('#ea-target-chips .vlxt-ea-chip-opt[data-rate]').forEach(function (b) { b.classList.toggle('active', b === btn); });
-        };
-      });
-
-      var fbBtn = document.getElementById('ea-fb-submit-btn');
-      if (fbBtn) {
-        fbBtn.onclick = function () {
-          var msgEl = document.getElementById('ea-fb-msg');
-          var errEl = document.getElementById('ea-fb-err');
-          var msg = msgEl ? msgEl.value.trim() : '';
-          fbBtn.disabled = true;
-          fbBtn.textContent = 'Đang xác nhận...';
-          completeFeedbackMission({
-            rating: selectedRate,
-            favoriteFeature: selectedFeat,
-            targetScore: selectedTarget,
-            message: msg
-          }).then(function (res) {
-            if (res && res.ok) {
-              notifyGrowthToast('🎉 Tuyệt vời! Cộng +' + res.bonusAdded + ' ngày VIP & Đã mở Đề 06 ĐGNL + Ngày 3 Lấy Gốc!');
-              mountAndBind();
-            } else {
-              fbBtn.disabled = false;
-              fbBtn.textContent = '🎁 Gửi Đánh Giá & Nhận +' + bonusFb + ' Ngày VIP';
-              if (errEl) {
-                errEl.textContent = (res && res.reason === 'message_too_short_or_spam')
-                  ? 'Em viết nhận xét thật tối thiểu 15 ký tự (ít nhất 3 từ) nhé!'
-                  : 'Chưa thể hoàn tất lúc này, em thử lại nhé.';
-              }
-            }
-          });
-        };
-      }
-
-      var cpBtn = document.getElementById('ea-copy-challenge-btn');
-      if (cpBtn) {
-        cpBtn.onclick = function () {
-          copyChallengeLink({ source: 'mission_modal' }).then(function (res) {
-            cpBtn.textContent = res.copied ? '✓ Đã chép link & lời mời!' : '✓ Đã tạo link';
-            setTimeout(function () { if (cpBtn) cpBtn.textContent = '📋 Chép Lời Thách Đấu'; }, 2400);
-          });
-        };
-      }
-
-      var zBtn = document.getElementById('vlxt-ea-join-zalo-btn');
-      if (zBtn) zBtn.onclick = function () { track('zalo_group_click', { source: 'mission_modal', url: cfg.zaloGroupUrl }); };
-    }
-
-    bd.addEventListener('click', function (e) { if (e.target === bd) bd.remove(); });
-    document.body.appendChild(bd);
-    mountAndBind();
-
-    if (defaultFocus === 'feedback' && document.getElementById('ea-fb-msg')) {
-      setTimeout(function () { var m = document.getElementById('ea-fb-msg'); if (m) m.focus(); }, 120);
-    }
+    return;
   }
 
-  function openEarlyAccessModal(mode) {
-    return openMissionModal(mode || 'info');
+  function openEarlyAccessModal() {
+    if (typeof document === 'undefined') return;
+    var oldBd = document.getElementById('vlxt-ea-modal-bd');
+    if (oldBd) oldBd.remove();
+    return;
   }
 
   function renderCountdownChip() {
-    if (typeof document === 'undefined' || !document.body) return;
-    var page = getPageFile();
-    if (page === 'phong-thi-thu.html' || page === 'thithu.html' || page === 'login.html') return;
-
-    var user = getUser();
-    if (hasFullAccess(user)) return;
-    var st = getUserEarlyAccessState(user);
-    if (!st.active) return;
-
-    injectEarlyAccessCSS();
+    if (typeof document === 'undefined') return;
     var existing = document.getElementById('vlxt-ea-chip');
-    if (existing) {
-      updateCountdownUI();
-      return;
-    }
-
-    var host = document.querySelector('.nav-right-wrap');
-    if (!host) return;
-    var chip = document.createElement('button');
-    chip.type = 'button';
-    chip.id = 'vlxt-ea-chip';
-    chip.className = 'vlxt-ea-chip in-topbar';
-    chip.title = 'Xem quỹ ngày VIP & làm nhiệm vụ nhận thêm +2 ngày/bạn';
-    chip.innerHTML = '<span class="ea-dot"></span><span id="vlxt-ea-chip-text">' + escHtml(st.formattedShort) + '</span>';
-    chip.onclick = function () {
-      setConversionTrigger('ea_countdown_chip', 'Bấm đồng hồ đếm ngược ' + st.totalDays + ' ngày');
-      track('ea_chip_click', { page: page, totalDays: st.totalDays });
-      openMissionModal('info');
-    };
-    host.insertBefore(chip, host.firstChild);
+    if (existing) existing.remove();
+    return;
   }
 
   function openNewAccountVideoGuideModal(u) {
@@ -1763,18 +1524,8 @@
       return;
     }
 
-    if (!force) {
-      if (hasFullAccess(user)) return;
-      if (safeStorageGet(global.localStorage, videoSeenKey) === '1') return;
-      if (safeStorageGet(global.localStorage, flagKey) === '1') return;
-      // Chi tu bat o lan dau khi moi dang ky hoac lan dau dang nhap trong dot 25/11-05/12
-      if (!getUserEarlyAccessState(user).active) return;
-    }
-
-    safeStorageSet(global.localStorage, flagKey, '1');
-    setTimeout(function () {
-      openEarlyAccessModal('welcome');
-    }, 900);
+    // Đã bỏ hoàn toàn popup nhiệm vụ/3 ngày VIP — chỉ giữ video hướng dẫn cho tài khoản mới
+    return;
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -1826,9 +1577,7 @@
     var actorKey = logged ? ('hs_' + safeKey(sdt)) : safeKey(anonId);
     var tier = 'guest';
     if (logged) {
-      if (isPaidFullUser(user)) tier = String(user.loaiTK || 'pro').toLowerCase();
-      else if (isLegacyPreCampaignTrial(user)) tier = 'legacy_vip';
-      else tier = getUserEarlyAccessState(user).active ? 'early_access' : String(user.loaiTK || 'free').toLowerCase();
+      tier = isPaidFullUser(user) ? 'meet475k' : 'free';
     }
     return {
       actorKey: actorKey,
@@ -2363,7 +2112,7 @@
       'danh-gia-nang-luc.html': 'Test Điểm Thi THPTQG',
       'danhsach-ly12.html': 'Danh sách đề',
       'hoso.html': 'Hồ sơ',
-      'goi-hoc.html': 'Gói Pro',
+      'goi-hoc.html': 'Đăng Ký Gói GG Meet',
       'live.html': 'Xem Live',
       'lichlive.html': 'Lịch Live',
       'live-record.html': 'Kho Live',

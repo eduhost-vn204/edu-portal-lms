@@ -62,48 +62,44 @@ function loadIntoSandbox(filePath, extraGlobals = {}) {
 
   // Early Access new free student
   const eaFreeUser = { sdt: '0911111111', hoten: 'Nguyen EA Free', loaiTK: 'free', lop: '12' };
-  // Early Access student created with GAS 7-day registerUser trial
+  // Legacy vip/pro/premium WITHOUT MEET475K -> collapsed to Free!
   const eaGasTrialUser = { sdt: '0922222222', hoten: 'Nguyen EA Trial', loaiTK: 'vip', trialExpiry: SIM_NOW + 7 * 86400000 };
-  // Legacy student registered BEFORE 2026-11-24T15:00:00+07:00
   const legacyTrialUser = { sdt: '0933333333', hoten: 'Nguyen Legacy', loaiTK: 'vip', trialExpiry: Date.parse('2026-11-20T10:00:00+07:00') + 7 * 86400000 };
-  // Paid Pro/VIP student (>8d or isPaid:true or pro/premium)
-  const paidProUser = { sdt: '0944444444', hoten: 'Nguyen Paid', loaiTK: 'pro', isPaid: true, proExpiry: SIM_NOW + 30 * 86400000 };
-  const paidVipYear = { sdt: '0955555555', hoten: 'Nguyen Year', loaiTK: 'vip', trialExpiry: SIM_NOW + 365 * 86400000 };
+  const legacyProUser = { sdt: '0944444444', hoten: 'Nguyen Legacy Pro', loaiTK: 'pro', isPaid: true, proExpiry: SIM_NOW + 30 * 86400000 };
+  // ONLY MEET475K has full access
+  const meetUser = { sdt: '0955555555', hoten: 'Nguyen Meet 475K', loaiTK: 'meet475k', goiHoc: 'MEET475K', planCode: 'MEET475K' };
 
-  assert.strictEqual(C.hasFullAccess(eaFreeUser), false, 'EA Free must NOT have full access');
-  assert.strictEqual(C.hasFullAccess(eaGasTrialUser), false, 'New GAS 7d user must follow Early Access cap (not full Pro)');
-  assert.strictEqual(C.hasFullAccess(legacyTrialUser), true, 'Pre-campaign legacy account MUST keep existing full access');
-  assert.strictEqual(C.hasFullAccess(paidProUser), true, 'Paid Pro MUST have full access');
-  assert.strictEqual(C.hasFullAccess(paidVipYear), true, 'VIP > 8d MUST have full access');
+  assert.strictEqual(C.hasFullAccess(eaFreeUser), false, 'Free must NOT have full access');
+  assert.strictEqual(C.hasFullAccess(eaGasTrialUser), false, 'Legacy VIP must collapse to Free');
+  assert.strictEqual(C.hasFullAccess(legacyTrialUser), false, 'Pre-campaign legacy VIP must collapse to Free');
+  assert.strictEqual(C.hasFullAccess(legacyProUser), false, 'Legacy Pro without MEET475K must collapse to Free');
+  assert.strictEqual(C.hasFullAccess(meetUser), true, 'MEET475K MUST have full access');
 
-  // Knowledge Gates for Early Access student
+  // Knowledge Gates for 2-tier model
   const gd1Name = 'CHUYÊN ĐỀ LÝ THUYẾT GĐ1 - Vật Lý 12';
   const gd2Name = 'GIAI ĐOẠN 2 - TỔNG ÔN CHUYÊN SÂU';
   const layGocName = '5 NGÀY LẤY GỐC VẬT LÍ ( NÊN HỌC ⭐) - Vật Lý 12';
 
   assert.strictEqual(C.canAccessCourseChapter(gd1Name, 'Chương 1: Vật lý nhiệt', eaFreeUser), true, 'GĐ1 Chương 1 unlocked');
   assert.strictEqual(C.canAccessCourseChapter(gd1Name, 'Chương 2: Khí lí tưởng', eaFreeUser), true, 'GĐ1 Chương 2 unlocked');
-  assert.strictEqual(C.canAccessCourseChapter(gd1Name, 'Chương 3: Từ trường', eaFreeUser), false, 'GĐ1 Chương 3 locked for EA');
-  assert.strictEqual(C.canAccessCourseChapter(gd1Name, 'Chương 4: Vật lý hạt nhân', eaFreeUser), false, 'GĐ1 Chương 4 locked for EA');
+  assert.strictEqual(C.canAccessCourseChapter(gd1Name, 'Chương 3: Từ trường', eaFreeUser), false, 'GĐ1 Chương 3 locked for Free');
+  assert.strictEqual(C.canAccessCourseChapter(gd1Name, 'Chương 4: Vật lý hạt nhân', eaFreeUser), false, 'GĐ1 Chương 4 locked for Free');
   assert.strictEqual(C.isAdvancedStageCourseName(gd2Name), true, 'GĐ2 detected as advanced locked stage');
-  assert.strictEqual(C.canAccessCourseChapter(gd2Name, 'Chương 1: Dao động', eaFreeUser), false, 'GĐ2 locked for EA');
-  assert.strictEqual(C.canAccessCourseChapter(gd2Name, 'Chương 1: Dao động', legacyTrialUser), true, 'GĐ2 unlocked for Legacy user');
-  assert.strictEqual(C.canAccessCourseChapter(gd2Name, 'Chương 1: Dao động', paidProUser), true, 'GĐ2 unlocked for Paid Pro user');
+  assert.strictEqual(C.canAccessCourseChapter(gd2Name, 'Chương 1: Dao động', eaFreeUser), false, 'GĐ2 locked for Free');
+  assert.strictEqual(C.canAccessCourseChapter(gd2Name, 'Chương 1: Dao động', meetUser), true, 'GĐ2 unlocked for MEET475K user');
 
-  // Lấy Gốc Ngày 1 & Ngày 2 mở miễn phí; Ngày 3-5 khóa mặc định
+  // 5 Ngày Lấy Gốc mở tự do cả 5 ngày (bỏ hạn mức trial)
   assert.strictEqual(C.canAccessLayGocLesson(layGocName, 0, { TenBai: 'Ngày 1: Lý thuyết cơ bản', ThuTuBai: 1 }, eaFreeUser), true, 'Lấy Gốc Bài 1 unlocked');
-  assert.strictEqual(C.canAccessLayGocLesson(layGocName, 1, { TenBai: 'Ngày 2: Bài tập vận dụng', ThuTuBai: 2 }, eaFreeUser), true, 'Lấy Gốc Bài 2 unlocked by default');
-  assert.strictEqual(C.canAccessLayGocLesson(layGocName, 2, { TenBai: 'Ngày 3: Tổng hợp', ThuTuBai: 3 }, eaFreeUser), false, 'Lấy Gốc Bài 3 locked initially');
-  assert.strictEqual(C.canAccessLayGocLesson(layGocName, 4, { TenBai: 'Ngày 5', ThuTuBai: null }, eaFreeUser), false, 'Lấy Gốc Bài 5 locked');
-  assert.strictEqual(C.canAccessLayGocLesson(layGocName, 2, { TenBai: 'Ngày 3', ThuTuBai: 3 }, paidProUser), true, 'Paid Pro unlocks Bài 3 Lấy Gốc');
+  assert.strictEqual(C.canAccessLayGocLesson(layGocName, 1, { TenBai: 'Ngày 2: Bài tập vận dụng', ThuTuBai: 2 }, eaFreeUser), true, 'Lấy Gốc Bài 2 unlocked');
+  assert.strictEqual(C.canAccessLayGocLesson(layGocName, 2, { TenBai: 'Ngày 3: Tổng hợp', ThuTuBai: 3 }, eaFreeUser), true, 'Lấy Gốc Bài 3 unlocked');
+  assert.strictEqual(C.canAccessLayGocLesson(layGocName, 4, { TenBai: 'Ngày 5', ThuTuBai: null }, eaFreeUser), true, 'Lấy Gốc Bài 5 unlocked');
 
   // DGNL 5/50
   assert.strictEqual(C.canAccessDgnlExam(1, eaFreeUser), true, 'ĐGNL Đề 1 unlocked');
   assert.strictEqual(C.canAccessDgnlExam(5, eaFreeUser), true, 'ĐGNL Đề 5 unlocked');
-  assert.strictEqual(C.canAccessDgnlExam(6, eaFreeUser), false, 'ĐGNL Đề 6 locked for EA');
-  assert.strictEqual(C.canAccessDgnlExam(50, eaFreeUser), false, 'ĐGNL Đề 50 locked for EA');
-  assert.strictEqual(C.canAccessDgnlExam(6, legacyTrialUser), true, 'Legacy user keeps full ĐGNL');
-  assert.strictEqual(C.canAccessDgnlExam(6, paidProUser), true, 'Paid Pro keeps full ĐGNL');
+  assert.strictEqual(C.canAccessDgnlExam(6, eaFreeUser), false, 'ĐGNL Đề 6 locked for Free');
+  assert.strictEqual(C.canAccessDgnlExam(50, eaFreeUser), false, 'ĐGNL Đề 50 locked for Free');
+  assert.strictEqual(C.canAccessDgnlExam(6, meetUser), true, 'MEET475K keeps full ĐGNL');
 
   // Phong thi thu
   assert.strictEqual(C.canAccessPhongThiThu(null), false, 'Guest blocked from Phong Thi Thu');
@@ -130,7 +126,9 @@ function loadIntoSandbox(filePath, extraGlobals = {}) {
   win.localStorage.setItem('vlxt_user_v2', JSON.stringify({ sdt: '0911222333', loaiTK: 'vip', trialExpiry: Date.now() + 7 * 86400000 }));
   assert.strictEqual(F.isPaidUser(), false, '7-day GAS trial is not full Paid Pro');
   win.localStorage.setItem('vlxt_user_v2', JSON.stringify({ sdt: '0911222333', loaiTK: 'pro', isPaid: true, proExpiry: Date.now() + 30 * 86400000 }));
-  assert.strictEqual(F.isPaidUser(), true, 'Paid Pro user passes isPaidUser');
+  assert.strictEqual(F.isPaidUser(), false, 'Legacy Pro without MEET475K collapses to Free');
+  win.localStorage.setItem('vlxt_user_v2', JSON.stringify({ sdt: '0911222333', loaiTK: 'meet475k', goiHoc: 'MEET475K' }));
+  assert.strictEqual(F.isPaidUser(), true, 'MEET475K user passes isPaidUser');
   assert.strictEqual(fs.readFileSync('freemium-flow.js', 'utf8').includes('0987.654.321'), false, 'No stale phone in freemium-flow.js');
   assert(fs.readFileSync('freemium-flow.js', 'utf8').includes('0964.885.920'), 'Thầy Zalo 0964.885.920 present');
   console.log('✓ Test 2: FreemiumFlow tier & Zalo 0964.885.920 check passed.');
@@ -268,9 +266,10 @@ function loadIntoSandbox(filePath, extraGlobals = {}) {
     sdt: '0911222333',
     hoten: 'Pro User',
     lop: '12',
-    loaiTK: 'pro',
-    isPaid: true,
-    proExpiry: Date.now() + 30 * 86400000
+    loaiTK: 'meet475k',
+    goiHoc: 'MEET475K',
+    planCode: 'MEET475K',
+    isPaid: true
   };
 
   [1, 5, 51, 55, 101, 105, 151, 155].forEach((n) => {

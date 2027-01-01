@@ -3357,7 +3357,7 @@
                 <a href="vi-sao.html" title="1000 Câu Hỏi Vật Lý Thực Tế Ứng Dụng">Vật Lý Thực Tế</a>
                 <a href="phong-thi-thu.html">Phòng Thi Thử</a>
                 <a href="huongdan.html">Hướng Dẫn Học</a>
-                <a href="goi-hoc.html" class="nav-item-pro">Gói Pro <span class="nav-pro-badge">50k</span></a>
+                <a href="goi-hoc.html?plan=MEET475K" class="nav-item-pro">Đăng Ký Gói GG Meet <span class="nav-pro-badge">475K</span></a>
             </nav>
         </div>
 
@@ -3375,7 +3375,7 @@
                         <div class="dropdown-user-sub" id="dd-user-sub">Lớp 12 · Tự do</div>
                     </div>
                     <a href="baihoc.html" class="dropdown-link-item"><i class="fa-solid fa-book-open" style="color:#00f0ff;width:18px"></i> Khóa học của tôi</a>
-                    <a href="goi-hoc.html" class="dropdown-link-item"><i class="fa-solid fa-crown" style="color:#f59e0b;width:18px"></i> Nâng cấp Gói Pro (50k)</a>
+                    <a href="goi-hoc.html?plan=MEET475K" class="dropdown-link-item"><i class="fa-solid fa-video" style="color:#38bdf8;width:18px"></i> Đăng Ký Gói GG Meet (475K)</a>
                     <a href="hoso.html" class="dropdown-link-item"><i class="fa-solid fa-user-gear" style="color:#a855f7;width:18px"></i> Hồ sơ cá nhân</a>
                     <div class="dropdown-link-item logout" onclick="handleLogout()"><i class="fa-solid fa-right-from-bracket" style="width:18px"></i> Đăng xuất</div>
                 </div>
@@ -3400,7 +3400,7 @@
             <a href="vi-sao.html" title="1000 Câu Hỏi Vật Lý Thực Tế Ứng Dụng">Vật Lý Thực Tế</a>
             <a href="phong-thi-thu.html">Phòng Thi Thử</a>
             <a href="huongdan.html">Hướng Dẫn Học</a>
-            <a href="goi-hoc.html">Gói Pro (50k)</a>
+            <a href="goi-hoc.html?plan=MEET475K">🎥 Đăng Ký Gói GG Meet (475K)</a>
         </div>
     </aside>
 
@@ -5728,7 +5728,10 @@
             if (isValid) {
                 var displayName = user.hoten || user.name || user.sdt || 'Học sinh';
                 dot.className = 'dot-status-neon green';
-                label.innerHTML = displayName + ' <span class="pill-badge-free ' + (user.loaiTK === 'pro' ? 'pro' : '') + '">' + (user.loaiTK === 'pro' ? 'PRO' : 'Free') + '</span> <i class="fa-solid fa-chevron-down pill-chevron"></i>';
+                var _isMeet = (typeof vlxtIsMeet475User === 'function')
+                    ? vlxtIsMeet475User(user)
+                    : (String(user.goiHoc || user.planCode || '').toUpperCase().indexOf('MEET') >= 0 || String(user.loaiTK || '').toLowerCase() === 'meet475k');
+                label.innerHTML = displayName + ' <span class="pill-badge-free ' + (_isMeet ? 'pro' : '') + '">' + (_isMeet ? '🎓 475K' : 'Free') + '</span> <i class="fa-solid fa-chevron-down pill-chevron"></i>';
                 if (ddName) ddName.textContent = displayName;
                 if (ddSub) ddSub.textContent = 'Lớp ' + (user.lop || '12') + ' · ' + user.sdt;
             } else {
@@ -5857,7 +5860,7 @@
             return {
                 name: isLogged ? (user.hoten || user.name || user.sdt || 'Học sinh') : 'Khách trải nghiệm',
                 sub: isLogged ? ('Lớp ' + (user.lop || '12') + ' · Đã đồng bộ tài khoản') : 'Luyện Test Điểm Thi THPTQG 2026 · Tự động lưu theo từng đề',
-                isPaid: !!(isLogged && (user.loaiTK === 'pro' || user.loaiTK === 'vip' || user.isPaid))
+                isPaid: !!(isLogged && (String(user.goiHoc || user.planCode || '').toUpperCase().indexOf('MEET') >= 0 || String(user.loaiTK || '').toLowerCase() === 'meet475k' || String(user.loaiTK || '').toLowerCase() === 'meet'))
             };
         }
 
@@ -8199,20 +8202,7 @@
                 var bannerHtml = (qRes && qRes.justQualifiedReferral)
                     ? '<div style="margin-bottom:10px;padding:9px 12px;border-radius:9px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);color:#a7f3d0;font-size:12.5px;font-weight:600;">🎉 <b>Thử thách thành công!</b> Em và <b>' + String(qRes.inviterName || 'bạn cùng lớp').replace(/</g, '&lt;') + '</b> vừa được cộng thêm <b>+' + (qRes.bonusAdded || 2) + ' ngày VIP</b>!</div>'
                     : '';
-                var fbBtnHtml = gp.feedbackMissionDone
-                    ? '<span style="font-size:12.5px;font-weight:700;color:#34d399;padding:6px 4px;">✅ Đã nhận +2d Đánh giá</span>'
-                    : '<button type="button" style="' + btnSubStyle + '" onclick="if(window.VLXT_GROWTH)window.VLXT_GROWTH.openMissionModal(\'feedback\')">⭐ Đánh giá (+2d)</button>';
-                slot.innerHTML =
-                    '<div style="margin:24px 0 0;padding:12px 18px;border-radius:12px;background:#0f172a;border:1px solid rgba(148,163,184,0.18);">' +
-                    bannerHtml +
-                    '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">' +
-                    '  <div style="font-size:13.5px;color:#cbd5e1;font-weight:600;">🎁 Quỹ VIP: <strong style="color:#f8fafc">' + (ea.totalDays || 3) + ' ngày</strong> <span style="color:#94a3b8">(Mở Đề 01–' + String(gp.unlockedMaxDgnlExam || 5).padStart(2, '0') + ')</span> · Nhận thêm +2 ngày VIP miễn phí:</div>' +
-                    '  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
-                         fbBtnHtml +
-                    '    <button type="button" style="' + btnSubStyle + '" onclick="if(window.VLXT_GROWTH)window.VLXT_GROWTH.copyChallengeLink({ctype:\'dgnl\',examNumber:' + Number(currentExamNumber || 1) + ',score10:\'' + String(g.finalScore || '') + '\',source:\'dgnl_report\'})">⚔️ Thách đấu (+2d)</button>' +
-                         zaloBtnHtml +
-                    '  </div>' +
-                    '</div></div>';
+                slot.innerHTML = '';
             };
             if (typeof VLXT_GROWTH !== 'undefined' && typeof VLXT_GROWTH.recordQualifiedActivity === 'function') {
                 VLXT_GROWTH.recordQualifiedActivity({

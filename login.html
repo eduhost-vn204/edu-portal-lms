@@ -617,6 +617,35 @@ function getRedirect() {
   return p || 'index.html';
 }
 
+function vlxtSaveCleanLoginUser(rawUser) {
+  try {
+    localStorage.removeItem('vlxt_is_paid');
+    localStorage.removeItem('vlxt_payment_history');
+    localStorage.removeItem('vlxt_vnpay_orders_v1');
+  } catch (e) {}
+  var u = Object.assign({}, rawUser || {});
+  var goi = String(u.goiHoc || u.planCode || '').trim().toUpperCase();
+  var loai = String(u.loaiTK || '').trim().toLowerCase();
+  var isMeet = Boolean(goi === 'MEET475K' || goi.indexOf('MEET') >= 0 || loai === 'meet475k' || loai === 'meet');
+  if (isMeet) {
+    u.loaiTK = 'meet475k';
+    u.goiHoc = 'MEET475K';
+    u.planCode = 'MEET475K';
+    u.isPaid = true;
+    u.isMeet475 = true;
+    u.trialExpiry = 0;
+  } else {
+    u.loaiTK = 'free';
+    u.goiHoc = '';
+    u.planCode = '';
+    u.isPaid = false;
+    u.isMeet475 = false;
+    u.trialExpiry = 0;
+  }
+  localStorage.setItem('vlxt_user_v2', JSON.stringify(u));
+  return u;
+}
+
 async function doLogin() {
   const sdt = document.getElementById('login-sdt').value.trim();
   const pw  = document.getElementById('login-pw').value;
@@ -629,7 +658,7 @@ async function doLogin() {
       body: JSON.stringify({ action:'login', sdt, matkhau: pw }) });
     const d = await r.json();
     if (d.ok) {
-      localStorage.setItem('vlxt_user_v2', JSON.stringify(d.user));
+      vlxtSaveCleanLoginUser(d.user);
       try{
         if(typeof vlxtLog==='function') vlxtLog('Đăng nhập','Bằng SĐT + mật khẩu');
         if(window.VLXT_TELEMETRY){
@@ -666,7 +695,7 @@ async function doRegister() {
       body: JSON.stringify({ action:'register', hoten, lop, sdt, matkhau: pw, deviceId }) });
     const d = await r.json();
     if (d.ok) {
-      localStorage.setItem('vlxt_user_v2', JSON.stringify(d.user));
+      vlxtSaveCleanLoginUser(d.user);
       try {
         localStorage.setItem('vlxt_just_registered', '1');
         if (window.VLXT_GROWTH && typeof window.VLXT_GROWTH.bindReferralOnRegister === 'function') {
@@ -686,11 +715,8 @@ async function doRegister() {
           await window.VLXT_TELEMETRY.flush(true);
         }
       } catch(e) {}
-      const daysLeft = (window.VLXT_CAMPAIGN && typeof window.VLXT_CAMPAIGN.getUserEarlyAccessState === 'function')
-        ? (window.VLXT_CAMPAIGN.getUserEarlyAccessState(d.user).totalDays || 3)
-        : 3;
       setMorphBtnState(btn, 'ok');
-      showMsg('reg-msg','success',`Tạo tài khoản thành công! Bạn có ${daysLeft} ngày VIP + hoàn thành 1 đề nhận thêm thưởng 🎉`);
+      showMsg('reg-msg','success','Tạo tài khoản thành công! Đang chuyển vào học...');
       const nextUrl = getRedirect();
       const targetHref = (nextUrl && nextUrl !== 'index.html') ? nextUrl : 'index.html?welcome=1';
       setTimeout(() => { window.location.href = targetHref; }, 1200);
@@ -758,7 +784,7 @@ async function handleGoogleCredential(response) {
       if (!hasValidLop || !hasValidPhone) {
         showSetupModal(user, user.hoten);
       } else {
-        localStorage.setItem('vlxt_user_v2', JSON.stringify(user));
+        vlxtSaveCleanLoginUser(user);
         try{
           if(typeof vlxtLog==='function') vlxtLog('Đăng nhập','Bằng Google');
           if(window.VLXT_TELEMETRY){
@@ -849,8 +875,7 @@ async function confirmSetup() {
   const finalHoten = srvUser.hoten || hoten;
   const finalLop = srvUser.lop || lop;
   const finalPhone = normalizeSetupPhone(srvUser.soDienThoai || srvUser.phone || cleanPhone) || cleanPhone;
-  const user = { ...pending, hoten: finalHoten, lop: finalLop, soDienThoai: finalPhone, phone: finalPhone };
-  localStorage.setItem('vlxt_user_v2', JSON.stringify(user));
+  const user = vlxtSaveCleanLoginUser({ ...pending, hoten: finalHoten, lop: finalLop, soDienThoai: finalPhone, phone: finalPhone });
 
   try {
     if (!wasExistingProfile) {
@@ -965,7 +990,7 @@ window.addEventListener('DOMContentLoaded', function () {
     if (refBox && pRef && pRef.refCode) {
       var who = pRef.cname ? (pRef.cname + (pRef.clop ? (' (' + pRef.clop + ')') : '')) : ('Mã ' + pRef.refCode);
       var sc = pRef.cscore ? (' đạt <b>' + pRef.cscore + 'đ</b>') : '';
-      refBox.innerHTML = '⚔️ <b>Lời thách đấu từ ' + who.replace(/</g, '&lt;') + '</b>' + sc + ': Hoàn thành 1 đề đầu tiên sau khi đăng ký để <b>CẢ HAI được cộng +2 ngày VIP</b>!';
+      refBox.innerHTML = '🤝 <b>Link mời học từ ' + who.replace(/</g, '&lt;') + '</b>' + sc + ': Đăng ký và học 1 bài (hoặc làm 1 đề) để mở sẵn B1–B3 GĐ1 và giúp bạn của em mở khóa thêm bài học!';
       refBox.style.display = 'block';
     }
   } catch (e) {}

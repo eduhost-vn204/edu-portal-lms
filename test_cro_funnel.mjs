@@ -73,8 +73,12 @@ assert.strictEqual(FreemiumFlow.isChapterFree('Chương 4 – Vật lí hạt nh
 localStorage.clear();
 assert.strictEqual(FreemiumFlow.isPaidUser(), false);
 
-// With Pro / Paid user:
-localStorage.setItem('vlxt_user_v2', JSON.stringify({ loaiTK: 'pro', isPaid: true }));
+// With legacy Pro (no MEET475K) -> Free:
+localStorage.setItem('vlxt_user_v2', JSON.stringify({ sdt: '0900000001', loaiTK: 'pro', isPaid: true }));
+assert.strictEqual(FreemiumFlow.isPaidUser(), false);
+
+// With MEET475K user -> Paid full:
+localStorage.setItem('vlxt_user_v2', JSON.stringify({ sdt: '0900000002', loaiTK: 'meet475k', goiHoc: 'MEET475K' }));
 assert.strictEqual(FreemiumFlow.isPaidUser(), true);
 console.log('✓ Test 1: isChapterFree & isPaidUser access logic passed.');
 
@@ -169,7 +173,7 @@ assert(code.includes('Trần Khánh Linh'), 'Step 5 must include Khanh Linh revi
 assert(code.includes('2.847 học sinh 2k7/2k8 đang trực tuyến luyện đề'), 'Step 5 must include live counter');
 assert(code.includes('50.000đ'), 'Step 5 must include price');
 assert(code.includes('1.600đ / ngày'), 'Step 5 must include 1600d/day comparison');
-assert(code.includes('Tôi muốn đăng ký nâng cấp ngay (50.000đ/tháng)'), 'Step 5 must include primary CTA button');
+assert(code.includes('Đăng Ký Gói GG Meet (475.000đ)'), 'Step 5 must include primary CTA button');
 console.log('✓ Test 5: <UpgradeValueModal /> (Bước 5) 4 sections and copywriting passed.');
 
 // Test 6: VietQRCheckoutModal (Step 6)
@@ -182,7 +186,8 @@ assert(code.includes('Tôi Đã Chuyển Khoản Xong (Kích Hoạt Ngay)'), 'St
 // Simulate payment confirmation
 FreemiumFlow.confirmPaymentSuccess();
 const updatedUser = JSON.parse(localStorage.getItem('vlxt_user_v2'));
-assert.strictEqual(updatedUser.loaiTK, 'pro', 'User loaiTK must be upgraded to pro');
+assert.strictEqual(updatedUser.loaiTK, 'meet475k', 'User loaiTK must be upgraded to meet475k');
+assert.strictEqual(updatedUser.goiHoc, 'MEET475K', 'User goiHoc must be MEET475K');
 assert.strictEqual(updatedUser.isPaid, true, 'User isPaid must be true');
 assert.strictEqual(FreemiumFlow.isPaidUser(), true, 'FreemiumFlow.isPaidUser() must now be true');
 assert.strictEqual(FreemiumFlow.isChapterFree('Chương 3 – Từ trường'), true, 'Chapter 3 must now be accessible for paid user');

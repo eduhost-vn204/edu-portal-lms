@@ -628,18 +628,20 @@
         const updatedUser = Object.assign({}, curUser, {
           sdt: sdt,
           hoten: hoten,
-          loaiTK: tier,
+          loaiTK: 'meet475k',
+          goiHoc: 'MEET475K',
           isPaid: true,
-          planCode: planCode,
+          isMeet475: true,
+          planCode: 'MEET475K',
           planName: paymentRecord.planName,
           activatedAt: nowMs,
           proExpiry: expiryMs,
-          trialExpiry: expiryMs,
+          trialExpiry: 0,
           lastPayment: paymentRecord
         });
 
         localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(updatedUser));
-        localStorage.setItem('vlxt_is_paid', 'true');
+        localStorage.removeItem('vlxt_is_paid');
         try {
           const hist = JSON.parse(localStorage.getItem('vlxt_payment_history') || '[]');
           const arr = Array.isArray(hist) ? hist : [];

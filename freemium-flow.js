@@ -50,7 +50,7 @@
       return true;
     },
 
-    // ── 2. Kiểm tra tài khoản đã nâng cấp Pro / Paid chưa ──
+    // ── 2. Kiểm tra tài khoản đã đăng ký Lớp Google Meet 475K chưa ──
     isPaidUser: function (user) {
       if (!user) {
         try {
@@ -59,19 +59,13 @@
           user = null;
         }
       }
-      if (typeof window !== 'undefined' && window.VLXT_CAMPAIGN && typeof window.VLXT_CAMPAIGN.isPaidFullUser === 'function') {
-        return window.VLXT_CAMPAIGN.isPaidFullUser(user);
-      }
-      if (!user) {
-        try { return localStorage.getItem('vlxt_is_paid') === 'true'; } catch (e) { return false; }
-      }
-      if (user.isPaid === true && (!user.proExpiry || Number(user.proExpiry) > Date.now())) return true;
-      const tier = String(user.loaiTK || '').toLowerCase();
-      const planRaw = String(user.planCode || user.goiHoc || '').toUpperCase();
-      if (tier === 'pro' || tier === 'premium' || tier === 'meet' || tier === 'meet475k' || planRaw.indexOf('MEET') >= 0) return true;
-      try { if (localStorage.getItem('vlxt_is_paid') === 'true') return true; } catch (e) {}
-      const proExpiry = Number(user.proExpiry || user.trialExpiry || 0);
-      return (tier === 'vip' && proExpiry > Date.now() + 8 * 86400000);
+      try {
+        if (typeof window.isTestAccount === 'function' && window.isTestAccount()) return true;
+      } catch (e) {}
+      if (!user || !user.sdt || user.sdt === 'FREE') return false;
+      const planRaw = String(user.goiHoc || user.planCode || '').trim().toUpperCase();
+      const tier = String(user.loaiTK || '').trim().toLowerCase();
+      return planRaw === 'MEET475K' || planRaw.indexOf('MEET') >= 0 || tier === 'meet475k' || tier === 'meet';
     },
 
     // ── 3. Thứ tự gói Quiz & Kiểm tra miễn phí (5 gói đầu) ──
@@ -405,17 +399,12 @@
           window.VLXT_TELEMETRY.track('upgrade_modal_open', { label: contextTitle || 'Upgrade Modal' });
         }
       } catch (e) {}
-      // Nếu học sinh đã đăng ký Gói Tháng Pro, đổi nút trong modal thành Nâng cấp Gói Năm (399k) thay vì hiện lại Đăng ký Gói Tháng 50k
       const curUser = this._getCurrentUser();
       if (this.isPaidUser(curUser)) {
-        const priceNum = modal.querySelector('.cro-price-number');
-        const priceUnit = modal.querySelector('.cro-price-unit');
         const upgradeBtn = modal.querySelector('.cro-btn-upgrade-now');
-        if (priceNum) priceNum.textContent = '399.000đ';
-        if (priceUnit) priceUnit.textContent = '/ Trọn khóa cả năm XPS 2k9 (Đang dùng Gói Tháng Pro)';
         if (upgradeBtn) {
-          upgradeBtn.innerHTML = '<i class="fa-solid fa-arrow-up-right-dots"></i> Nâng cấp lên Gói Trọn Năm XPS 2k9 (399.000đ)';
-          upgradeBtn.setAttribute('onclick', "FreemiumFlow.openVietQRCheckoutModal('NAM399K', 'Trọn Khóa Cả Năm (XPS 2k9)', 399000)");
+          upgradeBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Em đã tham gia Lớp Google Meet 475K — Vào học ngay';
+          upgradeBtn.setAttribute('onclick', "window.location.href='baihoc.html'");
         }
       }
       modal.classList.add('cro-modal-open');
@@ -429,7 +418,7 @@
     },
 
     // ── 8. Component <VietQRCheckoutModal /> & VNPay Checkout (Bước 6) ──
-    _currentPlan: { code: 'THANG50K', name: 'Gói Tự Học Vật Lý 12 Toàn Diện', amount: 50000 },
+    _currentPlan: { code: 'MEET475K', name: 'Trọn Bộ 4 Giai Đoạn · Lớp Google Meet 475K', amount: 475000 },
 
     openVietQRCheckoutModal: function (planCode, planName, amount, defaultTab) {
       this.closeUpgradeValueModal();
@@ -621,7 +610,7 @@
       const sdt = rawPhone || (user.sdt && user.sdt !== 'FREE' ? user.sdt : '');
       const hoten = rawName || user.hoten || 'Học sinh';
       const memo = memoEl ? memoEl.textContent.trim() : '';
-      const plan = this._currentPlan || { code: 'THANG50K', amount: 50000 };
+      const plan = this._currentPlan || { code: 'MEET475K', amount: 475000 };
       const statusPill = document.getElementById('cro-qr-listen-status');
 
       if (isManualClick && (!sdt || sdt.length < 9)) {
@@ -657,7 +646,7 @@
       })
         .then(r => r.json())
         .then(res => {
-          if (res && res.ok && res.paid) {
+          if (res && res.ok && res.paid && String(res.planCode || res.goiHoc || '').toUpperCase().indexOf('MEET') >= 0) {
             this.confirmPaymentSuccess(res);
           } else if (isManualClick && statusPill) {
             statusPill.innerHTML = `
@@ -692,14 +681,13 @@
       this.stopPaymentListener();
 
       const currentUser = this._getCurrentUser() || { hoten: 'Học sinh Pro', sdt: '0987654321' };
-      const plan = this._currentPlan || { code: 'THANG50K', name: 'Gói Tháng Linh Hoạt', amount: 50000 };
-      const planCode = (res && res.planCode) || plan.code || 'THANG50K';
-      const isYear = planCode === 'NAM399K' || planCode === 'VIP850K' || Number(plan.amount) >= 300000;
-      const tier = (res && res.loaiTK) || (isYear ? 'premium' : 'pro');
+      const plan = this._currentPlan || { code: 'MEET475K', name: 'Trọn Bộ 4 Giai Đoạn · Lớp Google Meet 475K', amount: 475000 };
+      const planCode = 'MEET475K';
+      const tier = 'meet475k';
       const nowMs = Date.now();
-      const expiryMs = (res && Number(res.proExpiry)) || (nowMs + (isYear ? 365 : 30) * 24 * 3600 * 1000);
+      const expiryMs = (res && Number(res.proExpiry)) || (nowMs + 365 * 24 * 3600 * 1000);
       const txId = (res && (res.transactionId || res.maGD)) || ('VQR-' + nowMs);
-      const planName = plan.name || (planCode === 'VIP850K' ? 'Lớp Online Cùng Thầy (VIP)' : planCode === 'NAM399K' ? 'Trọn Khóa Cả Năm (XPS 2k9)' : 'Gói Tháng Linh Hoạt');
+      const planName = 'Trọn Bộ 4 Giai Đoạn · Lớp Google Meet 475K';
 
       const paymentRecord = {
         id: String(txId),
@@ -707,32 +695,34 @@
         gateway: 'VietQR',
         method: 'VietQR VietinBank',
         sdt: currentUser.sdt || '',
-        hoten: currentUser.hoten || 'Học sinh Pro',
+        hoten: currentUser.hoten || 'Học sinh Lớp Meet',
         planCode: planCode,
         planName: planName,
         loaiTK: tier,
-        amount: Number((res && res.amount) || plan.amount || 50000),
+        amount: Number((res && res.amount) || plan.amount || 475000),
         activatedAt: nowMs,
         paidAt: (res && res.paidAt) || new Date(nowMs).toISOString(),
         expiryAt: expiryMs,
         status: 'paid'
       };
 
-      // Cập nhật trạng thái người dùng thành PRO / PAID trong localStorage
+      // Cập nhật trạng thái người dùng thành MEET475K trong localStorage
       const proUser = Object.assign({}, currentUser, {
         loaiTK: tier,
+        goiHoc: 'MEET475K',
         isPaid: true,
+        isMeet475: true,
         planCode: planCode,
         planName: planName,
         activatedAt: nowMs,
         proExpiry: expiryMs,
-        trialExpiry: expiryMs,
+        trialExpiry: 0,
         lastPayment: paymentRecord
       });
 
       try {
         localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(proUser));
-        localStorage.setItem('vlxt_is_paid', 'true');
+        localStorage.removeItem('vlxt_is_paid');
         const hist = JSON.parse(localStorage.getItem('vlxt_payment_history') || '[]');
         const arr = Array.isArray(hist) ? hist : [];
         const exists = arr.some(x => String(x.transactionId || x.id) === String(paymentRecord.id));
@@ -749,11 +739,10 @@
         card.innerHTML = `
           <div class="cro-celebrate-wrap">
             <div class="cro-celebrate-icon">🎉</div>
-            <h2 class="cro-celebrate-title">CHÚC MỪNG EM ĐÃ NÂNG CẤP THÀNH CÔNG!</h2>
-            <div class="cro-celebrate-badge"><i class="fa-solid fa-crown"></i> GÓI TỰ HỌC PRO 50K ĐÃ KÍCH HOẠT</div>
+            <h2 class="cro-celebrate-title">CHÚC MỪNG EM ĐÃ ĐĂNG KÝ THÀNH CÔNG!</h2>
+            <div class="cro-celebrate-badge"><i class="fa-solid fa-video"></i> LỚP GOOGLE MEET 475K ĐÃ KÍCH HOẠT</div>
             <p class="cro-celebrate-desc">
-              Toàn bộ <strong>Chương 3 (Từ trường)</strong>, <strong>Chương 4 (Vật lý hạt nhân)</strong>, 
-              <strong>1.200+ bài tập có video chữa chi tiết</strong> và phòng <strong>thí nghiệm 3D</strong> đã được mở khóa 100%!
+              Toàn bộ <strong>4 giai đoạn (GĐ1–GĐ4)</strong>, <strong>5 Ngày Lấy Gốc</strong> và kho <strong>đề luyện thi + mô phỏng 3D</strong> đã được mở khóa 100%!
             </p>
             <div class="cro-celebrate-cta">
               <button type="button" class="cro-btn-triumph" onclick="FreemiumFlow.finishAndUnlockAll()">
@@ -1673,11 +1662,11 @@
               <div class="cro-pc-pill highlight">⚡ Gói VLXT = 1.600đ / ngày</div>
             </div>
             <div class="cro-price-main-row">
-              <span class="cro-price-number">50.000đ</span>
-              <span class="cro-price-unit">/ 30 ngày tự học toàn diện</span>
+              <span class="cro-price-number">475.000đ</span>
+              <span class="cro-price-unit">/ trọn gói đến ngày thi THPT QG</span>
             </div>
-            <button type="button" class="cro-btn-upgrade-now" onclick="FreemiumFlow.openVietQRCheckoutModal('THANG50K', 'Gói Tự Học Vật Lý 12 Toàn Diện', 50000)">
-              <i class="fa-solid fa-bolt"></i> Tôi muốn đăng ký nâng cấp ngay (50.000đ/tháng)
+            <button type="button" class="cro-btn-upgrade-now" onclick="window.location.href='goi-hoc.html?plan=MEET475K'">
+              <i class="fa-solid fa-video"></i> Đăng Ký Gói GG Meet (475.000đ)
             </button>
             <button type="button" id="cro-btn-reserve-early" onclick="FreemiumFlow.goToReserveVip()" style="margin-top:9px;width:100%;padding:11px 16px;border-radius:11px;border:1px solid rgba(56,189,248,0.45);background:rgba(15,23,42,0.85);color:#38bdf8;font-size:13.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;">
               <i class="fa-solid fa-bookmark"></i> Chưa thanh toán ngay? Đăng Ký Giữ Suất Ưu Đãi VIP Trước →
@@ -1702,7 +1691,7 @@
           <div class="cro-uvm-chip" style="background:rgba(0,240,255,0.15);border-color:rgba(0,240,255,0.4);color:#00f0ff">
             <i class="fa-solid fa-shield-halved"></i> BƯỚC 6: QUÉT MÃ VIETQR TỰ ĐỘNG KHỚP LỆNH 24/7
           </div>
-          <h2 style="font-size:20px;font-weight:900;color:#fff;margin-bottom:6px">Kích Hoạt Tức Thì Gói Pro 50k</h2>
+          <h2 style="font-size:20px;font-weight:900;color:#fff;margin-bottom:6px">Đăng Ký Lớp Google Meet 475K</h2>
           <p style="font-size:13px;color:#94a3b8;margin-bottom:14px">Quét mã VietQR bằng bất kỳ App Ngân hàng hoặc MoMo (Tự động điền số tiền &amp; nội dung)</p>
 
           <!-- Thẻ hiển thị tự động Tài khoản học sinh đã đăng nhập (không cần gõ lại Tên & SĐT) -->
