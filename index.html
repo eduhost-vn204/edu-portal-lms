@@ -2218,6 +2218,496 @@ body.vlxt-no-webgl .scroll-down-hint {
   .btn-audio-pill span { display: none; }
 }
 </style>
+<style id="vlxt-reviews-css">
+/* ─── SECTION ĐÁNH GIÁ HỌC SINH (PHẲNG, SẮC NÉT EDTECH — 0 AI GLOW) ─── */
+.vlxt-reviews-section {
+  padding: 84px 28px 92px;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.14);
+  background: linear-gradient(180deg, rgba(2, 6, 23, 0.92) 0%, rgba(7, 15, 32, 0.96) 100%);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  position: relative;
+}
+.vlxt-reviews-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+.vlxt-rev-header {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 34px;
+}
+.vlxt-rev-kicker {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #38bdf8;
+  background: rgba(14, 165, 233, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  padding: 5px 14px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+.vlxt-rev-heading {
+  font-size: clamp(26px, 3.6vw, 40px);
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #f8fafc;
+  margin: 0 0 12px;
+}
+.vlxt-rev-heading span {
+  color: #38bdf8;
+}
+.vlxt-rev-sub {
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: #94a3b8;
+  margin: 0;
+  font-weight: 500;
+}
+.vlxt-rev-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: #0d1629;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.26);
+  margin-bottom: 24px;
+}
+.vlxt-rev-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.vlxt-rev-score-box {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  background: #13203b;
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  border-radius: 10px;
+  padding: 6px 12px;
+}
+.vlxt-rev-score-num {
+  font-size: 20px;
+  font-weight: 900;
+  color: #fbbf24;
+  font-variant-numeric: tabular-nums;
+}
+.vlxt-rev-score-max {
+  font-size: 12px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+.vlxt-rev-stars-static {
+  color: #f59e0b;
+  font-size: 14px;
+  letter-spacing: 1px;
+  line-height: 1;
+}
+.vlxt-rev-count-txt {
+  font-size: 13px;
+  color: #cbd5e1;
+  font-weight: 600;
+  margin-top: 2px;
+}
+.vlxt-rev-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.vlxt-rev-filters {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: #081020;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+}
+.vlxt-rev-filter-btn {
+  padding: 6px 12px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+.vlxt-rev-filter-btn:hover {
+  color: #f1f5f9;
+}
+.vlxt-rev-filter-btn.active {
+  background: #1e293b;
+  color: #ffffff;
+}
+.vlxt-rev-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: 1px solid #0284c7;
+  background: #0284c7;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+.vlxt-rev-cta-btn:hover {
+  background: #0369a1;
+  transform: translateY(-1px);
+}
+.vlxt-reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+@media (max-width: 980px) {
+  .vlxt-reviews-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .vlxt-reviews-section { padding: 58px 16px 66px; }
+  .vlxt-reviews-grid { grid-template-columns: 1fr; }
+  .vlxt-rev-toolbar { padding: 14px; }
+  .vlxt-rev-controls { width: 100%; justify-content: space-between; }
+}
+.vlxt-rev-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 14px;
+  background: #0f172a;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+  transition: border-color 0.18s ease, transform 0.18s ease;
+  min-width: 0;
+}
+.vlxt-rev-card:hover {
+  border-color: rgba(56, 189, 248, 0.45);
+  transform: translateY(-2px);
+}
+.vlxt-rev-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.vlxt-rev-author {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+.vlxt-rev-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #1e293b;
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  color: #e0f2fe;
+  font-size: 13.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  text-transform: uppercase;
+}
+.vlxt-rev-name {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #f8fafc;
+  line-height: 1.25;
+}
+.vlxt-rev-meta {
+  font-size: 12px;
+  color: #94a3b8;
+  font-weight: 500;
+  margin-top: 2px;
+}
+.vlxt-rev-src-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: #1e293b;
+  color: #e2e8f0;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.vlxt-rev-src-badge.src-zalo {
+  background: rgba(14, 165, 233, 0.14);
+  border-color: rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
+}
+.vlxt-rev-src-badge.src-tiktok {
+  background: rgba(244, 63, 94, 0.14);
+  border-color: rgba(251, 113, 133, 0.35);
+  color: #fda4af;
+}
+.vlxt-rev-src-badge.src-youtube {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #fca5a5;
+}
+.vlxt-rev-src-badge.src-meet {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #6ee7b7;
+}
+.vlxt-rev-card-stars {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.vlxt-rev-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #34d399;
+}
+.vlxt-rev-content {
+  font-size: 14px;
+  line-height: 1.65;
+  color: #e2e8f0;
+  margin: 0;
+  flex: 1;
+  word-wrap: break-word;
+}
+.vlxt-rev-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  font-size: 11.5px;
+  color: #94a3b8;
+  font-weight: 600;
+}
+.vlxt-rev-course-pill {
+  color: #bae6fd;
+  background: rgba(14, 165, 233, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.vlxt-rev-invite-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  padding: 26px 22px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1.5px dashed rgba(56, 189, 248, 0.36);
+  color: #cbd5e1;
+  min-height: 184px;
+}
+.vlxt-rev-invite-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+.vlxt-rev-invite-desc {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #94a3b8;
+  max-width: 280px;
+  margin: 0;
+}
+.vlxt-rev-invite-btn {
+  margin-top: 4px;
+  padding: 8px 15px;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(14, 165, 233, 0.12);
+  color: #7dd3fc;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.vlxt-rev-invite-btn:hover {
+  background: #0284c7;
+  color: #ffffff;
+}
+.vlxt-rev-form-card {
+  margin-top: 26px;
+  padding: 24px;
+  border-radius: 16px;
+  background: #0d1629;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+  display: none;
+}
+.vlxt-rev-form-card.open {
+  display: block;
+}
+.vlxt-rev-form-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.vlxt-rev-form-head h3 {
+  font-size: 17px;
+  font-weight: 800;
+  color: #f8fafc;
+  margin: 0;
+}
+.vlxt-rev-form-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: #1e293b;
+  color: #cbd5e1;
+  font-size: 16px;
+  cursor: pointer;
+  line-height: 1;
+}
+.vlxt-rev-form-close:hover {
+  color: #ffffff;
+  border-color: #94a3b8;
+}
+.vlxt-rev-star-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.vlxt-rev-star-btn {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: #13203b;
+  color: #94a3b8;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.vlxt-rev-star-btn.active {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.65);
+  color: #fbbf24;
+}
+.vlxt-rev-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+@media (max-width: 720px) {
+  .vlxt-rev-form-grid { grid-template-columns: 1fr; }
+}
+.vlxt-rev-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #cbd5e1;
+  margin-bottom: 5px;
+}
+.vlxt-rev-input, .vlxt-rev-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: #081020;
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 13.5px;
+  outline: none;
+}
+.vlxt-rev-input:focus, .vlxt-rev-textarea:focus {
+  border-color: #38bdf8;
+}
+.vlxt-rev-textarea {
+  min-height: 92px;
+  resize: vertical;
+  line-height: 1.55;
+}
+.vlxt-rev-form-opts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  margin-bottom: 14px;
+  font-size: 12.5px;
+  color: #94a3b8;
+}
+.vlxt-rev-checkbox-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: #cbd5e1;
+}
+.vlxt-rev-msg {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  display: none;
+}
+.vlxt-rev-msg.ok {
+  display: block;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  color: #6ee7b7;
+}
+.vlxt-rev-msg.err {
+  display: block;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  color: #fca5a5;
+}
+.vlxt-rev-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 28px 16px;
+  border-radius: 12px;
+  border: 1px dashed rgba(148, 163, 184, 0.25);
+  color: #94a3b8;
+  font-size: 13.5px;
+}
+</style>
 </head>
 <body>
 <!-- ─── PRELOADER ĐA VŨ TRỤ ĐỒNG BỘ CHỦ ĐỀ INTERSTELLAR ─── -->
@@ -2684,6 +3174,99 @@ body.vlxt-no-webgl .scroll-down-hint {
       </div>
     </div>
   </div>
+
+  <!-- ─── PHẦN ĐÁNH GIÁ & CẢM NHẬN THẬT TỪ HỌC SINH ─── -->
+  <section class="vlxt-reviews-section" id="section-danh-gia" aria-labelledby="vlxt-rev-heading">
+    <div class="vlxt-reviews-inner">
+      <div class="vlxt-rev-header">
+        <div class="vlxt-rev-kicker">Cảm nhận thật từ học sinh</div>
+        <h2 class="vlxt-rev-heading" id="vlxt-rev-heading">Học sinh nói gì khi học cùng <span>Vật Lý Xuân Trường?</span></h2>
+        <p class="vlxt-rev-sub">Tổng hợp phản hồi thật từ học sinh nhắn tin qua Zalo, bình luận TikTok và gửi trực tiếp trên web. Mọi đánh giá mới đều được Thầy kiểm duyệt trước khi hiển thị.</p>
+      </div>
+
+      <div class="vlxt-rev-toolbar">
+        <div class="vlxt-rev-summary">
+          <div class="vlxt-rev-score-box">
+            <span class="vlxt-rev-score-num" id="vlxt-rev-avg">5.0</span>
+            <span class="vlxt-rev-score-max">/5</span>
+          </div>
+          <div>
+            <div class="vlxt-rev-stars-static" aria-hidden="true">★★★★★</div>
+            <div class="vlxt-rev-count-txt" id="vlxt-rev-count">1 phản hồi đã xác minh</div>
+          </div>
+        </div>
+        <div class="vlxt-rev-controls">
+          <div class="vlxt-rev-filters" role="tablist" aria-label="Lọc nguồn đánh giá">
+            <button type="button" class="vlxt-rev-filter-btn active" data-rev-filter="all">Tất cả</button>
+            <button type="button" class="vlxt-rev-filter-btn" data-rev-filter="web">Từ Web</button>
+            <button type="button" class="vlxt-rev-filter-btn" data-rev-filter="social">Zalo / TikTok</button>
+          </div>
+          <button type="button" class="vlxt-rev-cta-btn" id="vlxt-rev-open-form-btn">
+            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+            <span>Viết đánh giá của em</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="vlxt-reviews-grid" id="vlxt-reviews-grid"></div>
+
+      <div class="vlxt-rev-form-card" id="vlxt-rev-form-card" aria-label="Biểu mẫu gửi đánh giá học sinh">
+        <div class="vlxt-rev-form-head">
+          <h3>Chia sẻ cảm nhận thật của em</h3>
+          <button type="button" class="vlxt-rev-form-close" id="vlxt-rev-close-form-btn" aria-label="Đóng biểu mẫu">&times;</button>
+        </div>
+
+        <div class="vlxt-rev-label">1. Mức độ hài lòng của em</div>
+        <div class="vlxt-rev-star-picker" id="vlxt-rev-star-picker" role="group" aria-label="Chọn số sao">
+          <button type="button" class="vlxt-rev-star-btn" data-star="1" aria-pressed="false">1 ★</button>
+          <button type="button" class="vlxt-rev-star-btn" data-star="2" aria-pressed="false">2 ★</button>
+          <button type="button" class="vlxt-rev-star-btn" data-star="3" aria-pressed="false">3 ★</button>
+          <button type="button" class="vlxt-rev-star-btn" data-star="4" aria-pressed="false">4 ★</button>
+          <button type="button" class="vlxt-rev-star-btn active" data-star="5" aria-pressed="true">5 ★</button>
+        </div>
+
+        <div class="vlxt-rev-form-grid">
+          <div>
+            <label class="vlxt-rev-label" for="vlxt-rev-name">Tên hiển thị của em</label>
+            <input type="text" class="vlxt-rev-input" id="vlxt-rev-name" maxlength="60" placeholder="VD: Minh Anh">
+          </div>
+          <div>
+            <label class="vlxt-rev-label" for="vlxt-rev-batch">Khóa / Lớp</label>
+            <input type="text" class="vlxt-rev-input" id="vlxt-rev-batch" maxlength="24" value="2k9" placeholder="VD: 2k9">
+          </div>
+          <div>
+            <label class="vlxt-rev-label" for="vlxt-rev-course">Em đã học mục nào?</label>
+            <select class="vlxt-rev-input" id="vlxt-rev-course">
+              <option value="Web Tự Học 0đ">Web Tự Học 0đ</option>
+              <option value="Lớp Google Meet 475K">Lớp Google Meet 475K</option>
+              <option value="Phòng Thi Thử">Phòng Thi Thử</option>
+              <option value="Live TikTok">Live TikTok</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="vlxt-rev-label" for="vlxt-rev-content">Cảm nhận của em (ít nhất 10 ký tự)</label>
+          <textarea class="vlxt-rev-textarea" id="vlxt-rev-content" maxlength="500" placeholder="Em thấy phần nào dễ hiểu nhất, điểm nào cần Thầy cải thiện thêm? Cứ chia sẻ thật lòng nhé..."></textarea>
+        </div>
+
+        <div class="vlxt-rev-form-opts">
+          <label class="vlxt-rev-checkbox-wrap">
+            <input type="checkbox" id="vlxt-rev-mask-name">
+            <span>Ẩn bớt tên (VD: Nguyễn Minh Anh &rarr; N. M. Anh)</span>
+          </label>
+          <span id="vlxt-rev-char-count">0/500 ký tự</span>
+        </div>
+
+        <button type="button" class="vlxt-rev-cta-btn" id="vlxt-rev-submit-btn">
+          <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+          <span>Gửi đánh giá để Thầy duyệt</span>
+        </button>
+
+        <div class="vlxt-rev-msg" id="vlxt-rev-msg" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
 
   <footer class="galaxy-footer">
     <a href="#" class="footer-logo" onclick="window.scrollTo({top:0, behavior:'smooth'}); return false;">
@@ -7005,6 +7588,346 @@ if (!window.__vlxtWebglFallback) initCelestialInteractions();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _bootIdxLucian);
   else _bootIdxLucian();
+})();
+</script>
+<!-- HỆ THỐNG ĐÁNH GIÁ & CẢM NHẬN THẬT TỪ HỌC SINH -->
+<script>
+(function () {
+  var GAS_REV = 'https://script.google.com/macros/s/AKfycbwF8whuCRmJtodfusehx6CWYS04yRlsVvQWNp0X2dBTCfZF-AmqmJ_KR0MIVLekVFqW/exec';
+  var CACHE_KEY = 'vlxt_public_reviews_cache_v1';
+
+  // Dữ liệu gốc DUY NHẤT là phản hồi thật từ ảnh chụp Zalo ngày 01/01/2027 (không tạo đánh giá giả)
+  var SEED_REVIEWS = [
+    {
+      id: 'seed_ynhi_20270101',
+      authorName: 'Y. Nhi',
+      batch: '2k9',
+      courseTag: 'Lớp Google Meet 475K',
+      source: 'zalo',
+      rating: 5,
+      createdAt: '2027-01-01T13:42:00+07:00',
+      verified: '1',
+      content: 'Em xem TikTok xong vô web thử, thấy web đẹp với hay lắm mà em mới chuyển khối đúng lúc đang cần nên em đăng ký luôn.'
+    }
+  ];
+
+  var _activeFilter = 'all';
+  var _selectedRating = 5;
+  var _reviews = SEED_REVIEWS.slice();
+
+  function escRevHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function normText(s) {
+    return String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+
+  function mergeReviews(remoteList) {
+    var combined = [];
+    var seenIds = Object.create(null);
+    var seenContents = Object.create(null);
+    var all = (Array.isArray(remoteList) ? remoteList : []).concat(SEED_REVIEWS);
+
+    all.forEach(function (item) {
+      if (!item || !item.content) return;
+      var idKey = String(item.id || '').trim();
+      var contentKey = normText(item.content);
+      if (idKey && seenIds[idKey]) return;
+      if (contentKey && seenContents[contentKey]) return;
+      if (idKey) seenIds[idKey] = true;
+      if (contentKey) seenContents[contentKey] = true;
+      combined.push({
+        id: idKey || ('rev_' + combined.length),
+        authorName: String(item.authorName || 'Học sinh').trim(),
+        batch: String(item.batch || '').trim(),
+        courseTag: String(item.courseTag || 'Web Tự Học 0đ').trim(),
+        source: String(item.source || 'web').trim().toLowerCase(),
+        rating: Math.max(1, Math.min(5, Math.round(Number(item.rating) || 5))),
+        createdAt: String(item.createdAt || ''),
+        verified: String(item.verified || '') === '1' ? '1' : '',
+        content: String(item.content || '').trim()
+      });
+    });
+
+    combined.sort(function (a, b) {
+      return (Date.parse(b.createdAt || '') || 0) - (Date.parse(a.createdAt || '') || 0);
+    });
+    return combined;
+  }
+
+  function getInitials(name) {
+    var parts = String(name || 'HS').replace(/\./g, ' ').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return 'HS';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  function maskDisplayName(name) {
+    var parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+    if (parts.length <= 1) return parts[0] || 'Học sinh';
+    return parts.slice(0, parts.length - 1).map(function (p) { return p.charAt(0).toUpperCase() + '.'; }).join(' ') + ' ' + parts[parts.length - 1];
+  }
+
+  function formatDateVn(iso) {
+    var ts = Date.parse(iso || '');
+    if (!ts || isNaN(ts)) return '';
+    var d = new Date(ts);
+    var dd = String(d.getDate()).padStart(2, '0');
+    var mm = String(d.getMonth() + 1).padStart(2, '0');
+    return dd + '/' + mm + '/' + d.getFullYear();
+  }
+
+  function sourceBadgeMeta(src) {
+    if (src === 'zalo') return { label: 'Zalo', cls: 'src-zalo' };
+    if (src === 'tiktok') return { label: 'TikTok', cls: 'src-tiktok' };
+    if (src === 'youtube') return { label: 'YouTube', cls: 'src-youtube' };
+    if (src === 'meet') return { label: 'Google Meet', cls: 'src-meet' };
+    return { label: 'Web', cls: '' };
+  }
+
+  function openReviewForm() {
+    var card = document.getElementById('vlxt-rev-form-card');
+    if (!card) return;
+    card.classList.add('open');
+    prefillUser();
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    var ta = document.getElementById('vlxt-rev-content');
+    if (ta) setTimeout(function () { ta.focus(); }, 250);
+  }
+
+  function closeReviewForm() {
+    var card = document.getElementById('vlxt-rev-form-card');
+    if (card) card.classList.remove('open');
+  }
+
+  function prefillUser() {
+    var nameInp = document.getElementById('vlxt-rev-name');
+    var batchInp = document.getElementById('vlxt-rev-batch');
+    if (!nameInp || nameInp.value.trim()) return;
+    try {
+      var u = (typeof window.vlxtGetUser === 'function' ? window.vlxtGetUser() : JSON.parse(localStorage.getItem('vlxt_user_v2') || 'null'));
+      if (u && u.hoten) nameInp.value = String(u.hoten).trim();
+      if (u && u.lop && batchInp && batchInp.value === '2k9') {
+        batchInp.value = String(u.lop).trim().slice(0, 24);
+      }
+    } catch (e) {}
+  }
+
+  function renderReviews() {
+    var grid = document.getElementById('vlxt-reviews-grid');
+    var avgEl = document.getElementById('vlxt-rev-avg');
+    var countEl = document.getElementById('vlxt-rev-count');
+    if (!grid) return;
+
+    var totalCount = _reviews.length;
+    var sum = 0;
+    _reviews.forEach(function (r) { sum += r.rating; });
+    var avg = totalCount > 0 ? (sum / totalCount).toFixed(1) : '5.0';
+    if (avgEl) avgEl.textContent = avg;
+    if (countEl) countEl.textContent = totalCount + ' phản hồi thật đã xác minh';
+
+    var filtered = _reviews.filter(function (r) {
+      if (_activeFilter === 'web') return r.source === 'web';
+      if (_activeFilter === 'social') return r.source === 'zalo' || r.source === 'tiktok' || r.source === 'youtube' || r.source === 'meet';
+      return true;
+    });
+
+    var cardsHtml = filtered.map(function (r) {
+      var meta = sourceBadgeMeta(r.source);
+      var stars = '★★★★★'.slice(0, r.rating) + '☆☆☆☆☆'.slice(0, 5 - r.rating);
+      var dateStr = formatDateVn(r.createdAt);
+      return [
+        '<article class="vlxt-rev-card">',
+        '  <div class="vlxt-rev-card-top">',
+        '    <div class="vlxt-rev-author">',
+        '      <div class="vlxt-rev-avatar" aria-hidden="true">' + escRevHtml(getInitials(r.authorName)) + '</div>',
+        '      <div style="min-width:0">',
+        '        <div class="vlxt-rev-name">' + escRevHtml(r.authorName) + '</div>',
+        '        <div class="vlxt-rev-meta">' + escRevHtml(r.batch || 'Học sinh') + (dateStr ? ' · ' + escRevHtml(dateStr) : '') + '</div>',
+        '      </div>',
+        '    </div>',
+        '    <span class="vlxt-rev-src-badge ' + meta.cls + '">' + escRevHtml(meta.label) + '</span>',
+        '  </div>',
+        '  <div class="vlxt-rev-card-stars">',
+        '    <span class="vlxt-rev-stars-static" aria-label="' + r.rating + ' trên 5 sao">' + stars + '</span>',
+        (r.verified === '1' ? '    <span class="vlxt-rev-verified"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Đã xác minh</span>' : ''),
+        '  </div>',
+        '  <p class="vlxt-rev-content">&ldquo;' + escRevHtml(r.content) + '&rdquo;</p>',
+        '  <div class="vlxt-rev-card-foot">',
+        '    <span class="vlxt-rev-course-pill">' + escRevHtml(r.courseTag || 'Web Tự Học 0đ') + '</span>',
+        '  </div>',
+        '</article>'
+      ].join('');
+    }).join('');
+
+    if (!filtered.length) {
+      cardsHtml = '<div class="vlxt-rev-empty">Chưa có đánh giá nào ở mục này. Em có thể là người đầu tiên chia sẻ cảm nhận thật!</div>';
+    }
+
+    if (totalCount < 6) {
+      cardsHtml += [
+        '<div class="vlxt-rev-invite-card">',
+        '  <div class="vlxt-rev-invite-title">Em đang học cùng Thầy?</div>',
+        '  <p class="vlxt-rev-invite-desc">Chia sẻ cảm nhận thật của em về bài giảng, phòng thi thử hoặc web để các bạn 2k9 khác tham khảo nhé!</p>',
+        '  <button type="button" class="vlxt-rev-invite-btn" data-open-rev-form="1">✍️ Gửi cảm nhận của em</button>',
+        '</div>'
+      ].join('');
+    }
+
+    grid.innerHTML = cardsHtml;
+    grid.querySelectorAll('[data-open-rev-form="1"]').forEach(function (b) {
+      b.addEventListener('click', openReviewForm);
+    });
+  }
+
+  function showMsg(text, ok) {
+    var box = document.getElementById('vlxt-rev-msg');
+    if (!box) return;
+    box.textContent = text;
+    box.className = 'vlxt-rev-msg ' + (ok ? 'ok' : 'err');
+  }
+
+  function submitReview() {
+    var nameInp = document.getElementById('vlxt-rev-name');
+    var batchInp = document.getElementById('vlxt-rev-batch');
+    var courseSel = document.getElementById('vlxt-rev-course');
+    var contentInp = document.getElementById('vlxt-rev-content');
+    var maskChk = document.getElementById('vlxt-rev-mask-name');
+    var btn = document.getElementById('vlxt-rev-submit-btn');
+
+    var rawName = (nameInp ? nameInp.value : '').trim();
+    var content = (contentInp ? contentInp.value : '').trim();
+    var batch = (batchInp ? batchInp.value : '2k9').trim() || '2k9';
+    var courseTag = courseSel ? courseSel.value : 'Web Tự Học 0đ';
+
+    if (rawName.length < 2) {
+      showMsg('Vui lòng nhập tên hiển thị của em (ít nhất 2 ký tự).', false);
+      if (nameInp) nameInp.focus();
+      return;
+    }
+    if (content.length < 10) {
+      showMsg('Nội dung cảm nhận cần ít nhất 10 ký tự để Thầy dễ đọc và duyệt nhé.', false);
+      if (contentInp) contentInp.focus();
+      return;
+    }
+
+    var displayName = (maskChk && maskChk.checked) ? maskDisplayName(rawName) : rawName;
+    var u = {};
+    try {
+      u = (typeof window.vlxtGetUser === 'function' ? window.vlxtGetUser() : JSON.parse(localStorage.getItem('vlxt_user_v2') || 'null')) || {};
+    } catch (e) {}
+
+    if (btn) btn.disabled = true;
+    showMsg('Đang gửi đánh giá...', true);
+
+    fetch(GAS_REV, {
+      method: 'POST',
+      mode: 'cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'submitstudentreview',
+        authorName: displayName,
+        batch: batch,
+        courseTag: courseTag,
+        rating: _selectedRating,
+        content: content,
+        sdt: u.sdt || '',
+        email: u.email || ''
+      })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j && j.ok) {
+          if (contentInp) contentInp.value = '';
+          var cc = document.getElementById('vlxt-rev-char-count');
+          if (cc) cc.textContent = '0/500 ký tự';
+          showMsg(j.msg || 'Cảm ơn em! Đánh giá đã được gửi và sẽ hiển thị trên trang chủ sau khi Thầy duyệt.', true);
+        } else {
+          showMsg((j && j.msg) || 'Chưa gửi được đánh giá, em thử lại sau ít phút nhé.', false);
+        }
+      })
+      .catch(function () {
+        showMsg('Không kết nối được máy chủ. Em kiểm tra mạng rồi thử lại nhé.', false);
+      })
+      .finally(function () {
+        if (btn) btn.disabled = false;
+      });
+  }
+
+  function initReviewsSection() {
+    // Đọc cache localStorage để hiển thị tức thì 0ms
+    try {
+      var cachedRaw = localStorage.getItem(CACHE_KEY);
+      if (cachedRaw) {
+        var cached = JSON.parse(cachedRaw);
+        if (Array.isArray(cached) && cached.length) {
+          _reviews = mergeReviews(cached);
+        }
+      }
+    } catch (e) {}
+
+    renderReviews();
+
+    // Gắn sự kiện nút filter
+    document.querySelectorAll('[data-rev-filter]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        _activeFilter = btn.getAttribute('data-rev-filter') || 'all';
+        document.querySelectorAll('[data-rev-filter]').forEach(function (b) {
+          b.classList.toggle('active', b === btn);
+        });
+        renderReviews();
+      });
+    });
+
+    // Gắn sự kiện chọn sao
+    document.querySelectorAll('#vlxt-rev-star-picker .vlxt-rev-star-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        _selectedRating = Math.max(1, Math.min(5, Number(btn.getAttribute('data-star')) || 5));
+        document.querySelectorAll('#vlxt-rev-star-picker .vlxt-rev-star-btn').forEach(function (b) {
+          var isOn = Number(b.getAttribute('data-star')) === _selectedRating;
+          b.classList.toggle('active', isOn);
+          b.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+        });
+      });
+    });
+
+    var openBtn = document.getElementById('vlxt-rev-open-form-btn');
+    var closeBtn = document.getElementById('vlxt-rev-close-form-btn');
+    var submitBtn = document.getElementById('vlxt-rev-submit-btn');
+    var contentInp = document.getElementById('vlxt-rev-content');
+    var charCount = document.getElementById('vlxt-rev-char-count');
+
+    if (openBtn) openBtn.addEventListener('click', openReviewForm);
+    if (closeBtn) closeBtn.addEventListener('click', closeReviewForm);
+    if (submitBtn) submitBtn.addEventListener('click', submitReview);
+    if (contentInp && charCount) {
+      contentInp.addEventListener('input', function () {
+        charCount.textContent = contentInp.value.length + '/500 ký tự';
+      });
+    }
+
+    // Đồng bộ ngầm từ Google Apps Script (bỏ qua nếu mở file://)
+    if (typeof window !== 'undefined' && window.location.protocol !== 'file:') {
+      fetch(GAS_REV + '?type=publicreviews')
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j && j.ok && Array.isArray(j.reviews)) {
+            _reviews = mergeReviews(j.reviews);
+            try { localStorage.setItem(CACHE_KEY, JSON.stringify(j.reviews)); } catch (e) {}
+            renderReviews();
+          }
+        })
+        .catch(function () {});
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initReviewsSection);
+  else initReviewsSection();
 })();
 </script>
 <!-- HỆ THỐNG SMART MARKETING POPUP (HIỆN SAU 15 GIÂY ĐỂ HỌC SINH KHÁM PHÁ VŨ TRỤ) -->
