@@ -615,8 +615,21 @@
       return hit.enabled ? hit : null;
     }
 
-    // 2. Quy tắc bắt buộc: Các bài Tổng ôn hoặc khóa ngoài GĐ1 không gắn mô hình bài học
-    if (lNameLower.includes('tổng ôn') || lNameLower.includes('tong on') || lNameLower.includes('ngày ')) {
+    // 2. Quy tắc bắt buộc: Các bài Tổng ôn hoặc khóa ngoài GĐ1 (GĐ2 Google Meet, GĐ3, GĐ4, Lấy gốc) không gắn mô hình bài học GĐ1
+    const rawId = String((lessonData && (lessonData.mabai || lessonData.key || lessonData.id)) || keyOrName || '').toUpperCase();
+    const cNameLower = String((lessonData && (lessonData.course || lessonData.KhoaHoc || '')) || '').toLowerCase();
+    if (
+      rawId.startsWith('BMEET') ||
+      cNameLower.includes('google meet') ||
+      cNameLower.includes('gđ2') ||
+      cNameLower.includes('gđ3') ||
+      cNameLower.includes('gđ4') ||
+      lNameLower.includes('tổng ôn') ||
+      lNameLower.includes('tong on') ||
+      lNameLower.includes('ngày ') ||
+      /^\s*buổi\s+\d+/i.test(lNameRaw) ||
+      lNameLower.includes('tặng kèm')
+    ) {
       return null;
     }
 

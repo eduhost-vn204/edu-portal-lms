@@ -1,3 +1,19 @@
+## Bàn giao gần nhất (01/01/2027 — Hotfix GĐ2 Theory & Sim Isolation)
+
+- **Mục tiêu**: Xử lý triệt để 2 lỗi trên trang thật GĐ2 Google Meet: (1) rò rỉ video YouTube & mô phỏng 3D + lý thuyết `THUYẾT ĐỘNG HỌC PHÂN TỬ` của GĐ1 Bài 1 vào các buổi GĐ2; (2) gắn đúng **Lý Thuyết Trọng Tâm & Phương Pháp Giải RIÊNG** của từng buổi (`Buổi 0`, `Buổi 01 → 24`, `BMEET6M_04`) trích từ 24 file nguồn `build_buoi_*.py` kèm 72 sơ đồ minh họa phẳng VLXT.
+- **Thay đổi mã nguồn (Worktree sạch từ `origin/main` `5c722af`)**:
+  - `data/bundle_gd2_theories.js` (mới): `window._GD2_THEORIES_DATA` gồm đủ 26 mục (`BMEET6M_00`, `BMEET24_01..24`, `BMEET6M_04`). Chỉ trích Phần I (`part1_blocks`, `si_table`), phương pháp Phần II (`quant_dangs`: `code`, `title`, `methods`, `formula`, `note`), chiến thuật Phần III (`ds_method_steps`/`ds_methods`). **0** câu hỏi, **0** đáp án, **0** lời giải giáo viên, **0** từ cấm nguồn trường/sở/thầy.
+  - `assets/images/gd2-meet/*.png` (mới): Copy đúng **72/72** ảnh sơ đồ lý thuyết (`*_th*.png`, 5.66 MB) từ `buoi_01..24/images/`.
+  - `simulations/sim-registry.js`: Chặn `findConfig` khớp các bài `BMEET*`, khóa Google Meet/GĐ2/GĐ3/GĐ4, `Buổi <n>`, `Tặng kèm` vào mô phỏng 3D GĐ1 (giữ nguyên hoàn toàn GĐ1 Bài 1..34 và `mo-hinh.html`).
+  - `data/course_ecosystem_catalog.json`: Nâng `version` → `2027-01-01c`; xóa video GĐ1 bị sót `https://youtu.be/VcOfy5j4oNA` khỏi `BMEET6M_00`. Giữ nguyên toàn bộ 24 link Drive PDF Phiếu Học Sinh.
+  - `baihoc.html`: Nạp `bundle_gd2_theories.js?v=20270101c`; cập nhật `lessonHasContent` nhận diện lý thuyết web GĐ2 (để `BMEET6M_00`/`BMEET6M_04` không bị báo trống); nạp `thData` riêng từ `_GD2_THEORIES_DATA` cho GĐ2; khóa `_hasSim` chỉ cho `isGd1TheoryCourse`; render `sub.formula` + `sub.figure` phẳng (`.gd2-theory-fig`, Zero AI Glow); đặt khung nhúng **PDF Phiếu Học Sinh** (`#sec-pdf-sheet`) gọn gàng ngay sau phần Lý thuyết; cập nhật nhãn metadata & nút tải thành `Tải PDF Phiếu Học Sinh`.
+- **Kiểm định đã chạy**:
+  - `json.tool`, `node --check` (`bundle_gd2_theories.js`, `sim-registry.js`, 4 inline scripts `baihoc.html`), `git diff --check`: PASS (0 lỗi).
+  - Node regression suites: `test_early_access_and_telemetry.mjs` (7/7), `test_cro_funnel.mjs` (8/8), `scripts/test-quiz-merge.mjs` (6/6), `scripts/test-quiz-publish.mjs` (15/15) — PASS 100%.
+  - Playwright E2E Desktop (1440×900) & Mobile (390×844): `B00_MOBILE`, `B01_MOBILE`, `B02_FREE_LOCKED`, `B01_DESKTOP`, `GD1_B01_REGRESSION` (`#sec-sim3d=True`), `B10_PAID_DESKTOP`, `B24_PAID_DESKTOP` — PASS 100%, `broken=0`, `raw_dollar_hits=0`, `overflow_x=0`, `pageerror=0`. Đã kiểm tra bằng mắt cả 5 ảnh chụp màn hình.
+- **Điều phải giữ nguyên**: Không đụng `data/bundle_theories.js` (GĐ1), `Giao_Trinh_20_Mo_Hinh_VLXT_2027`, 24 file nguồn PDF/DOCX, `phong-thi-thu.html`, thư mục gốc bẩn (`feature/arena`), GAS/Sheets/Admin.
+- **Việc còn lại**: Gắn dần Video Record sau mỗi buổi dạy thực tế; khi Thầy duyệt xong 24 buổi thì xuất 2 cuốn PDF Master.
+
 ## Bàn giao gần nhất (01/01/2027) — Cập Nhật Trọn Bộ 24 Buổi Google Meet (GĐ2) Kèm 24 Phiếu Học Sinh (PDF Drive)
 
 - **Mục tiêu**: Mở rộng mục **Giai đoạn 2 — Lớp Google Meet (20 Mô Hình Phần II & III)** từ 5 dòng tóm tắt lên đầy đủ **26 bài học có cấu trúc** (`Buổi 0 Khai giảng` + **`Buổi 01 → Buổi 24`** gắn PDF Phiếu Học Sinh trên Google Drive + `Tặng kèm 37 buổi Luyện đề`).

@@ -14,6 +14,7 @@
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
     <script src="data/bundle_theories.js"></script>
+    <script src="data/bundle_gd2_theories.js?v=20270101c"></script>
     <script src="data/bundle_quizzes.js?v=20261229b"></script>
     <script src="data/mo-hinh-thuc-te-models.js"></script>
     <script src="wrong-bank.js?v=20261118a"></script>
@@ -526,6 +527,32 @@
             font-size: 18px;
             margin: 8px 0 10px;
             color: #fff;
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+            max-width: 100%;
+        }
+        .gd2-theory-fig {
+            background: #ffffff;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin: 14px 0 18px;
+            text-align: center;
+        }
+        .gd2-theory-fig img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            border-radius: 6px;
+        }
+        .gd2-theory-fig figcaption {
+            margin-top: 8px;
+            font-size: 12.5px;
+            color: #334155;
+            font-style: italic;
+            line-height: 1.45;
         }
         .edoc-formula-sub {
             font-size: 12.5px;
@@ -4920,7 +4947,9 @@ function findLesson(key){
 // luyện tập, video chữa bài, quiz, hoặc link thực hành trong mô tả) — tức thầy chưa kịp soạn/dạy.
 function lessonHasContent(l){
     const hasLinkInDesc = !!(l && l.desc && /https?:\/\//i.test(l.desc));
-    return !!(l && (l.video || l.pdf || l.pdflt || l.pdfluyentap || l.videogiai || hasLinkInDesc || (l.baitap && l.baitap.length > 0) || Number(l._quizCount)>0));
+    const meetKey = (l && (l.mabai || l.MaBai || l.key)) || '';
+    const hasGd2Theory = !!(meetKey && window._GD2_THEORIES_DATA && window._GD2_THEORIES_DATA[meetKey] && window._GD2_THEORIES_DATA[meetKey].sections && window._GD2_THEORIES_DATA[meetKey].sections.length > 0);
+    return !!(l && (l.video || l.pdf || l.pdflt || l.pdfluyentap || l.videogiai || hasLinkInDesc || hasGd2Theory || (l.baitap && l.baitap.length > 0) || Number(l._quizCount)>0));
 }
 
 // Chặn "học vượt":
@@ -6438,7 +6467,11 @@ function getLessonH1Title(lesson, thData, course){
 function buildUnifiedVstepCourse(course, chapter, lesson, key, opts){
     const { videoHtml, videoTabsHtml, simCardHtml, _hasSim, flat, idx, prev, next, done, _doneLabel, _hasQuiz, _lessonSessionNum } = opts;
     const lNum = getLessonNumber(lesson, course);
-    const thData = lNum ? (window._THEORIES_DATA || {})[lNum] : null;
+    const _meetTheoryKey = (lesson && (lesson.mabai || lesson.MaBai || lesson.key)) || key;
+    const thData = lNum
+        ? (window._THEORIES_DATA || {})[lNum]
+        : ((window._GD2_THEORIES_DATA || {})[_meetTheoryKey] || null);
+    const isGd2MeetCourse = !!(course && course.name && course.name.toUpperCase().includes('GOOGLE MEET'));
     const isLayGoc = !!(course && course.name && course.name.toUpperCase().includes('LẤY GỐC'));
 
     // Đảm bảo body ở chế độ VSTEP Unified (nền midnight navy #0c1222, tràn viền 100%)
@@ -6553,7 +6586,7 @@ function buildUnifiedVstepCourse(course, chapter, lesson, key, opts){
         <h1 class="vstep-h1">${esc(h1Title)}</h1>
         <div class="vstep-meta">
             <span class="vstep-meta-badge">${isLayGoc ? 'Ngày' : 'Buổi'} ${_lessonSessionNum || 1} / ${course.total}</span>
-            <span>⏱ Thời lượng: ~25 phút học</span>
+            <span>${isGd2MeetCourse ? '🎥 Google Meet · 19:30 – 21:00' : '⏱ Thời lượng: ~25 phút học'}</span>
             <span style="color:#38bdf8;font-weight:700">👨‍🏫 Biên soạn: Thầy Nguyễn Xuân Trường</span>
             ${(lesson.pdflt || lesson.pdf) ? `
                 <a class="vstep-meta-pdf-pill" href="${lesson.pdflt || lesson.pdf}" target="_blank" rel="noopener" title="Tải file PDF tài liệu học tập về máy">
@@ -6648,6 +6681,16 @@ function buildUnifiedVstepCourse(course, chapter, lesson, key, opts){
         ${opts.isLive ? '<div id="cungthay-holder"></div>' : ''}`;
     }
 
+    // Xác định trước có lý thuyết web/PDF lý thuyết hay không để sắp xếp thứ tự khối PDF Phiếu Học Sinh hợp lý
+    const _hasTheoryWeb = !!(thData && thData.sections && thData.sections.length);
+    const _hasTheoryPdf = !!(lesson.pdflt && driveId(lesson.pdflt));
+    let secNumRoman = lesson.video ? 'II' : 'I';
+    const _hasTheorySection = _hasTheoryWeb || _hasTheoryPdf;
+    const _embedDocAfterTheory = (!lesson.video && !lesson.pdflt && (lesson.pdf || lesson.pdfluyentap))
+        ? (driveId(lesson.pdf) || driveId(lesson.pdfluyentap))
+        : '';
+    const _hasEmbeddedPdfSection = !!(_hasTheoryWeb && _embedDocAfterTheory);
+
     // Khối tải nhanh PDF tài liệu bài học (hiển thị cả khi bài không có video như Đề thi thử / Kho tài liệu)
     if(lesson.pdflt || lesson.pdf || lesson.pdfluyentap){
         stream += `
@@ -6658,23 +6701,14 @@ function buildUnifiedVstepCourse(course, chapter, lesson, key, opts){
             </div>
             <div class="vstep-pdf-card-links">
                 ${lesson.pdflt ? `<a class="vstep-pdf-link lt" href="${lesson.pdflt}" target="_blank" rel="noopener"><i class="fa-solid fa-file-lines"></i> <span>Tải PDF Lý Thuyết</span> <i class="fa-solid fa-arrow-down" style="font-size:11px"></i></a>` : ''}
-                ${lesson.pdf ? `<a class="vstep-pdf-link bt" href="${lesson.pdf}" target="_blank" rel="noopener"><i class="fa-solid fa-pen-ruler"></i> <span>Tải PDF Đề / Bài Tập</span> <i class="fa-solid fa-arrow-down" style="font-size:11px"></i></a>` : ''}
+                ${lesson.pdf ? `<a class="vstep-pdf-link bt" href="${lesson.pdf}" target="_blank" rel="noopener"><i class="fa-solid fa-pen-ruler"></i> <span>${isGd2MeetCourse ? 'Tải PDF Phiếu Học Sinh' : 'Tải PDF Đề / Bài Tập'}</span> <i class="fa-solid fa-arrow-down" style="font-size:11px"></i></a>` : ''}
                 ${lesson.pdfluyentap ? `<a class="vstep-pdf-link ltt" href="${lesson.pdfluyentap}" target="_blank" rel="noopener"><i class="fa-solid fa-graduation-cap"></i> <span>Tải PDF Lời Giải / Luyện Tập</span> <i class="fa-solid fa-arrow-down" style="font-size:11px"></i></a>` : ''}
             </div>
         </div>`;
-        if(!lesson.video && !lesson.pdflt && (lesson.pdf || lesson.pdfluyentap)){
-            const _embedDoc = driveId(lesson.pdf) || driveId(lesson.pdfluyentap);
-            if(_embedDoc){
-                stream += `<div class="pdf-embed-box" style="margin:16px 0 22px"><iframe src="https://drive.google.com/file/d/${_embedDoc}/preview" allow="autoplay"></iframe></div>`;
-            }
+        if(!_hasTheoryWeb && _embedDocAfterTheory){
+            stream += `<div class="pdf-embed-box" style="margin:16px 0 22px"><iframe src="https://drive.google.com/file/d/${_embedDocAfterTheory}/preview" allow="autoplay"></iframe></div>`;
         }
     }
-
-    // Mục II: Lý thuyết trọng tâm (chỉ hiển thị khi có nội dung lý thuyết web hoặc PDF lý thuyết)
-    const _hasTheoryWeb = !!(thData && thData.sections && thData.sections.length);
-    const _hasTheoryPdf = !!(lesson.pdflt && driveId(lesson.pdflt));
-    let secNumRoman = lesson.video ? 'II' : 'I';
-    const _hasTheorySection = _hasTheoryWeb || _hasTheoryPdf;
 
     const renderTheoryTable = (tbl) => {
         if(!tbl || !tbl.rows || !tbl.rows.length) return '';
@@ -6720,6 +6754,12 @@ function buildUnifiedVstepCourse(course, chapter, lesson, key, opts){
                     if(sub.bullets && sub.bullets.length){
                         stream += `<ul>${sub.bullets.map(b => `<li>${b}</li>`).join('')}</ul>`;
                     }
+                    if(sub.formula){
+                        stream += `<div class="edoc-formula"><div class="edoc-formula-math">${sub.formula}</div></div>`;
+                    }
+                    if(sub.figure && sub.figure.src){
+                        stream += `<figure class="gd2-theory-fig"><img src="${esc(sub.figure.src)}" alt="${esc(sub.figure.caption || sub.title || '')}" loading="lazy">${sub.figure.caption ? `<figcaption>${esc(sub.figure.caption)}</figcaption>` : ''}</figure>`;
+                    }
                     if(sub.tables && sub.tables.length){
                         stream += sub.tables.map(renderTheoryTable).join('');
                     }
@@ -6734,15 +6774,25 @@ function buildUnifiedVstepCourse(course, chapter, lesson, key, opts){
         }
     }
 
-    const _nextRoman = () => {
-        if(!_hasTheorySection && !lesson.video) return 'I';
-        if(!_hasTheorySection && lesson.video) return 'II';
-        return secNumRoman === 'II' ? 'III' : 'II';
-    };
+    const _romanAt = (offset) => ['I', 'II', 'III', 'IV', 'V', 'VI'][offset] || 'V';
+    const _baseBeforePdf = (lesson.video ? 1 : 0) + (_hasTheorySection ? 1 : 0);
 
-    // Mục III: Mô phỏng 3D trực quan (nếu có)
+    // Mục PDF Phiếu Học Sinh đặt gọn ngay dưới phần Lý thuyết (khi bài có lý thuyết web riêng & không có video)
+    if(_hasEmbeddedPdfSection){
+        const pdfRoman = _romanAt(_baseBeforePdf);
+        secNumRoman = pdfRoman;
+        const pdfHeading = isGd2MeetCourse ? 'Phiếu Học Sinh (Bản PDF In Ấn)' : 'Tài Liệu PDF Bài Học';
+        tocItems.push({ id: 'sec-pdf-sheet', title: `${pdfRoman}. ${isGd2MeetCourse ? 'Phiếu Học Sinh (PDF In Ấn)' : 'Tài Liệu PDF'}` });
+        stream += `
+        <h2 id="sec-pdf-sheet"><span class="vstep-h2-badge">${pdfRoman}</span> ${pdfHeading}</h2>
+        <div class="pdf-embed-box" style="margin:14px 0 22px"><iframe src="https://drive.google.com/file/d/${_embedDocAfterTheory}/preview" allow="autoplay"></iframe></div>`;
+    }
+
+    const _baseBeforeSim = _baseBeforePdf + (_hasEmbeddedPdfSection ? 1 : 0);
+
+    // Mục III: Mô phỏng 3D trực quan (chỉ hiển thị cho GĐ1)
     if(_hasSim){
-        secNumRoman = _nextRoman();
+        secNumRoman = _romanAt(_baseBeforeSim);
         tocItems.push({ id: 'sec-sim3d', title: `${secNumRoman}. Mô Phỏng 3D Trực Quan` });
         stream += `
         <h2 id="sec-sim3d"><span class="vstep-h2-badge">${secNumRoman}</span> Mô Phỏng 3D Trực Quan: Cấu Trúc Hạt</h2>
@@ -6751,9 +6801,9 @@ function buildUnifiedVstepCourse(course, chapter, lesson, key, opts){
     }
 
     // Mục IV: Luyện tập trắc nghiệm (nếu có; nếu chưa có sẵn trong index tĩnh thì đặt slot chờ tải nền)
+    const _baseBeforeQuiz = _baseBeforeSim + (_hasSim ? 1 : 0);
     if(_hasQuiz){
-        const nextIdx = (lesson.video ? 1 : 0) + (_hasTheorySection ? 1 : 0) + (_hasSim ? 1 : 0);
-        secNumRoman = ['I', 'II', 'III', 'IV', 'V'][nextIdx] || 'IV';
+        secNumRoman = _romanAt(_baseBeforeQuiz);
         tocItems.push({ id: 'sec-quiz', title: `${secNumRoman}. Luyện Tập Trắc Nghiệm` });
         stream += `
         <h2 id="sec-quiz"><span class="vstep-h2-badge">${secNumRoman}</span> Luyện Tập Trắc Nghiệm Củng Cố</h2>
@@ -6761,8 +6811,7 @@ function buildUnifiedVstepCourse(course, chapter, lesson, key, opts){
             <div id="vstep-quiz-mount"></div>
         </div>`;
     } else {
-        const nextIdx = (lesson.video ? 1 : 0) + (_hasTheorySection ? 1 : 0) + (_hasSim ? 1 : 0);
-        const lazyRoman = ['I', 'II', 'III', 'IV', 'V'][nextIdx] || 'IV';
+        const lazyRoman = _romanAt(_baseBeforeQuiz);
         stream += `<div id="vstep-quiz-lazy-slot" data-roman="${lazyRoman}"></div>`;
     }
 
@@ -6771,8 +6820,7 @@ function buildUnifiedVstepCourse(course, chapter, lesson, key, opts){
         const _remCtx = getRemedialContext(lesson.key);
         if (_remCtx.active) {
             const _topName = _remCtx.topic || 'Khí lí tưởng';
-            const nextIdx = (lesson.video ? 1 : 0) + (_hasTheorySection ? 1 : 0) + (_hasSim ? 1 : 0) + (_hasQuiz ? 1 : 0);
-            secNumRoman = ['I', 'II', 'III', 'IV', 'V'][nextIdx] || 'V';
+            secNumRoman = _romanAt(_baseBeforeQuiz + (_hasQuiz ? 1 : 0));
             tocItems.push({ id: 'sec-retest', title: `${secNumRoman}. Kiểm Chứng Đề B` });
             stream += `
                 <h2 id="sec-retest"><span class="vstep-h2-badge">${secNumRoman}</span> Kiểm Chứng Tiến Bộ: Đề B</h2>
@@ -7145,7 +7193,7 @@ function renderLesson(key){
 
     // ── Mô phỏng 3D tương tác (Three.js WebGL) phủ 100% bài học ──
     let simCardHtml = '';
-    const _hasSim = (typeof SimRegistry !== 'undefined' && SimRegistry.hasSimulation(lesson.key || lesson.name, lesson));
+    const _hasSim = isGd1TheoryCourse(course, lesson) && (typeof SimRegistry !== 'undefined' && SimRegistry.hasSimulation(lesson.key || lesson.name, lesson));
     if(_hasSim){
         const simCfg = SimRegistry.getConfig(lesson.key || lesson.name, lesson);
         simCardHtml = `
