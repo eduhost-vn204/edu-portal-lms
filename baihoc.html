@@ -5137,9 +5137,7 @@ function vlxtShowStageGuideHud(stageId, courseName, firstPreviewKey, force){
 
     const cNameEsc = String(courseName || '').replace(/'/g, "\\'");
     const firstKeyEsc = String(firstPreviewKey || '').replace(/'/g, "\\'");
-    const ctaBtnHtml = firstPreviewKey
-        ? `<button type="button" id="vlxt-stage-hud-start" onclick="document.getElementById('vlxt-stage-hud-overlay').remove();handleOpenLesson('${cNameEsc}','${firstKeyEsc}')" style="flex:1;min-width:190px;padding:12px 16px;border-radius:10px;border:none;background:#0b84f3;color:#ffffff;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit;">${isPaid ? '▶ Bắt đầu học GĐ' + info.num : '▶ Bắt đầu học thử GĐ' + info.num}</button>`
-        : '';
+    const ctaBtnHtml = `<button type="button" id="vlxt-stage-hud-start" style="width:100%;padding:12px 16px;border-radius:10px;border:none;background:#0b84f3;color:#ffffff;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit;">${isPaid ? '▶ Bắt đầu học GĐ' + info.num : '▶ Bắt đầu học thử GĐ' + info.num}</button>`;
 
     bd.innerHTML = `<div role="dialog" aria-modal="true" aria-labelledby="vlxt-stage-hud-title" style="width:100%;max-width:540px;max-height:92vh;overflow-y:auto;background:#0f172a;border:1.5px solid #38bdf8;border-radius:16px;padding:22px;color:#f8fafc;box-shadow:0 16px 40px rgba(0,0,0,0.48);position:relative;font-family:'Plus Jakarta Sans','Inter',system-ui,sans-serif;">
         <button type="button" id="vlxt-stage-hud-close" aria-label="Đóng hướng dẫn" style="position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:15px;font-weight:700;cursor:pointer;">✕</button>
@@ -5147,9 +5145,8 @@ function vlxtShowStageGuideHud(stageId, courseName, firstPreviewKey, force){
         <h3 id="vlxt-stage-hud-title" style="margin:0 0 6px;font-size:19px;font-weight:800;color:#ffffff;line-height:1.3;">${esc(info.title)}</h3>
         <p style="margin:0 0 14px;font-size:13.5px;color:#cbd5e1;line-height:1.5;">${esc(info.subtitle)}</p>
         <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:16px;">${stepsHtml}</div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <div style="display:flex;gap:10px;">
             ${ctaBtnHtml}
-            <button type="button" id="vlxt-stage-hud-later" style="padding:12px 16px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;">Xem danh sách bài học</button>
         </div>
     </div>`;
 
@@ -5157,14 +5154,21 @@ function vlxtShowStageGuideHud(stageId, courseName, firstPreviewKey, force){
         if(bd.parentNode) bd.remove();
         document.removeEventListener('keydown', onKey);
     };
+    const closeAndShowList = () => {
+        close();
+        const firstChapter = document.querySelector('#app .chapter');
+        if(firstChapter){
+            try{ firstChapter.scrollIntoView({ behavior: 'smooth', block: 'start' }); }catch(e){ firstChapter.scrollIntoView(); }
+        }
+    };
     const onKey = (e) => { if(e && e.key === 'Escape') close(); };
     bd.addEventListener('click', (e) => { if(e.target === bd) close(); });
     document.addEventListener('keydown', onKey);
     document.body.appendChild(bd);
     const cBtn = document.getElementById('vlxt-stage-hud-close');
-    const lBtn = document.getElementById('vlxt-stage-hud-later');
+    const sBtn = document.getElementById('vlxt-stage-hud-start');
     if(cBtn) cBtn.onclick = close;
-    if(lBtn) lBtn.onclick = close;
+    if(sBtn) sBtn.onclick = closeAndShowList;
 }
 window.vlxtShowStageGuideHud = vlxtShowStageGuideHud;
 
@@ -6213,25 +6217,6 @@ function buildLessonDocReader(lesson, idLt){
                     Nắm vững các luận điểm cốt lõi của thuyết động học phân tử, bản chất cấu trúc vi mô của 3 thể Rắn – Lỏng – Khí, và cách giải thích chính xác các hiện tượng nhiệt trong đề thi THPT Quốc Gia mới.
                 </p>
 
-                <!-- Mục tiêu bài học -->
-                <div class="edoc-goals">
-                    <div class="edoc-goals-title">🎯 MỤC TIÊU BÀI HỌC</div>
-                    <ul class="edoc-goals-list">
-                        <li>
-                            <span class="edoc-check">✓</span>
-                            <span>Trình bày được <strong>3 nội dung cơ bản</strong> của thuyết động học phân tử chất.</span>
-                        </li>
-                        <li>
-                            <span class="edoc-check">✓</span>
-                            <span>Nêu được đặc điểm cấu trúc vi mô (khoảng cách, lực liên kết, chuyển động) của chất ở <strong>thể rắn, lỏng, khí</strong>.</span>
-                        </li>
-                        <li>
-                            <span class="edoc-check">✓</span>
-                            <span>Giải thích được bản chất chuyển động Brown và các hiện tượng khuếch tán thực tế.</span>
-                        </li>
-                    </ul>
-                </div>
-
                 <!-- Mục I -->
                 <h2 id="b1-sec-1"><span class="edoc-h2-num">I</span> Thuyết Động Học Phân Tử Chất</h2>
                 <p>Thuyết động học phân tử giải thích tính chất nhiệt của các chất dựa trên cấu trúc vi mô và sự chuyển động hỗn loạn của các hạt cấu tạo nên chúng.</p>
@@ -6635,37 +6620,6 @@ function buildUnifiedVstepCourse(course, chapter, lesson, key, opts){
             }).join('');
             if(btns) stream += `<div class="vstep-action-links">${btns}</div>`;
         }
-    }
-
-    // Goals (Card Mục tiêu bài học — Lucian #014 Interactive Checklist + Ring)
-    const goalsList = (thData && thData.goals && thData.goals.length) ? thData.goals : (lesson.desc ? [lesson.desc] : []);
-    if(goalsList.length){
-        let _savedGoals = [];
-        try { _savedGoals = JSON.parse(localStorage.getItem('vlxt_goals_' + lesson.key) || '[]'); } catch(e){}
-        if(!Array.isArray(_savedGoals)) _savedGoals = [];
-        const _doneCount = goalsList.filter((_, gi) => _savedGoals.includes(gi)).length;
-        const _ratio = (_doneCount / goalsList.length).toFixed(3);
-        const _isAll = _doneCount === goalsList.length;
-        stream += `
-        <div class="vstep-goals u014-goals${_isAll ? ' is-all' : ''}" data-goal-lesson="${esc(lesson.key)}" style="--p:${_ratio}">
-            <div class="u014-head">
-                <div>
-                    <div class="vstep-goals-title" style="margin-bottom:0 !important">🎯 MỤC TIÊU BÀI HỌC</div>
-                    <span class="u014-sub" aria-live="polite"><span>Nhấn để đánh dấu mục tiêu đã nắm</span><span>Đã hoàn thành tất cả mục tiêu!</span></span>
-                </div>
-                <div class="u014-ring" aria-hidden="true">
-                    <svg viewBox="0 0 48 48"><circle class="bg" cx="24" cy="24" r="20"/><circle class="fg" cx="24" cy="24" r="20"/></svg>
-                    <span class="u014-num">${_doneCount}/${goalsList.length}</span>
-                    <span class="u014-done"><svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.4"/></svg></span>
-                </div>
-            </div>
-            <ul class="vstep-goals-list">
-                ${goalsList.map((g, gi) => {
-                    const checked = _savedGoals.includes(gi);
-                    return `<li><label class="u014-row"><input class="u014-in" type="checkbox" data-goal-idx="${gi}"${checked ? ' checked' : ''}><span class="u014-box" aria-hidden="true"><svg viewBox="0 0 26 26"><path d="M7.5 13.5l3.8 3.8 7.4-8"/></svg></span><span class="u014-t">${esc(g)}</span></label></li>`;
-                }).join('')}
-            </ul>
-        </div>`;
     }
 
     // Mục I: Video bài giảng
