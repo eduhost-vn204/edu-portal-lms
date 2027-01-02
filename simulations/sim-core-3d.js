@@ -86,16 +86,28 @@
       // 2. Camera
       this.camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 120);
 
-      // 3. Renderer
-      this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+      // 3. Renderer (tối ưu RAM GPU cho iPhone / Android)
+      const isMobileGpu = /iP(hone|ad|od)|Android|Mobile/i.test((typeof navigator !== 'undefined' && navigator.userAgent) || '')
+        || (typeof navigator !== 'undefined' && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+        || (typeof window !== 'undefined' && (window.innerWidth || 1280) <= 768);
+      this.renderer = new THREE.WebGLRenderer({
+        antialias: !isMobileGpu,
+        alpha: false,
+        powerPreference: isMobileGpu ? 'low-power' : 'high-performance'
+      });
       this.renderer.setSize(width, height);
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      this.renderer.setPixelRatio(isMobileGpu ? 1 : Math.min(window.devicePixelRatio || 1, 2));
       this.container.innerHTML = '';
       this.container.style.position = 'relative';
       this.renderer.domElement.style.display = 'block';
       this.renderer.domElement.style.width = '100%';
       this.renderer.domElement.style.height = '100%';
       this.renderer.domElement.style.touchAction = 'none';
+      this.renderer.domElement.addEventListener('webglcontextlost', (e) => {
+        try { e.preventDefault(); } catch (_) {}
+        if (this.animId) { cancelAnimationFrame(this.animId); this.animId = null; }
+        this.container.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:20px;text-align:center;color:#e2e8f0;background:#0f172a;font-size:13px;gap:10px;"><div>Bộ nhớ đồ họa trên thiết bị tạm hết nên mô hình 3D đã tự dừng để giữ trang ổn định.</div><button type="button" onclick="location.reload()" style="padding:8px 14px;border-radius:8px;border:1px solid #38bdf8;background:#0b84f3;color:#fff;font-weight:700;cursor:pointer;">Tải lại trang</button></div>';
+      }, false);
       this.container.appendChild(this.renderer.domElement);
 
       // 4. OrbitControls

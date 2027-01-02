@@ -16,7 +16,6 @@
     <script src="data/bundle_theories.js"></script>
     <script src="data/bundle_gd2_theories.js?v=20270101c"></script>
     <script src="data/bundle_quizzes.js?v=20261229b"></script>
-    <script src="data/mo-hinh-thuc-te-models.js"></script>
     <script src="wrong-bank.js?v=20261118a"></script>
     <script src="practice-progress-store.js?v=20261203a"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -33,6 +32,12 @@
             --text:#e6edf3; --sub:#8b949e;
         }
         /* Fix tab active: var(--text) trong dark = #e6edf3 (sáng) → chữ trắng trên nền sáng = khó đọc */
+        @media (max-width: 768px) {
+            .top-bar, nav.navbar, .gate, .vstep-sidebar, .sim-modal-backdrop, #wr-overlay, #vlxt-confirm-overlay, [style*="backdrop-filter"] {
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+            }
+        }
         body.dark .tab-btn.active { background:#e6edf3; color:#0d1117; border-color:#e6edf3; }
         body.dark .tab-btn { background:var(--card2); border-color:var(--line); color:var(--sub); }
         body.dark .search-box { background:var(--card); border-color:var(--line); }
@@ -4068,9 +4073,7 @@ svg.logo-atom-icon,
     <footer>© Vật Lý Xuân Trường: Học là phải hiểu bản chất!</footer>
     <div class="toast" id="toast"></div>
 
-<!-- Firebase SDK cho chế độ Live (chỉ thực sự kết nối khi vào #live) -->
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<!-- Firebase SDK đã được nạp ở <head> (tránh tải trùng 2 lần gây tốn RAM trên iOS Safari) -->
 
 <script>
 /* ═══════════════════════════════════════════
@@ -4162,13 +4165,67 @@ function toast(msg,type){
         t._t=setTimeout(()=>t.className='toast',2600);
     }
 }
+function vlxtIsMobileOrIOS(){
+    try {
+        const ua = navigator.userAgent || '';
+        return /iP(hone|ad|od)|Android|Mobile/i.test(ua)
+            || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+            || (window.innerWidth || 1280) <= 768;
+    } catch(e) { return false; }
+}
+function vlxtEnsureModelsLoaded(){
+    if(window.VLXTModels && typeof window.VLXTModels.mountAll === 'function') return Promise.resolve(true);
+    if(window._vlxtModelsLoadPromise) return window._vlxtModelsLoadPromise;
+    window._vlxtModelsLoadPromise = new Promise((resolve) => {
+        const s = document.createElement('script');
+        s.src = 'data/mo-hinh-thuc-te-models.js';
+        s.async = true;
+        s.onload = () => resolve(true);
+        s.onerror = () => resolve(false);
+        document.head.appendChild(s);
+    });
+    return window._vlxtModelsLoadPromise;
+}
+function buildSafePdfEmbedHtml(driveFileId, rawUrl, label, extraStyle){
+    if(!driveFileId) return '';
+    const boxId = 'pdf-ondemand-' + String(driveFileId).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24) + '-' + Math.random().toString(36).slice(2, 6);
+    const openHref = rawUrl || ('https://drive.google.com/file/d/' + driveFileId + '/view?usp=sharing');
+    const styleAttr = extraStyle ? ` style="${extraStyle}"` : '';
+    if(vlxtIsMobileOrIOS()){
+        const mobileCardStyle = (extraStyle ? extraStyle + ';' : 'margin:14px 0 20px;') + 'padding:18px 16px;border-radius:12px;background:#0f172a;border:1px solid #334155;display:flex;flex-direction:column;gap:12px;';
+        return `<div id="${boxId}" class="vlxt-pdf-mobile-card" style="${mobileCardStyle}">
+            <div style="display:flex;align-items:center;gap:10px;color:#f8fafc;font-size:14px;font-weight:700;">
+                <i class="fa-solid fa-file-pdf" style="color:#38bdf8;font-size:18px;"></i>
+                <span>${esc(label || 'Tài liệu PDF bài học')}</span>
+            </div>
+            <div style="font-size:12.5px;color:#94a3b8;line-height:1.5;">Tối ưu cho điện thoại (tránh tràn bộ nhớ Safari). Em bấm nút bên dưới để mở xem trực tiếp hoặc tải về máy.</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" onclick="vlxtLoadPdfIframeOnDemand('${boxId}','${esc(driveFileId)}')" style="padding:9px 14px;border-radius:9px;border:none;background:#0b84f3;color:#ffffff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;"><i class="fa-solid fa-eye"></i> Xem trực tiếp PDF tại đây</button>
+                <a href="${esc(openHref)}" target="_blank" rel="noopener" style="padding:9px 14px;border-radius:9px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font-size:13px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px;"><i class="fa-solid fa-arrow-up-right-from-square"></i> Mở / Tải PDF trên Drive</a>
+            </div>
+        </div>`;
+    }
+    return `<div class="pdf-embed-box"${styleAttr}><iframe src="https://drive.google.com/file/d/${driveFileId}/preview" loading="lazy" allow="autoplay"></iframe></div>`;
+}
+window.vlxtLoadPdfIframeOnDemand = function(boxId, driveFileId){
+    const box = document.getElementById(boxId);
+    if(!box || !driveFileId) return;
+    box.outerHTML = `<div class="pdf-embed-box" style="margin:14px 0 20px"><iframe src="https://drive.google.com/file/d/${encodeURIComponent(driveFileId)}/preview" loading="lazy" allow="autoplay"></iframe></div>`;
+};
 function renderMath(el){
     if(!el) return;
-    if(window.VLXTModels && typeof window.VLXTModels.mountAll === 'function'){
-        try{
-            const compact = !!(el.id && (el.id === 'vq-holder' || el.id === 'cungthay-holder' || el.id === 'wr-overlay')) || !!(el.closest && el.closest('#vq-holder,#cungthay-holder,#wr-overlay'));
-            window.VLXTModels.mountAll(el, compact ? { compact: true } : undefined);
-        }catch(e){}
+    const hasModelSlot = !!(el.querySelector && el.querySelector('.vlxt-model-slot[data-model-id]'));
+    if(hasModelSlot){
+        const compact = !!(el.id && (el.id === 'vq-holder' || el.id === 'cungthay-holder' || el.id === 'wr-overlay')) || !!(el.closest && el.closest('#vq-holder,#cungthay-holder,#wr-overlay'));
+        if(window.VLXTModels && typeof window.VLXTModels.mountAll === 'function'){
+            try{ window.VLXTModels.mountAll(el, compact ? { compact: true } : undefined); }catch(e){}
+        } else {
+            vlxtEnsureModelsLoaded().then((ok) => {
+                if(ok && window.VLXTModels && typeof window.VLXTModels.mountAll === 'function'){
+                    try{ window.VLXTModels.mountAll(el, compact ? { compact: true } : undefined); }catch(e){}
+                }
+            });
+        }
     }
     if(typeof renderMathInElement==='function'){
         try{
@@ -6660,7 +6717,7 @@ function buildUnifiedVstepCourse(course, chapter, lesson, key, opts){
             </div>
         </div>`;
         if(!_hasTheoryWeb && _embedDocAfterTheory){
-            stream += `<div class="pdf-embed-box" style="margin:16px 0 22px"><iframe src="https://drive.google.com/file/d/${_embedDocAfterTheory}/preview" allow="autoplay"></iframe></div>`;
+            stream += buildSafePdfEmbedHtml(_embedDocAfterTheory, lesson.pdf || lesson.pdfluyentap || '', 'Tài liệu PDF bài học', 'margin:16px 0 22px');
         }
     }
 
@@ -6724,7 +6781,7 @@ function buildUnifiedVstepCourse(course, chapter, lesson, key, opts){
             });
         } else if(_hasTheoryPdf){
             const idLt = driveId(lesson.pdflt);
-            stream += `<div class="pdf-embed-box" style="margin:20px 0"><iframe src="https://drive.google.com/file/d/${idLt}/preview" allow="autoplay"></iframe></div>`;
+            stream += buildSafePdfEmbedHtml(idLt, lesson.pdflt, 'Tài liệu PDF Lý Thuyết', 'margin:20px 0');
         }
     }
 
@@ -6739,7 +6796,7 @@ function buildUnifiedVstepCourse(course, chapter, lesson, key, opts){
         tocItems.push({ id: 'sec-pdf-sheet', title: `${pdfRoman}. ${isGd2MeetCourse ? 'Phiếu Học Sinh (PDF In Ấn)' : 'Tài Liệu PDF'}` });
         stream += `
         <h2 id="sec-pdf-sheet"><span class="vstep-h2-badge">${pdfRoman}</span> ${pdfHeading}</h2>
-        <div class="pdf-embed-box" style="margin:14px 0 22px"><iframe src="https://drive.google.com/file/d/${_embedDocAfterTheory}/preview" allow="autoplay"></iframe></div>`;
+        ${buildSafePdfEmbedHtml(_embedDocAfterTheory, lesson.pdf || lesson.pdfluyentap || '', pdfHeading, 'margin:14px 0 22px')}`;
     }
 
     const _baseBeforeSim = _baseBeforePdf + (_hasEmbeddedPdfSection ? 1 : 0);
@@ -7218,19 +7275,10 @@ function renderLesson(key){
         _hasQuiz,
         _lessonSessionNum: _lsn_session
     });
-    // Mount trắc nghiệm vào đúng vị trí của dòng bài học nếu có quiz
+    // Mount trắc nghiệm trực tiếp (KHÔNG dựng ẩn các iframe Drive PDF của tab khác để tránh tràn RAM iOS)
     const quizMount = document.getElementById('vstep-quiz-mount');
-    if(quizMount && tabsBlockHtml){
-        // Di chuyển phần trắc nghiệm vào mount và đảm bảo hiển thị 100%
-        const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = tabsBlockHtml;
-        const qContent = tempDiv.querySelector('#quiz-block') || tempDiv.querySelector('[data-pane="quiz"]');
-        if(qContent){
-            qContent.classList.add('active');
-            qContent.style.display = 'block';
-            quizMount.innerHTML = '';
-            quizMount.appendChild(qContent);
-        }
+    if(quizMount && _hasQuiz){
+        quizMount.innerHTML = `<div class="lt-tab-pane active" data-pane="quiz" id="quiz-block" style="display:block">${buildLessonQuizInnerHtml(lesson, key, done)}</div>`;
     }
     initVstepScrollSpy();
     renderMath(app());
@@ -7370,24 +7418,64 @@ async function initLessonSimulation(lesson, key){
     const container = document.getElementById('sim-canvas-container');
     if(!container) return;
 
-    try {
-        await SimRegistry.loadAndMount(container, cfg, {
-            onCollision: function(count, isHero){
-                const cntEl = document.getElementById('sim-hud-count');
-                const fEl = document.getElementById('sim-hud-force');
-                if(cntEl && typeof count === 'number') cntEl.textContent = count;
-                if(fEl && isHero){
-                    fEl.textContent = 'F ≈ ' + (1.8 + Math.random() * 1.2).toFixed(1) + ' × 10⁻²¹ N';
+    let mounted = false;
+    async function mountSimNow(){
+        if(mounted) return;
+        mounted = true;
+        const ph = document.getElementById('sim-loading-placeholder');
+        if(ph){
+            ph.style.display = 'flex';
+            ph.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang tải mô hình 3D...';
+        }
+        try {
+            await SimRegistry.loadAndMount(container, cfg, {
+                onCollision: function(count, isHero){
+                    const cntEl = document.getElementById('sim-hud-count');
+                    const fEl = document.getElementById('sim-hud-force');
+                    if(cntEl && typeof count === 'number') cntEl.textContent = count;
+                    if(fEl && isHero){
+                        fEl.textContent = 'F ≈ ' + (1.8 + Math.random() * 1.2).toFixed(1) + ' × 10⁻²¹ N';
+                    }
                 }
+            });
+            const phDone = document.getElementById('sim-loading-placeholder');
+            if(phDone) phDone.style.display = 'none';
+            renderMath(container.parentElement);
+        } catch(err){
+            console.error('Lỗi khởi tạo mô hình 3D:', err);
+            const phErr = document.getElementById('sim-loading-placeholder');
+            if(phErr) phErr.innerHTML = '<span style="color:#ef4444">Không thể tải mô hình 3D.</span>';
+        }
+    }
+
+    // Trên iOS / Mobile: KHÔNG tự động dựng WebGL ngay khi mở bài (tránh Safari OOM reload)
+    if(vlxtIsMobileOrIOS()){
+        const ph = document.getElementById('sim-loading-placeholder');
+        if(ph){
+            ph.style.display = 'flex';
+            ph.style.flexDirection = 'column';
+            ph.style.gap = '10px';
+            ph.style.padding = '16px';
+            ph.style.textAlign = 'center';
+            ph.innerHTML = `<div style="font-size:12.5px;color:#cbd5e1;max-width:260px;">Tối ưu mượt cho điện thoại — bấm để khởi chạy mô hình 3D.</div>
+                <button type="button" id="btn-launch-sim-3d" style="padding:10px 16px;border-radius:10px;border:1px solid #38bdf8;background:#0b84f3;color:#ffffff;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;">🧊 Bấm để mở Mô phỏng 3D tương tác</button>`;
+            const btn = document.getElementById('btn-launch-sim-3d');
+            if(btn) btn.addEventListener('click', mountSimNow, { once: true });
+        }
+        return;
+    }
+
+    // Trên Desktop: lazy-mount khi cuộn gần khung mô phỏng 3D
+    if(typeof IntersectionObserver === 'function'){
+        const obs = new IntersectionObserver((entries) => {
+            if(entries.some(en => en.isIntersecting)){
+                obs.disconnect();
+                mountSimNow();
             }
-        });
-        const ph = document.getElementById('sim-loading-placeholder');
-        if(ph) ph.style.display = 'none';
-        renderMath(container.parentElement);
-    } catch(err){
-        console.error('Lỗi khởi tạo mô hình 3D:', err);
-        const ph = document.getElementById('sim-loading-placeholder');
-        if(ph) ph.innerHTML = '<span style="color:#ef4444">Không thể tải mô hình 3D.</span>';
+        }, { rootMargin: '250px' });
+        obs.observe(container);
+    } else {
+        setTimeout(mountSimNow, 250);
     }
 }
 
@@ -7751,19 +7839,10 @@ async function renderLiveLesson(){
         liveChatHtml,
         isLive: true
     });
-    // Mount trắc nghiệm vào đúng vị trí của dòng bài học nếu có quiz
+    // Mount trắc nghiệm trực tiếp (KHÔNG dựng ẩn các iframe Drive PDF của tab khác để tránh tràn RAM iOS)
     const quizMount = document.getElementById('vstep-quiz-mount');
-    if(quizMount && tabsBlockHtml){
-        // Di chuyển phần trắc nghiệm vào mount và đảm bảo hiển thị 100%
-        const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = tabsBlockHtml;
-        const qContent = tempDiv.querySelector('#quiz-block') || tempDiv.querySelector('[data-pane="quiz"]');
-        if(qContent){
-            qContent.classList.add('active');
-            qContent.style.display = 'block';
-            quizMount.innerHTML = '';
-            quizMount.appendChild(qContent);
-        }
+    if(quizMount && _hasQuiz){
+        quizMount.innerHTML = `<div class="lt-tab-pane active" data-pane="quiz" id="quiz-block" style="display:block">${buildLessonQuizInnerHtml(lesson, key, done)}</div>`;
     }
     initVstepScrollSpy();
     renderMath(app());
