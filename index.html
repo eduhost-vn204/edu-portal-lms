@@ -3179,28 +3179,23 @@ body.vlxt-no-webgl .scroll-down-hint {
   <section class="vlxt-reviews-section" id="section-danh-gia" aria-labelledby="vlxt-rev-heading">
     <div class="vlxt-reviews-inner">
       <div class="vlxt-rev-header">
-        <div class="vlxt-rev-kicker">Cảm nhận thật từ học sinh</div>
+        <div class="vlxt-rev-kicker">Cảm nhận từ học sinh</div>
         <h2 class="vlxt-rev-heading" id="vlxt-rev-heading">Học sinh nói gì khi học cùng <span>Vật Lý Xuân Trường?</span></h2>
-        <p class="vlxt-rev-sub">Tổng hợp phản hồi thật từ học sinh nhắn tin qua Zalo, bình luận TikTok và gửi trực tiếp trên web. Mọi đánh giá mới đều được Thầy kiểm duyệt trước khi hiển thị.</p>
+        <p class="vlxt-rev-sub">Cảm nhận và đánh giá của học sinh đang theo học trên hệ thống. Em có thể để lại bình luận trực tiếp bên dưới.</p>
       </div>
 
       <div class="vlxt-rev-toolbar">
         <div class="vlxt-rev-summary">
           <div class="vlxt-rev-score-box">
-            <span class="vlxt-rev-score-num" id="vlxt-rev-avg">5.0</span>
+            <span class="vlxt-rev-score-num" id="vlxt-rev-avg">—</span>
             <span class="vlxt-rev-score-max">/5</span>
           </div>
           <div>
             <div class="vlxt-rev-stars-static" aria-hidden="true">★★★★★</div>
-            <div class="vlxt-rev-count-txt" id="vlxt-rev-count">1 phản hồi đã xác minh</div>
+            <div class="vlxt-rev-count-txt" id="vlxt-rev-count">Chưa có đánh giá nào</div>
           </div>
         </div>
         <div class="vlxt-rev-controls">
-          <div class="vlxt-rev-filters" role="tablist" aria-label="Lọc nguồn đánh giá">
-            <button type="button" class="vlxt-rev-filter-btn active" data-rev-filter="all">Tất cả</button>
-            <button type="button" class="vlxt-rev-filter-btn" data-rev-filter="web">Từ Web</button>
-            <button type="button" class="vlxt-rev-filter-btn" data-rev-filter="social">Zalo / TikTok</button>
-          </div>
           <button type="button" class="vlxt-rev-cta-btn" id="vlxt-rev-open-form-btn">
             <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
             <span>Viết đánh giá của em</span>
@@ -7590,30 +7585,16 @@ if (!window.__vlxtWebglFallback) initCelestialInteractions();
   else _bootIdxLucian();
 })();
 </script>
-<!-- HỆ THỐNG ĐÁNH GIÁ & CẢM NHẬN THẬT TỪ HỌC SINH -->
+<!-- HỆ THỐNG ĐÁNH GIÁ & CẢM NHẬN TỪ HỌC SINH -->
 <script>
 (function () {
   var GAS_REV = 'https://script.google.com/macros/s/AKfycbwF8whuCRmJtodfusehx6CWYS04yRlsVvQWNp0X2dBTCfZF-AmqmJ_KR0MIVLekVFqW/exec';
-  var CACHE_KEY = 'vlxt_public_reviews_cache_v1';
+  var CACHE_KEY = 'vlxt_public_reviews_cache_v2';
 
-  // Dữ liệu gốc DUY NHẤT là phản hồi thật từ ảnh chụp Zalo ngày 01/01/2027 (không tạo đánh giá giả)
-  var SEED_REVIEWS = [
-    {
-      id: 'seed_ynhi_20270101',
-      authorName: 'Y. Nhi',
-      batch: '2k9',
-      courseTag: 'Lớp Google Meet 475K',
-      source: 'zalo',
-      rating: 5,
-      createdAt: '2027-01-01T13:42:00+07:00',
-      verified: '1',
-      content: 'Em xem TikTok xong vô web thử, thấy web đẹp với hay lắm mà em mới chuyển khối đúng lúc đang cần nên em đăng ký luôn.'
-    }
-  ];
+  var SEED_REVIEWS = [];
 
-  var _activeFilter = 'all';
   var _selectedRating = 5;
-  var _reviews = SEED_REVIEWS.slice();
+  var _reviews = [];
 
   function escRevHtml(s) {
     return String(s == null ? '' : s)
@@ -7727,18 +7708,10 @@ if (!window.__vlxtWebglFallback) initCelestialInteractions();
     var totalCount = _reviews.length;
     var sum = 0;
     _reviews.forEach(function (r) { sum += r.rating; });
-    var avg = totalCount > 0 ? (sum / totalCount).toFixed(1) : '5.0';
-    if (avgEl) avgEl.textContent = avg;
-    if (countEl) countEl.textContent = totalCount + ' phản hồi thật đã xác minh';
+    if (avgEl) avgEl.textContent = totalCount > 0 ? (sum / totalCount).toFixed(1) : '—';
+    if (countEl) countEl.textContent = totalCount > 0 ? (totalCount + ' đánh giá từ học sinh') : 'Chưa có đánh giá nào';
 
-    var filtered = _reviews.filter(function (r) {
-      if (_activeFilter === 'web') return r.source === 'web';
-      if (_activeFilter === 'social') return r.source === 'zalo' || r.source === 'tiktok' || r.source === 'youtube' || r.source === 'meet';
-      return true;
-    });
-
-    var cardsHtml = filtered.map(function (r) {
-      var meta = sourceBadgeMeta(r.source);
+    var cardsHtml = _reviews.map(function (r) {
       var stars = '★★★★★'.slice(0, r.rating) + '☆☆☆☆☆'.slice(0, 5 - r.rating);
       var dateStr = formatDateVn(r.createdAt);
       return [
@@ -7751,11 +7724,9 @@ if (!window.__vlxtWebglFallback) initCelestialInteractions();
         '        <div class="vlxt-rev-meta">' + escRevHtml(r.batch || 'Học sinh') + (dateStr ? ' · ' + escRevHtml(dateStr) : '') + '</div>',
         '      </div>',
         '    </div>',
-        '    <span class="vlxt-rev-src-badge ' + meta.cls + '">' + escRevHtml(meta.label) + '</span>',
         '  </div>',
         '  <div class="vlxt-rev-card-stars">',
         '    <span class="vlxt-rev-stars-static" aria-label="' + r.rating + ' trên 5 sao">' + stars + '</span>',
-        (r.verified === '1' ? '    <span class="vlxt-rev-verified"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Đã xác minh</span>' : ''),
         '  </div>',
         '  <p class="vlxt-rev-content">&ldquo;' + escRevHtml(r.content) + '&rdquo;</p>',
         '  <div class="vlxt-rev-card-foot">',
@@ -7765,11 +7736,15 @@ if (!window.__vlxtWebglFallback) initCelestialInteractions();
       ].join('');
     }).join('');
 
-    if (!filtered.length) {
-      cardsHtml = '<div class="vlxt-rev-empty">Chưa có đánh giá nào ở mục này. Em có thể là người đầu tiên chia sẻ cảm nhận thật!</div>';
-    }
-
-    if (totalCount < 6) {
+    if (totalCount === 0) {
+      cardsHtml = [
+        '<div class="vlxt-rev-invite-card" style="grid-column:1 / -1;max-width:520px;width:100%;margin:0 auto;">',
+        '  <div class="vlxt-rev-invite-title">Em đang học cùng Thầy?</div>',
+        '  <p class="vlxt-rev-invite-desc">Hãy là người đầu tiên chia sẻ cảm nhận thật của em về bài giảng, phòng thi thử hoặc web để các bạn 2k9 khác tham khảo nhé!</p>',
+        '  <button type="button" class="vlxt-rev-invite-btn" data-open-rev-form="1">✍️ Gửi cảm nhận của em</button>',
+        '</div>'
+      ].join('');
+    } else if (totalCount < 6) {
       cardsHtml += [
         '<div class="vlxt-rev-invite-card">',
         '  <div class="vlxt-rev-invite-title">Em đang học cùng Thầy?</div>',
@@ -7860,6 +7835,9 @@ if (!window.__vlxtWebglFallback) initCelestialInteractions();
   }
 
   function initReviewsSection() {
+    // Dọn cache cũ chứa dữ liệu seed chưa được xin phép
+    try { localStorage.removeItem('vlxt_public_reviews_cache_v1'); } catch (e) {}
+
     // Đọc cache localStorage để hiển thị tức thì 0ms
     try {
       var cachedRaw = localStorage.getItem(CACHE_KEY);
@@ -7872,17 +7850,6 @@ if (!window.__vlxtWebglFallback) initCelestialInteractions();
     } catch (e) {}
 
     renderReviews();
-
-    // Gắn sự kiện nút filter
-    document.querySelectorAll('[data-rev-filter]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        _activeFilter = btn.getAttribute('data-rev-filter') || 'all';
-        document.querySelectorAll('[data-rev-filter]').forEach(function (b) {
-          b.classList.toggle('active', b === btn);
-        });
-        renderReviews();
-      });
-    });
 
     // Gắn sự kiện chọn sao
     document.querySelectorAll('#vlxt-rev-star-picker .vlxt-rev-star-btn').forEach(function (btn) {
